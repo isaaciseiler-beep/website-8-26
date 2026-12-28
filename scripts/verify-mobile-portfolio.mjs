@@ -70,21 +70,14 @@ try {
       await page.getByRole('heading', { name: 'AI literacy in Taiwan', exact: true }).waitFor();
       await contained(`${width}x${height}-taiwan`);
       await page.goto(base + '/work');
-      await page.locator('.work-grid').waitFor();
+      await page.locator('.work-list').waitFor();
       await contained(`${width}x${height}-work`);
-      await page.waitForFunction(() => getComputedStyle(document.querySelector('.work-story-caption')).opacity === '1');
-      await page.waitForTimeout(350);
-      const unevenPairs = await page.locator('.work-row').evaluateAll(rows => rows.filter(row => {
-        const images = [...row.querySelectorAll('.work-story-image')];
-        return images.length === 2 && Math.abs(images[0].getBoundingClientRect().bottom - images[1].getBoundingClientRect().bottom) > 1;
+      const crowded = await page.locator('.work-item').evaluateAll(rows => rows.filter(row => {
+        const title = row.querySelector('.work-item-title').getBoundingClientRect();
+        const stage = row.querySelector('.work-item-stage').getBoundingClientRect();
+        return title.right > stage.left || row.scrollWidth > row.clientWidth;
       }).map(row => row.textContent));
-      assert.deepEqual(unevenPairs, [], `Uneven Work pair at ${width}`);
-      const clippedTitles = await page.locator('.work-story-caption').evaluateAll(captions => captions.filter(caption => {
-        const image = caption.parentElement.getBoundingClientRect();
-        const box = caption.getBoundingClientRect();
-        return box.top < image.top || box.bottom > image.bottom;
-      }).map(caption => caption.textContent));
-      assert.deepEqual(clippedTitles, [], `Clipped Work captions at ${width}`);
+      assert.deepEqual(crowded, [], `Crowded Work rows at ${width}`);
       await page.screenshot({ path: `${output}/${theme}-${width}-work.png` });
     }
     assert.deepEqual(errors, []);

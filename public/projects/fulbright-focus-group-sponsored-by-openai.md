@@ -1,7 +1,7 @@
 # Leading AI Literacy Efforts in Taiwan
 
 Canonical: https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai
-Year: 2025
+Year: 2026
 Author: Isaac Seiler
 
 Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.
