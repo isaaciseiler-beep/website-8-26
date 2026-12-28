@@ -5,7 +5,6 @@ import { useMotionPreference as useReducedMotion, usePageVisible } from "@/hooks
 import { useIsMobile } from "@/hooks/use-mobile";
 import { featuredPhotos } from "@/lib/photoAlbums";
 import { isLowDataConnection, preloadImage } from "@/lib/imagePreload";
-import { macintoshBaseStyle } from "@/lib/macintoshModels";
 import "./photo-strip.css";
 
 // Both photo layers share this plane, including the moving click targets.
@@ -359,7 +358,7 @@ export default function PhotoStrip() {
         "--strip-card-height": `${CARD_H}px`,
         "--strip-scale": scale,
       } as CSSProperties}>
-      <div ref={stripFrame} className="photo-strip-frame" style={macintoshBaseStyle}
+      <div ref={stripFrame} className="photo-strip-frame"
         onPointerMove={event => {
           if (event.pointerType === "touch") { moveDrag(event.clientX, event.timeStamp); return; }
           pointer.current = { x: event.clientX, y: event.clientY };

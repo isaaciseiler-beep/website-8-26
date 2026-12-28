@@ -6,7 +6,7 @@
   --strip-row-height: calc(var(--strip-card-height) * var(--strip-scale));
   padding-block: var(--strip-gap) 16px;
 }
-.photo-strip-frame { container-type: inline-size; margin-inline: auto; }
+.photo-strip-frame { --strip-radius: var(--site-corner-radius); container-type: inline-size; width: min(800px, 100%); margin-inline: auto; }
 .photo-strip-viewport {
   position: relative;
   height: var(--strip-row-height);

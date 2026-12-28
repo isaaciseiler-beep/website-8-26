@@ -14,11 +14,9 @@ import { suggestExperiencePrompts } from '@/lib/experiencePrompts';
 import { captureReadingState, restoreReadingState, scrollExplorationControlIntoView, type ExplorationReadingState } from '@/lib/explorationReadingState';
 import { ExplorationFeedback, ExplorationHistory } from './ExplorationJourneyTools';
 import ExplorationCanvas, { type GenerationInfo } from './ExplorationCanvas';
-import MacintoshFrame from './MacintoshFrame';
 import './home-explore.css';
 import './explore-journey.css';
 import './explore-interface.css';
-import './macintosh-frame.css';
 import { AI_LAYOUTS, type LayoutId } from '@/lib/layouts';
 import { applyPortfolioAction, createPortableView, decodeView, portfolioActionForRequest, travelHistory, viewPlan, viewTitle, viewUrl } from '@/lib/portfolioView';
 import { registerPortfolioTools, type BrowserToolRegistry } from '@/lib/portfolioWebMcp';
@@ -409,8 +407,7 @@ export default function HomeExplore() {
   const expandedSurface=Boolean(view||heldExpanded||guidance);
   const folding=heldExpanded&&!view&&!guidance;
   const surfaceMotion=view||guidance?'open':folding?'folding':settling?'settling':'idle';
-  return <section id="home-genui" className={`home-genui home-genui-mac photos-shell${!view?' is-idle':''}`} aria-label="Interactive exploration">
-    <MacintoshFrame>
+  return <section id="home-genui" className={`home-genui photos-shell${!view?' is-idle':''}`} aria-label="Interactive exploration">
     <div ref={windowRef} data-motion={surfaceMotion} className={`home-genui-window${view||heldExpanded?' has-results':guidance?' has-guidance':''}${folding?' is-folding':''}${recessActive?' is-engaged':''}`} onPointerEnter={e=>{if(e.pointerType!=='touch')setComposerHovered(true);}} onPointerLeave={()=>setComposerHovered(false)} onFocusCapture={()=>setExplorationFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setExplorationFocused(false);}}>
       <div className="home-window-surface" aria-hidden="true"/>
       <motion.div className="home-window-depth" aria-hidden="true" initial={false} animate={{opacity:view||guidance ? .18 : 0}} transition={{duration:reduceMotion?0:MOTION_DURATION.fold,ease:MOTION_EASE_FOLD}}/>
@@ -458,6 +455,5 @@ export default function HomeExplore() {
         </ExplorationReveal>}
       </AnimatePresence>
     </div>
-    </MacintoshFrame>
   </section>;
 }
