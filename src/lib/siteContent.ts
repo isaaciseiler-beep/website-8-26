@@ -415,7 +415,7 @@ export const projectItems: ProjectItem[] = [
     id: "fulbright-focus-group-sponsored-by-openai",
     title: "Leading AI Literacy Efforts in Taiwan",
     source: "PROJECT",
-    year: "2025",
+    year: "2026",
     summary:
       "I pitched a local program for educators in Taiwan, then led six sessions and shared what we learned through OpenAI's education newsletter and an international conference.",
     image: projectImg.chatLab,

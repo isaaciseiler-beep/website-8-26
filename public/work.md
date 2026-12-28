@@ -6,7 +6,7 @@ Selected work by Isaac Seiler across communications, strategy, research, artific
 
 ## Leading AI Literacy Efforts in Taiwan
 
-2025 · PROJECT
+2026 · PROJECT
 
 Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.
 
