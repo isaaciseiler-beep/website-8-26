@@ -6,18 +6,15 @@ import { motion } from 'framer-motion';
 import Sidebar from '@/components/Sidebar';
 import SiteHeader from '@/components/SiteHeader';
 import { useIsMobile } from '@/hooks/use-mobile';
-import WorkCounted from './work/WorkCounted';
-import WorkMobile from './work/WorkMobile';
-import WorkPeriods from './work/WorkPeriods';
+import WorkPeriods, { type PeriodLayout } from './work/WorkPeriods';
 import './work/work-looks.css';
 
-const LOOKS = ['counted', 'mobile', 'periods'] as const;
-type Look = typeof LOOKS[number];
+const LOOKS: PeriodLayout[] = ['circle', 'axis', 'stair'];
 
 export default function WorkPage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const [params] = useSearchParams();
-  const look: Look = LOOKS.find(name => name === params.get('look')) ?? 'counted';
+  const look = LOOKS.find(name => name === params.get('look')) ?? 'circle';
   const [searchOpen, setSearchOpen] = useState(false);
   const navigationMotion = useNavigationMotion(sidebarOpen || searchOpen);
   const isMobile = useIsMobile();
@@ -34,13 +31,11 @@ export default function WorkPage() {
       >
         <main className="work-look" aria-label="Work">
           <h1 className="sr-only">Work</h1>
-          {look === 'counted' && <WorkCounted />}
-          {look === 'mobile' && <WorkMobile />}
-          {look === 'periods' && <WorkPeriods />}
+          <WorkPeriods key={look} layout={look} />
         </main>
       </motion.div>
       {/* Review only: remove with the unchosen looks before this ships. */}
-      <nav className="look-switch" aria-label="Compare directions">
+      <nav className="look-switch" aria-label="Compare versions">
         {LOOKS.map(name => <Link key={name} to={`/work?look=${name}`} replace aria-current={name === look ? 'page' : undefined}>{name}</Link>)}
       </nav>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} searchOpen={searchOpen} onSearchOpen={openSearch} onSearchClose={() => setSearchOpen(false)} />
