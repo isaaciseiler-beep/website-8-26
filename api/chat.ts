@@ -14,6 +14,7 @@ import {
   type AssistantIntent,
   type NormalizedPageContext,
 } from "../server/assistant.js";
+import { BRIEF_INSTRUCTIONS, buildBriefAnswer, fitBrief, smallTalk } from "../server/brief.js";
 import { providerCallLimit } from "../server/composition-policy.js";
 import {
   getAssistantGuidance,
@@ -262,6 +263,10 @@ const buildFallbackDraft = (
     suggested_questions: suggestedQuestions,
   });
 
+  // Published outcomes are written as fragments, such as "Built a benchmark".
+  const lowerFirst = (value: string) => value.replace(/^[A-Z](?=[a-z]+\b)/, (letter) => letter.toLowerCase());
+  const outcomeSentence = (outcomes: string[] = []) => outcomes.length ? `He ${outcomes.map(lowerFirst).join(" and ")}.` : "";
+
   if (intent === "page_summary" && pageContext) {
     const page = byId("current-page") ?? first;
     const source = pageContext.summary || pageContext.visibleText;
@@ -331,11 +336,11 @@ const buildFallbackDraft = (
   if (intent === "comparison" && projects.length > 1) {
     const [left, right] = projects;
     const describe = (chunk: RetrievedChunk) => [
-      chunk.metadata?.role ? `Isaac's role was ${chunk.metadata.role.toLowerCase()}` : cleanEvidence(chunk),
-      chunk.metadata?.outcomes?.[0],
-    ].filter(Boolean).join("; ");
+      chunk.metadata?.role ? `Isaac's role was ${lowerFirst(chunk.metadata.role)}.` : cleanEvidence(chunk),
+      outcomeSentence(chunk.metadata?.outcomes?.slice(0, 1)),
+    ].filter(Boolean).join(" ");
     return answer(
-      `${left.title}: ${describe(left)}. ${right.title}: ${describe(right)}.`,
+      `${left.title}: ${describe(left)} ${right.title}: ${describe(right)}`,
       [left.id, right.id],
       "medium",
       ["What skills transfer across both projects?"],
@@ -345,8 +350,8 @@ const buildFallbackDraft = (
   if (intent === "evidence" || intent === "recruiter_fit") {
     const strongest = projects[0] ?? first;
     const details = [
-      strongest.metadata?.role ? `Isaac's role was ${strongest.metadata.role.toLowerCase()}.` : "",
-      strongest.metadata?.outcomes?.length ? strongest.metadata.outcomes.slice(0, 2).join("; ") + "." : "",
+      strongest.metadata?.role ? `Isaac's role was ${lowerFirst(strongest.metadata.role)}.` : "",
+      outcomeSentence(strongest.metadata?.outcomes?.slice(0, 2)),
       strongest.metadata?.metrics?.length ? `Concrete scale: ${strongest.metadata.metrics.slice(0, 3).join("; ")}.` : "",
     ].filter(Boolean).join(" ");
     return answer(
@@ -360,7 +365,7 @@ const buildFallbackDraft = (
   const currentRole = byId("current-role");
   const selected = currentRole && /summation|current role|working on now/i.test(question) ? currentRole : projects[0] ?? currentRole ?? first;
   if (selected.metadata?.kind === 'project' && selected.metadata.role) {
-    return answer([`Isaac's role was ${selected.metadata.role.toLowerCase()}.`, ...(selected.metadata.outcomes ?? []).slice(0, 2)].join(' '), [selected.id]);
+    return answer([`Isaac's role was ${lowerFirst(selected.metadata.role)}.`, outcomeSentence(selected.metadata.outcomes?.slice(0, 2))].filter(Boolean).join(' '), [selected.id]);
   }
   if (selected.id === 'current-page' && pageContext) {
     const source=pageContext.summary||pageContext.visibleText;
@@ -404,6 +409,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       messages?: unknown;
       pageContext?: unknown;
       sessionId?: unknown;
+      brief?: unknown;
     };
     const messages = normalizeMessages(body.messages);
     const userMessages = messages.filter((message) => message.role === "user");
@@ -417,6 +423,16 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       return;
     }
 
+    const greeting = smallTalk(latestMessage.content);
+    if (greeting) {
+      sendJson(response, 200, {
+        message: greeting, confidence: "high", intent: "general", sources: [], suggestedQuestions: [],
+        requestId, model: "retrieval-only", mode: "fallback", verified: false, latencyMs: Date.now() - startedAt, pageAware: false,
+      });
+      return;
+    }
+
+    const brief = body.brief === true;
     const pageContext = normalizePageContext(body.pageContext);
     const intent = classifyAssistantIntent(latestMessage.content, pageContext);
     const configuredKey = getEnvValue(process.env.OPENAI_API_KEY) || getEnvValue(process.env.OPENAI_API);
@@ -450,7 +466,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
           apiKey,
           model,
           effort: process.env.OPENAI_REASONING_EFFORT || "low",
-          instructions: buildInstructions(intent, evidence, guidance),
+          instructions: buildInstructions(intent, evidence, guidance) + (brief ? BRIEF_INSTRUCTIONS : ""),
           input: messages.slice(-10).map((message) => ({ role: message.role, content: message.content })),
           schema: ASSISTANT_ANSWER_SCHEMA,
           schemaName: "portfolio_answer",
@@ -466,7 +482,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
             apiKey,
             model: verifierModel,
             effort: process.env.OPENAI_VERIFIER_EFFORT || "low",
-            instructions: buildVerifierInstructions(evidence),
+            instructions: buildVerifierInstructions(evidence) + (brief ? BRIEF_INSTRUCTIONS : ""),
             input: JSON.stringify({ question: latestMessage.content, intent, draft }),
             schema: ASSISTANT_VERIFIER_SCHEMA,
             schemaName: "verified_portfolio_answer",
@@ -495,7 +511,13 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     }
 
     draft.answer = sanitizeAnswerLinks(draft.answer, retrieved);
-    const sources = sourcePayload(retrieved, draft.evidence_ids);
+    let sources: Array<{ id: string; title: string; url?: string }> = sourcePayload(retrieved, draft.evidence_ids);
+    if (brief && responseMode === "fallback") {
+      const published = buildBriefAnswer(latestMessage.content, intent);
+      draft.answer = published.answer;
+      sources = published.source ? [published.source] : [];
+    }
+    if (brief) draft.answer = fitBrief(draft.answer);
     const latencyMs = Date.now() - startedAt;
     console.info(JSON.stringify({
       event: "assistant.response",

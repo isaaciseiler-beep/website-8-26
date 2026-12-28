@@ -19,9 +19,9 @@ it("shows a plain written answer with one internal link", async () => {
   })));
   vi.stubGlobal("fetch", fetcher);
   ask("  What does Isaac do?  ");
-  expect(await screen.findByText("Isaac leads marketing at Summation.")).toBeInTheDocument();
+  expect(await screen.findByText("Isaac leads marketing at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
   expect(screen.getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(["/about"]);
-  expect(JSON.parse(fetcher.mock.calls[0][1].body).messages).toEqual([{ role: "user", content: "What does Isaac do?" }]);
+  expect(JSON.parse(fetcher.mock.calls[0][1].body)).toMatchObject({ brief: true, messages: [{ role: "user", content: "What does Isaac do?" }] });
 });
 
 it("ignores an empty question and explains a failed one", async () => {
@@ -31,5 +31,17 @@ it("ignores an empty question and explains a failed one", async () => {
   expect(fetcher).not.toHaveBeenCalled();
   cleanup();
   ask("Who is Isaac?");
-  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Something went wrong"));
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Something went wrong"), { timeout: 3000 });
+});
+
+it("shows the focus line for the keyboard but not for a click", () => {
+  render(<MemoryRouter><AskBox /></MemoryRouter>);
+  const input = screen.getByRole("textbox");
+  const form = input.closest("form")!;
+  fireEvent.pointerDown(input);
+  fireEvent.focus(input);
+  expect(form).not.toHaveClass("is-keyboard");
+  fireEvent.blur(input);
+  fireEvent.focus(input);
+  expect(form).toHaveClass("is-keyboard");
 });

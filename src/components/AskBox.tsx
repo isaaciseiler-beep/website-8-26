@@ -1,17 +1,22 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp, LoaderCircle } from "lucide-react";
+import { ArrowRight, ArrowUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { askSiteAssistant, type ChatSource } from "@/lib/chatClient";
 import "./ask-box.css";
 
-type Answer = { text: string; source?: ChatSource };
+type Answer = { id: number; text: string; source?: ChatSource };
+
+// Long enough for the card to take one full breath, even when the answer is instant.
+const MIN_THINKING = 900;
 
 // One question, one short written answer. The API key stays in /api/chat.
 export default function AskBox() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [keyboard, setKeyboard] = useState(false);
+  const pressed = useRef(false);
+  const asked = useRef(0);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -24,41 +29,52 @@ export default function AskBox() {
     const content = question.trim();
     if (!content || busy) return;
     setBusy(true);
-    setError("");
+    const breath = new Promise(resolve => window.setTimeout(resolve, MIN_THINKING));
+    let next: Omit<Answer, "id">;
     try {
-      const result = await askSiteAssistant([{ role: "user", content }]);
-      if (!mounted.current) return;
-      setAnswer({ text: result.message ?? "", source: result.sources?.find(source => source.url?.startsWith("/")) });
+      const result = await askSiteAssistant([{ role: "user", content }], undefined, { brief: true });
+      next = { text: (result.message ?? "").replace(/\s+/g, " ").trim(), source: result.sources?.find(source => source.url?.startsWith("/")) };
     } catch {
-      if (!mounted.current) return;
-      setAnswer(null);
-      setError("Something went wrong. Please try again.");
-    } finally {
-      if (mounted.current) setBusy(false);
+      next = { text: "Something went wrong. Please try again." };
     }
+    await breath;
+    if (!mounted.current) return;
+    setAnswer({ ...next, id: asked.current += 1 });
+    setBusy(false);
   };
 
   return (
     <section className="ask-box photos-shell" aria-label="Ask about Isaac">
       <div className="ask-box-column">
-        <form className="ask-box-form" onSubmit={ask}>
-          <input
-            type="text"
-            value={question}
-            onChange={event => setQuestion(event.target.value)}
-            placeholder="Ask about Isaac’s work"
-            aria-label="Ask about Isaac’s work"
-            maxLength={500}
-            autoComplete="off"
-            enterKeyHint="send"
-          />
-          <button type="submit" disabled={busy || !question.trim()} aria-label="Ask" aria-busy={busy}>
-            {busy ? <LoaderCircle className="ask-box-spinner" size={18} aria-hidden="true" /> : <ArrowUp size={18} aria-hidden="true" />}
-          </button>
-        </form>
-        <div className="ask-box-answer" role="status" aria-live="polite" data-busy={busy || undefined}>
-          {error ? <p>{error}</p> : answer && <div key={answer.text}>
-            {answer.text.split("\n").filter(line => line.trim()).map((line, index) => <p key={index}>{line}</p>)}
+        <div className={`ask-box-card${busy ? " is-thinking" : ""}`}>
+          <span className="ask-box-aura" aria-hidden="true" />
+          <form className={`ask-box-form${keyboard ? " is-keyboard" : ""}`} onSubmit={ask}
+            onPointerDown={() => { pressed.current = true; setKeyboard(false); }}
+            onFocus={event => {
+              // Browsers treat a clicked text field as keyboard focus, so tell the two apart here.
+              if (event.target instanceof HTMLInputElement && !pressed.current) setKeyboard(true);
+              pressed.current = false;
+            }}
+            onBlur={() => { pressed.current = false; setKeyboard(false); }}>
+            <span className="ask-box-light" aria-hidden="true" />
+            <input
+              type="text"
+              value={question}
+              onChange={event => setQuestion(event.target.value)}
+              placeholder="Ask about Isaac’s work"
+              aria-label="Ask about Isaac’s work"
+              maxLength={500}
+              autoComplete="off"
+              enterKeyHint="send"
+            />
+            <button type="submit" disabled={busy || !question.trim()} aria-label="Ask" aria-busy={busy}>
+              <ArrowUp size={18} aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+        <div className="ask-box-answer" role="status" aria-live="polite" aria-busy={busy}>
+          {answer && <div key={answer.id}>
+            <p>{answer.text}</p>
             {answer.source?.url && <Link to={answer.source.url}>Read more <ArrowRight size={14} aria-hidden="true" /></Link>}
           </div>}
         </div>

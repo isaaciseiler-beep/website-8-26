@@ -1,6 +1,4 @@
 .photo-strip {
-  --strip-motion: calc(var(--motion-reveal) + 180ms);
-  --strip-ease: cubic-bezier(.4, 0, .3, 1);
   --strip-caption-height: 50px;
   --strip-gap: clamp(40px, 5.8vw, 96px);
   --strip-row-height: calc(var(--strip-card-height) * var(--strip-scale));
@@ -17,47 +15,35 @@
   touch-action: pan-y;
 }
 .photo-strip-plane { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(var(--strip-scale)); }
-.photo-strip-plane--lift, .photo-strip-plane--lift .photo-strip-track { pointer-events: none; }
-.photo-strip-plane--lift { z-index: 1; }
-.photo-strip-track { position: absolute; left: 0; top: calc(var(--strip-card-height) / -2); height: var(--strip-card-height); will-change: transform; }
-.photo-strip-glide { position: absolute; inset: 0; transition: transform var(--strip-motion) var(--strip-ease); }
 
-/* The two sides slide with the preview using the same duration and easing. */
-.photo-strip-card { position: absolute; top: 0; width: var(--strip-card-width); height: var(--strip-card-height); overflow: hidden; background: hsl(var(--muted)); box-shadow: -1px 0 0 rgb(255 255 255 / .55); pointer-events: none; transition: transform var(--strip-motion) var(--strip-ease), box-shadow var(--motion-fast) var(--motion-ease); }
-.photo-strip-card img, .photo-strip-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+/* Photos lie edge to edge. Each one runs under the next, which hides the rest of it.
+   PhotoStrip draws every position in the same frame, so nothing here transitions a transform.
+   A slide has no background, because it would show as a hairline along a fractional edge. */
+.photo-strip-slide { position: absolute; left: 0; top: calc(var(--strip-card-height) / -2); width: 48px; height: var(--strip-card-height); overflow: hidden; box-shadow: -1px 0 0 rgb(255 255 255 / .55); outline: none; will-change: transform; user-select: none; -webkit-tap-highlight-color: transparent; transition: box-shadow var(--motion-reveal) var(--motion-ease); }
+.photo-strip-photo { position: absolute; left: 0; top: 0; width: var(--strip-photo-width); height: 100%; }
+.photo-strip-slide.is-opened .photo-strip-photo { will-change: transform; }
+.photo-strip-photo img { position: absolute; top: 0; height: 100%; max-width: none; object-fit: cover; }
+.photo-strip-full { left: 0; width: calc(100% + var(--strip-overlap)); }
 /* Slices are pre-cropped to the leading 100px of the 300px card. */
-.photo-strip .photo-strip-card img, .photo-strip .photo-strip-photo .photo-strip-slice { inset: 0 auto 0 0; width: 100px; }
+.photo-strip-slice { left: var(--strip-crop); width: 100px; opacity: 0; transition: opacity 400ms var(--motion-ease); }
+.photo-strip-slice.is-loaded { opacity: 1; }
+.photo-strip-large { opacity: 0; transition: opacity 360ms var(--motion-ease); }
+.photo-strip-large.is-loaded { opacity: 1; }
 /* Trim the defective bottom rows from both sizes of this Washington State photo. */
 .photo-strip img[src="/photo-strip/40-s.jpg"] { height: calc(100% * 236 / 233); }
 .photo-strip img[src="/photo-strip/40-l.jpg"] { height: calc(100% * 666 / 662); }
-.photo-strip-card img { opacity: 0; transition: opacity 400ms var(--motion-ease); }
-.photo-strip-card img.is-loaded { opacity: 1; }
-/* Opacity, not visibility, so a keyboard-focused card keeps focus while its photo is lifted. */
-.photo-strip-card.is-away { opacity: 0; }
+.dark .photo-strip-slide { box-shadow: -1px 0 0 rgb(0 0 0 / .6); }
+/* The dividers belong to the slim strip. They fade while a photo is open. */
+.photo-strip.is-open .photo-strip-slide { box-shadow: -1px 0 0 transparent; }
+.photo-strip-slide.is-focused::after { content: ''; position: absolute; inset: 6px; border: 2px solid white; pointer-events: none; }
 
-.photo-strip-hits { position: absolute; inset: 0; z-index: 100000; }
-.photo-strip-hit { position: absolute; top: 0; width: var(--strip-step); height: var(--strip-card-height); transition: transform var(--strip-motion) var(--strip-ease); }
-
-/* The preview keeps its final dimensions. Its windows reveal both the image and its click target. */
-.photo-strip-lift { position: absolute; top: 0; height: var(--strip-card-height); overflow: hidden; pointer-events: none; }
-.photo-strip-window { position: absolute; inset: 0; overflow: hidden; }
-.photo-strip-lift, .photo-strip-window, .photo-strip-photo { transition: transform var(--strip-motion) var(--strip-ease); }
-.photo-strip-lift.is-up { z-index: 1; pointer-events: auto; }
-.photo-strip-photo { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: hsl(var(--muted)); }
-/* Drawn over the photo; an outline on the clipped element would paint beneath its images. */
-.photo-strip-lift.is-focused .photo-strip-photo::after { content: ''; position: absolute; inset: 6px; border: 2px solid white; pointer-events: none; }
-.photo-strip-large { opacity: 0; transition: opacity 360ms var(--motion-ease); }
-.photo-strip-large.is-loaded { opacity: 1; }
-.photo-strip-caption { min-height: var(--strip-caption-height); padding-top: 6px; font-size: 13px; line-height: 1.4; }
-.strip-caption-content { display: flex; align-items: center; justify-content: space-between; gap: 12px; animation: strip-caption-enter var(--motion-fast) var(--motion-ease) 180ms both; }
+.photo-strip-caption { min-height: var(--strip-caption-height); padding-top: 6px; font-size: 13px; line-height: 1.4; opacity: 0; visibility: hidden; transition: opacity var(--motion-fast) var(--motion-ease), visibility 0s var(--motion-fast); }
+.photo-strip-caption.is-shown { opacity: 1; visibility: visible; transition-delay: 0s; }
+.strip-caption-content { display: flex; align-items: center; justify-content: space-between; gap: 12px; animation: strip-caption-enter var(--motion-fast) var(--motion-ease) both; }
 @keyframes strip-caption-enter { from { opacity: 0; } to { opacity: 1; } }
 .photo-strip.is-reduced .strip-caption-content { animation: none; }
 .photo-strip-action { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; font-weight: 500; white-space: nowrap; }
 .photo-strip-action:hover { text-decoration: underline; text-underline-offset: 3px; }
 .photo-strip-action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
-.dark .photo-strip-card { box-shadow: -1px 0 0 rgb(0 0 0 / .6); }
-/* The dividers belong to the slim strip. They fade while a photo is open. */
-.photo-strip.is-open .photo-strip-card { box-shadow: -1px 0 0 transparent; }
-
-.photo-strip.is-reduced :is(.photo-strip-glide, .photo-strip-card, .photo-strip-card img, .photo-strip-hit, .photo-strip-lift, .photo-strip-window, .photo-strip-photo, .photo-strip-large) { transition: none; }
+.photo-strip.is-reduced :is(.photo-strip-slide, .photo-strip-slice, .photo-strip-large, .photo-strip-caption) { transition: none; }
