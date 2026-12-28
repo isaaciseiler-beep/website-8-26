@@ -61,13 +61,12 @@ const getAssistantSessionId = () => {
   return created;
 };
 
-export const askSiteAssistant = async (messages: ChatRequestMessage[], pageContext?: ChatPageContext) => {
+export const askSiteAssistant = async (messages: ChatRequestMessage[], pageContext?: ChatPageContext, options: { brief?: boolean } = {}) => {
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages, pageContext, sessionId: getAssistantSessionId() }),
+    body: JSON.stringify({ messages, pageContext, sessionId: getAssistantSessionId(), ...options }),
   });
-
 
   const text = await response.text();
   let data: ChatApiResponse = {};
