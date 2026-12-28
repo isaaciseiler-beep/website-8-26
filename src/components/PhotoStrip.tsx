@@ -5,15 +5,17 @@ import { useMotionPreference as useReducedMotion, usePageVisible } from "@/hooks
 import { useIsMobile } from "@/hooks/use-mobile";
 import { featuredPhotos } from "@/lib/photoAlbums";
 import { isLowDataConnection, preloadImage } from "@/lib/imagePreload";
-import { macintoshBaseStyle } from "@/lib/macintoshModels";
 import "./photo-strip.css";
 
 // Both photo layers share this plane, including the moving click targets.
-const STEP = 46;
 const CARD_W = 300;
 const CARD_H = 420;
 const PREVIEW_W = CARD_H * 1.5;
-const DRIFT = 16; // px per second along the strip
+const SLICE = 62; // target slice width; the real one divides the frame evenly
+const REST = 2800; // ms between steps
+const GLIDE = 1100; // ms for one step
+const SETTLE = 420;
+const FLING = 2400;
 const stripHover = {
   intent: 135,
   approach: 320,
@@ -25,7 +27,10 @@ const stripHover = {
 const set = featuredPhotos;
 // Three copies let the strip wrap seamlessly; the middle copy is the one keyboard users reach.
 const cards = [...set, ...set, ...set];
-const SET_WIDTH = set.length * STEP;
+// An odd count keeps whole slices at both edges when one is centered.
+const oddCount = (value: number) => Math.max(3, 2 * Math.floor(value / 2) + 1);
+const sliceCount = (span: number) => oddCount(span / SLICE);
+const ease = (t: number) => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 const isReachable = (index: number) => index >= set.length && index < set.length * 2;
 const albumHref = (folder: string) => `/photos?album=${encodeURIComponent(folder)}`;
 
@@ -34,6 +39,7 @@ const reveal = (img: HTMLImageElement | null) => { if (img?.complete && img.natu
 type Preview = { index: number; offset: number };
 // A departing preview stays mounted while it folds back into its slice.
 type Floating = Preview & { up: boolean; opened: boolean };
+type Move = { from: number; to: number; start: number; duration: number };
 type Drag = { start: number; last: number; time: number; velocity: number; moving: boolean };
 
 export default function PhotoStrip() {
@@ -45,9 +51,11 @@ export default function PhotoStrip() {
   const captionAction = useRef<HTMLAnchorElement>(null);
   const tracks = useRef<(HTMLDivElement | null)[]>([]);
   const glideLayer = useRef<HTMLDivElement>(null);
-  const phase = useRef(SET_WIDTH * 0.35);
+  const phase = useRef(0);
+  const move = useRef<Move | null>(null);
+  const rested = useRef(0);
   const glideOffset = useRef(0);
-  const speed = useRef(DRIFT);
+  const speed = useRef(0);
   const held = useRef(false);
   const intent = useRef(0);
   const leaving = useRef(0);
@@ -62,6 +70,11 @@ export default function PhotoStrip() {
   const focusedRef = useRef<number | null>(null);
   const floatingRef = useRef<Floating[]>([]);
   const [width, setWidth] = useState(1200);
+  const span = width / scale;
+  const count = sliceCount(span);
+  const STEP = span / count;
+  const SET_WIDTH = set.length * STEP;
+  const step = useRef(0);
   const [near, setNear] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
   const [glide, setGlide] = useState(0);
@@ -74,10 +87,26 @@ export default function PhotoStrip() {
   focusedRef.current = focused;
   floatingRef.current = floating;
 
+  const nearest = () => (Math.round((phase.current - glideOffset.current) / STEP - 0.5) + 0.5) * STEP + glideOffset.current;
+
   const place = () => {
     const x = -(SET_WIDTH + phase.current);
     tracks.current.forEach(track => { if (track) track.style.transform = `translate3d(${x}px, 0, 0)`; });
   };
+
+  // Keep the same photo in place when the frame, and so the slice width, changes.
+  useLayoutEffect(() => {
+    const slot = step.current ? Math.floor((phase.current - glideOffset.current) / step.current) : Math.round(set.length * 0.35);
+    step.current = STEP;
+    phase.current = (slot + 0.5) * STEP;
+    glideOffset.current = 0;
+    move.current = null;
+    speed.current = 0;
+    setGlide(0);
+    setPreview(null);
+    place();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [STEP]);
 
   useLayoutEffect(() => {
     const node = stripFrame.current;
@@ -95,7 +124,7 @@ export default function PhotoStrip() {
     return () => { resize.disconnect(); approach.disconnect(); view.disconnect(); };
   }, []);
 
-  // Ease into a short stop on hover and gradually resume drift when released.
+  // Rest on whole slices, then ease along by one. Hover holds the strip still.
   useEffect(() => {
     place();
     if (reduced || !visible || !onScreen) return;
@@ -105,15 +134,31 @@ export default function PhotoStrip() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const previousPhase = phase.current;
-      if (!drag.current?.moving) {
-        const target = held.current ? 0 : DRIFT;
-        const damping = held.current ? 0.09 : 0.6;
-        speed.current += (target - speed.current) * (1 - Math.exp(-dt / damping));
-        if (Math.abs(speed.current - target) < 0.2) speed.current = target;
+      const idle = !held.current && activeRef.current === null && !floatingRef.current.length;
+      if (drag.current?.moving) {
+        move.current = null;
+        rested.current = 0;
+      } else if (Math.abs(speed.current) > 40) {
+        // A swipe carries on, slows, then settles on the nearest whole slice.
         phase.current += speed.current * dt;
+        speed.current *= Math.exp(-dt / 0.32);
+      } else if (move.current) {
+        const { from, to, start, duration } = move.current;
+        const progress = Math.min(1, Math.max(0, (now - start) / duration));
+        phase.current = from + (to - from) * ease(progress);
+        if (progress === 1) move.current = null;
+      } else if (activeRef.current === null) {
+        speed.current = 0;
+        const target = nearest();
+        rested.current = idle ? rested.current + dt * 1000 : 0;
+        if (Math.abs(target - phase.current) > 0.5) move.current = { from: phase.current, to: target, start: now, duration: SETTLE };
+        else if (rested.current >= REST) {
+          rested.current = 0;
+          move.current = { from: phase.current, to: target + STEP, start: now, duration: GLIDE };
+        }
       }
       // Keep the same copy under the pointer while a preview is pending or open.
-      if (!held.current && !floatingRef.current.length) {
+      if (idle && !move.current) {
         const position = phase.current - glideOffset.current;
         phase.current = ((position % SET_WIDTH) + SET_WIDTH) % SET_WIDTH + glideOffset.current;
       }
@@ -122,7 +167,8 @@ export default function PhotoStrip() {
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [reduced, visible, onScreen]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced, visible, onScreen, STEP]);
 
   // Keep the old preview open until the next slice is mounted. Start both
   // crops and the neighboring slides together when handing off between photos.
@@ -160,7 +206,7 @@ export default function PhotoStrip() {
       });
     });
     return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
-  }, [preview, reduced]);
+  }, [preview, reduced, SET_WIDTH, STEP]);
 
   // Returning photos normally leave on transitionend; this catches any whose transition never ran.
   useEffect(() => {
@@ -196,16 +242,17 @@ export default function PhotoStrip() {
     window.clearTimeout(leaving.current);
     leaving.current = 0;
     held.current = true;
-    // A hover eases out the ambient drift. A tap can also interrupt a fast fling.
-    speed.current = Math.max(-DRIFT, Math.min(DRIFT, speed.current));
+    // A hover or tap also interrupts a fast fling.
+    speed.current = 0;
   };
 
   const lift = (index: number, slot?: HTMLElement) => {
     window.clearTimeout(intent.current);
     engage();
     if (slot && activeRef.current === index) return;
-    // Hover has already eased the drift. Fix the track as the preview starts centering.
+    // Fix the track as the preview starts centering.
     speed.current = 0;
+    move.current = null;
     hoverOrigin.current = slot ? pointer.current?.x ?? null : null;
     if (!isLowDataConnection()) void preloadImage(cards[index].large, { decode: true });
     // Start from the slice's current position, including any slide in progress.
@@ -290,7 +337,8 @@ export default function PhotoStrip() {
     stripFrame.current?.scrollIntoView?.({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
   };
 
-  const photoWidth = Math.max(CARD_W, Math.round(Math.min(PREVIEW_W, (width - 16) / scale)));
+  // An odd number of slices wide, so whole slices remain on either side.
+  const photoWidth = STEP * Math.min(count, oddCount(PREVIEW_W / STEP - 1));
 
   const previewFrame = ({ index }: Preview) => {
     const slot = index * STEP;
@@ -333,7 +381,8 @@ export default function PhotoStrip() {
   const endDrag = (fling: boolean) => {
     const current = drag.current;
     drag.current = null;
-    if (current?.moving && fling) speed.current = Math.max(-2400, Math.min(2400, current.velocity));
+    if (current?.moving && reduced) { phase.current = nearest(); place(); }
+    else if (current?.moving) speed.current = fling ? Math.max(-FLING, Math.min(FLING, current.velocity)) : 0;
     if (current && !current.moving && activeRef.current === null) release();
   };
 
@@ -359,7 +408,7 @@ export default function PhotoStrip() {
         "--strip-card-height": `${CARD_H}px`,
         "--strip-scale": scale,
       } as CSSProperties}>
-      <div ref={stripFrame} className="photo-strip-frame" style={macintoshBaseStyle}
+      <div ref={stripFrame} className="photo-strip-frame"
         onPointerMove={event => {
           if (event.pointerType === "touch") { moveDrag(event.clientX, event.timeStamp); return; }
           pointer.current = { x: event.clientX, y: event.clientY };
@@ -403,7 +452,7 @@ export default function PhotoStrip() {
                       style={{ left: index * STEP, zIndex: index, transform: `translateX(${shiftFor(index)}px)` }}
                       tabIndex={reachable ? 0 : -1} aria-hidden={reachable ? undefined : true} aria-label={`Open ${photo.location} album`}
                       onFocus={() => focusCard(index)}>
-                      {near && <img ref={reveal} src={photo.small} alt="" decoding="async" draggable={false} data-motion-image="true" onLoad={event => event.currentTarget.classList.add("is-loaded")} />}
+                      {near && <img ref={reveal} src={photo.slice} alt="" decoding="async" draggable={false} data-motion-image="true" onLoad={event => event.currentTarget.classList.add("is-loaded")} />}
                     </Link>
                   );
                 })}
@@ -449,6 +498,7 @@ export default function PhotoStrip() {
                       }}>
                       <span className="photo-strip-photo">
                         <img src={photo.small} alt="" draggable={false} data-motion-image="true" />
+                        <img src={photo.slice} alt="" draggable={false} data-motion-image="true" className="photo-strip-slice" style={{ left: crop }} />
                         <img src={photo.large} alt="" draggable={false} decoding="async" data-motion-image="true" className={`photo-strip-large${loaded.has(photo.large) ? " is-loaded" : ""}`}
                           onLoad={() => setLoaded(current => current.has(photo.large) ? current : new Set(current).add(photo.large))} />
                       </span>

@@ -429,7 +429,8 @@ export const curatedPicks = albums.map((a) => ({
 }));
 
 // Hand-picked strongest frames for the homepage strip, chosen from every album.
-// Resized copies live in public/photo-strip as NN-s.jpg (420px) and NN-l.jpg (1400px), in this order.
+// Resized copies live in public/photo-strip as NN-s.jpg (420px), NN-l.jpg (up to 1400px), and
+// NN-c.webp (the visible slice at the large copy's resolution), in this order.
 const FEATURED: [folder: string, file: string, ratio: number][] = [
   ["Australia", "32FF4002-49FB-44CA-8359-68014CC2BED2_1_102_o.jpeg", 1.499],
   ["Australia", "8D85EC7A-2958-4742-A57E-091A02BD5578_1_102_o.jpeg", 1.499],
@@ -481,5 +482,5 @@ export const featuredPhotos = FEATURED.flatMap(([folder, file, ratio], index) =>
   const album = albums.find((a) => a.folder === folder);
   if (!album || !albumPhotoFiles(album).some((f) => f === file || f.endsWith(`/${file}`))) return [];
   const id = String(index).padStart(2, "0");
-  return [{ folder, location: album.location, ratio, small: `/photo-strip/${id}-s.jpg`, large: `/photo-strip/${id}-l.jpg` }];
+  return [{ folder, location: album.location, ratio, slice: `/photo-strip/${id}-c.webp`, small: `/photo-strip/${id}-s.jpg`, large: `/photo-strip/${id}-l.jpg` }];
 });

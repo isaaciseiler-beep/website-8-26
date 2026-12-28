@@ -1,0 +1,20 @@
+.ask-box { padding-top: clamp(180px, 32svh, 320px); }
+.ask-box-column { width: min(544px, 100%); min-height: clamp(150px, 26svh, 240px); margin-inline: auto; }
+.ask-box-form { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 0 8px 0 16px; border-radius: var(--site-corner-radius); background: hsl(var(--foreground) / .06); transition: background-color var(--motion-fast) var(--motion-ease); }
+.ask-box-form:focus-within { background: hsl(var(--foreground) / .09); }
+.ask-box-form input { flex: 1; min-width: 0; height: 60px; border: 0; background: transparent; color: hsl(var(--foreground)); font: inherit; font-size: 16px; outline: none; }
+.ask-box-form input::placeholder { color: hsl(var(--foreground) / .65); opacity: 1; }
+.ask-box-form:has(input:focus-visible) { outline: 1px solid hsl(var(--foreground) / .35); }
+.ask-box-form button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--site-corner-radius); color: hsl(var(--foreground)); transition: opacity var(--motion-fast) var(--motion-ease); }
+.ask-box-form button:disabled:not([aria-busy="true"]) { opacity: .35; }
+.ask-box-form button:focus-visible, .ask-box-answer a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.ask-box-spinner { animation: ask-box-spin 1s linear infinite; }
+.ask-box-answer { padding: 24px 16px 0; color: hsl(var(--foreground)); font-size: 16px; line-height: 1.6; text-wrap: pretty; transition: opacity var(--motion-fast) var(--motion-ease); }
+.ask-box-answer[data-busy] { opacity: .4; }
+.ask-box-answer > div { animation: ask-box-enter var(--motion-reveal) var(--motion-ease); }
+.ask-box-answer p + p { margin-top: 12px; }
+.ask-box-answer a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; font-size: 14px; font-weight: 500; }
+.ask-box-answer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@keyframes ask-box-spin { to { transform: rotate(360deg); } }
+@keyframes ask-box-enter { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ask-box-spinner, .ask-box-answer > div { animation: none; } }
