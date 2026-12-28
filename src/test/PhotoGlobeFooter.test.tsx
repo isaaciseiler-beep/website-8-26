@@ -36,6 +36,10 @@ describe("photo globe keyboard focus", () => {
     expect(globe).toHaveClass("photo-globe-crop");
     expect(globe).toHaveAttribute("tabindex", "0");
     expect(globe).toHaveAccessibleDescription(/arrow keys.*Home resets/);
+    const credit = document.querySelector("details.photo-globe-credit");
+    expect(credit).not.toHaveAttribute("open");
+    expect(credit?.querySelector("summary")).toHaveAccessibleName("Imagery credit");
+    expect(credit?.querySelector("a")).toHaveAttribute("href", "https://svs.gsfc.nasa.gov/4439");
     expect(document.querySelector(".photo-globe-native")).not.toHaveAttribute("tabindex");
     globe.focus();
     expect(globe).toHaveFocus();

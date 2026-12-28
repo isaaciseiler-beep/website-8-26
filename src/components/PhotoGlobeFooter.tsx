@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Info } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import type { Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
 import { photoMapEntries } from "@/lib/photoMap";
@@ -328,7 +328,10 @@ export default function PhotoGlobeFooter() {
           }) : null}
         </div>
       </div> : null}
-      {!useMapbox ? <a className="photo-globe-credit" href="https://svs.gsfc.nasa.gov/4439" title="NASA Scientific Visualization Studio 8K land imagery with NASA Blue Marble ocean data (Reto Stöckli / Robert Simmon; ocean source CC BY-SA 3.0). Displayed in monochrome." target="_blank" rel="noreferrer">Imagery: NASA</a> : null}
+      {!useMapbox ? <details className="photo-globe-credit">
+        <summary aria-label="Imagery credit"><Info aria-hidden="true" /></summary>
+        <a href="https://svs.gsfc.nasa.gov/4439" title="NASA Scientific Visualization Studio 8K land imagery with NASA Blue Marble ocean data (Reto Stöckli / Robert Simmon; ocean source CC BY-SA 3.0). Displayed in monochrome." target="_blank" rel="noreferrer">Imagery: NASA</a>
+      </details> : null}
     </div>
   </footer>;
 }

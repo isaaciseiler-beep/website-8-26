@@ -24,8 +24,13 @@ void main() {
   float horizonBias = 3.5 * (1.0 - smoothstep(0.0, u_rim_width, insidePixels));
   vec3 satellite = texture2D(u_earth, uv, horizonBias).rgb;
   float gray = dot(satellite, vec3(0.299, 0.587, 0.114));
-  float light = 0.48 + 0.52 * max(0.0, dot(vec3(surface, z), normalize(vec3(-0.5, 0.7, 1.3))));
+  float light = 0.76 + 0.24 * max(0.0, dot(vec3(surface, z), normalize(vec3(-0.5, 0.7, 1.3))));
   gray = pow(gray, 0.78) * light;
+  // Match Mapbox: haze evens out bright snow toward the horizon, then the rim dissolves into the page.
+  float haze = pow(1.0 - z, 1.25);
+  gray = mix(gray, 0.18, 0.62 * haze);
+  coverage *= 1.0 - 0.3 * haze;
+  coverage *= smoothstep(0.0, u_rim_width, insidePixels);
   // Premultiplied coverage avoids a matte or fringe on either site background.
   gl_FragColor = vec4(vec3(gray) * coverage, coverage);
 }`;
