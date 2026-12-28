@@ -1,4 +1,4 @@
-import { R2_BASE, albums, albumPhotos, coverFor, type Album } from "@/lib/photoAlbums";
+import { R2_BASE, albums, albumPhotos, coverFor, featuredPhotos, type Album } from "@/lib/photoAlbums";
 
 export type PhotoMapEntryKind = "album" | "photo";
 
@@ -10,6 +10,8 @@ export interface PhotoMapEntry {
   coordinates: [number, number];
   coverImage: string;
   images: string[];
+  /** Small image for the globe, where the photo has to read at about 60px. */
+  globeImage: string;
   albumFolder?: Album["folder"];
   photoIds?: string[];
 }
@@ -36,9 +38,33 @@ const albumCoordinates: Record<Album["folder"], [number, number]> = {
   "washington-dc": [-77.0369, 38.9072],
 };
 
+// Photos from public/photo-strip that stay clear when small and round.
+// Albums without one use their cover.
+const globePhotoIds: Partial<Record<Album["folder"], string>> = {
+  Australia: "01",
+  GranCanaria: "02",
+  HongKong: "03",
+  Iceland: "06",
+  Korea: "13",
+  NewZealand: "16",
+  Portugal: "23",
+  Taiwan: "24",
+  TaiwanStrait: "28",
+  Thailand: "31",
+  Vietnam: "32",
+  "kz-kyrgz": "33",
+  mongolia: "38",
+  "washington-state": "41",
+  missouri: "42",
+  "washington-dc": "43",
+};
+
+const globeImageFor = (album: Album) =>
+  featuredPhotos.find((photo) => photo.folder === album.folder && photo.small === `/photo-strip/${globePhotoIds[album.folder]}-s.jpg`)?.small ?? coverFor(album);
+
 const miscUsPhoto = (fileName: string) => `${R2_BASE}/misc-USA/${fileName}`;
 
-const standalonePhotoEntries: PhotoMapEntry[] = [
+const standalonePhotoEntries: Omit<PhotoMapEntry, "globeImage">[] = [
   {
     id: "photo-athens",
     kind: "photo",
@@ -95,12 +121,16 @@ const albumMapEntries: PhotoMapEntry[] = albums
     coordinates: albumCoordinates[album.folder],
     coverImage: coverFor(album),
     images: albumPhotos(album),
+    globeImage: globeImageFor(album),
     albumFolder: album.folder,
     photoIds: album.photos,
   }))
   .filter((entry) => Boolean(entry.coordinates));
 
-export const photoMapEntries: PhotoMapEntry[] = [...albumMapEntries, ...standalonePhotoEntries];
+export const photoMapEntries: PhotoMapEntry[] = [
+  ...albumMapEntries,
+  ...standalonePhotoEntries.map((entry) => ({ ...entry, globeImage: entry.coverImage })),
+];
 
 export const photoMapInitialView = {
   center: [105, 26] as [number, number],
