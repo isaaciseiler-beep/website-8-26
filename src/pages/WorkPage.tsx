@@ -1,34 +1,27 @@
 import { useSidebarState } from "@/lib/siteChrome";
 import { useMotionPreference, useNavigationMotion } from "@/hooks/useMotionPreference";
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { motion, useSpring, type MotionStyle } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
 import SiteHeader from '@/components/SiteHeader';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { hiddenProjectIds, orderProjectItemsForWork, projectItems, type ProjectItem } from '@/lib/siteContent';
+import WorkLayers from './work/WorkLayers';
+import WorkSentence from './work/WorkSentence';
+import WorkYears from './work/WorkYears';
+import { workProjects, type WorkProject } from './work/workProjects';
 import './work-page.css';
-
-// Newest first. Projects from the same year keep their curated order.
-const projects = orderProjectItemsForWork(projectItems)
-  .filter(project => !hiddenProjectIds.has(project.id))
-  .sort((a, b) => parseInt(b.year) - parseInt(a.year));
+import './work/work-looks.css';
 
 // Critically damped: it eases in and out without overshoot, and a row that
 // changes direction midway keeps its speed instead of restarting.
 const ROW_SPRING = { stiffness: 121, damping: 22, restDelta: 0.001, restSpeed: 0.001 };
 
-// Small local crops, framed so the resting square lands on the subject.
-const rowImages: Record<string, string> = {
-  'artificial-intelligence-in-state-government-index': '/work-list/aiindex.webp',
-  'fulbright-focus-group-sponsored-by-openai': '/work-list/chatlab.webp',
-  'senior-thesis-local-journalism': '/work-list/ainews.webp',
-  'boehringer-cares-foundation-rebrand-strategy-shift': '/work-list/bicares.webp',
-  'openai-product-testing-and-feedback': '/work-list/chatgpt-100-chats.webp',
-};
+const LOOKS = ['sentence', 'layers', 'years', 'list'] as const;
+type Look = typeof LOOKS[number];
 
-function WorkRow({ project }: { project: ProjectItem }) {
+function WorkRow({ project }: { project: WorkProject }) {
   const reduced = useMotionPreference();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -57,7 +50,7 @@ function WorkRow({ project }: { project: ProjectItem }) {
           <div className="work-photo">
             <div className="work-photo-window">
               <div className="work-photo-picture">
-                <img src={rowImages[project.id] ?? project.image} data-project={project.id} alt="" decoding="async" draggable={false} />
+                <img src={project.small} data-project={project.id} alt="" decoding="async" draggable={false} />
               </div>
             </div>
           </div>
@@ -70,6 +63,8 @@ function WorkRow({ project }: { project: ProjectItem }) {
 
 export default function WorkPage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
+  const [params] = useSearchParams();
+  const look: Look = LOOKS.find(name => name === params.get('look')) ?? 'sentence';
   const [searchOpen, setSearchOpen] = useState(false);
   const navigationMotion = useNavigationMotion(sidebarOpen || searchOpen);
   const isMobile = useIsMobile();
@@ -84,13 +79,22 @@ export default function WorkPage() {
         animate={{ marginLeft: sidebarOpen && !isMobile ? 200 : 0, marginRight: searchOpen && !isMobile ? 200 : 0, width: offset ? 'calc(100% - 200px)' : '100%' }}
         transition={navigationMotion}
       >
-        <main className="work-page photos-shell" aria-label="Work">
+        <main className={look === 'list' ? 'work-page photos-shell' : 'work-look'} aria-label="Work">
           <h1 className="sr-only">Work</h1>
-          <ul className="work-list">
-            {projects.map(project => <WorkRow key={project.id} project={project} />)}
-          </ul>
+          {look === 'sentence' && <WorkSentence />}
+          {look === 'layers' && <WorkLayers />}
+          {look === 'years' && <WorkYears />}
+          {look === 'list' && (
+            <ul className="work-list">
+              {workProjects.map(project => <WorkRow key={project.id} project={project} />)}
+            </ul>
+          )}
         </main>
       </motion.div>
+      {/* Review only: remove with the unchosen looks before this ships. */}
+      <nav className="look-switch" aria-label="Compare directions">
+        {LOOKS.map(name => <Link key={name} to={`/work?look=${name}`} replace aria-current={name === look ? 'page' : undefined}>{name}</Link>)}
+      </nav>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} searchOpen={searchOpen} onSearchOpen={openSearch} onSearchClose={() => setSearchOpen(false)} />
     </div>
   );
