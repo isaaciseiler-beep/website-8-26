@@ -6,6 +6,12 @@ import { musicAlbums } from "@/lib/musicAlbums";
 vi.mock("@/components/Sidebar", () => ({ default: ({ open }: { open: boolean }) => open ? <nav aria-label="Site navigation" /> : null }));
 vi.mock("@/components/SiteHeader", () => ({ default: ({ onToggle }: { onToggle: () => void }) => <button onClick={onToggle}>Menu</button> }));
 
+const sound = vi.hoisted(() => {
+  const radio = { on: false, start: vi.fn(() => { radio.on = true; }), mute: vi.fn(() => { radio.on = false; }), tune: vi.fn(), play: vi.fn(async () => {}), stop: vi.fn(), dispose: vi.fn() };
+  return radio;
+});
+vi.mock("@/lib/radioSound", () => ({ createRadioSound: () => sound }));
+
 let frames: FrameRequestCallback[] = [];
 let clock = 0;
 /** Runs animation frames until the dial comes to rest. */
@@ -22,6 +28,9 @@ describe("Music radio", () => {
   beforeEach(() => {
     frames = [];
     clock = 0;
+    sound.on = false;
+    sound.start.mockClear();
+    sound.mute.mockClear();
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { frames.push(callback); return frames.length; });
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
@@ -35,15 +44,30 @@ describe("Music radio", () => {
     document.documentElement.style.overflow = "";
   });
 
-  it("starts tuned to the first album, with every album on the dial and no sound", () => {
+  it("starts silent and tuned to the first album", () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);
     render(<MusicPage />);
     rest();
     tuned(0);
-    expect(document.querySelectorAll(".radio-stations i")).toHaveLength(musicAlbums.length);
-    expect(screen.getByRole("button", { name: "Sound" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Sound" })).toHaveAttribute("aria-pressed", "true");
+    expect(sound.start).not.toHaveBeenCalled();
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("starts the sound on the first turn of the dial and stays quiet once muted", () => {
+    render(<MusicPage />);
+    const mute = screen.getByRole("button", { name: "Sound" });
+    fireEvent.keyDown(dial(), { key: "ArrowRight" });
+    expect(sound.start).toHaveBeenCalledTimes(1);
+    fireEvent.click(mute);
+    expect(sound.mute).toHaveBeenCalledTimes(1);
+    expect(mute).toHaveAttribute("aria-pressed", "false");
+    fireEvent.keyDown(dial(), { key: "ArrowRight" });
+    expect(sound.start).toHaveBeenCalledTimes(1);
+    fireEvent.click(mute);
+    expect(sound.start).toHaveBeenCalledTimes(2);
+    expect(mute).toHaveAttribute("aria-pressed", "true");
   });
 
   it("tunes from the keyboard, stops at both ends, and announces the station", () => {
@@ -57,7 +81,7 @@ describe("Music radio", () => {
   });
 
   it("follows the pointer along the scale, settles on a station, and does not treat the release as a click", () => {
-    const width = 212;
+    const width = 200;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, right: width, bottom: 40, width, height: 40, x: 0, y: 0, toJSON: () => ({}) });
     render(<MusicPage />);
     pointer("pointerdown", 7);
@@ -67,7 +91,7 @@ describe("Music radio", () => {
     expect(fireEvent.click(dial(), { detail: 1, clientX: 190 })).toBe(false);
     rest();
     tuned(4);
-    fireEvent.click(dial(), { detail: 1, clientX: 127 });
+    fireEvent.click(dial(), { detail: 1, clientX: 122 });
     rest();
     tuned(12);
   });

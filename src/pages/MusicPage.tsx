@@ -5,18 +5,21 @@ import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useMotionPreference, useNavigationMotion } from "@/hooks/useMotionPreference";
 import { musicAlbums } from "@/lib/musicAlbums";
-import { createRadioSound, type StationTrack } from "@/lib/radioSound";
-import { clampStation, dialPercent, easeToward, nearestStation, signalLoss, stationAtPercent, stationFrequency } from "@/lib/radioTuner";
+import { createRadioSound } from "@/lib/radioSound";
+import { clampStation, dialPercent, easeToward, nearestStation, signalLoss, stationAtPercent } from "@/lib/radioTuner";
 import { useSidebarState } from "@/lib/siteChrome";
 import "./music-page.css";
 
 const COUNT = musicAlbums.length;
-// One pixel of static per hole in the speaker, which is modelled as a 56 by 56 grid.
-const HOLES = 56;
-const PITCH = 14;
+// One pixel of static per hole in the speaker, which is modelled as a 48 by 48 grid.
+const HOLES = 48;
+const PITCH = 16;
 const SIZE = HOLES * PITCH;
-const FM_MARKS = [88, 92, 96, 100, 104, 108];
-const AM_MARKS = [53, 60, 70, 90, 120, 160];
+// Positions of the printing on the dial glass, as percentages of the panel's width.
+const FM_MARKS = [88, 92, 96, 100, 104, 108].map(mark => [mark, 27.3 + (mark - 88) * 2.29]);
+const AM_MARKS = [[53, 26.3], [60, 33.6], [70, 40.8], [80, 46.3], [100, 54.8], [130, 65.1], [160, 74]];
+// The slate bar is inset from the panel, so its numbers are measured along the bar to sit under the lines.
+const SCALE_MARKS = [0, 2, 4, 6, 8, 10].map(mark => [mark, 20.69 + mark * 5.588]);
 const artworkFor = (index: number) => `/music-artwork/${musicAlbums[index].image.split("/").pop()}`;
 
 function speakerHoles() {
@@ -27,7 +30,7 @@ function speakerHoles() {
   for (let row = 0; row < HOLES; row++) {
     for (let column = 0; column < HOLES; column++) {
       context.beginPath();
-      context.arc((column + 0.5) * PITCH, (row + 0.5) * PITCH, PITCH * 0.4, 0, Math.PI * 2);
+      context.arc((column + 0.5) * PITCH, (row + 0.5) * PITCH, PITCH * 0.37, 0, Math.PI * 2);
       context.fill();
     }
   }
@@ -79,8 +82,7 @@ export default function MusicPage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const [searchOpen, setSearchOpen] = useState(false);
   const [station, setStation] = useState(0);
-  const [soundOn, setSoundOn] = useState(false);
-  const [preview, setPreview] = useState<{ station: number; track: StationTrack | null } | null>(null);
+  const [muted, setMuted] = useState(false);
   const navigationMotion = useNavigationMotion(sidebarOpen || searchOpen);
   const isMobile = useIsMobile();
   const reducedMotion = useMotionPreference();
@@ -107,10 +109,13 @@ export default function MusicPage() {
   }, []);
 
   useEffect(() => {
-    const radio = createRadioSound((index, track) => setPreview({ station: index, track }));
+    const radio = createRadioSound();
     sound.current = radio;
     return () => { radio.dispose(); sound.current = null; };
   }, []);
+
+  // Tuning is what turns the radio on, unless the visitor has muted it.
+  const startSound = () => { if (!muted) sound.current?.start(); };
 
   useEffect(() => {
     let frame = 0;
@@ -214,6 +219,7 @@ export default function MusicPage() {
       current.moved = true;
       suppressClick.current = true;
       event.currentTarget.setPointerCapture?.(event.pointerId);
+      startSound();
     }
     const distance = event.clientX - current.x;
     if (distance) current.direction = distance;
@@ -224,7 +230,10 @@ export default function MusicPage() {
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
     drag.current = null;
-    if (current.moved) settle(event.type === "pointerup" ? current.direction : 0);
+    if (!current.moved) return;
+    // Touch screens only allow audio once the finger lifts.
+    if (event.type === "pointerup") startSound();
+    settle(event.type === "pointerup" ? current.direction : 0);
   };
   // Letting go of a drag must not open the album or pick a station.
   const guardClick = (event: MouseEvent<HTMLElement>) => {
@@ -242,26 +251,28 @@ export default function MusicPage() {
         : event.key === "Home" ? 0 : event.key === "End" ? COUNT - 1 : null;
     if (next === null) return;
     event.preventDefault();
+    startSound();
     tuneTo(next);
   };
 
   const pickStation = (event: MouseEvent<HTMLElement>) => {
     const box = scaleRef.current?.getBoundingClientRect();
     if (disabled || !box?.width) return;
+    startSound();
     tuneTo(stationAtPercent((event.clientX - box.left) / box.width * 100, COUNT));
   };
 
   const toggleSound = () => {
     const radio = sound.current;
     if (!radio) return;
-    setSoundOn(radio.toggle());
+    if (radio.on) radio.mute(); else radio.start();
+    setMuted(!radio.on);
     wake.current();
   };
   const toggleSidebar = () => { setSearchOpen(false); setSidebarOpen(open => !open); };
   const openSearch = () => { setSidebarOpen(false); setSearchOpen(true); };
 
   const release = musicAlbums[station];
-  const tidalUrl = soundOn && preview?.station === station ? preview.track?.url : undefined;
 
   return (
     <div className="radio-page bg-background text-foreground">
@@ -274,44 +285,37 @@ export default function MusicPage() {
           <h1 className="sr-only">What I'm listening to</h1>
           <div className="radio-set">
             <picture>
-              <source media="(max-width: 599px) and (orientation: portrait)" srcSet="/radio/radio-tall.webp" width={1000} height={1977} />
-              <img className="radio-body" src="/radio/radio-wide.webp" width={1800} height={1797} alt="" draggable={false} />
+              <source media="(max-width: 599px) and (orientation: portrait)" srcSet="/radio/radio-tall.webp" width={1080} height={2398} />
+              <img className="radio-body" src="/radio/radio-wide.webp" width={1800} height={1870} alt="" draggable={false} />
             </picture>
             <a ref={coverRef} className="radio-speaker" data-clear="true" href={release.spotifyUrl} target="_blank" rel="noreferrer" draggable={false}
               aria-label={`Listen to ${release.album} by ${release.artist} on Spotify`}>
               <canvas ref={canvasRef} width={SIZE} height={SIZE} aria-hidden="true" />
             </a>
             <div className="radio-panel">
-              <div className="radio-tuner">
-                <button type="button" className="radio-power" aria-label="Sound" aria-pressed={soundOn} onClick={toggleSound}>
-                  <span data-lit={soundOn}>On</span>
-                  <span data-lit={!soundOn}>Off</span>
-                </button>
-                <div className="radio-dial" role="slider" tabIndex={0} aria-label="Tune the radio" aria-valuemin={1} aria-valuemax={COUNT}
-                  aria-valuenow={station + 1} aria-valuetext={`${release.album} by ${release.artist}`} onClick={pickStation}>
-                  <div ref={scaleRef} className="radio-scale" aria-hidden="true">
-                    <div ref={pointerRef} className="radio-pointer" />
-                    {FM_MARKS.map((mark, index) => (
-                      <div key={mark} className="radio-mark" style={{ left: `${dialPercent(mark - stationFrequency(0))}%` }}>
-                        <span>{mark}</span>
-                        <span className="radio-am">{AM_MARKS[index]}</span>
-                      </div>
-                    ))}
-                    <div className="radio-stations">
-                      {musicAlbums.map((item, index) => <i key={item.spotifyUrl + item.album} data-tuned={index === station} style={{ left: `${dialPercent(index)}%` }} />)}
-                    </div>
-                  </div>
+              <button type="button" className="radio-band radio-fm" aria-label="Sound" aria-pressed={!muted} onClick={toggleSound}><span>F</span><span>M</span></button>
+              <div className="radio-print" aria-hidden="true">
+                <span className="radio-band radio-am"><span>A</span><span>M</span></span>
+                <div className="radio-lines" />
+                <div className="radio-ticks" />
+                {FM_MARKS.map(([mark, left]) => <span key={mark} className="radio-number" style={{ left: `${left}%` }}>{mark}</span>)}
+                {AM_MARKS.map(([mark, left]) => <span key={mark} className="radio-number radio-number-am" style={{ left: `${left}%` }}>{mark}</span>)}
+                <span className="radio-unit">MHz</span>
+                <span className="radio-unit radio-number-am">x<small>10</small>kHz</span>
+                <div className="radio-bar">
+                  <span>SCALE</span>
+                  {SCALE_MARKS.map(([mark, left]) => <span key={mark} className="radio-bar-mark" style={{ left: `${left}%` }}>{mark}</span>)}
+                  <span>SCALE</span>
                 </div>
-                <div className="radio-units" aria-hidden="true"><span>MHz</span><span className="radio-am">x10kHz</span></div>
+                <div className="radio-legend"><span>FREQUENCY MODULATION</span><span>AMPLITUDE MODULATION</span></div>
               </div>
-              <div className="radio-tuned" aria-hidden="true"><span>FM</span><span>{stationFrequency(station).toFixed(1)} MHz</span></div>
+              <div className="radio-dial" role="slider" tabIndex={0} aria-label="Tune the radio" aria-valuemin={1} aria-valuemax={COUNT}
+                aria-valuenow={station + 1} aria-valuetext={`${release.album} by ${release.artist}`} onClick={pickStation}>
+                <div ref={scaleRef} className="radio-scale"><div ref={pointerRef} className="radio-pointer" /></div>
+              </div>
               <div ref={copyRef} className="radio-copy">
                 <h2>{release.album}</h2>
                 <p>{release.artist}</p>
-              </div>
-              <div className="radio-strip">
-                {tidalUrl && <a className="radio-credit" href={tidalUrl} target="_blank" rel="noreferrer">Preview from TIDAL</a>}
-                <span className="radio-badge" aria-hidden="true">Isaac Seiler</span>
               </div>
             </div>
           </div>

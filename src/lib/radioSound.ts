@@ -2,7 +2,7 @@ import { signalLoss } from "@/lib/radioTuner";
 
 type TidalPlayer = typeof import("@tidal-music/player");
 type Session = { token: string; clientId: string; expires: number };
-export type StationTrack = { trackId: string; url: string };
+type StationTrack = { trackId: string; url: string };
 
 const STATIC_LEVEL = 0.07;
 // setVolumeLevel takes 0 to 1, although the package's own comment says 0 to 100.
@@ -12,8 +12,8 @@ async function getJson<T>(url: string): Promise<T | null> {
   return response.ok ? await response.json() as T : null;
 }
 
-/** Static between stations, a TIDAL preview on them. Nothing loads until the visitor asks for sound. */
-export function createRadioSound(onTrack: (station: number, track: StationTrack | null) => void) {
+/** Static between stations, a TIDAL preview on them. Nothing loads until the visitor first tunes the radio. */
+export function createRadioSound() {
   let context: AudioContext | null = null;
   let gain: GainNode | null = null;
   let player: TidalPlayer | null = null;
@@ -51,7 +51,7 @@ export function createRadioSound(onTrack: (station: number, track: StationTrack 
     return session;
   };
 
-  // The player is large, so it is fetched only after someone turns the sound on.
+  // The player is large, so it is fetched only once someone uses the radio.
   const loadPlayer = () => loading ??= (async () => {
     if (!await loadSession()) return null;
     const tidal = await import("@tidal-music/player");
@@ -77,15 +77,15 @@ export function createRadioSound(onTrack: (station: number, track: StationTrack 
 
   return {
     get on() { return on; },
-    /** Call from the visitor's click, so the browser allows audio. */
-    toggle() {
-      on = !on;
-      if (on) startStatic();
-      else {
-        stopTrack();
-        gain?.gain.setTargetAtTime(0, context!.currentTime, 0.03);
-      }
-      return on;
+    /** Call from a click, tap or key press, so the browser allows audio. Safe to call again. */
+    start() {
+      on = true;
+      startStatic();
+    },
+    mute() {
+      on = false;
+      stopTrack();
+      if (gain && context) gain.gain.setTargetAtTime(0, context.currentTime, 0.03);
     },
     /** Follows the dial: static swells between stations as the song drops away. */
     tune(position: number) {
@@ -117,8 +117,7 @@ export function createRadioSound(onTrack: (station: number, track: StationTrack 
         if (current !== request) return;
         tidal.setVolumeLevel(1 - loss);
         await tidal.play();
-        if (current === request) onTrack(station, track);
-        else if (playing < 0) tidal.pause();
+        if (current !== request && playing < 0) tidal.pause();
       } catch {
         // The cover and the Spotify link still work without a preview.
         if (current === request) playing = -1;

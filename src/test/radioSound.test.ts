@@ -26,37 +26,34 @@ describe("radio sound", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("asks TIDAL for nothing until sound is on", async () => {
-    const radio = createRadioSound(vi.fn());
+    const radio = createRadioSound();
     await radio.play(0);
     expect(fetch).not.toHaveBeenCalled();
   });
   it("plays the tuned station and fades it on the player's 0 to 1 scale", async () => {
-    const onTrack = vi.fn();
-    const radio = createRadioSound(onTrack);
-    radio.toggle(); radio.tune(1);
+    const radio = createRadioSound();
+    radio.start(); radio.tune(1);
     await radio.play(1);
     expect(player.load).toHaveBeenCalledWith(expect.objectContaining({ productId: "501" }));
-    expect(onTrack).toHaveBeenCalledWith(1, expect.objectContaining({ trackId: "501" }));
+    expect(player.play).toHaveBeenCalledTimes(1);
     radio.tune(1.2);
     for (const [level] of player.setVolumeLevel.mock.calls) { expect(level).toBeGreaterThan(0); expect(level).toBeLessThanOrEqual(1); }
     expect(player.setVolumeLevel.mock.lastCall![0]).toBeLessThan(1);
-    radio.toggle();
+    radio.mute();
     expect(player.pause).toHaveBeenCalled();
   });
   it("only plays the last station when the dial moves on quickly", async () => {
-    const radio = createRadioSound(vi.fn());
-    radio.toggle(); radio.tune(0);
+    const radio = createRadioSound();
+    radio.start(); radio.tune(0);
     const first = radio.play(0);
     radio.tune(3);
     await Promise.all([first, radio.play(3)]);
     expect(player.load.mock.calls.map(call => (call as unknown as [{ productId: string }])[0].productId)).toEqual(["503"]);
   });
   it("stays quiet on an album TIDAL does not have", async () => {
-    const onTrack = vi.fn();
-    const radio = createRadioSound(onTrack);
-    radio.toggle(); radio.tune(2);
+    const radio = createRadioSound();
+    radio.start(); radio.tune(2);
     await radio.play(2);
     expect(player.play).not.toHaveBeenCalled();
-    expect(onTrack).not.toHaveBeenCalled();
   });
 });

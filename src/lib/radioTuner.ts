@@ -21,8 +21,9 @@ export const easeToward = (position: number, target: number, seconds: number, ra
 /** Every album broadcasts one megahertz above the last, starting at 88.1. */
 export const stationFrequency = (position: number) => 88.1 + position;
 
-const DIAL_START = 87.4;
-const DIAL_SPAN = 21.2;
+// The printed scale runs from 88 to 108 MHz.
+const DIAL_START = 88;
+const DIAL_SPAN = 20;
 
 /** Where a position sits along the printed FM scale, as a percentage of its width. */
 export const dialPercent = (position: number) => (stationFrequency(position) - DIAL_START) / DIAL_SPAN * 100;

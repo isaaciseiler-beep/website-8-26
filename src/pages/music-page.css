@@ -1,3 +1,11 @@
+/* The lettering printed on the dial: condensed for the numbers, extended for the labels. */
+@font-face {
+  font-family: "Archivo Dial";
+  src: url("/radio/archivo-dial.woff2") format("woff2");
+  font-weight: 300 500;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
 .radio-page {
   position: fixed;
   inset: 0;
@@ -21,79 +29,123 @@
 }
 
 /* The radio is one rendered picture. Everything live sits on it at positions measured from the model. */
-.radio-set { position: relative; flex: none; width: min(calc(100cqw - 40px), calc(100dvh - 72px), 1040px); aspect-ratio: 1000 / 998; }
+.radio-set { position: relative; flex: none; width: min(calc(100cqw - 40px), calc((100dvh - 72px) / 1.039), 1040px); aspect-ratio: 1000 / 1039; }
 .radio-body { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-.radio-speaker { position: absolute; left: 6.897%; top: 47.793%; width: 44.061%; height: 44.146%; -webkit-user-drag: none; }
+.radio-speaker { position: absolute; left: 4.883%; top: 49.812%; width: 43.945%; height: 42.293%; -webkit-user-drag: none; }
 .radio-speaker canvas { width: 100%; height: 100%; display: block; }
 .radio-speaker:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: var(--site-corner-radius); }
 
 .radio-panel {
+  --ink: #d3d7e2;
+  --slate: #465069;
+  --lines-top: 11.9%;
+  --lines-height: 29.5%;
+  --fm-row: 19.8%;
+  --am-row: 33.7%;
   position: absolute;
-  left: 53.456%;
-  top: 47.969%;
-  width: 39.75%;
-  height: 44.251%;
+  left: 51.37%;
+  top: 49.421%;
+  width: 44.637%;
+  height: 43.807%;
   container-type: size;
-  color: #e4e8ee;
-  font-size: 12px;
-  line-height: 1.2;
+  color: var(--ink);
+  font-family: "Archivo Dial", Arial, sans-serif;
+  line-height: 1;
 }
-.radio-tuner { position: absolute; inset: 5cqh 4cqw auto; height: 41cqh; display: flex; font-size: max(11px, 3.9cqw); font-variant-numeric: tabular-nums; }
-.radio-power { flex: none; width: 15cqw; min-width: 40px; display: flex; flex-direction: column; justify-content: space-between; padding: 8cqh 0 1cqh; cursor: pointer; }
-.radio-power span { display: grid; place-items: center; height: 13.5cqh; background: #3c4454; color: #aab3c2; letter-spacing: .06em; }
-.radio-power span[data-lit="true"] { background: #55616f; color: #fff; }
-.radio-power span:first-child[data-lit="true"] { background: #35a78d; color: #04110d; }
-.radio-dial { flex: 1; min-width: 0; padding: 0 2cqw 0 4cqw; outline: none; }
-.radio-scale { position: relative; height: 100%; }
-.radio-mark { position: absolute; top: 7cqh; bottom: 0; width: 1px; background: #8f99aa99; }
-.radio-mark span { position: absolute; z-index: 2; left: 0; top: 2.6cqh; transform: translateX(-50%); padding: .1em 0; background: #08090b; }
-.radio-mark .radio-am { top: auto; bottom: 2.6cqh; }
-.radio-stations { position: absolute; inset: 20cqh 0 auto; height: 6cqh; }
-.radio-stations i { position: absolute; top: 0; width: 1px; height: 100%; background: #8f99aa; }
-.radio-stations i[data-tuned="true"] { background: #fff; }
-.radio-pointer { position: absolute; z-index: 1; top: 0; bottom: 0; width: 2px; margin-left: -.5px; background: #ff4a3d; }
-.radio-pointer::before { content: ""; position: absolute; left: 50%; top: 0; width: max(8px, 3cqw); height: 4.4cqh; transform: translateX(-50%); background: #f4f5f2; }
-.radio-units { position: relative; flex: none; width: 17cqw; font-size: max(10px, 3.3cqw); text-align: right; }
-.radio-units span { position: absolute; right: 0; top: 10cqh; }
-.radio-units .radio-am { top: auto; bottom: 3cqh; }
-.radio-tuned { position: absolute; inset: 50.5cqh 4cqw auto; height: 6.6cqh; display: flex; align-items: center; justify-content: space-between; padding: 0 2cqw; background: #3c4454; font-size: max(10px, 3.2cqw); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
-.radio-copy { position: absolute; inset: 63cqh 5cqw 14cqh; display: flex; flex-direction: column; justify-content: center; }
-.radio-copy h2, .radio-copy p { margin: 0; font: inherit; line-height: 1.25; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.radio-copy h2 { color: #ff5548; font-size: max(15px, 5.6cqw); letter-spacing: -.01em; }
-.radio-copy p { font-size: max(12px, 4cqw); color: #c3cad5; }
-.radio-strip { position: absolute; left: 1.45cqw; top: 86.3cqh; width: 97.2cqw; height: 12.6cqh; display: flex; align-items: center; justify-content: space-between; padding: 0 3cqw; color: #14161a; }
-.radio-credit { position: relative; font-size: max(11px, 3.6cqw); }
-.radio-credit::before { content: ""; position: absolute; inset: -14px -10px; }
-.radio-credit:hover { text-decoration: underline; text-underline-offset: 3px; }
-.radio-badge { margin-left: auto; font-size: max(13px, 5cqw); font-weight: 700; letter-spacing: -.03em; }
-.radio-power:focus-visible, .radio-dial:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
-.radio-credit:focus-visible { outline: 2px solid #14161a; outline-offset: 3px; }
+.radio-print { position: absolute; inset: 0; pointer-events: none; }
+.radio-band {
+  position: absolute;
+  left: 3.3%;
+  width: 14.9%;
+  height: 9.5%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.9cqw;
+  border-radius: 0;
+  background: var(--slate);
+  color: #b9c0d0;
+  font-size: 3.6cqw;
+  font-stretch: 125%;
+  font-weight: 350;
+}
+.radio-page .radio-panel button.radio-fm { border-radius: 0 !important; }
+.radio-fm { top: var(--fm-row); cursor: pointer; }
+.radio-fm::before { content: ""; position: absolute; inset: -8px -10px; }
+.radio-fm[aria-pressed="true"] { background: #3fae93; color: #d8f3ea; }
+.radio-am { top: var(--am-row); }
+.radio-lines {
+  position: absolute;
+  left: 23.3%;
+  top: var(--lines-top);
+  width: calc(58.52% + 1px);
+  height: var(--lines-height);
+  background: repeating-linear-gradient(90deg, #9aa0b0 0 1px, transparent 1px calc((100% - 1px) / 11));
+  opacity: .7;
+}
+.radio-ticks {
+  position: absolute;
+  left: 23.3%;
+  right: 2.2%;
+  top: calc((var(--fm-row) + var(--am-row)) / 2);
+  height: 4%;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, #7d8394 0 1px, transparent 1px 1.064cqw);
+  opacity: .6;
+}
+.radio-number, .radio-unit { position: absolute; top: var(--fm-row); transform: translate(-50%, -50%); font-size: 4.9cqw; font-stretch: 72%; font-weight: 420; font-variant-numeric: tabular-nums; }
+.radio-unit { right: 3%; transform: translateY(-50%); }
+.radio-unit small { font-size: .74em; }
+.radio-number-am { top: var(--am-row); }
+.radio-bar {
+  position: absolute;
+  left: 3.6%;
+  right: 1.2%;
+  top: 44.2%;
+  height: 4.1%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.9%;
+  background: var(--slate);
+  font-size: 2.1cqw;
+  font-stretch: 125%;
+  letter-spacing: .24em;
+}
+.radio-bar-mark { position: absolute; transform: translateX(-50%); letter-spacing: 0; }
+.radio-legend { position: absolute; left: 5.6%; top: 51.6%; display: grid; gap: 1.15cqh; font-size: 1.95cqw; font-stretch: 125%; word-spacing: .5em; }
+.radio-legend span { display: flex; align-items: center; gap: .55em; white-space: pre; }
+.radio-legend span::before { content: ""; width: .85em; height: .85em; background: #97a3b8; }
+
+.radio-dial { position: absolute; left: 20%; right: 18%; top: 4.5%; height: 38%; outline: none; }
+.radio-dial:focus-visible, .radio-fm:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 2px; }
+/* The dial spans 62% of the panel from 20%, and 88 to 108 MHz is printed from 27.3% to 73.1%. */
+.radio-scale { position: absolute; left: 11.774%; width: 73.871%; top: 0; bottom: 0; }
+.radio-pointer { position: absolute; top: 2.5cqh; width: max(6px, 2.4cqw); height: 3.7cqh; transform: translateX(-50%); background: #f1f2ee; }
+
+.radio-copy { position: absolute; left: 5.4%; right: 4%; top: 67%; height: 13.2%; display: flex; flex-direction: column; justify-content: center; gap: 1.2cqh; color: #e0483f; }
+.radio-copy h2, .radio-copy p { margin: 0; padding: .1em 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.radio-copy h2 { font: inherit; font-size: 5.4cqw; font-stretch: 112%; font-weight: 320; letter-spacing: -.01em; }
+.radio-copy p { font-size: max(10px, 2.9cqw); font-stretch: 125%; font-weight: 380; letter-spacing: .03em; }
 
 /* Portrait phones get their own model, with the dial above the speaker. */
 @media (max-width: 599px) and (orientation: portrait) {
-  .radio-frame { align-items: flex-end; padding-bottom: 12px; }
-  .radio-set { width: min(calc(100cqw - 24px), calc((100dvh - 72px) / 1.977)); aspect-ratio: 1000 / 1977; }
-  .radio-speaker { left: 12.171%; top: 54.742%; width: 75.658%; height: 38.27%; }
-  .radio-panel { left: 12.081%; top: 28.106%; width: 75.838%; height: 25.185%; }
-  .radio-tuner { top: 7cqh; height: 38cqh; }
-  .radio-units { width: 12cqw; }
-  .radio-power { padding: 0; }
-  .radio-power span { height: 18cqh; }
-  .radio-stations { inset: 30cqh 0 auto; height: 8cqh; }
-  .radio-mark { top: 9cqh; }
-  .radio-mark span { top: 4cqh; }
-  .radio-units span { top: 13cqh; }
-  .radio-am, .radio-tuned { display: none; }
-  .radio-pointer::before { height: 7cqh; }
-  .radio-copy { inset: 50cqh 5cqw 18cqh; }
-  .radio-strip { left: 1.27cqw; top: 83cqh; width: 97.5cqw; height: 15.3cqh; }
+  .radio-set { width: min(calc(100cqw - 20px), calc((100dvh - 84px) / 2.2203)); aspect-ratio: 1080 / 2398; margin-top: 44px; }
+  .radio-speaker { left: 8.942%; top: 56.122%; width: 82.117%; height: 36.976%; }
+  .radio-panel { --lines-top: 17%; --lines-height: 29%; --fm-row: 24%; --am-row: 39.5%; left: 8.112%; top: 28.335%; width: 83.776%; height: 26.522%; }
+  .radio-band { height: 12.5%; }
+  .radio-pointer { top: 4cqh; height: 5.4cqh; }
+  .radio-bar { top: 49.5%; height: 5.8%; }
+  .radio-legend { display: none; }
+  .radio-dial { height: 43%; top: 6%; }
+  .radio-copy { top: 57.5%; height: 23%; gap: 2cqh; }
+  .radio-copy h2 { font-size: 6cqw; }
+  .radio-copy p { font-size: max(10px, 3.5cqw); }
 }
 
 /* On short screens the antenna runs off the top so the dial stays readable. */
 @media (max-height: 500px) {
   .radio-frame { align-items: flex-end; }
   .radio-set { width: min(calc(100cqw - 160px), 145dvh); margin-bottom: -2dvh; }
-  .radio-tuner { font-size: 10px; }
-  .radio-units { width: 12cqw; }
-  .radio-am { display: none; }
 }
