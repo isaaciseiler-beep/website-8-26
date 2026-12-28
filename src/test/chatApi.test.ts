@@ -229,4 +229,16 @@ describe("chat API", () => {
     expect(payload.message).not.toMatch(/\bI\b|\bmy\b/i);
     expect(payload.sources[0].id).toBe("fulbright-focus-group-sponsored-by-openai");
   });
+
+  it("answers from published content instead of calling the model past the daily limit", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubEnv("CHAT_DAILY_CALL_LIMIT", "0");
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    let responseBody = "";
+    const response = { statusCode: 0, setHeader: vi.fn(), end: (body: string) => { responseBody = body; } } as unknown as ApiResponse;
+    await chatHandler({ method: "POST", body: { messages: [{ role: "user", content: "Who is Isaac?" }] } } as ApiRequest, response);
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(JSON.parse(responseBody)).toMatchObject({ mode: "fallback" });
+  });
 });

@@ -14,6 +14,7 @@ import {
   type AssistantIntent,
   type NormalizedPageContext,
 } from "../server/assistant.js";
+import { providerCallLimit } from "../server/composition-policy.js";
 import {
   getAssistantGuidance,
   retrieveKnowledgeHybrid,
@@ -55,7 +56,29 @@ const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
 const DEFAULT_MODEL = "gpt-5.6-sol";
 const DEFAULT_VERIFIER_MODEL = "gpt-5.6-luna";
 const MAX_USER_MESSAGES = 5;
+const MAX_CALLS_PER_MINUTE = 12;
+const DEFAULT_DAILY_CALLS = 250;
 const MAX_MESSAGE_CHARS = 1600;
+
+// Per-instance safeguards for the paid key. Over the limit, visitors still get
+// the written answer built from published content.
+const recentCalls = new Map<string, { time: number; count: number }>();
+let daily = { date: "", count: 0 };
+const allowModelCall = (request: ApiRequest) => {
+  const now = Date.now();
+  const forwarded = request.headers?.["x-forwarded-for"];
+  const visitor = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0].trim()
+    || request.socket?.remoteAddress || "unknown";
+  for (const [id, entry] of recentCalls) if (now - entry.time > 60_000) recentCalls.delete(id);
+  const date = new Date(now).toISOString().slice(0, 10);
+  if (daily.date !== date) daily = { date, count: 0 };
+  const entry = recentCalls.get(visitor) ?? { time: now, count: 0 };
+  if (entry.count >= MAX_CALLS_PER_MINUTE || daily.count >= providerCallLimit(process.env.CHAT_DAILY_CALL_LIMIT, DEFAULT_DAILY_CALLS)) return false;
+  entry.count += 1;
+  recentCalls.set(visitor, entry);
+  daily.count += 1;
+  return true;
+};
 
 const getEnvValue = (value?: string) => {
   const trimmed = value?.trim();
@@ -396,7 +419,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
 
     const pageContext = normalizePageContext(body.pageContext);
     const intent = classifyAssistantIntent(latestMessage.content, pageContext);
-    const apiKey = getEnvValue(process.env.OPENAI_API_KEY) || getEnvValue(process.env.OPENAI_API);
+    const configuredKey = getEnvValue(process.env.OPENAI_API_KEY) || getEnvValue(process.env.OPENAI_API);
+    const apiKey = configuredKey && allowModelCall(request) ? configuredKey : undefined;
     const retrievalQuery = [
       latestMessage.content,
       ...userMessages.slice(-3, -1).map((message) => message.content),
@@ -425,7 +449,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
         const primary = await callStructuredResponse({
           apiKey,
           model,
-          effort: process.env.OPENAI_REASONING_EFFORT || "high",
+          effort: process.env.OPENAI_REASONING_EFFORT || "low",
           instructions: buildInstructions(intent, evidence, guidance),
           input: messages.slice(-10).map((message) => ({ role: message.role, content: message.content })),
           schema: ASSISTANT_ANSWER_SCHEMA,
