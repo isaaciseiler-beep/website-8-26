@@ -13,6 +13,7 @@ import { useSidebarState } from "@/lib/siteChrome";
 import { footerLinks, homeQuestions, photoRows, projectRows, resume, type HomeCard } from "./home/homeContent";
 import "./home/home.css";
 
+const Radio = lazy(() => import("@/components/Radio"));
 const PhotoGlobe = lazy(() => import("@/components/PhotoGlobeFooter"));
 
 function Card({ card, eager, state }: { card: HomeCard; eager?: boolean; state?: object }) {
@@ -64,18 +65,25 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="home-sheet home-away dark" aria-labelledby="home-away-title">
+        <section className="home-sheet home-photos dark" aria-labelledby="home-photos-title">
           <div className="home-split">
             <div className="home-rail">
-              <h2 id="home-away-title">Away from work</h2>
-              <nav className="home-rail-links" aria-label="Away from work">
-                <Link to="/photos">Photos</Link>
-                <Link to="/photos/music">Music</Link>
-              </nav>
+              <h2 id="home-photos-title">Photos</h2>
+              <Link className="home-rail-note" to="/photos">All albums</Link>
             </div>
             <div className="home-stack"><PhotoStrip /><Rows rows={photoRows} /></div>
           </div>
           <div className="home-globe"><Suspense fallback={null}><PhotoGlobe /></Suspense></div>
+        </section>
+
+        <section className="home-sheet home-music" aria-labelledby="home-music-title">
+          <div className="home-split">
+            <div className="home-rail">
+              <h2 id="home-music-title">Music</h2>
+              <p className="home-rail-note">Turn the dial.</p>
+            </div>
+            <div className="home-radio"><Suspense fallback={null}><Radio inline /></Suspense></div>
+          </div>
         </section>
 
         <footer className="home-end dark" aria-label="Résumé and contact" onFocus={uncover}>

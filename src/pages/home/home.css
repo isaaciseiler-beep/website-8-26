@@ -1,14 +1,18 @@
-/* Two stacked sheets and a résumé. Each sheet's curved lower edge lifts off the one beneath it. */
+/* Three stacked sheets and a résumé. Each sheet's curved lower edge lifts off the one beneath it. */
 .home { --home-curve: clamp(20px, 2.6vw, 40px); --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-type: clamp(20px, 1.9vw, 30px); min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); }
 .home-page { position: relative; container: home / inline-size; }
-.home-sheet { position: relative; z-index: 2; border-radius: 0 0 var(--home-curve) var(--home-curve); background: hsl(var(--background)); color: hsl(var(--foreground)); }
+.home-sheet { position: relative; z-index: 3; border-radius: 0 0 var(--home-curve) var(--home-curve); background: hsl(var(--background)); color: hsl(var(--foreground)); }
 .home-work { padding-bottom: clamp(32px, 4vw, 64px); }
-.home .home-away { --background: 0 0% 11%; --foreground: 0 0% 96%; --muted: 0 0% 17%; z-index: 1; margin-top: calc(-1 * var(--home-curve)); padding-top: var(--home-curve); overflow: clip; }
+.home :is(.home-photos, .home-music) { margin-top: calc(-1 * var(--home-curve)); padding-top: var(--home-curve); }
+.home .home-photos { --background: 0 0% 11%; --foreground: 0 0% 96%; --muted: 0 0% 17%; z-index: 2; overflow: clip; }
+/* Always light, because the radio is black. */
+.home .home-music { --background: 60 4% 91%; --foreground: 0 0% 7%; z-index: 1; }
+.home-radio { display: grid; align-items: center; min-height: 100svh; padding-block: 56px; }
 .home .home-end { --background: 0 0% 4%; --foreground: 0 0% 96%; position: sticky; bottom: 0; z-index: 0; display: grid; align-items: end; min-height: 100svh; margin-top: calc(-1 * var(--home-curve)); padding-top: var(--home-curve); background: hsl(var(--background)); color: hsl(var(--foreground)); }
 
 .home-split { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: clamp(32px, 6cqw, 120px); padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right)); }
 .home-rail { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: space-between; height: 100svh; padding-block: var(--home-top) 32px; }
-.home-rail :is(h1, h2), .home-rail-links { font-size: var(--home-type); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
+.home-rail :is(h1, h2), .home-rail-note { font-size: var(--home-type); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
 .home-stack { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; padding-top: var(--home-top); }
 
 .home-row--pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--home-gap); }
@@ -21,9 +25,9 @@
 .home-card a:is(:hover, :focus-visible) .home-card-caption { opacity: 1; }
 @media (hover: none) { .home-card-caption { opacity: 1; } }
 
-.home-rail-links, .home-end-links { display: flex; flex-direction: column; align-items: flex-start; }
-.home-rail-links a { padding-block: 5px; color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
-.home-rail-links a:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
+.home-end-links { display: flex; flex-direction: column; align-items: flex-start; }
+.home-rail-note { color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
+a.home-rail-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 .home-stack .photo-strip { margin-bottom: calc(-1 * var(--home-gap)); padding: 0; }
 .home-stack .photo-strip-frame { width: 100%; }
 /* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height. */
@@ -41,7 +45,7 @@
 .home-resume-role { grid-row: 2; }
 .home-resume-years { grid-area: 1 / 2 / 3; align-self: center; font-variant-numeric: tabular-nums; }
 .home-resume a:is(:hover, :focus-visible) :is(.home-resume-role, .home-resume-years) { color: hsl(var(--foreground)); }
-.home :is(.home-rail-links, .home-end-links, .home-resume) a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.home :is(a.home-rail-note, .home-end-links a, .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 
 /* The résumé can only wait underneath when all of it fits on screen. */
 @media (max-height: 759px) { .home .home-end { position: relative; z-index: 0; } }
@@ -50,9 +54,9 @@
   .home-split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .home-rail { position: relative; height: auto; justify-content: flex-start; gap: 40px; }
   .home-work .home-rail { min-height: calc(100svh - 72px); justify-content: space-between; padding-bottom: 0; }
-  .home-away .home-rail { flex-direction: row; align-items: baseline; justify-content: space-between; padding-block: 72px 0; }
-  .home-rail-links { flex-direction: row; gap: 20px; font-size: 16px; letter-spacing: -.01em; }
-  .home-rail-links a { padding-block: 10px; }
+  .home :is(.home-photos, .home-music) .home-rail { flex-direction: row; align-items: baseline; justify-content: space-between; padding-block: 72px 0; }
+  .home-rail-note { padding-block: 10px; font-size: 16px; letter-spacing: -.01em; }
+  .home-radio { min-height: 0; padding-block: 0 72px; }
   .home-stack { padding-top: 0; }
   .home-card-caption { padding: 56px 14px 13px; font-size: 13px; }
   .home-row--pair .home-card-caption span + span { display: none; }

@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Radio from "@/components/Radio";
 import MusicPage from "@/pages/MusicPage";
 import { musicAlbums } from "@/lib/musicAlbums";
 
@@ -55,6 +56,15 @@ describe("Music radio", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("never makes a sound on the homepage", () => {
+    render(<Radio inline />);
+    fireEvent.keyDown(dial(), { key: "ArrowRight" });
+    rest();
+    tuned(1);
+    expect(sound.start).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Sound" })).not.toBeInTheDocument();
+  });
+
   it("starts the sound on the first turn of the dial and stays quiet once muted", () => {
     render(<MusicPage />);
     const mute = screen.getByRole("button", { name: "Sound" });
@@ -99,7 +109,7 @@ describe("Music radio", () => {
   it("scrolls between stations and leaves pinch zoom alone", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     render(<MusicPage />);
-    const main = screen.getByRole("main");
+    const main = dial();
     for (let count = 0; count < 4; count++) fireEvent.wheel(main, { deltaY: 120 });
     act(() => { vi.advanceTimersByTime(200); });
     rest();
