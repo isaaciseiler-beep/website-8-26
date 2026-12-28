@@ -18,13 +18,13 @@ Photography is excluded from live AI routing, schemas, suggestions, and local re
 
 ## Visitor entry points
 
-Homepage suggestions must make sense before a visitor knows the projects. Introduce a subject (AI in government, teaching in Taiwan, career, public service) before specific comparisons or technical controls. Keep the input purpose explicit and examples short. The sidebar’s Work link opens `/work`, an editorial index with two images per row, alternating landscape/square and square/landscape. Hide the page heading and category tags; reveal title and year at the bottom left on hover or keyboard focus (visible on touch devices). Use existing content and known years; do not invent dates or reading times. Its images use `--site-corner-radius` and the site shell gutters, not the AI window radius.
+Homepage suggestions must make sense before a visitor knows the projects. Introduce a subject (AI in government, teaching in Taiwan, career, public service) before specific comparisons or technical controls. Keep the input purpose explicit and examples short. The sidebar’s Work link opens `/work`, a plain list from the owner's sketch: title on the left, a square image, then the year, newest first. On hover or keyboard focus the square stretches right to show more of the image, keeping the same `--site-corner-radius` as the homepage photo strip, and an arrow replaces the year in the same spot, on the list's right edge. Touch devices keep the square and year. Hide the page heading and category tags. Use existing content and known years; do not invent dates or reading times. One spring value, `--open`, drives the photo, year, and arrow through transforms and opacity only, so the image and title never move or scale. Row images are small local crops in `public/work-list` (2.1:1, subject in the left square).
 
 ## Implementation map
 
 - `src/components/PhotoStrip.tsx` and `photo-strip.css` own the homepage photo strip, including its card sizing and motion. The strip and preview share a front-facing plane. Leave breathing room between the Ask box and the strip. Slice width divides the frame into an odd number of whole slices; keep it that way so neither edge shows a partial slice at rest. Preview images keep the strip height and open by animating their horizontal transform and clip path. The click targets travel with the neighboring slices, and the preview owns its visible crop.
 - `src/pages/PhotoHomePage.tsx` (`variant="home" | "photos"`), `PhotosPage.tsx`, `src/lib/photoAlbums.ts`, `src/lib/photoMap.ts`: homepage shell, `/photos` albums and globe footer, North America filtering, and map placement.
-- `src/pages/WorkPage.tsx`, `src/pages/work-page.css`: editorial Work index.
+- `src/pages/WorkPage.tsx`, `src/pages/work-page.css`: Work list.
 - `src/lib/layouts.ts`: the 16 live portfolio layout IDs, names, prompts, and kinds.
 - `src/lib/genui.ts`: bounded schema, local composition, layout selection, reference validation.
 - `src/lib/portfolioConnections.ts`, `ConnectionsExplorer.tsx`: reviewed cross-project threads; one shared contribution/process/outcomes lens, published supporting passages, portable `connectionId` control.
