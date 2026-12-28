@@ -137,7 +137,7 @@ export default function PhotoGlobeFooter() {
             if (layer.type === "raster") map.setPaintProperty(layer.id, "raster-saturation", -1);
             if (layer.type === "symbol") map.setLayoutProperty(layer.id, "visibility", "none");
           }
-          const background = getComputedStyle(document.body).backgroundColor;
+          const background = getComputedStyle(footer.current ?? document.body).backgroundColor;
           map.setFog({ color: background, "high-color": background, "space-color": background, "horizon-blend": 0.015, "star-intensity": 0 });
           const anchors = locations.map(entry => {
             const anchor = document.createElement("button");
@@ -211,7 +211,7 @@ export default function PhotoGlobeFooter() {
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
-    const background = getComputedStyle(document.body).backgroundColor;
+    const background = getComputedStyle(footer.current ?? document.body).backgroundColor;
     map.setFog({ color: background, "high-color": background, "space-color": background, "horizon-blend": 0.015, "star-intensity": 0 });
   }, [resolvedTheme, mapReady]);
 

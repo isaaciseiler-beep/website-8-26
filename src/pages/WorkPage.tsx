@@ -57,34 +57,32 @@ function WorkRow({ project }: { project: WorkRowData }) {
 
 export default function WorkPage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const [searchOpen, setSearchOpen] = useState(false);
   // Prototype, for review at /work?view=roll. People who turn motion off get the list.
   const [params] = useSearchParams();
   const reduced = useMotionPreference();
   const roll = params.get('view') === 'roll' && !reduced;
-  const navigationMotion = useNavigationMotion(sidebarOpen || searchOpen);
+  const navigationMotion = useNavigationMotion(sidebarOpen);
   const isMobile = useIsMobile();
-  const toggleSidebar = () => { setSearchOpen(false); setSidebarOpen(open => !open); };
-  const openSearch = () => { setSidebarOpen(false); setSearchOpen(true); };
-  const offset = !isMobile && (sidebarOpen || searchOpen);
+  const toggleSidebar = () => setSidebarOpen(open => !open);
+  const offset = !isMobile && sidebarOpen;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} onSearchOpen={openSearch} showToggle={false} />
+      <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
       <motion.div
-        animate={{ marginLeft: sidebarOpen && !isMobile ? 200 : 0, marginRight: searchOpen && !isMobile ? 200 : 0, width: offset ? 'calc(100% - 200px)' : '100%' }}
+        animate={{ marginLeft: sidebarOpen && !isMobile ? 200 : 0, width: offset ? 'calc(100% - 200px)' : '100%' }}
         transition={navigationMotion}
       >
         <main className={roll ? undefined : 'work-page photos-shell'} aria-label="Work">
           <h1 className="sr-only">Work</h1>
-          {roll ? <WorkRoll paused={searchOpen || sidebarOpen} /> : (
+          {roll ? <WorkRoll paused={sidebarOpen} /> : (
             <ul className="work-list">
               {workRows.map(project => <WorkRow key={project.id} project={project} />)}
             </ul>
           )}
         </main>
       </motion.div>
-      <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} searchOpen={searchOpen} onSearchOpen={openSearch} onSearchClose={() => setSearchOpen(false)} />
+      <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, ChevronRight, Mail, Moon, Sun } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTheme, type Theme } from "@/components/ThemeProvider";
-import SearchTrigger from "@/components/SearchOverlay";
+import SidebarSearch from "@/components/SidebarSearch";
 import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 import { scrollToPageSection } from "@/lib/scroll";
 import { isSiteOverlayOpen, setSiteOverlayOpen } from "@/lib/siteOverlay";
@@ -101,13 +101,14 @@ export interface SidebarProps {
   open: boolean;
   onToggle: () => void;
   onClose?: () => void;
-  onSearchOpen?: () => void;
   activeSection?: string;
   showToggle?: boolean;
 }
 
-export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSection, showToggle = true }: SidebarProps) => {
-  useOverlayFocus(open, "sidebar", onClose ?? onToggle);
+export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showToggle = true }: SidebarProps) => {
+  const [query, setQuery] = useState("");
+  // Escape steps back through the panel: it clears a search first, then closes.
+  useOverlayFocus(open, "sidebar", () => { if (query) setQuery(""); else (onClose ?? onToggle)(); });
   const navigationMotion = useNavigationMotion(open);
   const reduced = useMotionPreference();
   const navigate = useNavigate();
@@ -264,11 +265,12 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
           // slide state, so finishing the fade cannot reveal a sliding panel.
           if (handoff === 'fade') setHandoff('park');
           else if (handoff === 'park') setHandoff(null);
+          if (!open) setQuery("");
         }}
       >
-        <div className="mt-4 block flex-none">
+        <SidebarSearch query={query} onQueryChange={setQuery} open={open}>
+        <div className="block flex-none">
               <div className="relative flex flex-col gap-0.5">
-                <SearchTrigger variant="sidebar" renderPanel={false} onOpen={onSearchOpen} />
                 {sitemapItems.map((item) => {
                   const active = isItemActive(item);
                   const hasChildren = Boolean(item.children?.length);
@@ -382,6 +384,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
                 </div>
               </div>
             </motion.div>
+        </SidebarSearch>
       </motion.nav>
     </>
   );

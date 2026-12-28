@@ -32,7 +32,7 @@ try {
       assert.equal(await input.evaluate(el => getComputedStyle(el).fontSize), '16px');
       const stripTop = await page.locator('.photo-strip').evaluate(el => el.getBoundingClientRect().top);
       assert(stripTop >= height * .5 - 2, `Photo strip crowds Explore at ${width}x${height}: ${stripTop}`);
-      for (const selector of ['.site-nav-toggle-xray', '.site-search-xray']) {
+      for (const selector of ['.site-nav-toggle-xray']) {
         const size = await page.locator(selector).boundingBox();
         assert(size.width >= 44 && size.height >= 44);
       }

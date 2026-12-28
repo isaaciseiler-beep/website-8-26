@@ -447,8 +447,7 @@ const AIStateGovernmentIndexPage = () => {
   const { back: backToWork, label: backLabel } = useProjectReturn();
   const isMobile = useIsMobile();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const [searchOpen, setSearchOpen] = useState(false);
-  const navigationMotion = useNavigationMotion(sidebarOpen || searchOpen);
+  const navigationMotion = useNavigationMotion(sidebarOpen);
   const [selectedRegion, setSelectedRegion] = useState<AiIndexRegion | "All">("All");
   const [selectedParty, setSelectedParty] = useState<AiIndexParty | "All">("All");
   const [query, setQuery] = useState("");
@@ -511,13 +510,7 @@ const AIStateGovernmentIndexPage = () => {
   }));
 
   const handleSidebarToggle = () => {
-    setSearchOpen(false);
     setSidebarOpen((open) => !open);
-  };
-
-  const handleSearchOpen = () => {
-    setSidebarOpen(false);
-    setSearchOpen(true);
   };
 
   return (
@@ -530,19 +523,15 @@ const AIStateGovernmentIndexPage = () => {
         open={sidebarOpen}
         onToggle={handleSidebarToggle}
         onClose={() => setSidebarOpen(false)}
-        onSearchOpen={handleSearchOpen}
         showToggle={false}
       />
 
       <motion.div
         animate={{
           marginLeft: sidebarOpen && !isMobile ? 200 : 0,
-          marginRight: searchOpen && !isMobile ? 200 : 0,
           width:
             sidebarOpen && !isMobile
               ? "calc(100% - 200px)"
-              : searchOpen && !isMobile
-                ? "calc(100% - 200px)"
                 : "100%",
         }}
         transition={navigationMotion}
@@ -1080,9 +1069,6 @@ const AIStateGovernmentIndexPage = () => {
       <SiteHeader
         open={sidebarOpen}
         onToggle={handleSidebarToggle}
-        searchOpen={searchOpen}
-        onSearchOpen={handleSearchOpen}
-        onSearchClose={() => setSearchOpen(false)}
       />
     </div>
   );

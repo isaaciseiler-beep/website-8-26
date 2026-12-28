@@ -45,3 +45,17 @@ it("shows the focus line for the keyboard but not for a click", () => {
   fireEvent.focus(input);
   expect(form).toHaveClass("is-keyboard");
 });
+
+it("asks a starting question in one tap and brings the questions back when the field is emptied", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "He leads marketing at Summation." }))));
+  render(<MemoryRouter><AskBox questions={["What is Isaac working on now?"]} /></MemoryRouter>);
+  const input = screen.getByRole("textbox");
+  fireEvent.click(screen.getByRole("button", { name: "What is Isaac working on now?" }));
+  expect(input).toHaveValue("What is Isaac working on now?");
+  expect(await screen.findByText("He leads marketing at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
+  const starter = screen.getByRole("button", { name: "What is Isaac working on now?" });
+  expect(starter.closest("[inert]")).not.toBeNull();
+  fireEvent.change(input, { target: { value: "" } });
+  expect(screen.queryByText("He leads marketing at Summation.")).not.toBeInTheDocument();
+  expect(starter.closest("[inert]")).toBeNull();
+});

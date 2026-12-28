@@ -243,8 +243,7 @@ const ProjectDetailPage = () => {
   const navigate = useNavigate();
   const { back: backToWork, label: backLabel } = useProjectReturn();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const [searchOpen, setSearchOpen] = useState(false);
-  const navigationMotion = useNavigationMotion(sidebarOpen || searchOpen);
+  const navigationMotion = useNavigationMotion(sidebarOpen);
   const isMobile = useIsMobile();
   const bodyRef = useRef<HTMLDivElement | null>(null);
 
@@ -274,13 +273,7 @@ const ProjectDetailPage = () => {
   }, [isMobile, project]);
 
   const handleSidebarToggle = () => {
-    setSearchOpen(false);
     setSidebarOpen((open) => !open);
-  };
-
-  const handleSearchOpen = () => {
-    setSidebarOpen(false);
-    setSearchOpen(true);
   };
 
   if (!project) {
@@ -300,19 +293,15 @@ const ProjectDetailPage = () => {
         open={sidebarOpen}
         onToggle={handleSidebarToggle}
         onClose={() => setSidebarOpen(false)}
-        onSearchOpen={handleSearchOpen}
         showToggle={false}
       />
 
       <motion.div
         animate={{
           marginLeft: sidebarOpen && !isMobile ? 200 : 0,
-          marginRight: searchOpen && !isMobile ? 200 : 0,
           width:
             sidebarOpen && !isMobile
               ? "calc(100% - 200px)"
-              : searchOpen && !isMobile
-                ? "calc(100% - 200px)"
                 : "100%",
         }}
         transition={navigationMotion}
@@ -439,9 +428,6 @@ const ProjectDetailPage = () => {
       <SiteHeader
         open={sidebarOpen}
         onToggle={handleSidebarToggle}
-        searchOpen={searchOpen}
-        onSearchOpen={handleSearchOpen}
-        onSearchClose={() => setSearchOpen(false)}
       />
     </div>
   );

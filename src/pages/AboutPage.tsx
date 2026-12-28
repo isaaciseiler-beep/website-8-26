@@ -9,19 +9,17 @@ import { PROFILE_SUMMARY } from '@/lib/siteIdentity.mjs';
 
 export default function AboutPage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const [searchOpen, setSearchOpen] = useState(false);
   const mobile = useIsMobile();
-  const navigationMotion = useNavigationMotion(sidebarOpen || searchOpen);
-  const offset = !mobile && (sidebarOpen || searchOpen);
-  const toggleSidebar = () => { setSearchOpen(false); setSidebarOpen(open => !open); };
-  const openSearch = () => { setSidebarOpen(false); setSearchOpen(true); };
+  const navigationMotion = useNavigationMotion(sidebarOpen);
+  const offset = !mobile && sidebarOpen;
+  const toggleSidebar = () => setSidebarOpen(open => !open);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} onSearchOpen={openSearch} activeSection="about" showToggle={false} />
+      <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} activeSection="about" showToggle={false} />
       <motion.main
         className="min-h-screen px-6 pb-24 pt-32 md:pt-40"
-        animate={{ marginLeft: sidebarOpen && !mobile ? 200 : 0, marginRight: searchOpen && !mobile ? 200 : 0, width: offset ? 'calc(100% - 200px)' : '100%' }}
+        animate={{ marginLeft: sidebarOpen && !mobile ? 200 : 0, width: offset ? 'calc(100% - 200px)' : '100%' }}
         transition={navigationMotion}
       >
         <article className="mx-auto max-w-xl">
@@ -33,7 +31,7 @@ export default function AboutPage() {
           </div>
         </article>
       </motion.main>
-      <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} searchOpen={searchOpen} onSearchOpen={openSearch} onSearchClose={() => setSearchOpen(false)} />
+      <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
     </div>
   );
 }

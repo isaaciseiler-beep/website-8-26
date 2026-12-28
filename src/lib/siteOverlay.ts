@@ -1,8 +1,7 @@
-export type SiteOverlay = "sidebar" | "search";
+export type SiteOverlay = "sidebar";
 
 const overlayAttribute: Record<SiteOverlay, string> = {
   sidebar: "data-site-sidebar-open",
-  search: "data-site-search-open",
 };
 
 export const isSiteOverlayOpen = () => {

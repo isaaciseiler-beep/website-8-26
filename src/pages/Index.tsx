@@ -26,20 +26,13 @@ const SectionFallback = () => <div className="home-photo-section-fallback" aria-
 const ModernIndex = () => {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const [searchOpen, setSearchOpen] = useState(false);
-  const navigationMotion = useNavigationMotion(sidebarOpen || searchOpen);
+  const navigationMotion = useNavigationMotion(sidebarOpen);
   const [activeSection, setActiveSection] = useState("hero");
   const isMobile = useIsMobile();
   const firstSectionScrollRef = useRef(true);
 
   const handleSidebarToggle = () => {
-    setSearchOpen(false);
     setSidebarOpen((open) => !open);
-  };
-
-  const handleSearchOpen = () => {
-    setSidebarOpen(false);
-    setSearchOpen(true);
   };
 
   useEffect(() => {
@@ -125,7 +118,6 @@ const ModernIndex = () => {
         open={sidebarOpen}
         onToggle={handleSidebarToggle}
         onClose={() => setSidebarOpen(false)}
-        onSearchOpen={handleSearchOpen}
         activeSection={activeSection}
         showToggle={false}
       />
@@ -133,11 +125,8 @@ const ModernIndex = () => {
       <motion.div
         animate={{
           marginLeft: sidebarOpen && !isMobile ? 200 : 0,
-          marginRight: searchOpen && !isMobile ? 200 : 0,
           width: sidebarOpen && !isMobile
             ? "calc(100% - 200px)"
-            : searchOpen && !isMobile
-              ? "calc(100% - 200px)"
               : "100%",
         }}
         transition={navigationMotion}
@@ -159,9 +148,6 @@ const ModernIndex = () => {
       <SiteHeader
         open={sidebarOpen}
         onToggle={handleSidebarToggle}
-        searchOpen={searchOpen}
-        onSearchOpen={handleSearchOpen}
-        onSearchClose={() => setSearchOpen(false)}
       />
     </div>
   );

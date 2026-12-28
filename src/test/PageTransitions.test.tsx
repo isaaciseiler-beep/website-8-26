@@ -136,7 +136,7 @@ it.each([1280, 768, 767, 390])('retains a desktop sidebar and reveals the destin
     return <>
       <Sidebar open={open} onToggle={() => setOpen(value => !value)} onClose={() => setOpen(false)} showToggle={false} />
       <div id="root"><main><h1>{name}</h1></main></div>
-      <SiteHeader open={open} onToggle={() => setOpen(value => !value)} searchOpen={false} />
+      <SiteHeader open={open} onToggle={() => setOpen(value => !value)} />
     </>;
   }
   render(<MemoryRouter><ThemeProvider><SiteChromeProvider><PageTransitions>{location => <Routes location={location}>

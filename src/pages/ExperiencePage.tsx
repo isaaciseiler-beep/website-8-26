@@ -349,7 +349,6 @@ const ExperienceGroupSection = ({
 
 const ExperiencePage = () => {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const [searchOpen, setSearchOpen] = useState(false);
   const experienceGroups = useMemo(() => groupExperienceEntries(experienceEntries), []);
   const [activeId, setActiveId] = useState(experienceGroups[0]?.id ?? "");
   const isMobile = useIsMobile();
@@ -391,13 +390,7 @@ const ExperiencePage = () => {
   };
 
   const handleSidebarToggle = () => {
-    setSearchOpen(false);
     setSidebarOpen((open) => !open);
-  };
-
-  const handleSearchOpen = () => {
-    setSidebarOpen(false);
-    setSearchOpen(true);
   };
 
   return (
@@ -406,14 +399,12 @@ const ExperiencePage = () => {
         open={sidebarOpen}
         onToggle={handleSidebarToggle}
         onClose={() => setSidebarOpen(false)}
-        onSearchOpen={handleSearchOpen}
         showToggle={false}
       />
 
       <motion.div
         animate={{
           paddingLeft: sidebarOpen && !isMobile ? 200 : 0,
-          paddingRight: searchOpen && !isMobile ? 200 : 0,
         }}
         className="min-w-0"
         transition={{ duration: MOTION_DURATION.panel, ease: MOTION_EASE }}
@@ -537,9 +528,6 @@ const ExperiencePage = () => {
       <SiteHeader
         open={sidebarOpen}
         onToggle={handleSidebarToggle}
-        searchOpen={searchOpen}
-        onSearchOpen={handleSearchOpen}
-        onSearchClose={() => setSearchOpen(false)}
       />
     </div>
   );

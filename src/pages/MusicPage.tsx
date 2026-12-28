@@ -80,13 +80,12 @@ function drawSpeaker(canvas: HTMLCanvasElement, holes: HTMLCanvasElement, grain:
 
 export default function MusicPage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const [searchOpen, setSearchOpen] = useState(false);
   const [station, setStation] = useState(0);
   const [muted, setMuted] = useState(false);
-  const navigationMotion = useNavigationMotion(sidebarOpen || searchOpen);
+  const navigationMotion = useNavigationMotion(sidebarOpen);
   const isMobile = useIsMobile();
   const reducedMotion = useMotionPreference();
-  const disabled = sidebarOpen || searchOpen;
+  const disabled = sidebarOpen;
 
   const frameRef = useRef<HTMLElement>(null);
   const coverRef = useRef<HTMLAnchorElement>(null);
@@ -269,17 +268,16 @@ export default function MusicPage() {
     setMuted(!radio.on);
     wake.current();
   };
-  const toggleSidebar = () => { setSearchOpen(false); setSidebarOpen(open => !open); };
-  const openSearch = () => { setSidebarOpen(false); setSearchOpen(true); };
+  const toggleSidebar = () => setSidebarOpen(open => !open);
 
   const release = musicAlbums[station];
 
   return (
     <div className="radio-page bg-background text-foreground">
-      <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} onSearchOpen={openSearch} showToggle={false} />
+      <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
       <motion.div className="radio-shell"
-        animate={{ marginLeft: sidebarOpen && !isMobile ? 200 : 0, marginRight: searchOpen && !isMobile ? 200 : 0,
-          width: !isMobile && (sidebarOpen || searchOpen) ? "calc(100% - 200px)" : "100%" }} transition={navigationMotion}>
+        animate={{ marginLeft: sidebarOpen && !isMobile ? 200 : 0,
+          width: !isMobile && sidebarOpen ? "calc(100% - 200px)" : "100%" }} transition={navigationMotion}>
         <main ref={frameRef} className="radio-frame" aria-label="Music" onKeyDown={handleKey} onClickCapture={guardClick}
           onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
           <h1 className="sr-only">What I'm listening to</h1>
@@ -321,7 +319,7 @@ export default function MusicPage() {
           </div>
         </main>
       </motion.div>
-      <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} searchOpen={searchOpen} onSearchOpen={openSearch} onSearchClose={() => setSearchOpen(false)} />
+      <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
     </div>
   );
 }

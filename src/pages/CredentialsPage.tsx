@@ -159,19 +159,12 @@ const CredentialCtas = ({ compact = false }: { compact?: boolean }) => {
 
 const CredentialsPage = () => {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const [searchOpen, setSearchOpen] = useState(false);
   const [activeStrength, setActiveStrength] = useState(0);
   const [activeEvidence, setActiveEvidence] = useState(0);
   const isMobile = useIsMobile();
 
   const handleSidebarToggle = () => {
-    setSearchOpen(false);
     setSidebarOpen((open) => !open);
-  };
-
-  const handleSearchOpen = () => {
-    setSidebarOpen(false);
-    setSearchOpen(true);
   };
 
   return (
@@ -180,19 +173,15 @@ const CredentialsPage = () => {
         open={sidebarOpen}
         onToggle={handleSidebarToggle}
         onClose={() => setSidebarOpen(false)}
-        onSearchOpen={handleSearchOpen}
         showToggle={false}
       />
 
       <motion.div
         animate={{
           marginLeft: sidebarOpen && !isMobile ? 200 : 0,
-          marginRight: searchOpen && !isMobile ? 200 : 0,
           width:
             sidebarOpen && !isMobile
               ? "calc(100% - 200px)"
-              : searchOpen && !isMobile
-                ? "calc(100% - 200px)"
                 : "100%",
         }}
         transition={{ duration: MOTION_DURATION.panel, ease: MOTION_EASE }}
@@ -402,9 +391,6 @@ const CredentialsPage = () => {
       <SiteHeader
         open={sidebarOpen}
         onToggle={handleSidebarToggle}
-        searchOpen={searchOpen}
-        onSearchOpen={handleSearchOpen}
-        onSearchClose={() => setSearchOpen(false)}
       />
     </div>
   );

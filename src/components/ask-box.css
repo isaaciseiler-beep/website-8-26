@@ -1,5 +1,14 @@
-.ask-box { --ask-line: 1.6em; --ask-lines: 4; padding-top: clamp(180px, 32svh, 320px); }
-.ask-box-column { width: min(544px, 100%); margin-inline: auto; }
+.ask-box { --ask-type: clamp(20px, 1.9vw, 30px); }
+.ask-box-column { width: min(544px, 100%); }
+
+/* Questions and answers share one spot and rest on the box, so the box never moves. */
+.ask-box-page { display: grid; align-items: end; margin-bottom: 28px; font-size: var(--ask-type); line-height: 1.25; letter-spacing: -.025em; }
+.ask-box-page > * { grid-area: 1 / 1; min-width: 0; }
+.ask-box-questions { transition: opacity var(--motion-reveal) var(--motion-ease); }
+.ask-box-questions[data-hidden] { opacity: 0; }
+.ask-box-questions button { padding-block: 6px; color: hsl(var(--foreground) / .56); text-align: left; letter-spacing: inherit; text-wrap: pretty; transition: color var(--motion-fast) var(--motion-ease); }
+.ask-box-questions button:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
+.ask-box-questions button:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 
 .ask-box-card { position: relative; isolation: isolate; }
 .ask-box-form { position: relative; display: flex; align-items: center; gap: 8px; overflow: hidden; min-height: 60px; padding: 0 8px 0 16px; border-radius: var(--site-corner-radius); background: color-mix(in srgb, hsl(var(--foreground)) 6%, hsl(var(--background))); transition: background-color var(--motion-base) var(--motion-ease); }
@@ -26,20 +35,14 @@
 @keyframes ask-swell { 0%, 100% { transform: scale(.985, .9); } 50% { transform: scale(1.015, 1.18); } }
 @keyframes ask-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.012); } }
 
-/* The space for an answer is always there, so nothing below it moves. */
-.ask-box-answer { height: calc(24px + var(--ask-lines) * var(--ask-line) + 48px); padding: 24px 16px 0; color: hsl(var(--foreground)); font-size: 16px; line-height: 1.6; transition: opacity var(--motion-reveal) var(--motion-ease); }
+.ask-box-answer { color: hsl(var(--foreground)); transition: opacity var(--motion-reveal) var(--motion-ease); }
 .ask-box-answer[aria-busy="true"] { opacity: 0; }
-.ask-box-answer p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ask-lines); text-wrap: pretty; -webkit-mask: linear-gradient(105deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat; mask: linear-gradient(105deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat; animation: ask-develop 1500ms cubic-bezier(.33, 0, .2, 1) both; }
-.ask-box-answer a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; font-size: 14px; font-weight: 500; animation: ask-appear 700ms var(--motion-ease) 850ms both; }
+.ask-box-answer p { text-wrap: pretty; -webkit-mask: linear-gradient(105deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat; mask: linear-gradient(105deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat; animation: ask-develop 1500ms cubic-bezier(.33, 0, .2, 1) both; }
+.ask-box-answer a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 8px; font-size: 14px; font-weight: 500; letter-spacing: 0; animation: ask-appear 700ms var(--motion-ease) 850ms both; }
 .ask-box-answer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @keyframes ask-develop { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 @keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
 
-@media (max-width: 640px) {
-  .ask-box { --ask-lines: 5; }
-  .ask-box-answer { font-size: 15px; }
-}
-@media (max-width: 400px) { .ask-box { --ask-lines: 6; } }
 @media (prefers-reduced-motion: reduce) {
   .is-thinking :is(.ask-box-aura, .ask-box-light, .ask-box-form), .ask-box-answer :is(p, a) { animation: none; }
   .ask-box-answer p { -webkit-mask: none; mask: none; }

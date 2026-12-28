@@ -1,5 +1,5 @@
-import PhotoHomePage from "@/pages/PhotoHomePage";
+import HomePage from "@/pages/HomePage";
 
 export default function AdaptiveHome() {
-  return <PhotoHomePage />;
+  return <HomePage />;
 }

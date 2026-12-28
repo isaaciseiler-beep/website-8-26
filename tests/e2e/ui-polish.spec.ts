@@ -5,14 +5,14 @@ for (const width of [320, 1280]) test(`${width}: modal keyboard loops and Escape
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/photos?album=Korea');
   if (width === 320) {
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
-    await expect(page.getByRole('textbox', { name: 'Search query' })).toBeFocused();
+    const toggle = page.getByRole('button', { name: 'Toggle menu' });
+    await toggle.click();
     for (const key of ['Shift+Tab', 'Tab', 'Tab', 'Tab']) {
       await page.keyboard.press(key);
-      expect(await page.getByRole('dialog', { name: 'Search', exact: true }).evaluate(el => el.contains(document.activeElement))).toBe(true);
+      expect(await page.evaluate(() => Boolean(document.activeElement?.closest('[data-site-overlay="sidebar"],[data-overlay-trigger="sidebar"]')))).toBe(true);
     }
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeFocused();
+    await expect(toggle).toBeFocused();
   }
   const tile = page.locator('.album-photo-tile').first();
   await tile.click();
@@ -85,8 +85,8 @@ for (const theme of ['light', 'dark']) for (const width of [320, 1280]) {
     await page.getByRole('button', { name: 'Clear search', exact: true }).click();
     await expect(page.getByRole('searchbox', { name: 'Find a project' })).toBeFocused();
     await expect(page.getByText('No matching projects.', { exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
-    await page.getByRole('textbox', { name: 'Search query' }).fill('zzzxxyy');
+    await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await page.getByRole('textbox', { name: 'Search the site' }).fill('zzzxxyy');
     await expect(page.getByText('No matches', { exact: true })).toBeVisible();
     await expect(page.getByText('Try a project, topic, or location.', { exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
