@@ -41,9 +41,9 @@
 .periods-axis .period-frame{left:auto;right:0;top:calc(var(--pitch)/2 + var(--size)*.35 - var(--dot));visibility:visible;opacity:0;}
 
 /* Stair: each title starts a step further in, so there is always room above its full stop. */
-.periods-stair{--pitch:clamp(60px,9.4svh,88px);--w:min(24vw,330px);--h:calc(var(--w)*.62);padding-top:200px;}
+.periods-stair{--pitch:clamp(60px,9.4svh,88px);--w:min(21vw,300px);--h:calc(var(--w)*.62);padding-top:200px;}
 .periods-stair .periods{--opens:up;}
-.periods-stair li:not(.period-layer){padding-left:calc(var(--i)*min(5.4vw,72px));}
+.periods-stair li:not(.period-layer){padding-left:calc(var(--i)*min(5.9vw,84px));}
 .periods-stair li:not(.period-layer) a{display:flex;align-items:center;height:var(--pitch);}
 }
 
