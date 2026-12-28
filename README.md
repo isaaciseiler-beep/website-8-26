@@ -6,7 +6,7 @@ Personal portfolio for [Isaac Seiler](https://seiler.page), built to present wor
 
 ## What This Site Includes
 
-- An interactive Explore window that selects authored views around a visitor's question, alongside the permanent photography gallery.
+- A plain Ask box that answers questions about the work in a few sentences, alongside the permanent photography gallery.
 - Project case studies covering AI governance, local journalism, public-sector research, communications strategy, and reporting.
 - Source-bound contributions, processes, outcomes, comparisons, and government benchmark views; shareable state and read-only MCP tools.
 - A separate legacy page-aware chat assistant on `/classic`.
@@ -52,7 +52,11 @@ Then open the local Vite URL printed in your terminal.
 
 All provider credentials belong on the server, never in VITE-prefixed variables.
 
-### Homepage Explore
+### Homepage Ask Box
+
+Set `OPENAI_API_KEY` on the server. The homepage Ask box uses `api/chat.ts`, described under Legacy Chat Assistant. Without a key it answers from published content.
+
+### Explore (not currently on any page)
 
 ```bash
 MISTRAL_API_KEY=
@@ -83,7 +87,8 @@ Manual edits cancel pending responses. Revision and content-version guards preve
 ```bash
 OPENAI_API_KEY=sk-your-openai-api-key
 OPENAI_CHAT_MODEL=gpt-5.6-sol
-OPENAI_REASONING_EFFORT=high
+OPENAI_REASONING_EFFORT=low
+CHAT_DAILY_CALL_LIMIT=250
 OPENAI_VERIFIER_MODEL=gpt-5.6-luna
 OPENAI_VERIFIER_EFFORT=low
 OPENAI_ASSISTANT_VERIFY=true
