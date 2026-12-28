@@ -5401,7 +5401,6 @@ body::-webkit-scrollbar,
 /* Shared navigation, recovery and literal search stay quiet and readable. */
 .sidebar-destination { display: inline-flex; align-items: center; text-decoration: none; }
 .site-search-result { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-block: 8px; color: hsl(var(--foreground)); text-decoration: none; font-size: 14px; line-height: 1.45; transition: opacity var(--motion-fast) var(--motion-ease); }
-.site-search-result img { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: var(--site-corner-radius); }
 .site-search-result > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .site-search-result > svg { flex: none; }
 .site-search-result:hover { opacity: .65; }
@@ -5410,7 +5409,6 @@ body::-webkit-scrollbar,
 /* Results start just under the query and fade only once scrolled beneath it. */
 .site-search-panel { padding-top: calc(52px + env(safe-area-inset-top)); }
 .site-search-scroll { padding-top: 16px; mask-image: linear-gradient(to bottom, transparent, black 16px); }
-@media (min-width: 768px) { .site-search-result img { display: none; } }
 .site-notice { display: grid; align-items: center; min-height: 100svh; padding: 112px max(24px, env(safe-area-inset-right)) 64px max(24px, env(safe-area-inset-left)); }
 .site-notice > section { width: 100%; max-width: 520px; margin-inline: auto; }
 .site-notice h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }

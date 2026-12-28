@@ -43,7 +43,6 @@ const ResultRow = ({ result, state, onSelect }: {
 }) => {
   const warm = () => { if (!result.external) void warmRoute(result.href); };
   const content = <>
-    {result.image && <img src={result.image} alt="" width="40" height="40" loading="lazy" decoding="async" />}
     <span>{result.title}</span>
     {result.external && <ArrowUpRight size={14} strokeWidth={1.5} aria-label="External link" />}
   </>;
