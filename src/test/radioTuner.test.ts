@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { easeToward, nearestStation, signalLoss } from "@/lib/radioTuner";
+import { dialPercent, easeToward, nearestStation, signalLoss, stationAtPercent, stationFrequency } from "@/lib/radioTuner";
 
 describe("radio tuning", () => {
   it("is clear on a station and lost between two", () => {
@@ -22,5 +22,12 @@ describe("radio tuning", () => {
       for (let time = 0; time < 3; time += step) position = easeToward(position, 1, step, 6);
       expect(position).toBe(1);
     }
+  });
+  it("prints every station on the FM scale and finds it again from a click", () => {
+    expect(stationFrequency(0)).toBeCloseTo(88.1);
+    expect(stationFrequency(19)).toBeCloseTo(107.1);
+    for (let station = 0; station < 20; station++) expect(stationAtPercent(dialPercent(station), 20)).toBe(station);
+    expect(stationAtPercent(-5, 20)).toBe(0);
+    expect(stationAtPercent(105, 20)).toBe(19);
   });
 });

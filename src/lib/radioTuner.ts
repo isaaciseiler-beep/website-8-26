@@ -17,3 +17,16 @@ export const easeToward = (position: number, target: number, seconds: number, ra
   const next = position + (target - position) * (1 - Math.exp(-seconds * rate));
   return Math.abs(target - next) < 0.002 ? target : next;
 };
+
+/** Every album broadcasts one megahertz above the last, starting at 88.1. */
+export const stationFrequency = (position: number) => 88.1 + position;
+
+const DIAL_START = 87.4;
+const DIAL_SPAN = 21.2;
+
+/** Where a position sits along the printed FM scale, as a percentage of its width. */
+export const dialPercent = (position: number) => (stationFrequency(position) - DIAL_START) / DIAL_SPAN * 100;
+
+/** The station closest to a point on the printed scale. */
+export const stationAtPercent = (percent: number, count: number) =>
+  clampStation(Math.round(percent / 100 * DIAL_SPAN + DIAL_START - stationFrequency(0)), count);

@@ -1,36 +1,54 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { motion } from "framer-motion";
-import { Volume2, VolumeX } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useMotionPreference, useNavigationMotion } from "@/hooks/useMotionPreference";
 import { musicAlbums } from "@/lib/musicAlbums";
 import { createRadioSound, type StationTrack } from "@/lib/radioSound";
-import { clampStation, easeToward, nearestStation, signalLoss } from "@/lib/radioTuner";
+import { clampStation, dialPercent, easeToward, nearestStation, signalLoss, stationAtPercent, stationFrequency } from "@/lib/radioTuner";
 import { useSidebarState } from "@/lib/siteChrome";
 import "./music-page.css";
 
 const COUNT = musicAlbums.length;
-const SIZE = 640;
-const GRAIN = 160;
-const ROW = 5;
+// One pixel of static per hole in the speaker, which is modelled as a 56 by 56 grid.
+const HOLES = 56;
+const PITCH = 14;
+const SIZE = HOLES * PITCH;
+const FM_MARKS = [88, 92, 96, 100, 104, 108];
+const AM_MARKS = [53, 60, 70, 90, 120, 160];
 const artworkFor = (index: number) => `/music-artwork/${musicAlbums[index].image.split("/").pop()}`;
 
+function speakerHoles() {
+  const mask = document.createElement("canvas");
+  mask.width = mask.height = SIZE;
+  const context = mask.getContext("2d");
+  if (!context) return mask;
+  for (let row = 0; row < HOLES; row++) {
+    for (let column = 0; column < HOLES; column++) {
+      context.beginPath();
+      context.arc((column + 0.5) * PITCH, (row + 0.5) * PITCH, PITCH * 0.4, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+  return mask;
+}
+
+const isReady = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
+
 /** Tears the cover into drifting rows of itself and its neighbour, then buries it in static. */
-function drawStatic(canvas: HTMLCanvasElement, grain: HTMLCanvasElement, near: HTMLImageElement, far: HTMLImageElement, loss: number) {
-  const context = canvas.getContext("2d");
+function drawStatic(context: CanvasRenderingContext2D, grain: HTMLCanvasElement, near: HTMLImageElement, far: HTMLImageElement, loss: number) {
   const noise = grain.getContext("2d");
-  if (!context || !noise) return;
+  if (!noise) return;
   const roll = Math.random() * SIZE;
-  for (let y = 0; y < SIZE; y += ROW) {
+  for (let y = 0; y < SIZE; y += PITCH) {
     const image = Math.random() < loss * 0.5 ? far : near;
-    if (!image.complete || !image.naturalWidth) continue;
+    if (!isReady(image)) continue;
     const scale = Math.min(image.naturalWidth, image.naturalHeight) / SIZE;
     const tearing = Math.abs((y - roll + SIZE) % SIZE - 60) < 60 ? 2.6 : 1;
-    context.drawImage(image, 0, y * scale, SIZE * scale, ROW * scale, (Math.random() - 0.5) * 190 * loss * loss * tearing, y, SIZE, ROW);
+    context.drawImage(image, 0, y * scale, SIZE * scale, PITCH * scale, (Math.random() - 0.5) * 190 * loss * loss * tearing, y, SIZE, PITCH);
   }
-  const pixels = noise.createImageData(GRAIN, GRAIN);
+  const pixels = noise.createImageData(HOLES, HOLES);
   const values = new Uint32Array(pixels.data.buffer);
   for (let index = 0; index < values.length; index++) {
     const level = Math.random() * 256 | 0;
@@ -40,6 +58,21 @@ function drawStatic(canvas: HTMLCanvasElement, grain: HTMLCanvasElement, near: H
   context.imageSmoothingEnabled = false;
   context.drawImage(grain, 0, 0, SIZE, SIZE);
   context.imageSmoothingEnabled = true;
+}
+
+/** Shows the cover, or the static around it, only through the holes of the speaker. */
+function drawSpeaker(canvas: HTMLCanvasElement, holes: HTMLCanvasElement, grain: HTMLCanvasElement, near: HTMLImageElement, far: HTMLImageElement, loss: number) {
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  context.globalCompositeOperation = "source-over";
+  context.clearRect(0, 0, SIZE, SIZE);
+  if (loss > 0) drawStatic(context, grain, near, far, loss);
+  else if (isReady(near)) {
+    const side = Math.min(near.naturalWidth, near.naturalHeight);
+    context.drawImage(near, 0, 0, side, side, 0, 0, SIZE, SIZE);
+  }
+  context.globalCompositeOperation = "destination-in";
+  context.drawImage(holes, 0, 0);
 }
 
 export default function MusicPage() {
@@ -57,16 +90,15 @@ export default function MusicPage() {
   const coverRef = useRef<HTMLAnchorElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
-  const namesRef = useRef<HTMLUListElement>(null);
-  const ticksRef = useRef<HTMLDivElement>(null);
+  const scaleRef = useRef<HTMLDivElement>(null);
+  const pointerRef = useRef<HTMLDivElement>(null);
   const position = useRef(0);
   const target = useRef(0);
   const wake = useRef(() => {});
-  const drag = useRef<{ id: number; startX: number; x: number; direction: number; moved: boolean } | null>(null);
+  const drag = useRef<{ id: number; startX: number; x: number; perStation: number; direction: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const sound = useRef<ReturnType<typeof createRadioSound> | null>(null);
 
-  const gap = () => window.innerWidth < 600 ? 150 : 190;
   const tuneTo = useCallback((next: number) => { target.current = clampStation(next, COUNT); wake.current(); }, []);
   const settle = useCallback((direction: number) => tuneTo(nearestStation(target.current, direction, COUNT)), [tuneTo]);
   const nudge = useCallback((stations: number) => {
@@ -86,12 +118,14 @@ export default function MusicPage() {
     let disposed = false;
     const images = new Map<number, HTMLImageElement>();
     const grain = document.createElement("canvas");
-    grain.width = grain.height = GRAIN;
+    grain.width = grain.height = HOLES;
+    const holes = speakerHoles();
     const imageAt = (index: number) => {
       const key = clampStation(index, COUNT);
       let image = images.get(key);
       if (!image) {
         image = new Image();
+        image.onload = () => wake.current();
         image.src = artworkFor(key);
         images.set(key, image);
       }
@@ -109,12 +143,10 @@ export default function MusicPage() {
       const settled = at === target.current && Number.isInteger(at);
       setStation(nearest);
       for (let index = nearest - 1; index <= nearest + 1; index++) imageAt(index);
-      if (loss > 0 && canvasRef.current) drawStatic(canvasRef.current, grain, imageAt(nearest), imageAt(nearest + (at > nearest ? 1 : -1)), loss);
+      if (canvasRef.current) drawSpeaker(canvasRef.current, holes, grain, imageAt(nearest), imageAt(nearest + (at > nearest ? 1 : -1)), loss);
       if (coverRef.current) coverRef.current.dataset.clear = String(loss === 0);
       if (copyRef.current) copyRef.current.style.opacity = String(1 - loss);
-      const shift = -at * gap();
-      if (namesRef.current) namesRef.current.style.transform = `translateX(${shift}px)`;
-      if (ticksRef.current) ticksRef.current.style.backgroundPositionX = `calc(50cqw + ${shift}px)`;
+      if (pointerRef.current) pointerRef.current.style.left = `${dialPercent(at)}%`;
       sound.current?.tune(at);
       if (settled) void sound.current?.play(nearest);
       // Static keeps moving while the dial rests between stations; a tuned dial costs nothing.
@@ -122,12 +154,10 @@ export default function MusicPage() {
     };
     const schedule = () => { if (!frame && !disposed) frame = requestAnimationFrame(draw); };
     wake.current = schedule;
-    window.addEventListener("resize", schedule);
     schedule();
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", schedule);
       wake.current = () => {};
     };
   }, [reducedMotion]);
@@ -170,7 +200,11 @@ export default function MusicPage() {
   const startDrag = (event: PointerEvent<HTMLElement>) => {
     suppressClick.current = false;
     if (disabled || !event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
-    drag.current = { id: event.pointerId, startX: event.clientX, x: event.clientX, direction: 0, moved: false };
+    // On the dial the pointer stays under the finger. Anywhere else a longer pull turns it, for fine tuning.
+    const scale = scaleRef.current;
+    const onDial = scale?.parentElement?.contains(event.target as Node);
+    const perStation = onDial ? scale!.getBoundingClientRect().width * (dialPercent(1) - dialPercent(0)) / 100 : 0;
+    drag.current = { id: event.pointerId, startX: event.clientX, x: event.clientX, perStation: perStation || 60, direction: 0, moved: false };
   };
   const moveDrag = (event: PointerEvent<HTMLElement>) => {
     const current = drag.current;
@@ -181,10 +215,10 @@ export default function MusicPage() {
       suppressClick.current = true;
       event.currentTarget.setPointerCapture?.(event.pointerId);
     }
-    const distance = current.x - event.clientX;
+    const distance = event.clientX - current.x;
     if (distance) current.direction = distance;
     current.x = event.clientX;
-    nudge(distance / gap());
+    nudge(distance / current.perStation);
   };
   const endDrag = (event: PointerEvent<HTMLElement>) => {
     const current = drag.current;
@@ -192,7 +226,7 @@ export default function MusicPage() {
     drag.current = null;
     if (current.moved) settle(event.type === "pointerup" ? current.direction : 0);
   };
-  // Letting go of the dial over the cover or a name must not open or pick it.
+  // Letting go of a drag must not open the album or pick a station.
   const guardClick = (event: MouseEvent<HTMLElement>) => {
     if (!suppressClick.current || event.detail === 0) return;
     suppressClick.current = false;
@@ -209,6 +243,12 @@ export default function MusicPage() {
     if (next === null) return;
     event.preventDefault();
     tuneTo(next);
+  };
+
+  const pickStation = (event: MouseEvent<HTMLElement>) => {
+    const box = scaleRef.current?.getBoundingClientRect();
+    if (disabled || !box?.width) return;
+    tuneTo(stationAtPercent((event.clientX - box.left) / box.width * 100, COUNT));
   };
 
   const toggleSound = () => {
@@ -232,36 +272,48 @@ export default function MusicPage() {
         <main ref={frameRef} className="radio-frame" aria-label="Music" onKeyDown={handleKey} onClickCapture={guardClick}
           onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
           <h1 className="sr-only">What I'm listening to</h1>
-          <div className="radio-station">
-            <a ref={coverRef} className="radio-cover" data-clear="true" href={release.spotifyUrl} target="_blank" rel="noreferrer" draggable={false}
+          <div className="radio-set">
+            <picture>
+              <source media="(max-width: 599px) and (orientation: portrait)" srcSet="/radio/radio-tall.webp" width={1000} height={1977} />
+              <img className="radio-body" src="/radio/radio-wide.webp" width={1800} height={1797} alt="" draggable={false} />
+            </picture>
+            <a ref={coverRef} className="radio-speaker" data-clear="true" href={release.spotifyUrl} target="_blank" rel="noreferrer" draggable={false}
               aria-label={`Listen to ${release.album} by ${release.artist} on Spotify`}>
-              <img src={artworkFor(station)} alt="" draggable={false} />
               <canvas ref={canvasRef} width={SIZE} height={SIZE} aria-hidden="true" />
             </a>
-            <div ref={copyRef} className="radio-copy">
-              <h2>{release.album}</h2>
-              <p>{release.artist}</p>
+            <div className="radio-panel">
+              <div className="radio-tuner">
+                <button type="button" className="radio-power" aria-label="Sound" aria-pressed={soundOn} onClick={toggleSound}>
+                  <span data-lit={soundOn}>On</span>
+                  <span data-lit={!soundOn}>Off</span>
+                </button>
+                <div className="radio-dial" role="slider" tabIndex={0} aria-label="Tune the radio" aria-valuemin={1} aria-valuemax={COUNT}
+                  aria-valuenow={station + 1} aria-valuetext={`${release.album} by ${release.artist}`} onClick={pickStation}>
+                  <div ref={scaleRef} className="radio-scale" aria-hidden="true">
+                    <div ref={pointerRef} className="radio-pointer" />
+                    {FM_MARKS.map((mark, index) => (
+                      <div key={mark} className="radio-mark" style={{ left: `${dialPercent(mark - stationFrequency(0))}%` }}>
+                        <span>{mark}</span>
+                        <span className="radio-am">{AM_MARKS[index]}</span>
+                      </div>
+                    ))}
+                    <div className="radio-stations">
+                      {musicAlbums.map((item, index) => <i key={item.spotifyUrl + item.album} data-tuned={index === station} style={{ left: `${dialPercent(index)}%` }} />)}
+                    </div>
+                  </div>
+                </div>
+                <div className="radio-units" aria-hidden="true"><span>MHz</span><span className="radio-am">x10kHz</span></div>
+              </div>
+              <div className="radio-tuned" aria-hidden="true"><span>FM</span><span>{stationFrequency(station).toFixed(1)} MHz</span></div>
+              <div ref={copyRef} className="radio-copy">
+                <h2>{release.album}</h2>
+                <p>{release.artist}</p>
+              </div>
+              <div className="radio-strip">
+                {tidalUrl && <a className="radio-credit" href={tidalUrl} target="_blank" rel="noreferrer">Preview from TIDAL</a>}
+                <span className="radio-badge" aria-hidden="true">Isaac Seiler</span>
+              </div>
             </div>
-            <div className="radio-controls">
-              <button type="button" className="radio-sound" aria-pressed={soundOn} onClick={toggleSound}>
-                {soundOn ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
-                Sound
-              </button>
-              {tidalUrl && <a className="radio-credit" href={tidalUrl} target="_blank" rel="noreferrer">Preview from TIDAL</a>}
-            </div>
-          </div>
-          <div className="radio-dial" role="slider" tabIndex={0} aria-label="Tune the radio" aria-valuemin={1} aria-valuemax={COUNT}
-            aria-valuenow={station + 1} aria-valuetext={`${release.album} by ${release.artist}`}>
-            <div ref={ticksRef} className="radio-ticks" />
-            <ul ref={namesRef} className="radio-names">
-              {musicAlbums.map((item, index) => (
-                <li key={item.spotifyUrl + item.album} data-tuned={index === station} style={{ left: `calc(var(--station-gap) * ${index})` }}
-                  onClick={() => { if (!disabled) tuneTo(index); }}>
-                  {item.artist.split(",")[0]}
-                </li>
-              ))}
-            </ul>
-            <div className="radio-needle" />
           </div>
         </main>
       </motion.div>

@@ -1,6 +1,4 @@
 .radio-page {
-  --station-gap: 190px;
-  --cover-size: min(54dvh, calc(100vw - 48px), 620px);
   position: fixed;
   inset: 0;
   width: 100%;
@@ -11,7 +9,8 @@
 .radio-shell { height: 100%; min-width: 0; container-type: inline-size; }
 .radio-frame {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -20,58 +19,81 @@
   cursor: ew-resize;
   outline: none;
 }
-.radio-station {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 72px 24px 0;
-}
-.radio-cover { position: relative; display: block; width: var(--cover-size); height: var(--cover-size); flex: none; -webkit-user-drag: none; }
-.radio-cover img, .radio-cover canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.radio-cover[data-clear="true"] canvas { visibility: hidden; }
-.radio-cover:focus-visible, .radio-sound:focus-visible, .radio-credit:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.radio-copy { text-align: center; max-width: 100%; }
-.radio-copy h2, .radio-copy p { margin: 0; font: inherit; font-size: 16px; line-height: 1.45; letter-spacing: -.02em; text-wrap: balance; }
-.radio-copy p { opacity: .62; }
-.radio-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; column-gap: 8px; min-height: 44px; font-size: 14px; }
-.radio-sound { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: var(--site-corner-radius); cursor: pointer; }
-.radio-credit { display: inline-flex; align-items: center; height: 44px; padding: 0 12px; opacity: .72; }
-.radio-credit:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
-.radio-dial { position: relative; flex: none; height: 116px; margin-bottom: 12px; overflow: clip; outline: none; }
-.radio-dial:focus-visible { box-shadow: inset 0 0 0 2px currentColor; border-radius: var(--site-corner-radius); }
-.radio-ticks {
+
+/* The radio is one rendered picture. Everything live sits on it at positions measured from the model. */
+.radio-set { position: relative; flex: none; width: min(calc(100cqw - 40px), calc(100dvh - 72px), 1040px); aspect-ratio: 1000 / 998; }
+.radio-body { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.radio-speaker { position: absolute; left: 6.897%; top: 47.793%; width: 44.061%; height: 44.146%; -webkit-user-drag: none; }
+.radio-speaker canvas { width: 100%; height: 100%; display: block; }
+.radio-speaker:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: var(--site-corner-radius); }
+
+.radio-panel {
   position: absolute;
-  inset: 20px 0 auto;
-  height: 14px;
-  opacity: .32;
-  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc(var(--station-gap) / 10));
-  background-size: var(--station-gap) 100%;
+  left: 53.456%;
+  top: 47.969%;
+  width: 39.75%;
+  height: 44.251%;
+  container-type: size;
+  color: #e4e8ee;
+  font-size: 12px;
+  line-height: 1.2;
 }
-.radio-names { position: absolute; left: 50%; top: 0; margin: 0; padding: 0; list-style: none; will-change: transform; }
-.radio-names li {
-  position: absolute;
-  top: 0;
-  width: calc(var(--station-gap) - 14px);
-  padding-top: 58px;
-  transform: translateX(-50%);
-  text-align: center;
-  font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: .62;
-  cursor: pointer;
+.radio-tuner { position: absolute; inset: 5cqh 4cqw auto; height: 41cqh; display: flex; font-size: max(11px, 3.9cqw); font-variant-numeric: tabular-nums; }
+.radio-power { flex: none; width: 15cqw; min-width: 40px; display: flex; flex-direction: column; justify-content: space-between; padding: 8cqh 0 1cqh; cursor: pointer; }
+.radio-power span { display: grid; place-items: center; height: 13.5cqh; background: #3c4454; color: #aab3c2; letter-spacing: .06em; }
+.radio-power span[data-lit="true"] { background: #55616f; color: #fff; }
+.radio-power span:first-child[data-lit="true"] { background: #35a78d; color: #04110d; }
+.radio-dial { flex: 1; min-width: 0; padding: 0 2cqw 0 4cqw; outline: none; }
+.radio-scale { position: relative; height: 100%; }
+.radio-mark { position: absolute; top: 7cqh; bottom: 0; width: 1px; background: #8f99aa99; }
+.radio-mark span { position: absolute; z-index: 2; left: 0; top: 2.6cqh; transform: translateX(-50%); padding: .1em 0; background: #08090b; }
+.radio-mark .radio-am { top: auto; bottom: 2.6cqh; }
+.radio-stations { position: absolute; inset: 20cqh 0 auto; height: 6cqh; }
+.radio-stations i { position: absolute; top: 0; width: 1px; height: 100%; background: #8f99aa; }
+.radio-stations i[data-tuned="true"] { background: #fff; }
+.radio-pointer { position: absolute; z-index: 1; top: 0; bottom: 0; width: 2px; margin-left: -.5px; background: #ff4a3d; }
+.radio-pointer::before { content: ""; position: absolute; left: 50%; top: 0; width: max(8px, 3cqw); height: 4.4cqh; transform: translateX(-50%); background: #f4f5f2; }
+.radio-units { position: relative; flex: none; width: 17cqw; font-size: max(10px, 3.3cqw); text-align: right; }
+.radio-units span { position: absolute; right: 0; top: 10cqh; }
+.radio-units .radio-am { top: auto; bottom: 3cqh; }
+.radio-tuned { position: absolute; inset: 50.5cqh 4cqw auto; height: 6.6cqh; display: flex; align-items: center; justify-content: space-between; padding: 0 2cqw; background: #3c4454; font-size: max(10px, 3.2cqw); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.radio-copy { position: absolute; inset: 63cqh 5cqw 14cqh; display: flex; flex-direction: column; justify-content: center; }
+.radio-copy h2, .radio-copy p { margin: 0; font: inherit; line-height: 1.25; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.radio-copy h2 { color: #ff5548; font-size: max(15px, 5.6cqw); letter-spacing: -.01em; }
+.radio-copy p { font-size: max(12px, 4cqw); color: #c3cad5; }
+.radio-strip { position: absolute; left: 1.45cqw; top: 86.3cqh; width: 97.2cqw; height: 12.6cqh; display: flex; align-items: center; justify-content: space-between; padding: 0 3cqw; color: #14161a; }
+.radio-credit { position: relative; font-size: max(11px, 3.6cqw); }
+.radio-credit::before { content: ""; position: absolute; inset: -14px -10px; }
+.radio-credit:hover { text-decoration: underline; text-underline-offset: 3px; }
+.radio-badge { margin-left: auto; font-size: max(13px, 5cqw); font-weight: 700; letter-spacing: -.03em; }
+.radio-power:focus-visible, .radio-dial:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
+.radio-credit:focus-visible { outline: 2px solid #14161a; outline-offset: 3px; }
+
+/* Portrait phones get their own model, with the dial above the speaker. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .radio-frame { align-items: flex-end; padding-bottom: 12px; }
+  .radio-set { width: min(calc(100cqw - 24px), calc((100dvh - 72px) / 1.977)); aspect-ratio: 1000 / 1977; }
+  .radio-speaker { left: 12.171%; top: 54.742%; width: 75.658%; height: 38.27%; }
+  .radio-panel { left: 12.081%; top: 28.106%; width: 75.838%; height: 25.185%; }
+  .radio-tuner { top: 7cqh; height: 38cqh; }
+  .radio-units { width: 12cqw; }
+  .radio-power { padding: 0; }
+  .radio-power span { height: 18cqh; }
+  .radio-stations { inset: 30cqh 0 auto; height: 8cqh; }
+  .radio-mark { top: 9cqh; }
+  .radio-mark span { top: 4cqh; }
+  .radio-units span { top: 13cqh; }
+  .radio-am, .radio-tuned { display: none; }
+  .radio-pointer::before { height: 7cqh; }
+  .radio-copy { inset: 50cqh 5cqw 18cqh; }
+  .radio-strip { left: 1.27cqw; top: 83cqh; width: 97.5cqw; height: 15.3cqh; }
 }
-.radio-names li::before { content: ""; position: absolute; left: 50%; top: 10px; width: 1px; height: 34px; background: currentColor; }
-.radio-names li[data-tuned="true"], .radio-names li:hover { opacity: 1; }
-.radio-needle { position: absolute; left: 50%; top: 0; width: 3px; height: 52px; margin-left: -1px; background: #e5261f; pointer-events: none; }
-@media (max-width: 599px) { .radio-page { --station-gap: 150px; } }
-@media (max-height: 560px) {
-  .radio-page { --cover-size: min(38dvh, 60vw); }
-  .radio-station { gap: 6px; padding-top: 48px; }
-  .radio-dial { height: 90px; margin-bottom: 0; }
+
+/* On short screens the antenna runs off the top so the dial stays readable. */
+@media (max-height: 500px) {
+  .radio-frame { align-items: flex-end; }
+  .radio-set { width: min(calc(100cqw - 160px), 145dvh); margin-bottom: -2dvh; }
+  .radio-tuner { font-size: 10px; }
+  .radio-units { width: 12cqw; }
+  .radio-am { display: none; }
 }

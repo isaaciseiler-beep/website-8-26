@@ -35,13 +35,13 @@ describe("Music radio", () => {
     document.documentElement.style.overflow = "";
   });
 
-  it("starts tuned to the first album, with every artist on the dial and no sound", () => {
+  it("starts tuned to the first album, with every album on the dial and no sound", () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);
     render(<MusicPage />);
     rest();
     tuned(0);
-    expect(document.querySelectorAll(".radio-names li")).toHaveLength(musicAlbums.length);
+    expect(document.querySelectorAll(".radio-stations i")).toHaveLength(musicAlbums.length);
     expect(screen.getByRole("button", { name: "Sound" })).toHaveAttribute("aria-pressed", "false");
     expect(fetcher).not.toHaveBeenCalled();
   });
@@ -56,18 +56,20 @@ describe("Music radio", () => {
     fireEvent.keyDown(dial(), { key: "Home" }); rest(); tuned(0);
   });
 
-  it("turns with a drag, settles on a station, and does not treat the release as a click", () => {
+  it("follows the pointer along the scale, settles on a station, and does not treat the release as a click", () => {
+    const width = 212;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, right: width, bottom: 40, width, height: 40, x: 0, y: 0, toJSON: () => ({}) });
     render(<MusicPage />);
-    pointer("pointerdown", 500);
-    pointer("pointermove", 400);
-    pointer("pointermove", 350);
-    pointer("pointerup", 350);
-    expect(fireEvent.click(screen.getByText(musicAlbums[5].artist), { detail: 1 })).toBe(false);
+    pointer("pointerdown", 7);
+    pointer("pointermove", 30);
+    pointer("pointermove", 47);
+    pointer("pointerup", 47);
+    expect(fireEvent.click(dial(), { detail: 1, clientX: 190 })).toBe(false);
     rest();
-    tuned(1);
-    fireEvent.click(screen.getByText(musicAlbums[5].artist), { detail: 1 });
+    tuned(4);
+    fireEvent.click(dial(), { detail: 1, clientX: 127 });
     rest();
-    tuned(5);
+    tuned(12);
   });
 
   it("scrolls between stations and leaves pinch zoom alone", () => {
@@ -102,7 +104,7 @@ describe("Music radio", () => {
     fireEvent.keyDown(dial(), { key: "End" });
     act(() => { frames.shift()!(clock += 16); });
     tuned(musicAlbums.length - 1);
-    expect(document.querySelector(".radio-cover")).toHaveAttribute("data-clear", "true");
+    expect(document.querySelector(".radio-speaker")).toHaveAttribute("data-clear", "true");
     expect(frames).toHaveLength(0);
   });
 
