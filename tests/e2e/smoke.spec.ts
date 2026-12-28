@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const routes = [
   { path: "/", text: /Summation/i },
-  { path: "/work", text: /the rise of AI/i },
+  { path: "/work", text: /Mapping the Rise of AI/i },
   { path: "/photos", text: /Australia/i },
   { path: "/photos/map", text: /Use arrow keys to rotate the globe/i },
   { path: "/fulbrightmap", text: /New Taipei|Preparing the map|Add .*Mapbox/i },
