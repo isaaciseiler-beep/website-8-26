@@ -1,10 +1,10 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import type { Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
 import { photoMapEntries } from "@/lib/photoMap";
 import { getMapboxToken } from "@/lib/mapboxToken";
-import { PHOTO_GLOBE_INITIAL_VIEW, PHOTO_GLOBE_VISIBLE_FRACTION, normalizeGlobeView, photoGlobePinOpacity, projectPhotoLocation, rotatePhotoGlobe, type GlobeView } from "@/lib/photoGlobe";
+import { PHOTO_GLOBE_INITIAL_VIEW, PHOTO_GLOBE_MAPBOX_VIEW, PHOTO_GLOBE_VISIBLE_FRACTION, layoutPhotoGlobePins, normalizeGlobeView, photoGlobePinSize, projectPhotoLocation, rotatePhotoGlobe, type GlobeView } from "@/lib/photoGlobe";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { useTheme } from "@/components/ThemeProvider";
 import "./photo-globe-footer.css";
@@ -25,24 +25,6 @@ type GlobeDrag = {
   view: GlobeView;
 };
 
-// Encode a spherical projection in the red and green displacement channels.
-const lensGrid = 25;
-const lensCells = Array.from({ length: lensGrid ** 2 }, (_, index) => {
-  const x = index % lensGrid;
-  const y = Math.floor(index / lensGrid);
-  const dx = (2 * x + 1) / lensGrid - 1;
-  const dy = (2 * y + 1) / lensGrid - 1;
-  const radius = Math.hypot(dx, dy);
-  const sampleRadius = Math.asin(Math.min(radius, 1)) / (Math.PI / 2);
-  const bend = radius > 0 && radius < 1 ? 1 - sampleRadius / radius : 0;
-  const red = Math.round(127.5 - 127.5 * dx * bend);
-  const green = Math.round(127.5 - 127.5 * dy * bend);
-  return `<rect x="${x}" y="${y}" width="1.025" height="1.025" fill="rgb(${red},${green},128)"/>`;
-}).join("");
-const lensField = `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${lensGrid}" height="${lensGrid}">${lensCells}</svg>`
-)}`;
-
 function measureMapboxHorizon(map: MapboxMap, diameter: number) {
   const center = diameter / 2;
   let sky = 0;
@@ -57,7 +39,6 @@ function measureMapboxHorizon(map: MapboxMap, diameter: number) {
 }
 
 export default function PhotoGlobeFooter() {
-  const lensId = `photo-globe-lens-${useId().replace(/:/g, "")}`;
   const footer = useRef<HTMLElement>(null);
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
@@ -128,7 +109,7 @@ export default function PhotoGlobeFooter() {
           accessToken: token,
           style: "mapbox://styles/mapbox/satellite-v9",
           projection: { name: "globe" },
-          center: [PHOTO_GLOBE_INITIAL_VIEW.longitude, PHOTO_GLOBE_INITIAL_VIEW.latitude],
+          center: [PHOTO_GLOBE_MAPBOX_VIEW.longitude, PHOTO_GLOBE_MAPBOX_VIEW.latitude],
           zoom, minZoom: zoom, maxZoom: zoom,
           pitch: 0, bearing: 0,
           attributionControl: false,
@@ -143,9 +124,10 @@ export default function PhotoGlobeFooter() {
         map.touchZoomRotate.disable();
         mapRef.current = map;
         map.addControl(new mapbox.AttributionControl({ compact: true }), "bottom-right");
+        let horizon = 0;
         const updateHorizon = () => {
-          const diameter = map.getContainer().clientWidth;
-          footer.current?.style.setProperty("--photo-globe-mapbox-horizon", `${measureMapboxHorizon(map, diameter)}px`);
+          horizon = measureMapboxHorizon(map, map.getContainer().clientWidth);
+          footer.current?.style.setProperty("--photo-globe-mapbox-horizon", `${horizon}px`);
         };
         map.on("error", () => { if (!disposed && !map.loaded()) setMapFailed(true); });
         map.on("load", () => {
@@ -157,40 +139,56 @@ export default function PhotoGlobeFooter() {
           }
           const background = getComputedStyle(document.body).backgroundColor;
           map.setFog({ color: background, "high-color": background, "space-color": background, "horizon-blend": 0.015, "star-intensity": 0 });
-          locations.forEach(entry => {
+          const anchors = locations.map(entry => {
             const anchor = document.createElement("button");
             anchor.type = "button";
             anchor.className = "photo-globe-pin";
             anchor.setAttribute("aria-label", `Select ${entry.location}`);
-            anchor.innerHTML = '<span class="photo-globe-pin-image"></span>';
-            (anchor.firstElementChild as HTMLElement).style.backgroundImage = `url("${entry.coverImage}")`;
+            anchor.innerHTML = '<span class="photo-globe-pin-image"></span><span class="photo-globe-pin-name" aria-hidden="true"></span>';
+            (anchor.firstElementChild as HTMLElement).style.backgroundImage = `url("${entry.globeImage}")`;
+            anchor.lastElementChild!.textContent = entry.location;
             anchor.addEventListener("pointerdown", event => event.stopPropagation());
             anchor.addEventListener("click", () => {
               selectedRef.current = entry.id;
               setSelected(entry.id);
               map.triggerRepaint();
             });
-            const updateVisibility = () => {
-              const center = map.getCenter();
-              const position = projectPhotoLocation(entry.coordinates, { longitude: center.lng, latitude: center.lat });
-              const pixel = map.project(entry.coordinates);
-              const width = footer.current?.clientWidth ?? 0;
-              const diameter = mapContainer.current?.clientWidth ?? 0;
-              const opacity = position.visible ? photoGlobePinOpacity(pixel.x, pixel.y, diameter, width) : 0;
+            const marker = new mapbox.Marker({ element: anchor, anchor: "center", occludedOpacity: 0 }).setLngLat(entry.coordinates).addTo(map);
+            // Mapbox assigns role="img" to marker elements during construction.
+            anchor.setAttribute("role", "button");
+            markers.push(marker);
+            return { anchor, entry, marker, offsetX: 0, offsetY: 0 };
+          });
+          const updatePins = () => {
+            const center = map.getCenter();
+            const view = { longitude: center.lng, latitude: center.lat };
+            const width = footer.current?.clientWidth ?? 0;
+            const points = locations.map(entry => {
+              const { x, y } = map.project(entry.coordinates);
+              return { x, y, visible: projectPhotoLocation(entry.coordinates, view).visible };
+            });
+            const pins = layoutPhotoGlobePins(points, { diameter: map.getContainer().clientWidth, width, size: photoGlobePinSize(width), horizon });
+            anchors.forEach((item, index) => {
+              const { anchor, entry, marker } = item;
+              const { x, y, opacity } = pins[index];
               const visible = opacity > 0;
+              const offsetX = x - points[index].x;
+              const offsetY = y - points[index].y;
+              if (Math.abs(offsetX - item.offsetX) > .1 || Math.abs(offsetY - item.offsetY) > .1) {
+                item.offsetX = offsetX;
+                item.offsetY = offsetY;
+                marker.setOffset([offsetX, offsetY]);
+              }
               anchor.style.visibility = visible ? "visible" : "hidden";
               anchor.style.setProperty("--photo-globe-pin-opacity", String(opacity));
               anchor.tabIndex = visible ? 0 : -1;
               anchor.setAttribute("aria-hidden", String(!visible));
               anchor.classList.toggle("is-selected", selectedRef.current === entry.id);
               anchor.setAttribute("aria-pressed", String(selectedRef.current === entry.id));
-            };
-            map.on("render", updateVisibility);
-            updateVisibility();
-            markers.push(new mapbox.Marker({ element: anchor, anchor: "center", occludedOpacity: 0 }).setLngLat(entry.coordinates).addTo(map));
-            // Mapbox assigns role="img" to marker elements during construction.
-            anchor.setAttribute("role", "button");
-          });
+            });
+          };
+          map.on("render", updatePins);
+          updatePins();
           setMapReady(true);
         });
         observer = new ResizeObserver(() => {
@@ -254,20 +252,16 @@ export default function PhotoGlobeFooter() {
     };
     coastFrame.current = requestAnimationFrame(coast);
   };
+  const pinSize = photoGlobePinSize(viewport.width);
+  const nativePins = layoutPhotoGlobePins(locations.map(entry => {
+    const { x, y, visible } = projectPhotoLocation(entry.coordinates, view);
+    return { x: x * viewport.diameter / 100, y: y * viewport.diameter / 100, visible };
+  }), { ...viewport, size: pinSize });
   const active = locations.find(entry => entry.id === selected);
   const title = active && <>{active.location}<ArrowUpRight aria-hidden="true" /></>;
 
   return <footer ref={footer} id="photo-globe" className="photo-globe-footer" data-renderer={useMapbox && mapReady ? "mapbox" : "native"} aria-label="Photographs around the world"
-    style={{ "--photo-globe-pin-lens": `url(#${lensId})` } as CSSProperties}>
-    <svg className="photo-globe-optics" width="0" height="0" aria-hidden="true" focusable="false">
-      <defs>
-        <filter id={lensId} x="0" y="0" width="100%" height="100%" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
-          <feImage href={lensField} x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="field" />
-          <feGaussianBlur in="field" stdDeviation=".022" result="smoothField" />
-          <feDisplacementMap in="SourceGraphic" in2="smoothField" scale="1" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </defs>
-    </svg>
+    style={{ "--photo-globe-pin-size": `${pinSize}px` } as CSSProperties}>
     <div className="photo-globe-toolbar">
       <div className="photo-globe-location-control">
         <div className="photo-globe-title-sharp" aria-live="polite" aria-atomic="true">
@@ -293,7 +287,7 @@ export default function PhotoGlobeFooter() {
         const map = mapReady ? mapRef.current : null;
         const center = map?.getCenter();
         const current = center ? { longitude: center.lng, latitude: center.lat } : currentView.current;
-        const next = event.key === "Home" ? PHOTO_GLOBE_INITIAL_VIEW : normalizeGlobeView({ longitude: current.longitude + (event.key === "ArrowLeft" ? -12 : event.key === "ArrowRight" ? 12 : 0), latitude: current.latitude + (event.key === "ArrowUp" ? 8 : event.key === "ArrowDown" ? -8 : 0) });
+        const next = event.key === "Home" ? map ? PHOTO_GLOBE_MAPBOX_VIEW : PHOTO_GLOBE_INITIAL_VIEW : normalizeGlobeView({ longitude: current.longitude + (event.key === "ArrowLeft" ? -12 : event.key === "ArrowRight" ? 12 : 0), latitude: current.latitude + (event.key === "ArrowUp" ? 8 : event.key === "ArrowDown" ? -8 : 0) });
         applyView(next);
         map?.jumpTo({ center: [next.longitude, next.latitude] });
       }}>
@@ -324,12 +318,12 @@ export default function PhotoGlobeFooter() {
         onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
         {nearby ? <Suspense fallback={null}><NativeSatelliteGlobe view={view} /></Suspense> : null}
         <div className="photo-globe-pins">
-          {nearby ? locations.map(entry => {
-            const projected = projectPhotoLocation(entry.coordinates, view);
-            const opacity = projected.visible ? photoGlobePinOpacity(projected.x * viewport.diameter / 100, projected.y * viewport.diameter / 100, viewport.diameter, viewport.width) : 0;
+          {nearby ? locations.map((entry, index) => {
+            const { x, y, opacity } = nativePins[index];
             return <button key={entry.id} type="button" className={`photo-globe-pin${selected === entry.id ? " is-selected" : ""}`} aria-label={`Select ${entry.location}`} aria-pressed={selected === entry.id} onClick={() => { stopCoast(); setSelected(entry.id); }}
-              style={{ left: `${projected.x}%`, top: `${projected.y}%`, display: opacity > 0 ? undefined : "none", "--photo-globe-pin-opacity": opacity } as CSSProperties}>
-              <span className="photo-globe-pin-image" style={{ backgroundImage: `url("${entry.coverImage}")` }} />
+              style={{ left: x, top: y, display: opacity > 0 ? undefined : "none", "--photo-globe-pin-opacity": opacity } as CSSProperties}>
+              <span className="photo-globe-pin-image" style={{ backgroundImage: `url("${entry.globeImage}")` }} />
+              <span className="photo-globe-pin-name" aria-hidden="true">{entry.location}</span>
             </button>;
           }) : null}
         </div>
