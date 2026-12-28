@@ -82,7 +82,7 @@ export const SearchPanel = ({ groups, hasQuery, hasResults, onSelect, open, sear
     <MotionSurface
       role="region"
       aria-label="Search results"
-      className="site-sidebar-panel fixed inset-y-0 right-0 z-[85] isolate flex h-[100dvh] w-screen transform-gpu flex-col px-6 pb-0 pt-20 text-foreground will-change-transform md:w-[var(--site-panel-width)] md:py-20 md:pb-0"
+      className="site-sidebar-panel site-search-panel fixed inset-y-0 right-0 z-[85] isolate flex h-[100dvh] w-screen transform-gpu flex-col text-foreground will-change-transform md:w-[var(--site-panel-width)]"
       initial={false}
       aria-hidden={!open}
       {...(!open ? { inert: "" } : {})}
@@ -91,9 +91,8 @@ export const SearchPanel = ({ groups, hasQuery, hasResults, onSelect, open, sear
       transition={navigationMotion}
     >
       <p className="sr-only" role="status" aria-atomic="true">{announcement}</p>
-      <div className="pointer-events-none absolute inset-x-0 top-20 z-10 h-12 bg-[linear-gradient(to_bottom,hsl(var(--background))_0%,hsl(var(--background)/0.82)_34%,hsl(var(--background)/0)_100%)] md:top-20" />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-10 pt-5 scrollbar-hide md:pb-12 md:pt-8">
-        {!hasQuery ? <p className="site-search-hint">Search work, writing, and photographs.</p> : !searchReady ? (
+      <div className="site-search-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pb-10 scrollbar-hide md:pb-12">
+        {!hasQuery ? null : !searchReady ? (
           <p className="site-search-state">Searching…</p>
         ) : (
           <div>
@@ -102,7 +101,7 @@ export const SearchPanel = ({ groups, hasQuery, hasResults, onSelect, open, sear
                 group.results.length ? (
                   <motion.section
                     key={group.category}
-                    className="pb-5 pt-5 first:pt-0 last:pb-6"
+                    className="pt-6 first:pt-0"
                     initial={false}
                     animate={{ opacity: 1 }}
                     transition={{ duration: MOTION_DURATION.fast, ease: EASE }}
@@ -110,7 +109,7 @@ export const SearchPanel = ({ groups, hasQuery, hasResults, onSelect, open, sear
                     <p className="site-search-category">
                       {group.label}
                     </p>
-                    <div className="space-y-2.5">
+                    <div>
                       {group.results.map((result) => (
                         <ResultRow key={result.id} result={result} state={result.href.startsWith("/projects/") ? resultState : undefined} onSelect={() => onSelect(result)} />
                       ))}
@@ -232,6 +231,7 @@ const SearchTrigger = ({
           {/* One glyph follows the fold in both directions. The form stays
               outside the difference layer so its text never blends. */}
           <div
+            data-open={panelOpen || undefined}
             className={`site-search-xray site-search-track fixed z-[95] ${className ?? ""}`}
             style={{ ...style, width: searchWidth, transitionDuration: `${searchMotion.duration}s` }}
           >
@@ -261,14 +261,14 @@ const SearchTrigger = ({
               if (event.target === event.currentTarget && event.propertyName === "width" && !panelOpen) setQuery("");
             }}
           >
-            <div className="site-search-fields absolute inset-0 flex items-center gap-2" style={{ pointerEvents: panelOpen ? "auto" : "none" }}>
+            <div className="site-search-fields absolute inset-0 flex items-center gap-1" style={{ pointerEvents: panelOpen ? "auto" : "none" }}>
               <input
                 ref={inputRef}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search"
                 aria-label="Search query"
-                className="min-w-0 flex-1 bg-transparent text-right text-base font-medium leading-none text-inherit outline-none placeholder:text-current/35 md:text-sm"
+                className="min-w-0 flex-1 bg-transparent text-left text-base font-medium leading-none text-inherit outline-none placeholder:text-foreground/60 md:text-sm"
               />
               <button
                 type="button"
