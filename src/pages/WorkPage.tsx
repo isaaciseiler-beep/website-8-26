@@ -19,7 +19,7 @@ const projects = orderProjectItemsForWork(projectItems)
 // changes direction midway keeps its speed instead of restarting.
 const ROW_SPRING = { stiffness: 121, damping: 22, restDelta: 0.001, restSpeed: 0.001 };
 
-// Small local crops, framed so the resting circle lands on the subject.
+// Small local crops, framed so the resting square lands on the subject.
 const rowImages: Record<string, string> = {
   'artificial-intelligence-in-state-government-index': '/work-list/aiindex.webp',
   'fulbright-focus-group-sponsored-by-openai': '/work-list/chatlab.webp',
@@ -54,9 +54,9 @@ function WorkRow({ project }: { project: ProjectItem }) {
         <h2 className="work-item-title">{project.title}</h2>
         <motion.div className="work-item-stage" style={{ '--open': open } as MotionStyle}>
           <p className="work-item-year">{project.year}</p>
-          <div className="work-pill">
-            <div className="work-pill-window">
-              <div className="work-pill-picture">
+          <div className="work-photo">
+            <div className="work-photo-window">
+              <div className="work-photo-picture">
                 <img src={rowImages[project.id] ?? project.image} data-project={project.id} alt="" decoding="async" draggable={false} />
               </div>
             </div>
