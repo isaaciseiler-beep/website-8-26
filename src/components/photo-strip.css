@@ -23,7 +23,7 @@
 .photo-strip-glide { position: absolute; inset: 0; transition: transform var(--strip-motion) var(--strip-ease); }
 
 /* The two sides slide with the preview using the same duration and easing. */
-.photo-strip-card { position: absolute; top: 0; width: var(--strip-card-width); height: var(--strip-card-height); overflow: hidden; background: hsl(var(--muted)); box-shadow: -1px 0 0 rgb(255 255 255 / .55); pointer-events: none; transition: transform var(--strip-motion) var(--strip-ease); }
+.photo-strip-card { position: absolute; top: 0; width: var(--strip-card-width); height: var(--strip-card-height); overflow: hidden; background: hsl(var(--muted)); box-shadow: -1px 0 0 rgb(255 255 255 / .55); pointer-events: none; transition: transform var(--strip-motion) var(--strip-ease), box-shadow var(--motion-fast) var(--motion-ease); }
 .photo-strip-card img, .photo-strip-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
 /* Slices are pre-cropped to the leading 100px of the 300px card. */
 .photo-strip .photo-strip-card img, .photo-strip .photo-strip-photo .photo-strip-slice { inset: 0 auto 0 0; width: 100px; }
@@ -38,8 +38,10 @@
 .photo-strip-hits { position: absolute; inset: 0; z-index: 100000; }
 .photo-strip-hit { position: absolute; top: 0; width: var(--strip-step); height: var(--strip-card-height); transition: transform var(--strip-motion) var(--strip-ease); }
 
-/* The preview keeps its final dimensions. The clip reveals both the image and its click target. */
-.photo-strip-lift { position: absolute; top: 0; height: var(--strip-card-height); pointer-events: none; transition: transform var(--strip-motion) var(--strip-ease), clip-path var(--strip-motion) var(--strip-ease); }
+/* The preview keeps its final dimensions. Its windows reveal both the image and its click target. */
+.photo-strip-lift { position: absolute; top: 0; height: var(--strip-card-height); overflow: hidden; pointer-events: none; }
+.photo-strip-window { position: absolute; inset: 0; overflow: hidden; }
+.photo-strip-lift, .photo-strip-window, .photo-strip-photo { transition: transform var(--strip-motion) var(--strip-ease); }
 .photo-strip-lift.is-up { z-index: 1; pointer-events: auto; }
 .photo-strip-photo { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: hsl(var(--muted)); }
 /* Drawn over the photo; an outline on the clipped element would paint beneath its images. */
@@ -55,5 +57,7 @@
 .photo-strip-action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 .dark .photo-strip-card { box-shadow: -1px 0 0 rgb(0 0 0 / .6); }
+/* The dividers belong to the slim strip. They fade while a photo is open. */
+.photo-strip.is-open .photo-strip-card { box-shadow: -1px 0 0 transparent; }
 
-.photo-strip.is-reduced :is(.photo-strip-glide, .photo-strip-card, .photo-strip-card img, .photo-strip-hit, .photo-strip-lift, .photo-strip-large) { transition: none; }
+.photo-strip.is-reduced :is(.photo-strip-glide, .photo-strip-card, .photo-strip-card img, .photo-strip-hit, .photo-strip-lift, .photo-strip-window, .photo-strip-photo, .photo-strip-large) { transition: none; }
