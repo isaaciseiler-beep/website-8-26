@@ -1,29 +1,42 @@
-/* Preserve the site shell gutters, spacing rhythm, and shared corner token. */
 .work-page{padding-top:112px;padding-bottom:96px;}
-.work-grid{--work-landscape-ratio:1.6;--work-landscape-track:1.6fr;display:grid;gap:3px;overflow:hidden;border-radius:var(--site-corner-radius);}
-.work-row{display:grid;grid-template-columns:minmax(0,var(--work-landscape-track)) minmax(0,1fr);gap:3px;align-items:start;}
-.work-row--reverse{grid-template-columns:minmax(0,1fr) minmax(0,var(--work-landscape-track));}
-.work-story{min-width:0;}
-.work-story a{display:block;color:inherit;text-decoration:none;border-radius:0;}
-.work-story a:focus-visible{outline:2px solid currentColor;outline-offset:-4px;}
-.work-story-image{position:relative;isolation:isolate;aspect-ratio:var(--work-landscape-ratio);overflow:hidden;border-radius:0;background:hsl(var(--muted));}
-.work-story--square .work-story-image{aspect-ratio:1;}
-.work-story-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--motion-reveal) var(--motion-ease);}
-.work-story a:hover img{transform:scale(1.025);}
-.work-story-image::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 25%,hsl(var(--image-scrim)/.8));opacity:0;transition:opacity var(--motion-fast) var(--motion-ease);pointer-events:none;}
-.work-story-caption{position:absolute;inset:auto 16px 16px;z-index:2;color:#fff;opacity:0;transition:opacity var(--motion-fast) var(--motion-ease);pointer-events:none;}
-.work-story-caption h2{font-size:clamp(18px,2vw,32px);font-weight:500;line-height:1.15;letter-spacing:-.02em;text-wrap:pretty;}
-.work-story-caption p{margin-top:12px;font-size:14px;line-height:1.5;color:#fff;}
-.work-story a:hover .work-story-caption,.work-story a:focus-visible .work-story-caption{opacity:1;transform:none;}
-.work-story a:hover .work-story-image::after,.work-story a:focus-visible .work-story-image::after{opacity:1;}
-@media(max-width:700px){.work-page{padding-top:96px;}.work-grid,.work-row{gap:3px;}.work-story-caption{inset:auto 12px 12px;}.work-story-caption h2{font-size:clamp(12px,2.8vw,16px);}.work-story-caption p{font-size:11px;line-height:1.25;margin-top:4px;}}
-@media(hover:none){.work-story-caption,.work-story-image::after{opacity:1;transform:none;}}
-@media(prefers-reduced-motion:reduce){.work-story-image img,.work-story-caption,.work-story-image::after{transition:none;}.work-story a:hover img{transform:none;}}
+.work-list{--circle:104px;--pill:calc(var(--circle)*2.1);--gap:32px;--arrow:24px;max-width:960px;margin:0 auto;padding:0;list-style:none;}
+/* Rows touch, so the pointer never crosses a dead zone between them. */
+.work-item{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--pill) + var(--gap) + var(--arrow));column-gap:48px;align-items:center;padding-block:16px;color:inherit;text-decoration:none;border-radius:var(--site-corner-radius);}
+.work-item:focus-visible{outline:2px solid currentColor;outline-offset:4px;}
+.work-item-title{font-size:clamp(20px,2vw,26px);font-weight:500;line-height:1.2;letter-spacing:-.02em;text-wrap:balance;}
+.work-item-stage{position:relative;height:var(--circle);}
+.work-item-year{position:absolute;left:calc(var(--circle) + var(--gap));right:0;top:50%;translate:0 -50%;font-size:16px;line-height:1.3;color:hsl(var(--muted-foreground));}
+.work-item-arrow{position:absolute;right:0;top:calc(50% - var(--arrow)/2);width:var(--arrow);height:var(--arrow);opacity:0;transform:translate3d(-12px,0,0);}
 
-.work-row:has(> :only-child){grid-template-columns:1fr;}
-.work-row > :only-child .work-story-image{aspect-ratio:2/1;}
+/* The pill opens with transforms only. The outer frame holds the left cap still
+   while an identical window slides out from behind it, carrying the right cap.
+   The picture moves by the opposite amount, so it never shifts or scales.
+   The window and picture must share one duration and easing. */
+.work-pill{position:absolute;inset:0 auto 0 0;width:var(--pill);overflow:hidden;border-radius:999px;}
+.work-pill-window,.work-pill-picture{position:absolute;inset:0;transition:transform var(--motion-reveal) var(--motion-ease);will-change:transform;}
+.work-pill-window{overflow:hidden;border-radius:999px;transform:translate3d(calc(var(--circle) - var(--pill)),0,0);}
+.work-pill-picture{background:hsl(var(--muted));transform:translate3d(calc(var(--pill) - var(--circle)),0,0);}
+.work-pill-picture img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;}
+/* The one remote photograph is framed here instead of in a local crop. */
+.work-pill-picture img[data-project="congressional-office-setup-100-day-report"]{position:absolute;left:-49%;top:-9.5%;width:182%;height:auto;aspect-ratio:1.6;}
 
-/* Match each landscape ratio to its column width so pairs share a baseline. */
-@media(max-width:700px){
-  .work-grid{--work-landscape-ratio:1.25;--work-landscape-track:1.25fr;}
+/* Closing: the arrow leaves at once and the year waits for the pill to clear it. */
+.work-item-year{transition:opacity 180ms linear 140ms;}
+.work-item-arrow{transition:opacity 120ms linear,transform var(--motion-reveal) var(--motion-ease);}
+
+@media(hover:hover){
+  .work-item:is(:hover,:focus-visible) .work-pill-window,.work-item:is(:hover,:focus-visible) .work-pill-picture{transform:none;}
+  .work-item:is(:hover,:focus-visible) .work-item-year{opacity:0;transition:opacity 100ms linear;}
+  .work-item:is(:hover,:focus-visible) .work-item-arrow{opacity:1;transform:none;transition:opacity 180ms linear 100ms,transform var(--motion-reveal) var(--motion-ease);}
 }
+
+@media(max-width:700px){
+  .work-page{padding-top:96px;}
+  .work-list{--circle:72px;--gap:16px;--arrow:20px;}
+  .work-item{grid-template-columns:minmax(0,1fr) calc(var(--pill) + var(--gap) + var(--arrow));column-gap:20px;padding-block:12px;}
+  .work-item-title{font-size:18px;}
+  .work-item-year{font-size:14px;}
+}
+/* Touch keeps the circle and year, so the row only needs room for those. */
+@media(max-width:700px) and (hover:none){.work-item{grid-template-columns:minmax(0,1fr) calc(var(--circle) + var(--gap) + 48px);}}
+@media(prefers-reduced-motion:reduce){.work-item .work-pill-window,.work-item .work-pill-picture,.work-item .work-item-year,.work-item .work-item-arrow{transition:none!important;}}
