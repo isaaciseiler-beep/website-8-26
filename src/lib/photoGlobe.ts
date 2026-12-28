@@ -1,6 +1,8 @@
 /** Orthographic coordinates shared by the satellite globe and its accessible album pins. */
 export type GlobeView = { longitude: number; latitude: number };
-export const PHOTO_GLOBE_INITIAL_VIEW: GlobeView = { longitude: 106, latitude: -12 };
+export const PHOTO_GLOBE_INITIAL_VIEW: GlobeView = { longitude: 106, latitude: -10 };
+/** Mapbox draws in perspective, so its horizon hides more. Tilt it further to keep Mongolia in view. */
+export const PHOTO_GLOBE_MAPBOX_VIEW: GlobeView = { longitude: 106, latitude: -7 };
 export const PHOTO_GLOBE_VISIBLE_FRACTION = 0.4;
 const radians = Math.PI / 180;
 
@@ -24,11 +26,46 @@ export function projectPhotoLocation(coordinates: [number, number], view: GlobeV
   return { x: (x + 1) * 50, y: (1 - y) * 50, visible: z > 0.08 && y > 1 - PHOTO_GLOBE_VISIBLE_FRACTION * 2 };
 }
 
-/** Fade the visible orb while its full hit area still fits in the crop. */
-export function photoGlobePinOpacity(x: number, y: number, diameter: number, width: number) {
+/** Photos grow with the footer, from an easy tap on phones to a clear picture on desktop. */
+export const photoGlobePinSize = (width: number) => Math.round(Math.max(48, Math.min(72, width * 0.05)));
+
+/** Fade the photo while its full hit area still fits in the crop. */
+export function photoGlobePinOpacity(x: number, y: number, diameter: number, width: number, size = 44) {
   const screenX = x + (width - diameter) / 2;
-  const clearance = Math.min(screenX, width - screenX, y, diameter * PHOTO_GLOBE_VISIBLE_FRACTION - y) - 22;
+  const clearance = Math.min(screenX, width - screenX, y, diameter * PHOTO_GLOBE_VISIBLE_FRACTION - y) - size / 2;
   return Math.max(0, Math.min(1, clearance / 16));
+}
+
+export type GlobePin = { x: number; y: number; opacity: number };
+
+/** Place the photos in pixels: fade them before they hang over the rim, then ease crowded ones apart. */
+export function layoutPhotoGlobePins(points: { x: number; y: number; visible: boolean }[], { diameter, width, size, horizon = 0 }: { diameter: number; width: number; size: number; horizon?: number }): GlobePin[] {
+  const center = diameter / 2;
+  const pins = points.map(({ x, y, visible }) => {
+    const rim = center - horizon - Math.hypot(x - center, y - center);
+    const rimOpacity = Math.max(0, Math.min(1, (rim - size * 0.15) / (size * 0.3)));
+    return { x, y, opacity: visible ? rimOpacity * photoGlobePinOpacity(x, y, diameter, width, size) : 0 };
+  });
+  for (let pass = 0; pass < 12; pass++) {
+    for (let a = 0; a < pins.length; a++) {
+      for (let b = a + 1; b < pins.length; b++) {
+        // Fading photos push less, so neighbors glide instead of jumping.
+        const spacing = (size + 6) * Math.min(pins[a].opacity, pins[b].opacity);
+        const dx = pins[b].x - pins[a].x;
+        const dy = pins[b].y - pins[a].y;
+        const distance = Math.hypot(dx, dy);
+        if (distance >= spacing) continue;
+        const push = (spacing - distance) / 2;
+        const unitX = distance ? dx / distance : 1;
+        const unitY = distance ? dy / distance : 0;
+        pins[a].x -= unitX * push;
+        pins[a].y -= unitY * push;
+        pins[b].x += unitX * push;
+        pins[b].y += unitY * push;
+      }
+    }
+  }
+  return pins;
 }
 
 export function globeViewForLocation(coordinates: [number, number]): GlobeView {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { globeViewForLocation, normalizeGlobeView, PHOTO_GLOBE_INITIAL_VIEW, photoGlobePinOpacity, projectPhotoLocation, rotatePhotoGlobe, photoGlobeRasterPlan } from "@/lib/photoGlobe";
+import { globeViewForLocation, layoutPhotoGlobePins, normalizeGlobeView, PHOTO_GLOBE_INITIAL_VIEW, photoGlobePinOpacity, projectPhotoLocation, rotatePhotoGlobe, photoGlobeRasterPlan } from "@/lib/photoGlobe";
 import { photoMapEntries } from "@/lib/photoMap";
 
 describe("photo globe navigation", () => {
@@ -37,6 +37,30 @@ describe("photo globe navigation", () => {
   });
 });
 
+describe("photo globe layout", () => {
+  const layout = { diameter: 1000, width: 1000, size: 50 };
+  it("separates photos taken close together and leaves the others in place", () => {
+    const [a, b, alone] = layoutPhotoGlobePins([{ x: 500, y: 200, visible: true }, { x: 510, y: 205, visible: true }, { x: 300, y: 250, visible: true }], layout);
+    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(50);
+    expect(alone).toEqual({ x: 300, y: 250, opacity: 1 });
+  });
+  it("keeps every starting photo from overlapping on phones and desktops", () => {
+    for (const [diameter, width, size] of [[650, 390, 48], [1102, 1102, 55], [1600, 1600, 72]]) {
+      const points = photoMapEntries.filter(entry => entry.albumFolder).map(entry => {
+        const { x, y, visible } = projectPhotoLocation(entry.coordinates, PHOTO_GLOBE_INITIAL_VIEW);
+        return { x: x * diameter / 100, y: y * diameter / 100, visible };
+      });
+      const pins = layoutPhotoGlobePins(points, { diameter, width, size }).filter(pin => pin.opacity === 1);
+      expect(pins.length).toBeGreaterThan(5);
+      pins.forEach((pin, index) => pins.slice(index + 1).forEach(other => expect(Math.hypot(pin.x - other.x, pin.y - other.y)).toBeGreaterThanOrEqual(size - 1)));
+    }
+  });
+  it("hides photos that would hang over the rim or sit behind it", () => {
+    const [rim, behind] = layoutPhotoGlobePins([{ x: 500, y: 105, visible: true }, { x: 500, y: 300, visible: false }], { ...layout, horizon: 100 });
+    expect(rim.opacity).toBe(0);
+    expect(behind.opacity).toBe(0);
+  });
+});
 
 describe("satellite detail and drawing budget", () => {
   it("renders a Retina desktop at native resolution with real 8K texture detail", () => {

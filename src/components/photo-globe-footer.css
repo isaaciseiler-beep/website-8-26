@@ -16,7 +16,6 @@
   scroll-margin-top: 40px;
 }
 .photo-globe-footer[data-renderer="mapbox"] { --photo-globe-horizon: var(--photo-globe-mapbox-horizon, 0px); }
-.photo-globe-optics { position: absolute; pointer-events: none; }
 .photo-globe-toolbar {
   --photo-globe-title-arc: 50% calc(100% + var(--photo-globe-radius) - var(--photo-globe-title-overlap));
   --photo-globe-title-blur-band: clamp(10px, 1.95cqw, 29px);
@@ -81,7 +80,7 @@
   from { opacity: .58; translate: 0 4px; }
   to { opacity: 1; translate: 0 0; }
 }
-.photo-globe-open:focus-visible, .photo-globe-credit:focus-visible {
+.photo-globe-open:focus-visible, .photo-globe-credit :focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 4px;
 }
@@ -107,6 +106,7 @@
 .photo-globe-satellite-fallback[data-renderer="static"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(circle at 32% 28%, transparent 30%, rgb(0 0 0 / .2) 68%, rgb(0 0 0 / .55) 100%); }
 /* The shader owns the WebGL circle; a second CSS circle would resample its rim. */
 .photo-globe-satellite-fallback[data-renderer="webgl"] { background: none; filter: none; border-radius: 0; overflow: visible; }
+.photo-globe-satellite-fallback[data-renderer="static"] { mask-image: radial-gradient(circle closest-side, black 70%, rgb(0 0 0 / .72) calc(100% - 14px), transparent); }
 .photo-globe-satellite { display: block; width: 100%; height: 100%; }
 .photo-globe-satellite-fallback[data-renderer="static"]::before, .photo-globe-world .mapboxgl-canvas-container::after {
   content: '';
@@ -127,9 +127,9 @@
 .photo-globe-pin {
   position: absolute;
   display: block;
-  width: 44px;
-  height: 44px;
-  padding: 5px;
+  width: var(--photo-globe-pin-size);
+  height: var(--photo-globe-pin-size);
+  padding: 0;
   border: 0;
   background: transparent;
   border-radius: 50%;
@@ -142,41 +142,47 @@
 .photo-globe-pin-image {
   position: relative;
   display: block;
-  width: 34px;
-  height: 34px;
-  overflow: hidden;
-  isolation: isolate;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   background-size: cover;
   background-position: center;
-  box-shadow: 0 3px 8px rgb(0 0 0 / .55);
+  box-shadow: 0 2px 10px rgb(0 0 0 / .4);
   opacity: var(--photo-globe-pin-opacity, 1);
 }
 @media (prefers-reduced-motion: no-preference) {
   .photo-globe-pin-image { transition: scale var(--motion-fast) var(--motion-ease-enter), filter var(--motion-fast) var(--motion-ease-enter); }
 }
-/* Bend the photo under a soft reflection and the orb's curved shading. */
-.photo-globe-pin-image::before, .photo-globe-pin-image::after {
-  content: '';
+.photo-globe-pin-name {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  top: 100%;
+  left: 50%;
+  translate: -50% 4px;
+  font-family: 'Satoshi', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-shadow: 0 0 3px rgb(0 0 0 / .9), 0 1px 10px rgb(0 0 0 / .9);
+  opacity: 0;
   pointer-events: none;
 }
-.photo-globe-pin-image::before { background: inherit; filter: var(--photo-globe-pin-lens); }
-.photo-globe-pin-image::after {
-  background:
-    radial-gradient(ellipse at 31% 18%, rgb(255 255 255 / .68), rgb(255 255 255 / .18) 19%, transparent 42%),
-    radial-gradient(ellipse at 74% 85%, rgb(218 239 255 / .22), transparent 39%),
-    radial-gradient(circle at 42% 35%, transparent 39%, rgb(0 0 0 / .56) 100%);
-}
+@media (hover: hover) { .photo-globe-pin:hover .photo-globe-pin-name { opacity: 1; } }
+.photo-globe-pin:focus-visible .photo-globe-pin-name { opacity: 1; }
+/* The large title already names the selected place. */
+.photo-globe-pin.is-selected .photo-globe-pin-name { opacity: 0; }
 .photo-globe-pin:hover .photo-globe-pin-image { scale: 1.07; }
 .photo-globe-pin.is-selected { z-index: 4; }
-.photo-globe-pin.is-selected .photo-globe-pin-image { scale: 1.12; }
+.photo-globe-pin.is-selected .photo-globe-pin-image { scale: 1.12; outline: 2px solid white; }
 .photo-globe-pin:hover, .photo-globe-pin:focus-visible { z-index: 5; }
 .photo-globe-pin:focus-visible { outline: none; }
-.photo-globe-pin:focus-visible .photo-globe-pin-image { scale: 1.28; filter: brightness(1.35); opacity: 1; }
-.photo-globe-credit { position: absolute; z-index: 3; bottom: 12px; right: max(24px, env(safe-area-inset-right), calc((100% - var(--photo-globe-diameter)) / 2 + var(--photo-globe-diameter) * .15)); padding: 2px 5px; border-radius: var(--site-corner-radius); background: rgb(0 0 0 / .48); font-size: 10px; line-height: 1.4; color: white; }
+.photo-globe-pin:focus-visible .photo-globe-pin-image { scale: 1.12; outline: 2px solid white; outline-offset: 2px; opacity: 1; }
+.photo-globe-credit { position: absolute; z-index: 5; bottom: 8px; right: max(12px, env(safe-area-inset-right), calc((100% - var(--photo-globe-diameter)) / 2 + var(--photo-globe-diameter) * .15)); color: white; }
+.photo-globe-credit summary { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; list-style: none; cursor: pointer; opacity: .7; }
+.photo-globe-credit summary::-webkit-details-marker { display: none; }
+.photo-globe-credit summary:hover, .photo-globe-credit[open] summary { opacity: 1; }
+.photo-globe-credit svg { width: 16px; height: 16px; }
+.photo-globe-credit a { position: absolute; right: 0; bottom: 100%; padding: 6px 8px; border-radius: var(--site-corner-radius); background: rgb(0 0 0 / .88); font-size: 11px; line-height: 1.5; white-space: nowrap; }
 .photo-globe-crop:focus-visible:has(.mapboxgl-canvas)::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 0 2px hsl(var(--foreground) / .55); border-radius: var(--site-corner-radius); }
 .photo-globe-world .mapboxgl-ctrl-bottom-left, .photo-globe-world .mapboxgl-ctrl-bottom-right {
   bottom: var(--photo-globe-control-bottom);
