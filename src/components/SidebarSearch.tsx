@@ -54,11 +54,14 @@ interface SidebarSearchProps {
   query: string;
   onQueryChange: (query: string) => void;
   open: boolean;
+  /** At rest the search is only its icon. */
+  expanded: boolean;
+  onExpand: (expanded: boolean) => void;
   children: ReactNode;
 }
 
 /** Search lives inside the menu. Typing replaces the menu below it with results. */
-export default function SidebarSearch({ query, onQueryChange, open, children }: SidebarSearchProps) {
+export default function SidebarSearch({ query, onQueryChange, open, expanded, onExpand, children }: SidebarSearchProps) {
   const [index, setIndex] = useState<SearchIndexModule | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -80,7 +83,15 @@ export default function SidebarSearch({ query, onQueryChange, open, children }: 
 
   const stateFor = (result: SearchResult) => !result.href.startsWith("/projects/") ? undefined
     : pathname === "/work" ? { fromWork: true } : pathname === "/" ? { fromExplore: true } : undefined;
-  const clear = () => onQueryChange("");
+  const clear = () => { onQueryChange(""); onExpand(false); };
+  const button = useRef<HTMLButtonElement>(null);
+  // The field takes the cursor as it opens, and hands it back to the icon as it folds.
+  const wasExpanded = useRef(false);
+  useEffect(() => {
+    if (expanded) input.current?.focus({ preventScroll: true });
+    else if (wasExpanded.current && open && (document.activeElement === document.body || document.activeElement?.closest(".sidebar-search"))) button.current?.focus({ preventScroll: true });
+    wasExpanded.current = expanded;
+  }, [expanded, open]);
 
   const openFirst = (event: FormEvent) => {
     event.preventDefault();
@@ -92,13 +103,16 @@ export default function SidebarSearch({ query, onQueryChange, open, children }: 
   };
 
   return <>
-    <form className="sidebar-search" role="search" onSubmit={openFirst}>
-      <Search size={14} strokeWidth={1.65} aria-hidden="true" />
-      <input ref={input} value={query} onChange={event => onQueryChange(event.target.value)} placeholder="Search"
-        aria-label="Search the site" autoComplete="off" enterKeyHint="search" />
-      {query && <button type="button" aria-label="Clear search" onClick={() => { clear(); input.current?.focus({ preventScroll: true }); }}>
-        <X size={14} strokeWidth={1.65} />
-      </button>}
+    <form className="sidebar-search" role="search" data-expanded={expanded || undefined} onSubmit={openFirst}
+      onBlur={event => { if (!query && !event.currentTarget.contains(event.relatedTarget)) onExpand(false); }}>
+      <button ref={button} type="button" className="sidebar-search-icon" aria-label="Search" aria-expanded={expanded} onClick={() => { if (expanded) input.current?.focus({ preventScroll: true }); else onExpand(true); }}>
+        <Search strokeWidth={1.5} aria-hidden="true" />
+      </button>
+      <div className="sidebar-search-field" {...(!expanded ? { inert: "" } : {})}>
+        <input ref={input} value={query} onChange={event => onQueryChange(event.target.value)} placeholder="Search the site"
+          aria-label="Search the site" autoComplete="off" enterKeyHint="search" />
+        <button type="button" aria-label="Close search" onClick={clear}><X strokeWidth={1.5} aria-hidden="true" /></button>
+      </div>
     </form>
     <div className={`sidebar-stage${searching ? " is-searching" : ""}`}>
       <SearchResults groups={groups} active={searching} ready={Boolean(index)} stateFor={stateFor} onSelect={clear} />

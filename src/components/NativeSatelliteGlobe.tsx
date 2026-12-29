@@ -41,20 +41,26 @@ void main() {
   gray = pow(gray, 0.78) * light;
   // Match Mapbox: haze evens out bright snow toward the horizon, then the rim dissolves into the page.
   gray = mix(gray, 0.18, 0.62 * haze);
-  // In color: sunlight falls from the upper left, and the far side stays dim rather than dark.
+  // In color: the photograph gives the shapes and the light, and a small palette gives the color:
+  // warm sand, deep moss, and water close to black with some blue left in it.
+  // Sunlight falls from the upper left, and the far side stays dim rather than dark.
   vec3 normal = vec3(surface, z);
   float sun = smoothstep(-0.35, 0.95, dot(normal, normalize(vec3(-0.62, 0.48, 0.62))));
+  float bright = dot(satellite, vec3(0.299, 0.587, 0.114));
   float water = smoothstep(0.03, 0.12, satellite.b - max(satellite.r, satellite.g * 0.92));
-  vec3 land = pow(satellite, vec3(0.80));
-  land = mix(vec3(dot(land, vec3(0.299, 0.587, 0.114))), land, 1.08);
-  vec3 sea = mix(satellite, vec3(satellite.g) * vec3(0.55, 1.05, 1.65) + vec3(0.004, 0.016, 0.040), 0.62);
-  sea = mix(vec3(dot(sea, vec3(0.299, 0.587, 0.114))), sea, 0.74) * 0.80;
-  vec3 natural = mix(land, sea, water) * mix(0.34, 1.12, sun);
+  // The deepest water is too dark in the photograph to look blue.
+  water = max(water, 1.0 - smoothstep(0.045, 0.085, max(satellite.r, satellite.g)));
+  float green = smoothstep(-0.01, 0.07, satellite.g - satellite.r);
+  float snow = smoothstep(0.62, 0.90, bright) * (1.0 - smoothstep(0.06, 0.16, satellite.r - satellite.b));
+  vec3 land = mix(vec3(0.60, 0.47, 0.33), vec3(0.24, 0.33, 0.20), green) * (0.35 + 1.35 * bright);
+  land = mix(land, vec3(0.78, 0.77, 0.73), snow);
+  vec3 sea = vec3(0.010, 0.026, 0.044) + bright * vec3(0.12, 0.22, 0.32);
+  vec3 natural = mix(land, sea, water) * mix(0.32, 1.15, sun);
   // The sun catches the water softly.
   float glint = pow(max(0.0, dot(reflect(vec3(0.0, 0.0, -1.0), normal), normalize(vec3(-0.62, 0.48, 0.62)))), 14.0);
-  natural += water * glint * vec3(0.10, 0.13, 0.16);
+  natural += water * glint * vec3(0.03, 0.035, 0.04);
   // A thin line of air at the very edge, brighter on the sunny side.
-  natural += pow(1.0 - z, 4.5) * mix(0.10, 0.62, sun) * vec3(0.36, 0.60, 0.95);
+  natural += pow(1.0 - z, 4.5) * mix(0.06, 0.40, sun) * vec3(0.50, 0.62, 0.80);
   // At night the same Earth lies under faint moonlight, and the cities come on.
   if (u_night > 0.0) {
     vec3 moonlit = (vec3(dot(land, vec3(0.299, 0.587, 0.114))) * vec3(0.17, 0.21, 0.29) * (1.0 - water) + water * vec3(0.010, 0.017, 0.032)) * mix(0.55, 1.15, sun);

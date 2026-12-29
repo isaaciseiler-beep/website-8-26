@@ -17,7 +17,7 @@ export const SiteHeaderSurface = ({ open, onToggle }: SiteHeaderProps) => {
   // Blend against the actual page, outside route transforms and isolated panels.
   return createPortal(
     <header className="site-header-xray fixed left-0 top-0 z-[60] flex items-center gap-1 px-6 py-4">
-      <Link to="/" state={open ? { sidebarOpen: true } : undefined} className="site-home-link" aria-label="IIS home">
+      <Link to="/" className="site-home-link" aria-label="IIS home">
         <Logo />
       </Link>
       <motion.button

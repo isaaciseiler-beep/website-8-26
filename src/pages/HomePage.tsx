@@ -7,7 +7,7 @@ import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarState } from "@/lib/siteChrome";
-import { profilePhotoUrl } from "@/lib/tileImages";
+import { profilePhotoAt, profilePhotoUrl } from "@/lib/tileImages";
 import { bio, education, footerLinks, homeProjects, honors, roles, type HomeCard, type Line } from "./home/homeContent";
 import "./home/home.css";
 
@@ -98,7 +98,8 @@ export default function HomePage() {
             <div className="home-column">
               <h2 id="home-about-title" className="home-heading">About</h2>
               <div className="home-bio">
-                <img src={profilePhotoUrl} alt="Isaac Seiler on a street at night, smiling" width={3888} height={3888} loading="lazy" decoding="async" draggable={false} />
+                <img src={profilePhotoAt(1080)} srcSet={`${profilePhotoAt(640)} 640w, ${profilePhotoAt(1080)} 1080w`} sizes="(max-width: 767px) 92vw, 24vw"
+                  onError={event => { const image = event.currentTarget; if (image.srcset) { image.srcset = ""; image.src = profilePhotoUrl; } }} alt="Isaac Seiler on a street at night, smiling" width={3888} height={3888} loading="lazy" decoding="async" draggable={false} />
                 <div className="home-bio-text">
                 {bio.map(paragraph => {
                   const [before, after] = paragraph.split("Summation");

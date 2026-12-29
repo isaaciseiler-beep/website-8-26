@@ -86,6 +86,7 @@ for (const theme of ['light', 'dark']) for (const width of [320, 1280]) {
     await expect(page.getByRole('searchbox', { name: 'Find a project' })).toBeFocused();
     await expect(page.getByText('No matching projects.', { exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'Toggle menu' }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     await page.getByRole('textbox', { name: 'Search the site' }).fill('zzzxxyy');
     await expect(page.getByText('No matches', { exact: true })).toBeVisible();
     await expect(page.getByText('Try a project, topic, or location.', { exact: true })).toBeVisible();

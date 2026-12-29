@@ -9,3 +9,5 @@ export const tileImages: string[] = Array.from(
 export const tileImageFor = (index: number) => tileImages[index % tileImages.length];
 
 export const profilePhotoUrl = `${TILE_BASE}/profile_photo.jpeg`;
+/** The same photo at a sensible size, made by Vercel. The widths are listed in vercel.json. */
+export const profilePhotoAt = (width: 640 | 1080) => `/_vercel/image?url=${encodeURIComponent(profilePhotoUrl)}&w=${width}&q=80`;

@@ -14,11 +14,11 @@ import './work-page.css';
 // changes direction midway keeps its speed instead of restarting.
 const ROW_SPRING = { stiffness: 144, damping: 24, restDelta: 0.001, restSpeed: 0.001 };
 
-function WorkRow({ project }: { project: WorkRowData }) {
+function WorkRow({ project, still }: { project: WorkRowData; still: boolean }) {
   const reduced = useMotionPreference();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const target = hovered || focused ? 1 : 0;
+  const target = !still && (hovered || focused) ? 1 : 0;
   const open = useSpring(0, ROW_SPRING);
 
   useEffect(() => {
@@ -70,7 +70,7 @@ export default function WorkPage() {
           <h1 className="sr-only">Work</h1>
           {roll ? <WorkRoll paused={sidebarOpen} /> : (
             <ul className="work-list">
-              {workRows.map(project => <WorkRow key={project.id} project={project} />)}
+              {workRows.map(project => <WorkRow key={project.id} project={project} still={sidebarOpen} />)}
             </ul>
           )}
         </main>

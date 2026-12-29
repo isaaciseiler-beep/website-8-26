@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
-import { crateDistance, crateEase, crateRecord, sleevePose } from "@/lib/crateMotion";
+import { crateDistance, crateRecord, crateRest, crateTravel, sleevePose } from "@/lib/crateMotion";
 import { musicAlbums, type MusicAlbum } from "@/lib/musicAlbums";
 import { createRecordSound, type SoundState } from "@/lib/recordSound";
 import "./crate.css";
@@ -27,11 +27,17 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
   const reduced = useMotionPreference();
   const crate = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLDivElement>(null);
+  const vinyl = useRef<HTMLDivElement>(null);
   const sleeves = useRef<(HTMLAnchorElement | null)[]>([]);
-  const position = useRef(0);
+  const travel = useRef({ at: 0, speed: 0 });
+  const wheeling = useRef(false);
+  /** How far each sleeve is raised, from 0 to 1, and the one being pointed at. */
+  const lifts = useRef<number[]>(musicAlbums.map(() => 0));
+  const pointed = useRef<number | null>(null);
+  const [named, setNamed] = useState<number | null>(null);
   const target = useRef(0);
   const wake = useRef(() => {});
-  const drag = useRef<{ id: number; start: number; at: number; sideways: boolean; last: number; moved: boolean } | null>(null);
+  const drag = useRef<{ id: number; start: number; at: number; sideways: boolean; time: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const [front, setFront] = useState(0);
   const touched = useRef(false);
@@ -54,8 +60,9 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
     target.current += amount;
     wake.current();
   }, []);
-  /** Lets go of the stack, leaning toward the way it was moving. */
-  const settle = useCallback((direction: number) => flipTo(target.current + Math.sign(direction) * 0.3), [flipTo]);
+  /** Lets go of the stack. It runs on at the speed it had, then finds the nearest record. */
+  const settle = useCallback((thrown: boolean) => flipTo(crateRest(target.current, thrown ? travel.current.speed : 0)), [flipTo]);
+  const point = (index: number | null) => { pointed.current = index; setNamed(index); wake.current(); };
   useEffect(() => {
     const element = crate.current;
     if (!element) return;
@@ -66,22 +73,34 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
       frame = 0;
       const seconds = previous ? Math.min(time - previous, 40) / 1000 : 0.016;
       previous = time;
-      position.current = reduced ? target.current : crateEase(position.current, target.current, seconds, drag.current?.moved ? 24 : 7);
-      const at = position.current;
+      travel.current = reduced ? { at: target.current, speed: 0 } : crateTravel(travel.current, target.current, seconds, Boolean(drag.current?.moved) || wheeling.current);
+      const { at } = travel.current;
       const nearest = Math.round(at);
+      let lifting = false;
       setFront(crateRecord(at, COUNT));
       sleeves.current.forEach((sleeve, index) => {
         if (!sleeve) return;
-        const pose = sleevePose(crateDistance(index, at, COUNT));
+        const distance = crateDistance(index, at, COUNT);
+        const pose = sleevePose(distance);
+        const raised = pointed.current === index && distance > 0.5 ? 1 : 0;
+        const lift = lifts.current[index] = reduced || Math.abs(raised - lifts.current[index]) < 0.002 ? raised : lifts.current[index] + (raised - lifts.current[index]) * (1 - Math.exp(-seconds * 13));
+        if (lift !== raised) lifting = true;
         sleeve.style.visibility = pose.visible ? "visible" : "hidden";
         if (!pose.visible) return;
-        sleeve.style.opacity = String(pose.opacity);
-        sleeve.style.transform = `translate3d(0, ${pose.y * unit}px, ${pose.z * unit}px) rotateX(${pose.tilt}deg)`;
+        sleeve.style.zIndex = String(Math.round(100 - distance * 10));
+        sleeve.style.transform = `translate3d(0, ${(pose.y - lift * 16) * unit}px, 0) scale(${pose.scale})`;
+        sleeve.style.setProperty("--dim", String(pose.dim * (1 - 0.6 * lift)));
       });
+      // The record travels with the sleeve it belongs to.
+      if (vinyl.current) {
+        const pose = sleevePose(nearest - at);
+        vinyl.current.style.zIndex = String(Math.round(100 - (nearest - at) * 10) - 1);
+        vinyl.current.style.transform = `translate3d(0, ${pose.y * unit}px, 0) scale(${pose.scale})`;
+      }
       if (caption.current) caption.current.style.opacity = String(Math.max(0, 1 - Math.max(0, Math.abs(at - nearest) - 0.06) / 0.3));
       const record = crateRecord(at, COUNT);
-      if (at !== target.current) { if (touched.current) sound.current?.leave(record); schedule(); return; }
-      previous = 0;
+      if (at !== target.current || wheeling.current) { if (touched.current && at !== target.current) sound.current?.leave(record); schedule(); return; }
+      if (lifting) schedule(); else previous = 0;
       if (touched.current && !drag.current) { touched.current = false; sound.current?.land(record); }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
@@ -142,7 +161,8 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
     if (!disabled) return;
     sound.current?.stop();
     drag.current = null;
-    settle(0);
+    wheeling.current = false;
+    settle(false);
   }, [disabled, settle]);
 
   useEffect(() => {
@@ -155,9 +175,10 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
       event.preventDefault();
       if (disabled) return;
       const delta = (sideways ? event.deltaX : event.deltaY) * (event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? 400 : 1);
-      nudge(Math.max(-160, Math.min(160, delta)) / 420);
+      nudge(Math.max(-160, Math.min(160, delta)) / 380);
+      wheeling.current = true;
       clearTimeout(release);
-      release = setTimeout(() => settle(0), 170);
+      release = setTimeout(() => { wheeling.current = false; settle(false); }, 110);
     };
     element.addEventListener("wheel", wheel, { passive: false });
     return () => { element.removeEventListener("wheel", wheel); clearTimeout(release); };
@@ -169,7 +190,7 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
     // On a longer page a finger moving up or down is scrolling, so it flips sideways. A mouse pulls sleeves down.
     const sideways = inline && event.pointerType !== "mouse";
     const at = sideways ? event.clientX : event.clientY;
-    drag.current = { id: event.pointerId, start: at, at, sideways, last: 0, moved: false };
+    drag.current = { id: event.pointerId, start: at, at, sideways, time: event.timeStamp, moved: false };
   };
   const moveDrag = (event: PointerEvent<HTMLElement>) => {
     const current = drag.current;
@@ -178,20 +199,21 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
     if (!current.moved) {
       if (Math.abs(at - current.start) < 6) return;
       current.moved = true;
+      point(null);
       suppressClick.current = true;
       // Taking over a touch makes the sleeve under it report a lost capture, which is not the end of the swipe.
       event.currentTarget.setPointerCapture?.(event.pointerId);
     }
     const distance = (current.sideways ? -1 : 1) * (at - current.at);
     current.at = at;
-    if (distance) current.last = distance;
+    current.time = event.timeStamp;
     nudge(distance / ((sleeves.current[0]?.offsetWidth || 400) * (current.sideways ? 0.4 : 0.55)));
   };
   const endDrag = (event: PointerEvent<HTMLElement>) => {
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
     drag.current = null;
-    settle(current.moved && event.type === "pointerup" ? current.last : 0);
+    settle(current.moved && event.type === "pointerup" && event.timeStamp - current.time < 90);
   };
   // Letting go of a drag must not open or pick a record.
   const guardClick = (event: MouseEvent<HTMLElement>) => {
@@ -212,6 +234,7 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
     if (next !== null) flipTo(next); else flipToRecord(record!);
   };
 
+  const shown = named !== null && named !== front ? named : front;
   const release = musicAlbums[front];
   const current = preview.record === front ? preview : { ...preview, status: "idle" as const, url: undefined };
   const active = current.status === "playing" || current.status === "loading";
@@ -221,23 +244,30 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
       onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={event => { if (event.target === event.currentTarget) endDrag(event); }}>
       <div className="crate-view">
         <div className="crate-rig">
+          <div ref={vinyl} className="crate-vinyl" aria-hidden="true"><div data-playing={current.status === "playing" || undefined}><span /></div></div>
           {musicAlbums.map((album, index) => {
             const cover = source === "own" ? artwork(album.image) : covers[index];
             return <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === front && current.url || tidalLink(album)} target="_blank" rel="noreferrer"
               tabIndex={index === front ? 0 : -1} aria-hidden={index !== front || undefined} aria-label={`${album.album} by ${album.artist}, on TIDAL`}
-              onClick={event => { if (index === front) return; event.preventDefault(); if (!disabled) flipToRecord(index); }}>
+              onPointerEnter={event => { if (event.pointerType === "mouse" && !drag.current?.moved && !disabled) point(index); }} onPointerLeave={() => { if (pointed.current === index) point(null); }}
+              onClick={event => { if (index === front) return; event.preventDefault(); if (!disabled) { point(null); flipToRecord(index); } }}>
               {cover ? <img key={cover} src={cover} alt="" width={400} height={400} decoding="async" draggable={false} onLoad={event => { event.currentTarget.dataset.loaded = ""; }}
                 onError={() => { if (source === "tidal") setCovers(known => ({ ...known, [index]: null })); }} />
                 : cover === null && <span className="crate-title" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>}
+              <span className="crate-shade" aria-hidden="true" />
             </a>;
           })}
         </div>
       </div>
       <div className="crate-foot">
-      <div ref={caption} className="crate-caption" aria-live="polite">
-        <p>{release.album}</p>
-        <p>{release.artist}</p>
-      </div>
+        <div ref={caption} className="crate-caption">
+          {/* Pointing at a sleeve reads out its name here. The announced name is always the front one. */}
+          <div key={shown} data-pointed={shown !== front || undefined} aria-hidden={shown !== front || undefined}>
+            <p>{musicAlbums[shown].album}</p>
+            <p>{musicAlbums[shown].artist}</p>
+          </div>
+        </div>
+        <span className="sr-only" aria-live="polite">{release.album} by {release.artist}</span>
       {preview.ready && (
         <div className="crate-sound" onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
           <button type="button" disabled={current.status === "missing"} onClick={() => sound.current?.toggle(front)} aria-label={active ? "Pause preview" : current.status === "missing" ? "No preview for this record" : "Play preview"}>

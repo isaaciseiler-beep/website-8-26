@@ -21,7 +21,7 @@ it("shows only TIDAL's covers, and a plain titled sleeve for a record it lacks",
     return record === "1" ? reply({}, 404) : reply({ trackId: "5", url: "https://tidal.com/album/7", cover: `https://resources.tidal.com/${record}.jpg` });
   }));
   render(<Crate inline />);
-  await waitFor(() => expect(images().length).toBe(13));
+  await waitFor(() => expect(images().length).toBe(9));
   expect(images().every(src => src.startsWith("https://resources.tidal.com/"))).toBe(true);
   expect(document.querySelectorAll(".crate-title")).toHaveLength(1);
 });

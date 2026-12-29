@@ -30,12 +30,15 @@
 
 /* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height.
    Its place name rises into the space above, so that space is taken back. */
-.home-photos { margin-left: var(--home-pane); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
+.home-photos { container: photos / inline-size; margin-left: var(--home-pane); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
 .home-globe { --photo-globe-title-size: clamp(2.35rem, 4.4vw, 5rem); margin-top: calc(-.76 * var(--photo-globe-title-size) - 6px); content-visibility: auto; contain-intrinsic-height: auto 84svh; }
 .home-globe .photo-globe-footer { --photo-globe-title-size: inherit; --photo-globe-diameter: min(100cqw, 84svh, 900px); padding-top: 0; }
 .home-photos .arrow-button { margin-top: var(--home-gap); }
-/* The stack floats inside its stage, so the empty air above and below is taken back. */
-.home-crate { --stage: clamp(440px, 78svh, 820px); height: var(--stage); margin-block: calc(-.11 * var(--stage)); }
+/* The globe narrows toward its foot, so the button rests in the corner on the same line as the globe's lowest edge. */
+@container photos (min-width: 640px) { .home-photos .arrow-button { position: relative; z-index: 1; display: flex; width: max-content; margin-top: calc(-1 * var(--bar-height)); } }
+/* Only as tall as the stack its width allows, so no empty room opens above it. */
+.home-crate { height: min(clamp(460px, 80svh, 820px), 66cqw + 170px); }
+.home-crate .crate { height: 100%; }
 
 /* A plain table: one text size and one set of columns shared by every row. The left stays open, and holds the contact links at its foot. */
 .home-end { --row: clamp(4px, .75svh, 9px); position: sticky; bottom: 0; z-index: 0; display: grid; grid-template-columns: minmax(110px, calc(var(--home-pane) - .37 * var(--home-edge))) minmax(max-content, 5fr) minmax(max-content, 6fr) max-content; align-content: end; row-gap: clamp(20px, 4svh, 40px); min-height: 100svh; padding: 72px max(var(--home-edge), env(safe-area-inset-right)) max(64px, env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
@@ -80,7 +83,7 @@
   .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: var(--home-large); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
   .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
   .home-globe { margin-top: 0; }
-  .home-crate { margin-block: calc(-.08 * var(--stage)) 0; }
+  .home-crate { height: min(clamp(460px, 80svh, 820px), 100cqw + 170px); }
   .home-end { --row: 8px; grid-template-columns: minmax(0, 1fr) max-content; row-gap: 40px; min-height: 0; padding-block: 80px max(40px, env(safe-area-inset-bottom)); }
   .home-end-part h3, .home-resume { grid-column: 1 / -1; }
   .home-resume-role { grid-area: 2 / 1; padding-left: 0; }
