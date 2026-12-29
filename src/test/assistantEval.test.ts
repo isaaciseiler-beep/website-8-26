@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { classifyAssistantIntent, normalizePageContext, type AssistantIntent } from "../../server/assistant";
-import { retrieveKnowledgeHybrid } from "../../server/knowledge";
+import { retrieveEvidence } from "../../server/knowledge";
 
 interface EvalCase {
   id: string;
@@ -29,7 +29,7 @@ describe("assistant offline quality gates", () => {
       else failures.push(`${evalCase.id}: intent ${actualIntent}, expected ${evalCase.intent}`);
 
       const query = [evalCase.question, pageContext?.title ?? "", actualIntent].filter(Boolean).join("\n");
-      const retrieved = await retrieveKnowledgeHybrid(query, { limit: 7, pageContext });
+      const retrieved = await retrieveEvidence(query, { limit: 7, pageContext });
       const retrievedIds = retrieved.map((chunk) => chunk.id);
       if (evalCase.expectedEvidenceIds.some((id) => retrievedIds.includes(id))) evidenceHits += 1;
       else failures.push(`${evalCase.id}: retrieved ${retrievedIds.join(", ")}`);

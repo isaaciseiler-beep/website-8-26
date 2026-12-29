@@ -30,28 +30,37 @@ a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 .home-bio a { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: .18em; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
 .home-bio a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 
-.home-column .photo-strip { padding: 0; }
-.home-column .photo-strip-frame { width: 100%; }
-/* An open photo's caption and this link share one line, and take turns. */
-.photo-strip + .home-more { margin-top: calc(-1 * var(--strip-caption, 50px)); }
-.photo-strip.is-open + .home-more:not(:focus-visible) { opacity: 0; pointer-events: none; }
 /* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height.
    Its place name rises into the space above, so that space is taken back. */
-.home-globe { --photo-globe-title-size: clamp(2.35rem, 4.4vw, 5rem); margin: calc(-.76 * var(--photo-globe-title-size) - 6px) 0 0 var(--home-pane); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; content-visibility: auto; contain-intrinsic-height: auto 84svh; }
+.home-photos { margin-left: var(--home-pane); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
+.home-globe { --photo-globe-title-size: clamp(2.35rem, 4.4vw, 5rem); margin-top: calc(-.76 * var(--photo-globe-title-size) - 6px); content-visibility: auto; contain-intrinsic-height: auto 84svh; }
 .home-globe .photo-globe-footer { --photo-globe-title-size: inherit; --photo-globe-diameter: min(100cqw, 84svh, 900px); padding-top: 0; }
+.home-photos .home-more { margin-top: var(--home-gap); }
 /* The stack floats inside its stage, so the empty air above and below is taken back. */
 .home-crate { --stage: clamp(440px, 78svh, 820px); height: var(--stage); margin-block: calc(-.11 * var(--stage)); }
 
-/* One table: labels under the pane, then name, role and years, each on its own line down the page. */
-.home-end { position: sticky; bottom: 0; z-index: 0; display: grid; align-content: end; gap: clamp(24px, 4svh, 40px); min-height: 100svh; padding: 72px max(var(--home-edge), env(safe-area-inset-right)) max(72px, env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
-.home-end-part { display: grid; grid-template-columns: calc(var(--home-pane) - .37 * var(--home-edge)) minmax(0, 1fr); }
-.home-end-part h2 { padding-block: var(--row); color: hsl(var(--foreground) / .56); font-size: inherit; font-weight: 400; }
-.home-end-part { --row: clamp(5px, .95svh, 10px); }
-.home-resume :is(a, div) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto; column-gap: 24px; padding-block: var(--row); }
-.home-resume-role, .home-resume-years { color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
-.home-resume-years { min-width: 9ch; text-align: right; font-variant-numeric: tabular-nums; }
-.home-resume a:is(:hover, :focus-visible) :is(.home-resume-role, .home-resume-years) { color: hsl(var(--foreground)); }
-.home-end-contact { position: relative; display: flex; justify-content: space-between; gap: 24px; }
+/* Four roles carry the page in large type. Everything else is small, quiet, and split on the same line as the pane above. */
+.home-end { --row: clamp(3px, .6svh, 6px); --split: calc(var(--home-pane) - .37 * var(--home-edge)) minmax(0, 1fr); position: sticky; bottom: 0; z-index: 0; display: grid; align-content: space-between; gap: clamp(32px, 6svh, 72px); min-height: 100svh; padding: clamp(72px, 11svh, 120px) max(var(--home-edge), env(safe-area-inset-right)) max(64px, env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
+.home-lead :is(a, div) { display: grid; grid-template-columns: var(--split); align-items: baseline; padding-block: clamp(6px, 1.1svh, 12px); }
+.home-lead .home-resume-place { font-size: clamp(34px, min(5cqw, 8svh), 84px); line-height: 1; letter-spacing: -.045em; }
+.home-lead .home-resume-role { grid-area: 1 / 2; }
+.home-lead .home-resume-years { grid-area: 1 / 2; justify-self: end; }
+.home-end-split { display: grid; grid-template-columns: var(--split); }
+.home-end-split h3 { padding-bottom: 8px; color: hsl(var(--foreground) / .56); font-size: inherit; font-weight: 400; }
+.home-resume :is(a, div) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; column-gap: 24px; padding-block: var(--row); }
+.home-end-split > :first-child .home-resume :is(a, div) { display: flex; }
+.home-resume-role, .home-resume-years { color: hsl(var(--foreground) / .56); }
+.home-resume-years { font-variant-numeric: tabular-nums; }
+.home-resume .home-resume-years { min-width: 9ch; }
+.home-end-split > :last-child .home-resume-years { text-align: right; }
+/* Pointing at a role with a story quiets the rest. */
+.home-end li { transition: opacity var(--motion-base) var(--motion-ease); }
+@media (hover: hover) { .home-end:has(li a:hover) li:not(:has(a:hover)) { opacity: .32; } }
+.home-end-contact { align-items: end; }
+.home-end-contact > div { position: relative; display: flex; justify-content: space-between; gap: 24px; }
+.home-email { justify-self: start; display: inline-flex; align-items: center; gap: .2em; font-size: var(--home-large); line-height: 1.25; letter-spacing: -.025em; }
+.home-email svg { width: .8em; height: .8em; transition: transform var(--motion-base) var(--motion-ease); }
+.home-email:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
 .home-end-links { display: flex; flex-wrap: wrap; column-gap: 24px; }
 .home-end-links a { padding-block: var(--row); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
 .home-end-links a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
@@ -64,7 +73,7 @@ a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 /* It opens into the empty space below, so nothing moves. */
 .home-credits p { position: absolute; inset: 100% 0 auto; text-align: right; text-wrap: balance; }
 .home-credits a { text-decoration: underline; text-decoration-color: hsl(var(--foreground) / .3); text-underline-offset: 3px; transition: color var(--motion-fast) var(--motion-ease); }
-.home :is(a.home-note, .home-bio a, .home-end-links a, .home-credits :is(a, summary), .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.home :is(a.home-note, .home-bio a, .home-end-links a, .home-email, .home-credits :is(a, summary), .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 
 /* The résumé can only wait underneath when all of it fits on screen. */
 @media (max-height: 789px), (min-width: 760px) and (max-width: 1099px) and (max-height: 899px) { .home-end { position: relative; } }
@@ -86,13 +95,22 @@ a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
   .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: var(--home-large); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
   .home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 56px 14px 13px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); line-height: 1.3; text-wrap: balance; }
   .home-card-caption span + span { flex: none; }
-  .home-globe { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
+  .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
+  .home-globe { margin-top: 0; }
   .home-crate { margin-block: calc(-.08 * var(--stage)) 0; }
-  .home-end { gap: 48px; min-height: 0; padding-block: 80px max(40px, env(safe-area-inset-bottom)); }
-  .home-end-part { --row: 9px; grid-template-columns: minmax(0, 1fr); }
+  .home-end { --row: 6px; gap: 56px; min-height: 0; padding-block: 80px max(40px, env(safe-area-inset-bottom)); }
+  .home-lead { display: grid; gap: 20px; }
+  .home-lead :is(a, div) { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding-block: 0; }
+  .home-lead .home-resume-place { grid-column: 1 / -1; font-size: clamp(40px, 12cqw, 64px); }
+  .home-lead .home-resume-role { grid-area: 2 / 1; }
+  .home-lead .home-resume-years { grid-area: 2 / 2; }
+  .home-end-split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .home-resume :is(a, div) { grid-template-columns: minmax(0, 1fr) auto; }
-  .home-resume-role { grid-row: 2; }
-  .home-resume-years { grid-area: 1 / 2; }
-  .home-end-contact { display: grid; gap: 24px; }
+  .home-end-split > :first-child .home-resume :is(a, div) { justify-content: space-between; }
+  .home-resume .home-resume-years { text-align: right; }
+  .home-resume .home-resume-role { grid-row: 2; }
+  .home-resume a + a, .home-end-split > :last-child .home-resume li + li { padding-top: 6px; }
+  .home-end-contact { gap: 24px; }
+  .home-end-contact > div { display: grid; gap: 20px; }
   .home-credits p { position: static; text-align: left; text-wrap: pretty; }
 }

@@ -3,12 +3,10 @@ import { PROFILE_SUMMARY } from "../src/lib/site.js";
 import { readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
 import {
   ASSISTANT_ANSWER_SCHEMA,
-  ASSISTANT_VERIFIER_SCHEMA,
   classifyAssistantIntent,
   getIntentGuidance,
   normalizeAssistantDraft,
   normalizePageContext,
-  normalizeVerifiedDraft,
   pageContextToText,
   type AssistantDraft,
   type AssistantIntent,
@@ -18,7 +16,7 @@ import { BRIEF_INSTRUCTIONS, buildBriefAnswer, fitBrief, projectOnScreen, smallT
 import { providerCallLimit } from "../server/composition-policy.js";
 import {
   getAssistantGuidance,
-  retrieveKnowledgeHybrid,
+  retrieveEvidence,
   type RetrievedChunk,
 } from "../server/knowledge.js";
 
@@ -29,33 +27,17 @@ interface ChatMessage {
   content: string;
 }
 
-type OpenAITextPart = {
-  type?: string;
-  text?: string;
+type MistralUsage = { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+type MistralPayload = {
+  choices?: { message?: { content?: string | { type?: string; text?: string }[] } }[];
+  usage?: MistralUsage;
 };
 
-type OpenAIOutputItem = {
-  content?: OpenAITextPart[];
-};
-
-type OpenAIUsage = {
-  input_tokens?: number;
-  output_tokens?: number;
-  total_tokens?: number;
-  output_tokens_details?: { reasoning_tokens?: number };
-};
-
-type OpenAIResponsePayload = {
-  id?: string;
-  output_text?: string;
-  output?: OpenAIOutputItem[];
-  usage?: OpenAIUsage;
-  error?: { message?: string };
-};
-
-const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
-const DEFAULT_MODEL = "gpt-5.6-sol";
-const DEFAULT_VERIFIER_MODEL = "gpt-5.6-luna";
+const MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions";
+// Small answers fastest, and unlike the newer Flash and Nano it can skip reasoning altogether.
+const DEFAULT_MODEL = "mistral-small-2603";
+// Past this, the visitor gets the written answer instead of waiting.
+const TIMEOUT_MS = 8000;
 const MAX_USER_MESSAGES = 5;
 const MAX_CALLS_PER_MINUTE = 12;
 const DEFAULT_DAILY_CALLS = 250;
@@ -86,19 +68,9 @@ const getEnvValue = (value?: string) => {
   return trimmed && trimmed !== "undefined" ? trimmed : undefined;
 };
 
-const getResponseText = (payload: OpenAIResponsePayload) => {
-  if (typeof payload.output_text === "string") return payload.output_text;
-  return payload.output
-    ?.flatMap((item) => item.content || [])
-    ?.filter((part) => part.type === "output_text" || part.type === "text")
-    ?.map((part) => part.text)
-    ?.filter(Boolean)
-    .join("\n")
-    .trim() || "";
-};
-
-const parseStructuredOutput = (payload: OpenAIResponsePayload) => {
-  const text = getResponseText(payload);
+const parseStructuredOutput = (payload: MistralPayload) => {
+  const content = payload.choices?.[0]?.message?.content;
+  const text = typeof content === "string" ? content : content?.filter((part) => part.type === "text").map((part) => part.text).join("");
   if (!text) return null;
   try {
     return JSON.parse(text) as unknown;
@@ -118,12 +90,6 @@ const normalizeMessages = (messages: unknown): ChatMessage[] => {
     })
     .map((message) => ({ role: message.role, content: message.content.trim().slice(0, MAX_MESSAGE_CHARS) }))
     .filter((message) => message.content.length > 0);
-};
-
-const normalizeSessionId = (value: unknown, fallback: string) => {
-  if (typeof value !== "string") return fallback.slice(0, 64);
-  const normalized = value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
-  return normalized || fallback.slice(0, 64);
 };
 
 const evidenceToText = (retrieved: RetrievedChunk[]) =>
@@ -179,55 +145,22 @@ Intent-specific guidance: ${getIntentGuidance(intent)}
 ${guidance ? `Selected public-site guidance:\n${guidance}\n\n` : ""}Evidence:
 ${evidence}`;
 
-const buildVerifierInstructions = (evidence: string) => `You are the grounding editor for a public portfolio assistant.
-
-Check the draft against the supplied evidence. Approve it only if every factual claim is supported, Isaac's role is accurately attributed, the question is answered directly, and the tone is natural without hype. Rewrite when needed. Remove unsupported claims, private information, invented links, unnecessary caveats, resume-like inventories, first-person impersonation, and misleading attribution. Keep it conversational and concise, and return only valid evidence IDs.
-
-Evidence:
-${evidence}`;
-
-const callStructuredResponse = async ({
-  apiKey,
-  model,
-  effort,
-  instructions,
-  input,
-  schema,
-  schemaName,
-  safetyIdentifier,
-  maxOutputTokens,
-}: {
-  apiKey: string;
-  model: string;
-  effort: string;
-  instructions: string;
-  input: unknown;
-  schema: Record<string, unknown>;
-  schemaName: string;
-  safetyIdentifier: string;
-  maxOutputTokens: number;
-}) => {
-  const response = await fetch(OPENAI_RESPONSES_URL, {
+const askMistral = async (apiKey: string, model: string, instructions: string, messages: ChatMessage[]) => {
+  const response = await fetch(MISTRAL_URL, {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       model,
-      instructions,
-      input,
-      reasoning: { effort },
-      text: {
-        verbosity: "low",
-        format: { type: "json_schema", name: schemaName, strict: true, schema },
-      },
-      max_output_tokens: maxOutputTokens,
-      safety_identifier: safetyIdentifier,
-      prompt_cache_key: "isaac-portfolio-assistant-v4",
-      store: false,
+      messages: [{ role: "system", content: instructions }, ...messages],
+      ...(/small|medium/.test(model) ? { reasoning_effort: "none", temperature: 0.2 } : { reasoning_effort: "low" }),
+      max_tokens: 1600,
+      response_format: { type: "json_schema", json_schema: { name: "portfolio_answer", strict: true, schema: ASSISTANT_ANSWER_SCHEMA } },
     }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  const payload = (await response.json()) as OpenAIResponsePayload;
-  if (!response.ok) throw new Error(payload.error?.message || `OpenAI request failed (${response.status})`);
-  return payload;
+  // The provider's own message can quote the request, so only the status is kept.
+  if (!response.ok) throw new Error(`Mistral returned ${response.status}`);
+  return await response.json() as MistralPayload;
 };
 
 const buildFallbackDraft = (
@@ -408,7 +341,6 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const body = (await readJsonBody(request)) as {
       messages?: unknown;
       pageContext?: unknown;
-      sessionId?: unknown;
       brief?: unknown;
       about?: unknown;
     };
@@ -438,7 +370,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const formatting = brief ? BRIEF_INSTRUCTIONS + (onScreen ? `\n\nThe visitor is looking at the project "${onScreen.title}". Unless the question names another subject, it is about that project.` : "") : "";
     const pageContext = normalizePageContext(body.pageContext);
     const intent = classifyAssistantIntent(latestMessage.content, pageContext);
-    const configuredKey = getEnvValue(process.env.OPENAI_API_KEY) || getEnvValue(process.env.OPENAI_API);
+    const configuredKey = getEnvValue(process.env.MISTRAL_API_KEY);
     const apiKey = configuredKey && allowModelCall(request) ? configuredKey : undefined;
     const retrievalQuery = [
       latestMessage.content,
@@ -447,67 +379,26 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       onScreen?.title ?? "",
       intent,
     ].filter(Boolean).join("\n");
-    const retrieved = await retrieveKnowledgeHybrid(retrievalQuery, {
-      apiKey,
-      limit: 7,
-      pageContext,
-    });
+    const retrieved = await retrieveEvidence(retrievalQuery, { limit: 7, pageContext });
     const validEvidenceIds = new Set(retrieved.map((chunk) => chunk.id));
     const evidence = evidenceToText(retrieved);
-    const safetyIdentifier = normalizeSessionId(body.sessionId, requestId);
-    const model = process.env.OPENAI_CHAT_MODEL || DEFAULT_MODEL;
-    const verifierModel = process.env.OPENAI_VERIFIER_MODEL || DEFAULT_VERIFIER_MODEL;
+    const model = getEnvValue(process.env.MISTRAL_CHAT_MODEL) ?? DEFAULT_MODEL;
     const guidance = getAssistantGuidance();
     let draft = buildFallbackDraft(intent, retrieved, pageContext, latestMessage.content);
     let responseMode: "reasoning" | "fallback" = "fallback";
-    let primaryUsage: OpenAIUsage | undefined;
-    let verifierUsage: OpenAIUsage | undefined;
-    let verifierApplied = false;
+    let usage: MistralUsage | undefined;
 
     if (apiKey) {
       try {
-        const primary = await callStructuredResponse({
-          apiKey,
-          model,
-          effort: process.env.OPENAI_REASONING_EFFORT || "low",
-          instructions: buildInstructions(intent, evidence, guidance) + formatting,
-          input: messages.slice(-10).map((message) => ({ role: message.role, content: message.content })),
-          schema: ASSISTANT_ANSWER_SCHEMA,
-          schemaName: "portfolio_answer",
-          safetyIdentifier,
-          maxOutputTokens: 3200,
-        });
-        primaryUsage = primary.usage;
-        draft = normalizeAssistantDraft(parseStructuredOutput(primary), validEvidenceIds) ?? draft;
+        const payload = await askMistral(apiKey, model, buildInstructions(intent, evidence, guidance) + formatting, messages.slice(-10));
+        usage = payload.usage;
+        const written = normalizeAssistantDraft(parseStructuredOutput(payload), validEvidenceIds);
+        if (!written) throw new Error("Mistral returned no usable answer");
+        draft = written;
         responseMode = "reasoning";
-
-        if (process.env.OPENAI_ASSISTANT_VERIFY !== "false") {
-          const verifier = await callStructuredResponse({
-            apiKey,
-            model: verifierModel,
-            effort: process.env.OPENAI_VERIFIER_EFFORT || "low",
-            instructions: buildVerifierInstructions(evidence) + formatting,
-            input: JSON.stringify({ question: latestMessage.content, intent, draft }),
-            schema: ASSISTANT_VERIFIER_SCHEMA,
-            schemaName: "verified_portfolio_answer",
-            safetyIdentifier,
-            maxOutputTokens: 1600,
-          });
-          verifierUsage = verifier.usage;
-          const verified = normalizeVerifiedDraft(parseStructuredOutput(verifier), validEvidenceIds);
-          if (verified) {
-            draft = {
-              answer: verified.answer,
-              confidence: verified.confidence,
-              evidence_ids: verified.evidence_ids,
-              suggested_questions: verified.suggested_questions,
-            };
-            verifierApplied = true;
-          }
-        }
       } catch (error) {
         console.warn(JSON.stringify({
-          event: responseMode === "reasoning" ? "assistant.verifier_fallback" : "assistant.reasoning_fallback",
+          event: "assistant.reasoning_fallback",
           requestId,
           message: error instanceof Error ? error.message : String(error),
         }));
@@ -530,11 +421,10 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       intent,
       mode: responseMode,
       model: responseMode === "reasoning" ? model : "retrieval-only",
-      verifierModel: verifierApplied ? verifierModel : undefined,
       confidence: draft.confidence,
       sourceIds: sources.map((source) => source.id),
       latencyMs,
-      usage: { primary: primaryUsage, verifier: verifierUsage },
+      usage,
       pageRoute: pageContext?.route,
     }));
 
@@ -547,7 +437,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       requestId,
       model: responseMode === "reasoning" ? model : "retrieval-only",
       mode: responseMode,
-      verified: verifierApplied,
+      verified: false,
       latencyMs,
       pageAware: Boolean(pageContext && pageContextToText(pageContext)),
     });

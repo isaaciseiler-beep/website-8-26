@@ -75,15 +75,7 @@ const localApiPlugin = (mode: string): Plugin => ({
     });
     server.middlewares.use("/api/chat", (request, response) => {
       const env = loadEnv(mode, process.cwd(), "");
-      applyEnv("OPENAI_API", env.OPENAI_API);
-      applyEnv("OPENAI_API_KEY", env.OPENAI_API_KEY);
-      applyEnv("OPENAI_CHAT_MODEL", env.OPENAI_CHAT_MODEL);
-      applyEnv("OPENAI_REASONING_EFFORT", env.OPENAI_REASONING_EFFORT);
-      applyEnv("OPENAI_VERIFIER_MODEL", env.OPENAI_VERIFIER_MODEL);
-      applyEnv("OPENAI_VERIFIER_EFFORT", env.OPENAI_VERIFIER_EFFORT);
-      applyEnv("OPENAI_ASSISTANT_VERIFY", env.OPENAI_ASSISTANT_VERIFY);
-      applyEnv("OPENAI_EMBEDDING_MODEL", env.OPENAI_EMBEDDING_MODEL);
-      applyEnv("OPENAI_EMBEDDING_DIMENSIONS", env.OPENAI_EMBEDDING_DIMENSIONS);
+      for (const key of ["MISTRAL_API_KEY", "MISTRAL_CHAT_MODEL", "CHAT_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
       void chatHandler(request, response);
     });
     server.middlewares.use("/api/strike-tracker", (request, response) => {

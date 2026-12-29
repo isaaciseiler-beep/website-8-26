@@ -1,18 +1,18 @@
 import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import AskBox from "@/components/AskBox";
-import PhotoStrip from "@/components/PhotoStrip";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useMotionPreference, useNavigationMotion } from "@/hooks/useMotionPreference";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { musicAlbums } from "@/lib/musicAlbums";
+import { CONTACT_MAILTO } from "@/lib/site";
 import { albums } from "@/lib/photoAlbums";
 import { useSidebarState } from "@/lib/siteChrome";
-import { footerLinks, homeProjects, resume, type HomeCard, education, honors } from "./home/homeContent";
+import { bio, footerLinks, homeProjects, honors, leadRoles, otherRoles, type HomeCard, type Line } from "./home/homeContent";
 import "./home/home.css";
 
 const Crate = lazy(() => import("@/components/Crate"));
@@ -48,18 +48,15 @@ function useTopicInView() {
   return { body, topic };
 }
 
-/** One titled list in the résumé. Rows with a project open it. */
-function Lines({ title, lines }: { title: string; lines: typeof resume }) {
+/** One list in the résumé. Rows with a project open it. */
+function Lines({ lines, className, label }: { lines: Line[]; className: string; label: string }) {
   return (
-    <section className="home-end-part" aria-label={title}>
-      <h2>{title}</h2>
-      <ul className="home-resume">
-        {lines.map(({ name, detail, years, href }) => {
-          const row = <><span className="home-resume-place">{name}</span><span className="home-resume-role">{detail}</span><span className="home-resume-years">{years}</span></>;
-          return <li key={name}>{href ? <Link to={href} state={{ fromExplore: true }}>{row}</Link> : <div>{row}</div>}</li>;
-        })}
-      </ul>
-    </section>
+    <ul className={className} aria-label={label}>
+      {lines.map(({ name, detail, years, href }) => {
+        const row = <><span className="home-resume-place">{name}</span>{detail && <span className="home-resume-role">{detail}</span>}{years && <span className="home-resume-years">{years}</span>}</>;
+        return <li key={name}>{href ? <Link to={href} state={{ fromExplore: true }}>{row}</Link> : <div>{row}</div>}</li>;
+      })}
+    </ul>
   );
 }
 
@@ -126,21 +123,18 @@ export default function HomePage() {
             <div className="home-column">
               <h2 id="home-about-title" className="home-heading">About</h2>
               <div className="home-bio">
-                <p>I help people make sense of AI, and put it to work.</p>
-                <p>Today I work in operations at <a href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">Summation</a>, an AI company led by a co-founder of Opendoor and backed by Benchmark and Kleiner Perkins.</p>
-                <p>Before that, I tested features for OpenAI ahead of launch, spent a year in Taiwan as a Fulbright Scholar, and helped build a new congressional office from the ground up, landing interviews with The New York Times, CNN, and MSNBC and helping it reach 350,000 people a week.</p>
+                {bio.map(paragraph => {
+                  const [before, after] = paragraph.split("Summation");
+                  return <p key={paragraph}>{before}{after !== undefined && <><a href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">Summation</a>{after}</>}</p>;
+                })}
               </div>
             </div>
           </section>
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
-            <div className="home-column">
-              <h2 id="home-photos-title" className="home-heading">Photos</h2>
-              <PhotoStrip />
-              <Link className="home-note home-more" to="/photos">All albums<ArrowRight aria-hidden="true" strokeWidth={1.5} /></Link>
-            </div>
+            <h2 id="home-photos-title" className="home-heading">Photos</h2>
+            <div className="home-globe"><Suspense fallback={null}><PhotoGlobe whole /></Suspense></div>
+            <Link className="home-note home-more" to="/photos">All albums<ArrowRight aria-hidden="true" strokeWidth={1.5} /></Link>
           </section>
-
-          <div className="home-globe" data-topic="photos"><Suspense fallback={null}><PhotoGlobe whole /></Suspense></div>
 
           <section className="home-music" data-topic="music" aria-labelledby="home-music-title">
             <div className="home-column">
@@ -151,14 +145,17 @@ export default function HomePage() {
         </div>
 
         <footer className="home-end" aria-label="Résumé and contact" onFocus={uncover}>
-          <Lines title="Experience" lines={resume} />
-          <Lines title="Education" lines={education} />
-          <Lines title="Honors" lines={honors} />
-          <section className="home-end-part" aria-label="Contact">
-            <h2>Contact</h2>
-            <div className="home-end-contact">
-              <nav className="home-end-links" aria-label="Contact">
-                {footerLinks.map(({ label, href }) => <a key={label} href={href} {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{label}</a>)}
+          <h2 className="sr-only">Résumé</h2>
+          <Lines className="home-lead" label="Experience" lines={leadRoles} />
+          <div className="home-end-split">
+            <section><h3>Education and honors</h3><Lines className="home-resume" label="Education and honors" lines={honors} /></section>
+            <section><h3>Also</h3><Lines className="home-resume" label="More experience" lines={otherRoles} /></section>
+          </div>
+          <div className="home-end-split home-end-contact">
+            <a className="home-email" href={CONTACT_MAILTO}>Say hello<ArrowUpRight aria-hidden="true" strokeWidth={1.5} /></a>
+            <div>
+              <nav className="home-end-links" aria-label="Elsewhere">
+                {footerLinks.map(({ label, href }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
               </nav>
               <details className="home-credits" onToggle={event => { if (event.currentTarget.open) event.currentTarget.lastElementChild?.scrollIntoView({ block: "nearest" }); }}>
                 <summary>Globe credits<Plus aria-hidden="true" strokeWidth={1.5} /></summary>
@@ -167,7 +164,7 @@ export default function HomePage() {
                 </p>
               </details>
             </div>
-          </section>
+          </div>
         </footer>
       </motion.main>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />

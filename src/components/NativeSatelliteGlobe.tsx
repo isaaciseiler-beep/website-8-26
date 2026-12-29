@@ -5,7 +5,10 @@ type Props = { view: GlobeView; fraction?: number; color?: boolean };
 // Only render the visible cap. This keeps native-DPR drawing economical on Retina screens.
 const VERTEX = `attribute vec2 a_position;
 void main() { gl_Position = vec4(a_position, 0.0, 1.0); }`;
-const FRAGMENT = `precision highp float;
+const FRAGMENT = `#ifdef GL_OES_standard_derivatives
+#extension GL_OES_standard_derivatives : enable
+#endif
+precision highp float;
 uniform sampler2D u_earth; uniform vec2 u_view; uniform vec2 u_resolution; uniform float u_rim_width; uniform float u_color;
 void main() {
   // Pixel centers define one exact circle, including fractional viewport sizes.
@@ -19,9 +22,15 @@ void main() {
   float z = sqrt(max(0.0, 1.0 - dot(surface, surface)));
   float latitude = asin(clamp(surface.y * cos(u_view.y) + z * sin(u_view.y), -1.0, 1.0));
   float longitude = atan(surface.x, z * cos(u_view.y) - surface.y * sin(u_view.y)) + u_view.x;
-  vec2 uv = vec2(longitude / 6.28318530718 + 0.5, 0.5 - latitude / 3.14159265359);
+  float across = longitude / 6.28318530718 + 0.5;
+#ifdef GL_OES_standard_derivatives
+  // Behind the pole the angle jumps a full turn, which would draw a thin line. Measure it from the other side there.
+  float wrapped = fract((longitude - u_view.x) / 6.28318530718) + u_view.x / 6.28318530718 + 0.5;
+  if (fwidth(wrapped) < fwidth(across)) across = wrapped;
+#endif
+  vec2 uv = vec2(across, 0.5 - latitude / 3.14159265359);
   // Prefilter the horizon in the same pass that draws the surface.
-  float horizonBias = 3.5 * (1.0 - smoothstep(0.0, u_rim_width, insidePixels));
+  float horizonBias = mix(3.5, 1.5, u_color) * (1.0 - smoothstep(0.0, u_rim_width, insidePixels));
   vec3 satellite = texture2D(u_earth, uv, horizonBias).rgb;
   float haze = pow(1.0 - z, 1.25);
   float gray = dot(satellite, vec3(0.299, 0.587, 0.114));
@@ -29,16 +38,22 @@ void main() {
   gray = pow(gray, 0.78) * light;
   // Match Mapbox: haze evens out bright snow toward the horizon, then the rim dissolves into the page.
   gray = mix(gray, 0.18, 0.62 * haze);
-  // In color: the source oceans are an electric navy, so settle them into a calmer deep blue.
-  vec3 natural = pow(satellite, vec3(0.8));
-  float water = smoothstep(0.02, 0.16, satellite.b - max(satellite.r, satellite.g * 0.92));
-  float shallow = smoothstep(0.05, 0.5, satellite.g);
-  natural = mix(natural * 1.06, mix(vec3(0.035, 0.115, 0.215), vec3(0.16, 0.42, 0.50), shallow), 0.88 * water) * light;
-  // A little blue air gathers toward the edge.
-  natural = mix(natural, vec3(0.20, 0.34, 0.50), 0.5 * haze);
+  // In color: sunlight falls from the upper left, and the far side stays dim rather than dark.
+  vec3 normal = vec3(surface, z);
+  float sun = smoothstep(-0.35, 0.95, dot(normal, normalize(vec3(-0.62, 0.48, 0.62))));
+  float water = smoothstep(0.03, 0.12, satellite.b - max(satellite.r, satellite.g * 0.92));
+  vec3 land = pow(satellite, vec3(0.80));
+  land = mix(vec3(dot(land, vec3(0.299, 0.587, 0.114))), land, 1.08);
+  vec3 sea = mix(satellite, vec3(satellite.g) * vec3(0.55, 1.05, 1.65) + vec3(0.004, 0.016, 0.040), 0.62);
+  sea = mix(vec3(dot(sea, vec3(0.299, 0.587, 0.114))), sea, 0.74) * 0.80;
+  vec3 natural = mix(land, sea, water) * mix(0.20, 1.12, sun);
+  // The sun catches the water softly.
+  float glint = pow(max(0.0, dot(reflect(vec3(0.0, 0.0, -1.0), normal), normalize(vec3(-0.62, 0.48, 0.62)))), 14.0);
+  natural += water * glint * vec3(0.10, 0.13, 0.16);
+  // A thin line of air at the very edge, brighter on the sunny side.
+  natural += pow(1.0 - z, 4.5) * mix(0.10, 0.62, sun) * vec3(0.36, 0.60, 0.95);
   vec3 surfaceColor = mix(vec3(gray), natural, u_color);
-  coverage *= 1.0 - mix(0.3, 0.1, u_color) * haze;
-  coverage *= smoothstep(0.0, u_rim_width, insidePixels);
+  coverage *= mix((1.0 - 0.3 * haze) * smoothstep(0.0, u_rim_width, insidePixels), 1.0, u_color);
   // Premultiplied coverage avoids a matte or fringe on either site background.
   gl_FragColor = vec4(surfaceColor * coverage, coverage);
 }`;
@@ -57,6 +72,7 @@ export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISI
   useEffect(() => {
     const element = canvas.current;
     const gl = element?.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, depth: false, stencil: false });
+    gl?.getExtension("OES_standard_derivatives");
     if (!element || !gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 2048) return;
     let disposed = false;
     const contextLost = (event: Event) => { event.preventDefault(); element.style.opacity = "0"; setRendererReady(false); };
@@ -148,7 +164,7 @@ export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISI
         setRendererReady(true);
       };
       image.onerror = () => { pendingImages.delete(image); requestedTextureWidth = loadedTextureWidth; };
-      image.src = raster.texturePath;
+      image.src = color ? raster.texturePath.replace("nasa-satellite", "nasa-summer") : raster.texturePath;
     };
     render.current = draw;
     loadTexture();

@@ -29,16 +29,13 @@ export interface RetrievedChunk extends KnowledgeChunk {
   score: number;
   scoreBreakdown?: {
     lexical: number;
-    semantic: number;
     page: number;
   };
 }
 
-interface HybridRetrievalOptions {
-  apiKey?: string;
+interface RetrievalOptions {
   limit?: number;
   pageContext?: NormalizedPageContext | null;
-  fetchImpl?: typeof fetch;
 }
 
 const PROFILE_CHUNKS: KnowledgeChunk[] = [
@@ -101,8 +98,8 @@ const PROJECT_PROFILES: Record<
   "congressional-office-setup-100-day-report": {
     role: "Communications director and office-launch contributor",
     skills: ["communications strategy", "press relations", "operations", "team building", "crisis communications", "reporting"],
-    outcomes: ["Helped launch a new congressional office", "Built a local-to-national press network", "Led the 100 Day Report"],
-    metrics: ["$4M+ returned by the full office", "550 constituent cases", "9,569 constituent responses", "300+ meetings and visits"],
+    outcomes: ["Was the founding staffer of a congressional office, integral to early hiring, planning, and operations", "Built out the office's communications and digital program", "Built a local-to-national press network", "Led the 100 Day Report"],
+    metrics: ["1M+ weekly reach from an earlier 2022 campaign digital program, before the office", "$4M+ returned by the full office", "550 constituent cases", "9,569 constituent responses", "300+ meetings and visits"],
     tags: ["Congress", "communications", "media", "press", "operations", "public service", "campaign"],
     limitations: ["Office-wide service metrics belong to the team; attribute Isaac's role to collecting, verifying, explaining, designing, and releasing them."],
   },
@@ -354,81 +351,24 @@ export const retrieveKnowledge = (query: string, limit = 5): RetrievedChunk[] =>
     .slice(0, limit);
 };
 
-type EmbeddingResponse = {
-  data?: Array<{ index: number; embedding: number[] }>;
-  error?: { message?: string };
-};
-
-const cosineSimilarity = (left: number[], right: number[]) => {
-  if (!left.length || left.length !== right.length) return 0;
-  let dot = 0;
-  let leftMagnitude = 0;
-  let rightMagnitude = 0;
-  for (let index = 0; index < left.length; index += 1) {
-    dot += left[index] * right[index];
-    leftMagnitude += left[index] ** 2;
-    rightMagnitude += right[index] ** 2;
-  }
-  return leftMagnitude && rightMagnitude ? dot / Math.sqrt(leftMagnitude * rightMagnitude) : 0;
-};
-
-const getEmbeddingText = (chunk: KnowledgeChunk) =>
-  [chunk.title, chunk.source, metadataText(chunk), chunk.content.slice(0, 5000)].filter(Boolean).join("\n");
-
-const getEmbeddings = async (
-  inputs: string[],
-  apiKey: string,
-  fetchImpl: typeof fetch,
-) => {
-  const model = process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-large";
-  const dimensions = Number(process.env.OPENAI_EMBEDDING_DIMENSIONS || 1024);
-  const response = await fetchImpl("https://api.openai.com/v1/embeddings", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model, input: inputs, dimensions }),
-  });
-  const payload = (await response.json()) as EmbeddingResponse;
-  if (!response.ok || !payload.data?.length) throw new Error(payload.error?.message || "Embedding request failed");
-  return payload.data.sort((a, b) => a.index - b.index).map((item) => item.embedding);
-};
-
-export const retrieveKnowledgeHybrid = async (
+export const retrieveEvidence = async (
   query: string,
-  options: HybridRetrievalOptions = {},
+  options: RetrievalOptions = {},
 ): Promise<RetrievedChunk[]> => {
   const limit = options.limit ?? 6;
   const pageChunk = options.pageContext ? createPageKnowledgeChunk(options.pageContext) : null;
   const chunks = [...getKnowledgeChunks(), ...(pageChunk ? [pageChunk] : [])];
   const lexical = lexicalScores(query, chunks);
   const lexicalMax = Math.max(...lexical, 1);
-  let semantic = chunks.map(() => 0);
-
-  if (options.apiKey) {
-    try {
-      const embeddings = await getEmbeddings(
-        [query, ...chunks.map(getEmbeddingText)],
-        options.apiKey,
-        options.fetchImpl ?? fetch,
-      );
-      const queryEmbedding = embeddings[0];
-      semantic = embeddings.slice(1).map((embedding) => Math.max(0, cosineSimilarity(queryEmbedding, embedding)));
-    } catch (error) {
-      console.warn(JSON.stringify({ event: "assistant.embedding_fallback", message: error instanceof Error ? error.message : String(error) }));
-    }
-  }
-
   return chunks
     .map((chunk, index) => {
       const lexicalNormalized = lexical[index] / lexicalMax;
       const pageScore = chunk.id === "current-page" ? 1 : 0;
-      const hasSemantic = semantic.some((score) => score > 0);
-      const score = hasSemantic
-        ? semantic[index] * 0.56 + lexicalNormalized * 0.34 + pageScore * 0.1
-        : lexicalNormalized * 0.82 + pageScore * 0.18;
+      const score = lexicalNormalized * 0.82 + pageScore * 0.18;
       return {
         ...chunk,
         score,
-        scoreBreakdown: { lexical: lexicalNormalized, semantic: semantic[index], page: pageScore },
+        scoreBreakdown: { lexical: lexicalNormalized, page: pageScore },
       };
     })
     .filter((chunk) => chunk.score > 0.02 || chunk.id === "current-page")

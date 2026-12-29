@@ -54,7 +54,7 @@ All provider credentials belong on the server, never in VITE-prefixed variables.
 
 ### Homepage Ask Box
 
-Set `OPENAI_API_KEY` on the server. The homepage Ask box uses `api/chat.ts`, described under Legacy Chat Assistant. Without a key it answers from published content.
+Set `MISTRAL_API_KEY` on the server. The homepage Ask box uses `api/chat.ts`, described under Legacy Chat Assistant. Without a key it answers from published content.
 
 ### Explore (not currently on any page)
 
@@ -85,18 +85,11 @@ Manual edits cancel pending responses. Revision and content-version guards preve
 ### Legacy Chat Assistant
 
 ```bash
-OPENAI_API_KEY=sk-your-openai-api-key
-OPENAI_CHAT_MODEL=gpt-5.6-sol
-OPENAI_REASONING_EFFORT=low
-CHAT_DAILY_CALL_LIMIT=250
-OPENAI_VERIFIER_MODEL=gpt-5.6-luna
-OPENAI_VERIFIER_EFFORT=low
-OPENAI_ASSISTANT_VERIFY=true
-OPENAI_EMBEDDING_MODEL=text-embedding-3-large
-OPENAI_EMBEDDING_DIMENSIONS=1024
+MISTRAL_API_KEY=
+MISTRAL_CHAT_MODEL=mistral-small-2603
 ```
 
-These settings are optional because the API has the same defaults. `OPENAI_API` remains supported as a legacy key alias. Without a valid key, the assistant returns a deterministic answer from local evidence rather than failing.
+These settings are optional because the API has the same defaults. Without a valid key, the assistant returns a deterministic answer from local evidence rather than failing.
 
 The assistant uses Vercel Serverless Functions in `api/chat.ts`, builds evidence from the live case-study records, reads additional public grounding files from `knowledge/`, and receives structured context from the current rendered page. Useful local test prompts:
 

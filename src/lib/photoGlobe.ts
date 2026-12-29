@@ -55,7 +55,10 @@ export const driftPhotoGlobe = (view: GlobeView, seconds: number, pace = 1): Glo
 
 export type GlobePin = { x: number; y: number; opacity: number };
 
-/** Every photo stays centered on its real place. It only fades, before it would hang over the rim. */
+/** On the whole globe a photo stands on a short stem, whose foot marks its place. */
+export const photoGlobeStemSize = (width: number) => (width < 500 ? 28 : 34);
+
+/** Every photo stays on its real place. It only fades, before it would hang over the rim. */
 export function layoutPhotoGlobePins(points: { x: number; y: number; visible: boolean }[], { diameter, width, sizes, horizon = 0, fraction }: { diameter: number; width: number; sizes: number[]; horizon?: number; fraction?: number }): GlobePin[] {
   const center = diameter / 2;
   return points.map(({ x, y, visible }, index) => {

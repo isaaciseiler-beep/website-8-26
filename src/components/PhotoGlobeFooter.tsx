@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import type { Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
 import { photoMapEntries } from "@/lib/photoMap";
 import { getMapboxToken } from "@/lib/mapboxToken";
-import { driftPhotoGlobe, PHOTO_GLOBE_INITIAL_VIEW, PHOTO_GLOBE_MAPBOX_VIEW, PHOTO_GLOBE_VISIBLE_FRACTION, PHOTO_GLOBE_WHOLE_VIEW, layoutPhotoGlobePins, normalizeGlobeView, photoGlobePinSize, photoGlobePinSizes, projectPhotoLocation, rotatePhotoGlobe, type GlobeView } from "@/lib/photoGlobe";
+import { driftPhotoGlobe, PHOTO_GLOBE_INITIAL_VIEW, PHOTO_GLOBE_MAPBOX_VIEW, PHOTO_GLOBE_VISIBLE_FRACTION, PHOTO_GLOBE_WHOLE_VIEW, layoutPhotoGlobePins, normalizeGlobeView, photoGlobePinSize, photoGlobePinSizes, photoGlobeStemSize, projectPhotoLocation, rotatePhotoGlobe, type GlobeView } from "@/lib/photoGlobe";
 import { motionReduced, useMotionPreference } from "@/hooks/useMotionPreference";
 import { useTheme } from "@/components/ThemeProvider";
 import "./photo-globe-footer.css";
@@ -313,12 +313,12 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
     };
   }, [whole, reduced, nearby, selected]);
 
-  const pinSizes = photoGlobePinSizes(places, viewport.diameter, photoGlobePinSize(viewport.width));
+  const pinSizes = whole ? places.map(() => photoGlobeStemSize(viewport.width)) : photoGlobePinSizes(places, viewport.diameter, photoGlobePinSize(viewport.width));
   const nativePoints = locations.map(entry => {
     const { x, y, visible } = projectPhotoLocation(entry.coordinates, view, fraction);
     return { x: x * viewport.diameter / 100, y: y * viewport.diameter / 100, visible };
   });
-  const nativePins = layoutPhotoGlobePins(nativePoints, { ...viewport, sizes: pinSizes, horizon: whole ? 16 : 0, fraction });
+  const nativePins = layoutPhotoGlobePins(nativePoints, { ...viewport, sizes: pinSizes, horizon: whole ? 8 : 0, fraction });
   const active = locations.find(entry => entry.id === selected);
   const title = active && <>{active.location}<ArrowUpRight aria-hidden="true" /></>;
 

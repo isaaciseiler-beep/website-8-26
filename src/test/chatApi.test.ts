@@ -8,9 +8,8 @@ describe("chat API", () => {
     vi.unstubAllGlobals();
   });
 
-  it("returns one focused public result when an OpenAI key is unavailable", async () => {
-    vi.stubEnv("OPENAI_API", "");
-    vi.stubEnv("OPENAI_API_KEY", "");
+  it("returns one focused public result when a key is unavailable", async () => {
+    vi.stubEnv("MISTRAL_API_KEY", "");
 
     let responseBody = "";
     const headers = new Map<string, string>();
@@ -37,8 +36,7 @@ describe("chat API", () => {
   });
 
   it("turns rendered page text into a human fallback summary", async () => {
-    vi.stubEnv("OPENAI_API", "");
-    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.stubEnv("MISTRAL_API_KEY", "");
     let responseBody = "";
     const response = {
       statusCode: 0,
@@ -71,126 +69,42 @@ describe("chat API", () => {
     expect(payload.message).not.toContain("Page type:");
   });
 
-  it("passes current-page content to OpenAI for summaries and page-aware answers", async () => {
-    vi.stubEnv("OPENAI_API", "sk-test-key");
-    vi.stubEnv("OPENAI_ASSISTANT_VERIFY", "false");
-    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      if (String(url).endsWith("/embeddings")) {
-        const input = JSON.parse(String(init?.body)).input as string[];
-        return new Response(JSON.stringify({
-          data: input.map((_, index) => ({ index, embedding: [1, index === 0 ? 1 : 0.5] })),
-        }), { status: 200, headers: { "Content-Type": "application/json" } });
-      }
-      return new Response(JSON.stringify({
-        output_text: JSON.stringify({
-          answer: "A concise page summary.",
-          confidence: "high",
-          evidence_ids: ["current-page"],
-          suggested_questions: ["What did Isaac contribute?"],
-        }),
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
-    });
+  it("sends the question and published evidence to Mistral, and returns its answer", async () => {
+    vi.stubEnv("MISTRAL_API_KEY", "test-key");
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify({
+        answer: "A concise page summary.", confidence: "high", evidence_ids: ["current-page", "made-up"], suggested_questions: [],
+      }) } }],
+    }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-
     let responseBody = "";
-    const response = {
-      statusCode: 0,
-      setHeader: vi.fn(),
-      end: (body: string) => {
-        responseBody = body;
-      },
-    } as unknown as ApiResponse;
-    const request = {
-      method: "POST",
-      body: {
-        messages: [{ role: "user", content: "Summarize this page" }],
-        pageContext: "Page title: A custom story\nVisible page content: Community research findings.",
-      },
-    } as ApiRequest;
+    const response = { statusCode: 0, setHeader: vi.fn(), end: (body: string) => { responseBody = body; } } as unknown as ApiResponse;
+    await chatHandler({ method: "POST", body: {
+      messages: [{ role: "user", content: "Summarize this page" }],
+      pageContext: "Page title: A custom story\nVisible page content: Community research findings.",
+    } } as ApiRequest, response);
 
-    await chatHandler(request, response);
-
-    expect(response.statusCode).toBe(200);
-    expect(JSON.parse(responseBody).message).toBe("A concise page summary.");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    const responseCall = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/responses"));
-    const openAiRequest = responseCall?.[1] as RequestInit;
-    const openAiBody = JSON.parse(String(openAiRequest.body));
-    expect(openAiBody.instructions).toContain("Use only facts supported by the evidence below");
-    expect(openAiBody.instructions).toContain("Sound like a thoughtful person");
-    expect(openAiBody.instructions).toContain("Do not volunteer defensive caveats");
-    expect(openAiBody.instructions).toContain("Community research findings");
-    expect(openAiBody.input).toEqual([{ role: "user", content: "Summarize this page" }]);
+    const reply = JSON.parse(responseBody);
+    expect(reply).toMatchObject({ message: "A concise page summary.", mode: "reasoning", model: "mistral-small-2603" });
+    expect(reply.sources.map((source: { id: string }) => source.id)).toEqual(["current-page"]);
+    expect(responseBody).not.toContain("test-key");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://api.mistral.ai/v1/chat/completions");
+    const body = JSON.parse(String(init.body));
+    expect(body.messages[0].content).toContain("Use only facts supported by the evidence below");
+    expect(body.messages[0].content).toContain("Community research findings");
+    expect(body.messages[1]).toEqual({ role: "user", content: "Summarize this page" });
+    expect(body.response_format).toMatchObject({ type: "json_schema", json_schema: { strict: true } });
   });
 
-  it("uses the grounding verifier and returns its evidence-checked answer", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "sk-test-key");
-    vi.stubEnv("OPENAI_ASSISTANT_VERIFY", "true");
-    let responseCalls = 0;
-    vi.stubGlobal("fetch", vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      if (String(url).endsWith("/embeddings")) {
-        const input = JSON.parse(String(init?.body)).input as string[];
-        return new Response(JSON.stringify({
-          data: input.map((_, index) => ({ index, embedding: [1, index === 0 ? 1 : 0.6] })),
-        }), { status: 200, headers: { "Content-Type": "application/json" } });
-      }
-      responseCalls += 1;
-      const output = responseCalls === 1
-        ? {
-            answer: "Isaac works in operations at Summation.",
-            confidence: "high",
-            evidence_ids: ["bio"],
-            suggested_questions: ["What work best demonstrates that?"],
-          }
-        : {
-            approved: true,
-            answer: "Isaac works in operations at Summation, with a portfolio focused on making complex technology clear.",
-            confidence: "high",
-            evidence_ids: ["bio"],
-            suggested_questions: ["Which projects show that most clearly?"],
-            issues: [],
-          };
-      return new Response(JSON.stringify({ output_text: JSON.stringify(output) }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    }));
-
-    let responseBody = "";
-    const response = {
-      statusCode: 0,
-      setHeader: vi.fn(),
-      end: (body: string) => { responseBody = body; },
-    } as unknown as ApiResponse;
-    await chatHandler({
-      method: "POST",
-      body: { messages: [{ role: "user", content: "Who is Isaac?" }], sessionId: "test-session" },
-    } as ApiRequest, response);
-
-    const payload = JSON.parse(responseBody);
-    expect(response.statusCode).toBe(200);
-    expect(payload.verified).toBe(true);
-    expect(payload.mode).toBe("reasoning");
-    expect(payload.model).toBe("gpt-5.6-sol");
-    expect(payload.message).toContain("making complex technology clear");
-    expect(responseCalls).toBe(2);
-  });
-
-  it("returns a grounded site answer when the reasoning model is unavailable", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "sk-test-key");
-    vi.stubGlobal("fetch", vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      if (String(url).endsWith("/embeddings")) {
-        const input = JSON.parse(String(init?.body)).input as string[];
-        return new Response(JSON.stringify({
-          data: input.map((_, index) => ({ index, embedding: [1, index === 0 ? 1 : 0.5] })),
-        }), { status: 200, headers: { "Content-Type": "application/json" } });
-      }
-      return new Response(JSON.stringify({ error: { message: "Model temporarily unavailable" } }), {
-        status: 503,
-        headers: { "Content-Type": "application/json" },
-      });
-    }));
-
+  it.each([
+    ["is down", async () => new Response("{}", { status: 503 })],
+    ["is unreachable", async () => { throw new Error("timeout"); }],
+    ["answers with nonsense", async () => new Response(JSON.stringify({ choices: [{ message: { content: "not json" } }] }), { status: 200 })],
+  ])("gives the written answer when Mistral %s", async (_name, reply) => {
+    vi.stubEnv("MISTRAL_API_KEY", "test-key");
+    vi.stubGlobal("fetch", vi.fn(reply));
     let responseBody = "";
     const response = {
       statusCode: 0,
@@ -210,7 +124,7 @@ describe("chat API", () => {
   });
 
   it("keeps evidence-rich fallback answers specific and in third person", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.stubEnv("MISTRAL_API_KEY", "");
     let responseBody = "";
     const response = {
       statusCode: 0,
@@ -231,7 +145,7 @@ describe("chat API", () => {
   });
 
   it("answers from published content instead of calling the model past the daily limit", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubEnv("MISTRAL_API_KEY", "test-key");
     vi.stubEnv("CHAT_DAILY_CALL_LIMIT", "0");
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);

@@ -14,7 +14,7 @@ const post = async (content: string, extra: Record<string, unknown> = { brief: t
 };
 
 it("greets people without searching or calling the model", async () => {
-  vi.stubEnv("OPENAI_API_KEY", "test-key");
+  vi.stubEnv("MISTRAL_API_KEY", "test-key");
   const fetcher = vi.fn();
   vi.stubGlobal("fetch", fetcher);
   for (const greeting of ["hello", "Hi there!", "hey", "Good morning"]) {
@@ -35,8 +35,7 @@ it.each([
   ["Who is Isaac?", "bio"],
   ["Tell me about his work", "work"],
 ])("answers %s from the right published work", async (question, id) => {
-  vi.stubEnv("OPENAI_API_KEY", "");
-  vi.stubEnv("OPENAI_API", "");
+  vi.stubEnv("MISTRAL_API_KEY", "");
   const reply = await post(question);
   expect(reply.sources.map(source => source.id)).toEqual([id]);
   expect(reply.message).toMatch(/[.!?]$/);
@@ -68,15 +67,13 @@ it("trims a long model answer to whole sentences", () => {
 });
 
 it("joins published outcomes into real sentences", async () => {
-  vi.stubEnv("OPENAI_API_KEY", "");
-  vi.stubEnv("OPENAI_API", "");
+  vi.stubEnv("MISTRAL_API_KEY", "");
   expect((await post("Tell me about the Taiwan educator program", {})).message)
     .toContain("He built a six-session educator lab and published a field guide with OpenAI's education team.");
 });
 
 it("reads a vague question as being about the project on screen", async () => {
-  vi.stubEnv("OPENAI_API_KEY", "");
-  vi.stubEnv("OPENAI_API", "");
+  vi.stubEnv("MISTRAL_API_KEY", "");
   const index = "artificial-intelligence-in-state-government-index";
   const ask = async (content: string, about: unknown = index) => (await post(content, { brief: true, about })).message;
   expect(await ask("What did it find?")).toBe(PUBLISHED_BRIEFS[index]);

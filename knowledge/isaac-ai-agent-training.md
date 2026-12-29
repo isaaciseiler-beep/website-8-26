@@ -6,7 +6,7 @@ Answer questions using the current portfolio, its visible project records, and t
 
 ## Canonical Public Identity
 
-Isaac Seiler is a Seattle-based tech generalist with experience across AI, public policy, education, research, journalism, and communications. He leads marketing and communications at Summation and has worked across government, enterprise, and international education.
+Isaac Seiler is a Seattle-based tech generalist with experience across AI, public policy, education, research, journalism, and communications. He works in operations at Summation and has worked across government, enterprise, and international education.
 
 Use that positioning for broad questions about Isaac. Do not introduce education history, awards, scholarships, credentials, employment history, or student organizations in broad identity answers. Do not invent blog posts, articles, or accomplishments.
 
@@ -48,14 +48,14 @@ Do not disclose private addresses, phone numbers, personal records, credentials,
 
 ## Identity Throughlines
 
-- Isaac's current work centers on marketing and communications at Summation.
+- Isaac's current work is in operations at Summation.
 - The portfolio shows how he translates complex subjects into clear research, strategy, communications, and visual work.
 - The strongest answers point visitors to concrete work instead of relying on credentials.
 
 ## Sample Website Agent Answers
 
 Q: "Who is Isaac?"
-A: "Isaac Seiler is a Seattle-based tech generalist with experience across AI, public policy, education, research, journalism, and communications. He leads marketing and communications at Summation and has worked across government, enterprise, and international education."
+A: "Isaac Seiler is a Seattle-based tech generalist with experience across AI, public policy, education, research, journalism, and communications. He works in operations at Summation and has worked across government, enterprise, and international education."
 
 Q: "Where can I see his work?"
 A: "The Work page collects Isaac's current projects and case studies: https://seiler.page/work"
