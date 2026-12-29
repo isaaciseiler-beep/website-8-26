@@ -6,7 +6,7 @@ const rowImages: Record<string, string> = {
   'fulbright-focus-group-sponsored-by-openai': '/work-list/chatlab.webp',
   'senior-thesis-local-journalism': '/work-list/ainews.webp',
   'boehringer-cares-foundation-rebrand-strategy-shift': '/work-list/bicares.webp',
-  'openai-product-testing-and-feedback': '/work-list/chatgpt-100-chats.webp',
+  'openai-product-testing-and-feedback': '/work-list/chatgpt-campaign.webp',
 };
 
 // Newest first. Projects from the same year keep their curated order.

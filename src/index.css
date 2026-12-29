@@ -3495,28 +3495,6 @@ img[data-image-reveal="true"] {
   margin-inline: auto;
 }
 
-.article-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  margin-bottom: 18px;
-}
-
-.article-meta > span:not([data-dot]) {
-  display: inline-flex;
-  align-items: center;
-  color: hsl(var(--foreground));
-  font-weight: 400;
-  line-height: 1.4;
-}
-
-.article-meta span[data-dot] {
-  display: none;
-}
-
 .article-title {
   font-size: clamp(2.1rem, 4.6vw, 3.3rem);
   font-weight: 600;
@@ -3872,7 +3850,6 @@ img[data-image-reveal="true"] {
 [data-project-id="congressional-office-setup-100-day-report"] .project-source-link,
 [data-project-id="congressional-office-setup-100-day-report"] .project-source-links-label,
 [data-project-id="congressional-office-setup-100-day-report"] .article-stat-card span,
-[data-project-id="congressional-office-setup-100-day-report"] .article-meta > span:not([data-dot]),
 [data-project-id="congressional-office-setup-100-day-report"] figcaption {
   color: hsl(var(--foreground));
 }

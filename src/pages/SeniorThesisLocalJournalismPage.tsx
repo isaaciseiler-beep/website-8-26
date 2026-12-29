@@ -261,13 +261,7 @@ const SeniorThesisLocalJournalismPage = () => {
               <div className="content-measure">
                 <BackArrow onClick={backToWork} label={backLabel} />
 
-                <div className="article-meta mt-10">
-                  <span>2025</span>
-                  <span data-dot aria-hidden="true" />
-                  <span>Research</span>
-                </div>
-
-                <h1 className="article-title">Holding the Line</h1>
+                <h1 className="article-title mt-10">Holding the Line</h1>
                 <p className="article-subtitle">
                   Local journalists&rsquo; experiences amidst economic crisis and digital transformation in
                   Australia&rsquo;s news ecosystem.

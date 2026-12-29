@@ -253,7 +253,7 @@ const projectUrl = (project) => absoluteUrl(projectLinkPath(project));
 const projectPrimaryImage = (project) => {
   const override = projectSeo[project.id]?.image;
   const image = override ?? project.image;
-  return normalizeImage(image, `${project.title} preview image`);
+  return normalizeImage(image, project.imageAlt ?? `${project.title} preview image`);
 };
 
 const textList = (values) =>
@@ -268,7 +268,7 @@ const sectionLinks = (project) =>
     .filter((link) => link.href && link.label);
 
 const sectionHeadings = (project) =>
-  textList((project.sections ?? []).map((section) => section.heading));
+  textList((project.sections ?? []).filter((section) => !section.hideHeading).map((section) => section.heading));
 
 const projectKeywords = (project) =>
   textList([
@@ -661,7 +661,7 @@ const renderProjectFallback = (project) => `
           .map(
             (section) => `
         <section>
-          <h2>${escapeHtml(section.heading)}</h2>
+          ${section.hideHeading ? "" : `<h2>${escapeHtml(section.heading)}</h2>`}
           ${(section.paragraphs ?? []).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
           ${section.stats?.length ? `<dl>${section.stats.map(stat => `<div><dt>${escapeHtml(stat.label)}</dt><dd>${escapeHtml(stat.value)}</dd></div>`).join("")}</dl>` : ""}
           ${
@@ -896,7 +896,7 @@ writeGeneratedPublicFile("photos/music.md", `# Records Isaac Seiler likes\n\nCan
 writeGeneratedPublicFile("work.md", `# Work by Isaac Seiler\n\nCanonical: ${SITE_URL}/work\n\n${topPageByPath.get("/work").description}\n\n${enrichedProjects.map((project) => `## ${project.title}\n\n${project.year} · ${project.source}\n\n${project.seoDescription}\n\n[Case study](${projectUrl(project)}) · [Full text](${projectUrl(project)}.md)`).join("\n\n")}\n`);
 writeGeneratedPublicFile("llms.txt", llmsText(enrichedProjects.map((project) => ({ title: project.title, url: projectUrl(project), description: project.seoDescription }))));
 enrichedProjects.forEach((project) => {
-  const sections = (project.sections ?? []).map((section) => `## ${section.heading}\n\n${(section.paragraphs ?? []).join("\n\n")}\n\n${(section.bullets ?? []).map((bullet) => `- ${bullet}`).join("\n")}${section.stats?.length ? "\n\n" + section.stats.map(stat => `- ${stat.label}: ${stat.value}`).join("\n") : ""}\n\n${(section.links ?? []).map((link) => `- [${link.label}](${link.href})`).join("\n")}`).join("\n\n");
+  const sections = (project.sections ?? []).map((section) => `${section.hideHeading ? "" : `## ${section.heading}\n\n`}${(section.paragraphs ?? []).join("\n\n")}\n\n${(section.bullets ?? []).map((bullet) => `- ${bullet}`).join("\n")}${section.stats?.length ? "\n\n" + section.stats.map(stat => `- ${stat.label}: ${stat.value}`).join("\n") : ""}\n\n${(section.links ?? []).map((link) => `- [${link.label}](${link.href})`).join("\n")}`).join("\n\n");
   writeGeneratedPublicFile(`projects/${project.id}.md`, `# ${project.title}\n\nCanonical: ${projectUrl(project)}\nYear: ${project.year}\nAuthor: Isaac Seiler\n\n${project.seoDescription}\n\n${sections}\n`);
 });
 

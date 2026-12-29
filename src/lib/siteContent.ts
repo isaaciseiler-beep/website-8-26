@@ -44,6 +44,8 @@ export interface ProjectSection {
   links?: ProjectLink[];
   media?: ProjectMedia[];
   overlayHeading?: boolean;
+  /** The section opens straight into its text. */
+  hideHeading?: boolean;
   pullQuote?: string;
   stats?: {
     value: string;
@@ -81,6 +83,8 @@ export interface ProjectItem {
   year: string;
   summary: string;
   image: string;
+  /** What the cover shows. Falls back to the title. */
+  imageAlt?: string;
   hideHero?: boolean;
   hideSummary?: boolean;
   lead?: string;
@@ -608,11 +612,12 @@ export const projectItems: ProjectItem[] = [
     year: "2025 cohort",
     summary:
       "Inside my work with OpenAI's first ChatGPT Lab: testing products before release, pressure-testing student use cases, contributing to launch campaigns, and turning 100 real workflows into a published book.",
-    image: `${PROJECT_IMG_BASE}/chatgpt-100-chats.jpg`,
-    hideHero: true,
+    image: `${CHAT_LAB_ASSET_BASE}/backtoschool.avif`,
+    imageAlt: "OpenAI’s ChatGPT finals campaign on a street wall, with hand-drawn doodles around two student prompts",
     sections: [
       {
-        heading: "A seat close to the product",
+        heading: "Introduction",
+        hideHeading: true,
         paragraphs: [
           "In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, researcher, and very heavy ChatGPT user—not as an engineer. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.",
           "The work moved between product diaries, feedback sessions, launch campaigns, and public stories. I also had the chance to work with Hillary Bush and other OpenAI leaders, bringing a student and early-career perspective into product and go-to-market conversations.",
@@ -688,17 +693,6 @@ export const projectItems: ProjectItem[] = [
         links: [
           { label: "Explore OpenAI for Education", href: "https://openai.com/education/" },
         ],
-        media: [
-          {
-            type: "image",
-            src: `${CHAT_LAB_ASSET_BASE}/backtoschool.avif`,
-            width: 1920,
-            height: 1080,
-            alt: "ChatGPT Back-to-School campaign creative",
-            layout: "full",
-            placement: "top",
-          },
-        ],
       },
       {
         heading: "Pulse: when ChatGPT starts the conversation",
@@ -741,14 +735,6 @@ export const projectItems: ProjectItem[] = [
             poster: "https://i.ytimg.com/vi/8UWKxJbjriY/maxresdefault.jpg",
             width: 1280,
             height: 720,
-          },
-          {
-            type: "image",
-            src: "https://i.ytimg.com/vi/8UWKxJbjriY/maxresdefault.jpg",
-            width: 1280,
-            height: 720,
-            alt: "ChatGPT Atlas browser experience",
-            layout: "half-right",
           },
         ],
       },

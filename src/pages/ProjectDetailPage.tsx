@@ -29,14 +29,6 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
-const sourceLabel: Record<string, string> = {
-  RESEARCH: "Research",
-  WORK: "Work",
-  REPORTING: "Reporting",
-  PROJECT: "Project",
-  BLOG: "Blog",
-};
-
 const ProjectMediaBlock = ({
   media,
   overlayTitle,
@@ -314,12 +306,6 @@ const ProjectDetailPage = () => {
 
           <div className="article-shell">
             <div>
-              <div className="article-meta">
-                <span>{project.year}</span>
-                <span data-dot aria-hidden="true" />
-                <span>{sourceLabel[project.source] ?? project.source}</span>
-              </div>
-
               <h1 className={`article-title ${project.hideSummary ? "article-title-no-summary" : ""}`}>
                 {project.title}
               </h1>
@@ -329,7 +315,7 @@ const ProjectDetailPage = () => {
                 <div className="article-hero aspect-[16/9]" data-picture={project.id}>
                   <img
                     src={project.image}
-                    alt={project.title}
+                    alt={project.imageAlt ?? project.title}
                     loading="eager"
                     decoding="async"
                     fetchpriority="high"
@@ -360,7 +346,7 @@ const ProjectDetailPage = () => {
 
                   return (
                   <section key={section.heading} id={slugify(section.heading)} className="article-section">
-                    {!overlayHeading && <h2>{section.heading}</h2>}
+                    {!overlayHeading && !section.hideHeading && <h2>{section.heading}</h2>}
                     {topMedia.map((media) => (
                       <ProjectMediaBlock
                         key={media.src ?? media.href ?? media.images?.map((image) => image.src).join("|")}

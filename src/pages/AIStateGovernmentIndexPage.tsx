@@ -549,13 +549,7 @@ const AIStateGovernmentIndexPage = () => {
               <div className="content-measure">
                 <BackArrow onClick={backToWork} label={backLabel} />
 
-                <div className="article-meta mt-10">
-                  <span>2025</span>
-                  <span data-dot aria-hidden="true" />
-                  <span>Research</span>
-                </div>
-
-                <h1 className="article-title">The state GenAI gap is now measurable.</h1>
+                <h1 className="article-title mt-10">The state GenAI gap is now measurable.</h1>
                 <p className="article-subtitle">
                   Generative AI is already changing how work gets done. This benchmark asks a narrower question:
                   which state and territory governments are actually preparing their own operations for it?

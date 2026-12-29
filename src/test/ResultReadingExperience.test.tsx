@@ -33,7 +33,7 @@ describe('answer reading and evidence provenance',()=>{
     const taiwan=publicProjects.find(project=>project.id==='fulbright-focus-group-sponsored-by-openai')!;
     const lab=publicProjects.find(project=>project.id==='openai-product-testing-and-feedback')!;
     expect(taiwan.image).not.toBe(lab.image);
-    expect(lab.image).toBe('/project-images/chatgpt-100-chats.jpg');
+    expect(lab.image).toMatch(/backtoschool\.avif$/);
     const taiwanImage=representativeProjectImage(taiwan),labImage=representativeProjectImage(lab);
     expect(taiwanImage.src).not.toBe(labImage.src);
     expect(taiwanImage.alt).toMatch(/presenting.*Taiwan/);

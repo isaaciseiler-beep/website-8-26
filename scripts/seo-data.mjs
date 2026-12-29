@@ -269,6 +269,10 @@ export const projectSeo = {
     ],
     about: ["political reporting", "Congress", "interview journalism"],
   },
+  "openai-product-testing-and-feedback": {
+    // Link previews can't read the page's AVIF cover.
+    image: { url: `${PROJECT_IMG_BASE}/chatgpt-campaign.jpg`, alt: "OpenAI’s ChatGPT finals campaign on a street wall" },
+  },
   "stl-immigrant-refugee-support-grant-process": {
     title: "St. Louis Immigrant and Refugee Support Grant Process | Isaac Seiler",
     description:
