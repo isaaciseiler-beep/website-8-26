@@ -4752,10 +4752,13 @@ body::-webkit-scrollbar,
   width: 100%;
   padding: calc(80px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   visibility: hidden;
-  transition: opacity var(--site-swap), visibility 0s 320ms;
+  transition: opacity 200ms ease-in-out 120ms, visibility 0s 320ms;
 }
 .site-sidebar-panel:not([data-shown]), .site-sidebar-panel:is([data-handoff="fade"], [data-handoff="park"]) { opacity: 0; }
-.site-sidebar-panel[data-shown] { visibility: visible; transition-delay: 0s; }
+.site-sidebar-panel[data-shown] { visibility: visible; transition: opacity 140ms ease-in-out; }
+/* In turn, never overlapping: what was there fades first, then the other arrives. The grey bar at the foot holds through both. */
+.site-sidebar-panel > :not(.sidebar-bar), .sidebar-bar > * { opacity: 0; transition: opacity 130ms ease-in-out; }
+.site-sidebar-panel[data-shown] > :not(.sidebar-bar), .site-sidebar-panel[data-shown] .sidebar-bar > * { opacity: 1; transition: opacity 190ms ease-in-out 130ms; }
 @media (min-width: 768px) {
   .site-sidebar-panel { width: 37%; padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
   /* Pages without the pane fade out beside the menu instead of being cut, and dim while it is open. */
