@@ -6,6 +6,7 @@ import { RouteNavigationContext } from '@/lib/routeNavigation';
 import { warmRoute } from '@/lib/routePreload';
 import { MOTION_DURATION, MOTION_EASE_NAVIGATION } from '@/lib/motion';
 import ScrollManager from './ScrollManager';
+import { holdPicture, landPicture } from '@/lib/pictureFlight';
 import RouteLoader from './RouteLoader';
 
 type Frame = { location: Location; restoring: boolean; arrival: number };
@@ -20,14 +21,20 @@ export default function PageTransitions({ children }: { children: (location: Loc
   const serial = useRef(0);
   const scene = useRef<HTMLDivElement>(null);
   const animation = useRef<Animation | null>(null);
+  const picture = useRef<ReturnType<typeof holdPicture>>(null);
+  const flight = useRef<(() => void) | null>(null);
   useLayoutEffect(() => { current.current = frame; }, [frame]);
 
   const committed = useCallback((ticket: number) => {
     if (ticket !== serial.current) return;
     window.dispatchEvent(new CustomEvent('site-page-ready'));
+    const held = picture.current;
+    picture.current = null;
     if (motionReduced() || !scene.current?.animate) return;
     animation.current?.cancel();
-    animation.current = scene.current.animate([{ opacity: 0.72 }, { opacity: 1 }], {
+    flight.current = held && landPicture(held);
+    // Behind a flying picture the rest of the page starts from nothing.
+    animation.current = scene.current.animate([{ opacity: flight.current ? 0 : 0.72 }, { opacity: 1 }], {
       duration: MOTION_DURATION.panel * 1000,
       easing: `cubic-bezier(${MOTION_EASE_NAVIGATION.join(',')})`,
     });
@@ -37,6 +44,8 @@ export default function PageTransitions({ children }: { children: (location: Loc
   useLayoutEffect(() => {
     const ticket = ++serial.current;
     animation.current?.cancel();
+    flight.current?.();
+    flight.current = null;
     if (requested === current.current.location) return;
     const previous = current.current.location;
     const fullMenu = window.innerWidth < 768 && document.body.hasAttribute('data-site-sidebar-open');
@@ -53,6 +62,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
     void warmRoute(requested.pathname).then(() => {
       if (cancelled || ticket !== serial.current) return;
       saveNavigationPosition(current.current.location);
+      picture.current = fullMenu || motionReduced() ? null : holdPicture(current.current.location.pathname, requested.pathname);
       const next: Frame = { location: requested, restoring, arrival: ticket };
       // Suspense retains the outgoing page until the destination commits. No
       // viewport snapshot can freeze the sidebar or cover its closing motion.
@@ -61,7 +71,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
     return () => { cancelled = true; };
   }, [requested, navigationType]);
 
-  useEffect(() => () => { serial.current++; animation.current?.cancel(); }, []);
+  useEffect(() => () => { serial.current++; animation.current?.cancel(); flight.current?.(); }, []);
 
   return <RouteNavigationContext.Provider value={{ key: frame.location.key, restoring: frame.restoring }}>
     <Suspense fallback={<RouteLoader />}>

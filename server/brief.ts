@@ -57,6 +57,14 @@ export const PUBLISHED_BRIEFS: Record<string, string> = {
   "openai-product-testing-and-feedback": "Isaac was in the first ChatGPT Lab cohort. He tested ChatGPT products before launch and shared feedback and stories from real use.",
 };
 
+const PROJECT_BRIEFS = new Set(Object.keys(PUBLISHED_BRIEFS).filter((id) => id !== "bio" && id !== "current-role"));
+
+/** The published project a visitor is looking at, or nothing for any other value. */
+export const projectOnScreen = (value: unknown) => {
+  if (typeof value !== "string" || !PROJECT_BRIEFS.has(value)) return null;
+  return getKnowledgeChunks().find((chunk) => chunk.id === value) ?? null;
+};
+
 // Checked in order. A string points to a published brief. A broad topic gives way to a project that matches better.
 const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boolean]> = [
   [/\b(?:photos?|photograph\w*|pictures?|camera|travel\w*)\b/, { answer: "Isaac takes photos too. His albums run from New Zealand to Portugal, and you can browse them all on the Photos page.", source: { id: "photos", title: "Photos", url: "/photos" } }],
@@ -92,18 +100,23 @@ const mentionedIn = (question: string) => {
 };
 
 /** A short answer from published work, for when the model is unavailable. */
-export const buildBriefAnswer = (question: string, intent: AssistantIntent): BriefAnswer => {
+export const buildBriefAnswer = (question: string, intent: AssistantIntent, about?: string): BriefAnswer => {
   const text = question.toLowerCase().replace(/[’]/g, "'");
   if (intent === "contact") return { answer: "The best way to reach Isaac is by email at isaaciseiler@gmail.com." };
   if (intent === "availability") return { answer: "The site doesn’t say, so it’s best to ask Isaac directly at isaaciseiler@gmail.com." };
   if (intent === "comparison") return { answer: "Each project has its own case study on the Work page, so you can read them side by side.", source: work };
   if (intent === "biography") return published("bio");
+  // "What did it find?" means the project on screen, unless the question names another subject.
+  const onScreen = about && PROJECT_BRIEFS.has(about) ? about : null;
+  const pointsAt = /\b(?:this|that|it|its|here|they|the project|results?|findings?|outcomes?)\b/.test(text);
   for (const [pattern, reply, broad] of TOPICS) {
     if (!pattern.test(text)) continue;
+    if (onScreen && broad && pointsAt) return published(onScreen);
     const mentioned = broad ? mentionedIn(text) : null;
     if (mentioned) return published(mentioned);
     return typeof reply === "string" ? published(reply) : reply;
   }
+  if (onScreen && pointsAt) return published(onScreen);
   const mentioned = mentionedIn(text);
   return mentioned ? published(mentioned) : {
     answer: "I don’t have anything published on that. Try asking about Isaac’s AI work, his time in Congress, or teaching in Taiwan.",

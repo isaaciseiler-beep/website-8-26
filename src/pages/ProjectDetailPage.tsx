@@ -326,7 +326,7 @@ const ProjectDetailPage = () => {
               {!project.hideSummary && <p className="article-subtitle">{project.summary}</p>}
 
               {!project.hideHero && (
-                <div className="article-hero aspect-[16/9]">
+                <div className="article-hero aspect-[16/9]" data-picture={project.id}>
                   <img
                     src={project.image}
                     alt={project.title}

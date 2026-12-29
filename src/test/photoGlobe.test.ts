@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { globeViewForLocation, layoutPhotoGlobePins, normalizeGlobeView, PHOTO_GLOBE_INITIAL_VIEW, photoGlobePinOpacity, projectPhotoLocation, rotatePhotoGlobe, photoGlobeRasterPlan } from "@/lib/photoGlobe";
+import { driftPhotoGlobe, settlePhotoGlobePins, globeViewForLocation, layoutPhotoGlobePins, normalizeGlobeView, PHOTO_GLOBE_INITIAL_VIEW, photoGlobePinOpacity, projectPhotoLocation, rotatePhotoGlobe, photoGlobeRasterPlan } from "@/lib/photoGlobe";
 import { photoMapEntries } from "@/lib/photoMap";
 
 describe("photo globe navigation", () => {
@@ -75,4 +75,14 @@ describe("satellite detail and drawing budget", () => {
     expect(photoGlobeRasterPlan(1280, 2, 8192, 8192, false, true).textureWidth).toBe(2048);
     expect(photoGlobeRasterPlan(1280, 2, 2048, 1024)).toMatchObject({ width: 1024, height: 410, textureWidth: 2048 });
   });
+});
+
+it("drifts slowly and eases crowded photos into place", () => {
+  expect(driftPhotoGlobe({ longitude: -179, latitude: 20 }, 1)).toEqual({ longitude: 178, latitude: 20 });
+  const memory = { time: 0, offsets: [] };
+  const point = [{ x: 10, y: 10 }];
+  expect(settlePhotoGlobePins([{ x: 14, y: 10, opacity: 1 }], point, memory, 0)[0].x).toBe(14);
+  const next = settlePhotoGlobePins([{ x: 34, y: 10, opacity: 1 }], point, memory, 16)[0].x;
+  expect(next).toBeGreaterThan(14);
+  expect(next).toBeLessThan(18);
 });

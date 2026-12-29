@@ -38,10 +38,16 @@ export function photoGlobePinOpacity(x: number, y: number, diameter: number, wid
   return Math.max(0, Math.min(1, clearance / 16));
 }
 
+/** Shown whole, the globe has room to hold its photos further apart. */
+export const photoGlobePinGap = (diameter: number) => Math.round(Math.max(8, diameter * 0.03));
+
+/** One slow turn every two minutes, the way the Earth goes. */
+export const driftPhotoGlobe = (view: GlobeView, seconds: number, pace = 1): GlobeView => normalizeGlobeView({ ...view, longitude: view.longitude - 3 * seconds * pace });
+
 export type GlobePin = { x: number; y: number; opacity: number };
 
 /** Place the photos in pixels: fade them before they hang over the rim, then ease crowded ones apart. */
-export function layoutPhotoGlobePins(points: { x: number; y: number; visible: boolean }[], { diameter, width, size, horizon = 0, fraction }: { diameter: number; width: number; size: number; horizon?: number; fraction?: number }): GlobePin[] {
+export function layoutPhotoGlobePins(points: { x: number; y: number; visible: boolean }[], { diameter, width, size, horizon = 0, fraction, gap = 6 }: { diameter: number; width: number; size: number; horizon?: number; fraction?: number; gap?: number }): GlobePin[] {
   const center = diameter / 2;
   const pins = points.map(({ x, y, visible }) => {
     const rim = center - horizon - Math.hypot(x - center, y - center);
@@ -52,7 +58,7 @@ export function layoutPhotoGlobePins(points: { x: number; y: number; visible: bo
     for (let a = 0; a < pins.length; a++) {
       for (let b = a + 1; b < pins.length; b++) {
         // Fading photos push less, so neighbors glide instead of jumping.
-        const spacing = (size + 6) * Math.min(pins[a].opacity, pins[b].opacity);
+        const spacing = (size + gap) * Math.min(pins[a].opacity, pins[b].opacity);
         const dx = pins[b].x - pins[a].x;
         const dy = pins[b].y - pins[a].y;
         const distance = Math.hypot(dx, dy);
@@ -68,6 +74,23 @@ export function layoutPhotoGlobePins(points: { x: number; y: number; visible: bo
     }
   }
   return pins;
+}
+
+export type PinMemory = { time: number; offsets: { x: number; y: number }[] };
+
+/** In a crowd, a tiny turn can reorder the photos. Ease each one to its new spot so none of them snaps. */
+export function settlePhotoGlobePins(pins: GlobePin[], points: { x: number; y: number }[], memory: PinMemory, now: number): GlobePin[] {
+  const amount = 1 - Math.exp(-Math.max(0, now - memory.time) / 260);
+  const settled = pins.map((pin, index) => {
+    const point = points[index];
+    const target = { x: pin.x - point.x, y: pin.y - point.y };
+    const from = memory.offsets[index] ?? target;
+    const offset = { x: from.x + (target.x - from.x) * amount, y: from.y + (target.y - from.y) * amount };
+    memory.offsets[index] = offset;
+    return { ...pin, x: point.x + offset.x, y: point.y + offset.y };
+  });
+  memory.time = now;
+  return settled;
 }
 
 export function globeViewForLocation(coordinates: [number, number]): GlobeView {

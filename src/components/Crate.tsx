@@ -12,10 +12,12 @@ interface CrateProps {
   disabled?: boolean;
   /** Part of a longer page: up-and-down scrolling moves past it, and sideways movement flips. */
   inline?: boolean;
+  /** Told which record is in front, by its place in `musicAlbums`. */
+  onFront?: (index: number) => void;
 }
 
 /** A stack of record sleeves. The front one falls toward you to show the next. It is always silent. */
-export default function Crate({ disabled = false, inline = false }: CrateProps) {
+export default function Crate({ disabled = false, inline = false, onFront }: CrateProps) {
   const reduced = useMotionPreference();
   const crate = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLDivElement>(null);
@@ -68,6 +70,8 @@ export default function Crate({ disabled = false, inline = false }: CrateProps) 
     measure();
     return () => { observer.disconnect(); cancelAnimationFrame(frame); wake.current = () => {}; };
   }, [reduced]);
+
+  useEffect(() => { onFront?.(front); }, [front, onFront]);
 
   // The keyboard follows the front sleeve.
   useEffect(() => {

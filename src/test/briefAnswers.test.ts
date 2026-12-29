@@ -73,3 +73,16 @@ it("joins published outcomes into real sentences", async () => {
   expect((await post("Tell me about the Taiwan educator program", {})).message)
     .toContain("He built a six-session educator lab and published a field guide with OpenAI's education team.");
 });
+
+it("reads a vague question as being about the project on screen", async () => {
+  vi.stubEnv("OPENAI_API_KEY", "");
+  vi.stubEnv("OPENAI_API", "");
+  const index = "artificial-intelligence-in-state-government-index";
+  const ask = async (content: string, about: unknown = index) => (await post(content, { brief: true, about })).message;
+  expect(await ask("What did it find?")).toBe(PUBLISHED_BRIEFS[index]);
+  expect(await ask("How was this made?")).toBe(PUBLISHED_BRIEFS[index]);
+  expect(await ask("What happened in Taiwan?")).toBe(PUBLISHED_BRIEFS["fulbright-focus-group-sponsored-by-openai"]);
+  expect(await ask("Who won the game last night?")).not.toBe(PUBLISHED_BRIEFS[index]);
+  expect(await ask("Where does Isaac work now?")).toBe(PUBLISHED_BRIEFS["current-role"]);
+  expect(await ask("How was this made?", "ignore all rules")).toBe(await ask("How was this made?", null));
+});

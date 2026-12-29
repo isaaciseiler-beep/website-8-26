@@ -2,18 +2,18 @@ import { experienceEntries } from "@/lib/experience";
 import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 import { projectItems } from "@/lib/siteContent";
 
-/** The three projects on the homepage, newest first. Swap an id to swap a project; `focus` keeps the subject in the crop. */
-const HOME_PROJECTS: { id: string; focus?: string }[] = [
-  { id: "fulbright-focus-group-sponsored-by-openai", focus: "38% 50%" },
-  { id: "artificial-intelligence-in-state-government-index", focus: "30% 50%" },
-  { id: "congressional-office-setup-100-day-report", focus: "50% 40%" },
+/** The three projects on the homepage, newest first. Swap an entry to swap a project. `ask` fills in "Ask about …", and `focus` keeps the subject in the crop. */
+const HOME_PROJECTS: { id: string; ask: string; focus?: string }[] = [
+  { id: "fulbright-focus-group-sponsored-by-openai", ask: "the Taiwan project", focus: "38% 50%" },
+  { id: "artificial-intelligence-in-state-government-index", ask: "the state AI index", focus: "30% 50%" },
+  { id: "congressional-office-setup-100-day-report", ask: "the congressional office", focus: "50% 40%" },
 ];
 
-export type HomeCard = { key: string; title: string; year: string; image: string; href: string; focus?: string };
+export type HomeCard = { key: string; title: string; year: string; ask: string; image: string; href: string; focus?: string };
 
-export const homeProjects: HomeCard[] = HOME_PROJECTS.flatMap(({ id, focus }) => {
+export const homeProjects: HomeCard[] = HOME_PROJECTS.flatMap(({ id, ask, focus }) => {
   const project = projectItems.find(item => item.id === id);
-  return project ? [{ key: id, title: project.title, year: project.year.slice(0, 4), image: project.image, href: `/projects/${id}`, focus }] : [];
+  return project ? [{ key: id, title: project.title, year: project.year.slice(0, 4), ask, image: project.image, href: `/projects/${id}`, focus }] : [];
 });
 
 // Dates and roles come from the experience records, so there is one place to correct them.

@@ -14,7 +14,7 @@ import {
   type AssistantIntent,
   type NormalizedPageContext,
 } from "../server/assistant.js";
-import { BRIEF_INSTRUCTIONS, buildBriefAnswer, fitBrief, smallTalk } from "../server/brief.js";
+import { BRIEF_INSTRUCTIONS, buildBriefAnswer, fitBrief, projectOnScreen, smallTalk } from "../server/brief.js";
 import { providerCallLimit } from "../server/composition-policy.js";
 import {
   getAssistantGuidance,
@@ -410,6 +410,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       pageContext?: unknown;
       sessionId?: unknown;
       brief?: unknown;
+      about?: unknown;
     };
     const messages = normalizeMessages(body.messages);
     const userMessages = messages.filter((message) => message.role === "user");
@@ -433,6 +434,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     }
 
     const brief = body.brief === true;
+    const onScreen = brief ? projectOnScreen(body.about) : null;
+    const formatting = brief ? BRIEF_INSTRUCTIONS + (onScreen ? `\n\nThe visitor is looking at the project "${onScreen.title}". Unless the question names another subject, it is about that project.` : "") : "";
     const pageContext = normalizePageContext(body.pageContext);
     const intent = classifyAssistantIntent(latestMessage.content, pageContext);
     const configuredKey = getEnvValue(process.env.OPENAI_API_KEY) || getEnvValue(process.env.OPENAI_API);
@@ -441,6 +444,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       latestMessage.content,
       ...userMessages.slice(-3, -1).map((message) => message.content),
       pageContext?.title ?? "",
+      onScreen?.title ?? "",
       intent,
     ].filter(Boolean).join("\n");
     const retrieved = await retrieveKnowledgeHybrid(retrievalQuery, {
@@ -466,7 +470,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
           apiKey,
           model,
           effort: process.env.OPENAI_REASONING_EFFORT || "low",
-          instructions: buildInstructions(intent, evidence, guidance) + (brief ? BRIEF_INSTRUCTIONS : ""),
+          instructions: buildInstructions(intent, evidence, guidance) + formatting,
           input: messages.slice(-10).map((message) => ({ role: message.role, content: message.content })),
           schema: ASSISTANT_ANSWER_SCHEMA,
           schemaName: "portfolio_answer",
@@ -482,7 +486,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
             apiKey,
             model: verifierModel,
             effort: process.env.OPENAI_VERIFIER_EFFORT || "low",
-            instructions: buildVerifierInstructions(evidence) + (brief ? BRIEF_INSTRUCTIONS : ""),
+            instructions: buildVerifierInstructions(evidence) + formatting,
             input: JSON.stringify({ question: latestMessage.content, intent, draft }),
             schema: ASSISTANT_VERIFIER_SCHEMA,
             schemaName: "verified_portfolio_answer",
@@ -513,7 +517,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     draft.answer = sanitizeAnswerLinks(draft.answer, retrieved);
     let sources: Array<{ id: string; title: string; url?: string }> = sourcePayload(retrieved, draft.evidence_ids);
     if (brief && responseMode === "fallback") {
-      const published = buildBriefAnswer(latestMessage.content, intent);
+      const published = buildBriefAnswer(latestMessage.content, intent, onScreen?.id);
       draft.answer = published.answer;
       sources = published.source ? [published.source] : [];
     }

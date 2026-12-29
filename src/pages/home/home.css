@@ -1,68 +1,85 @@
-/* One continuous surface: a question box on the left, everything else scrolling on the right, and a résumé waiting underneath. */
-.home { --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-space: clamp(96px, 12vw, 200px); --home-type: clamp(20px, 1.9vw, 30px); min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); }
+/* One continuous surface: a pane on the left, everything else scrolling on the right, and a résumé waiting underneath.
+   Two text sizes, one left edge, and one distance between parts. */
+.home { --home-edge: 24px; --home-pane: 37%; --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-space: clamp(112px, 12vw, 200px); --home-large: clamp(20px, 1.9vw, 30px); --home-small: 16px; min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: var(--home-small); }
 .home-page { position: relative; container: home / inline-size; }
 .home-body { position: relative; z-index: 1; background: hsl(var(--background)); }
-.home-end { position: sticky; bottom: 0; z-index: 0; display: grid; align-items: end; min-height: 100svh; }
 
-.home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: 37%; pointer-events: none; }
-.home-pane-inner { position: sticky; top: 0; height: 100svh; padding-inline: max(clamp(24px, 3cqw, 64px), env(safe-area-inset-left)) clamp(24px, 3cqw, 64px); }
+.home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--home-pane); pointer-events: none; }
+.home-pane-inner { position: sticky; top: 0; height: 100svh; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) var(--home-edge); }
 .home-pane .ask-box > * { pointer-events: auto; }
-.home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: 37%; padding: 0 max(24px, env(safe-area-inset-right)) var(--home-space) 0; }
+/* The box is 60px tall in the exact middle. This line rests just above it. */
+.home-beside { position: absolute; inset: auto var(--home-edge) calc(50% + 54px) max(var(--home-edge), env(safe-area-inset-left)); font-size: var(--home-large); line-height: 1.25; letter-spacing: -.025em; text-wrap: balance; }
+.home-beside p + p { color: hsl(var(--foreground) / .56); }
+
+.home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: var(--home-pane); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
 .home-work .home-column { padding-top: var(--home-top); }
-.home-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 8px; }
-.home-column h2, .home-note { font-size: var(--home-type); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
-.home-crate { height: clamp(440px, 82svh, 820px); }
-.home-split { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: clamp(32px, 6cqw, 120px); padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right)); }
+/* The pane already names each part here. */
+.home-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home-note { color: hsl(var(--foreground) / .56); font-size: var(--home-large); line-height: 1.25; letter-spacing: -.025em; transition: color var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
+a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
+.home-more { display: inline-flex; align-items: center; justify-self: start; gap: .35em; padding-block: 10px; margin-bottom: -10px; }
+.home-more svg { width: .8em; height: .8em; transition: transform var(--motion-base) var(--motion-ease); }
+.home-more:is(:hover, :focus-visible) svg { transform: translateX(4px); }
 
 .home-card a { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); color: white; isolation: isolate; }
 .home-card img { width: 100%; height: 100%; object-fit: cover; }
 .home-card a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }
-.home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 72px 20px 18px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); font-size: 15px; line-height: 1.35; text-wrap: balance; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
-.home-card-caption span + span { flex: none; }
-.home-card a:is(:hover, :focus-visible) .home-card-caption { opacity: 1; }
-@media (hover: none) { .home-card-caption { opacity: 1; } }
+.home-card-caption { display: none; }
 
-.home-end-links { display: flex; flex-direction: column; align-items: flex-start; }
-.home-note { color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
-a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
-.home-more { display: inline-flex; align-items: center; justify-self: start; gap: .35em; margin-top: 8px; padding-block: 10px; }
-.home-more svg { width: .8em; height: .8em; transition: transform var(--motion-base) var(--motion-ease); }
-.home-more:is(:hover, :focus-visible) svg { transform: translateX(4px); }
-.home-column .photo-strip { margin-bottom: calc(-1 * var(--home-gap)); padding: 0; }
+.home-column .photo-strip { padding: 0; }
 .home-column .photo-strip-frame { width: 100%; }
-/* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height. */
-.home-globe { margin-left: 37%; padding-bottom: var(--home-space); content-visibility: auto; contain-intrinsic-height: auto 84svh; }
-.home-globe .photo-globe-footer { --photo-globe-diameter: min(calc(100cqw - 32px), 84svh, 900px); padding-top: 0; }
+/* An open photo's caption and this link share one line, and take turns. */
+.photo-strip + .home-more { margin-top: calc(-1 * var(--strip-caption, 50px)); }
+.photo-strip.is-open + .home-more:not(:focus-visible) { opacity: 0; pointer-events: none; }
+/* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height.
+   Its place name rises into the space above, so that space is taken back. */
+.home-globe { --photo-globe-title-size: clamp(2.35rem, 4.4vw, 5rem); margin: calc(-.76 * var(--photo-globe-title-size) - 6px) 0 0 var(--home-pane); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; content-visibility: auto; contain-intrinsic-height: auto 84svh; }
+.home-globe .photo-globe-footer { --photo-globe-title-size: inherit; --photo-globe-diameter: min(100cqw, 84svh, 900px); padding-top: 0; }
+/* The stack floats inside its stage, so the empty air above and below is taken back. */
+.home-crate { --stage: clamp(440px, 78svh, 820px); height: var(--stage); margin-block: calc(-.11 * var(--stage)); }
 
-.home-end .home-split { align-items: end; padding-block: var(--home-top) max(32px, env(safe-area-inset-bottom)); }
-.home-end-links { font-size: clamp(32px, 3.9cqw, 60px); line-height: 1.16; letter-spacing: -.035em; }
-.home-end-links a { display: inline-flex; align-items: center; gap: .22em; }
-.home-end-links svg { width: .46em; height: .46em; opacity: .5; transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
+.home-end { position: sticky; bottom: 0; z-index: 0; display: grid; align-items: end; min-height: 100svh; padding-block: var(--home-top) max(32px, env(safe-area-inset-bottom)); }
+.home-end-split { display: grid; grid-template-columns: var(--home-pane) minmax(0, 1fr); align-items: end; }
+.home-resume { padding-right: max(var(--home-edge), env(safe-area-inset-right)); }
+.home-end h2 { margin-bottom: 14px; color: hsl(var(--foreground) / .56); font-size: inherit; font-weight: 400; line-height: 1.4; }
+.home-end-links { display: grid; justify-items: start; padding-left: max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
+.home-end-links a { display: inline-flex; align-items: center; gap: 6px; padding-block: 6px; }
+.home-end-links svg { width: 14px; height: 14px; opacity: .5; transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
 .home-end-links a:is(:hover, :focus-visible) svg { opacity: 1; transform: translate(2px, -2px); }
-.home-end h2 { margin-bottom: 8px; color: hsl(var(--foreground) / .56); font-size: 14px; font-weight: 400; letter-spacing: 0; }
-.home-resume :is(a, div) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; padding-block: 13px; font-size: clamp(16px, 1.1cqw, 21px); line-height: 1.4; }
-.home-resume li { border-top: 1px solid hsl(var(--foreground) / .12); }
+.home-end-links a:last-child { margin-bottom: 8px; }
+.home-resume :is(a, div) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; padding-block: clamp(8px, 1.35svh, 14px); line-height: 1.4; }
+.home-resume li { border-top: 1px solid hsl(var(--foreground) / .16); }
+.home-resume-place { font-size: var(--home-large); line-height: 1.25; letter-spacing: -.025em; }
 .home-resume-role, .home-resume-years { color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
 .home-resume-role { grid-row: 2; }
-.home-resume-years { grid-area: 1 / 2 / 3; align-self: center; font-variant-numeric: tabular-nums; }
+.home-resume-years { grid-area: 1 / 2; align-self: center; font-variant-numeric: tabular-nums; }
 .home-resume a:is(:hover, :focus-visible) :is(.home-resume-role, .home-resume-years) { color: hsl(var(--foreground)); }
 .home :is(a.home-note, .home-end-links a, .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 
 /* The résumé can only wait underneath when all of it fits on screen. */
-@media (max-height: 759px) { .home-end { position: relative; z-index: 0; } }
+@media (max-height: 819px) { .home-end { position: relative; } }
+
+@container home (min-width: 760px) {
+  /* The pane names the record in front. */
+  .home-crate .crate-caption { display: none; }
+}
 
 @container home (max-width: 759px) {
-  .home-split { grid-template-columns: minmax(0, 1fr); gap: 64px; }
-  /* No room for a pane, so the box shrinks to a pill that floats over the foot of the screen. */
+  /* No room for a pane, so the box shrinks to a pill at the foot of the screen, and the page fades out behind it. */
   .home-pane { display: flex; align-items: flex-end; width: 100%; }
-  .home-pane-inner { bottom: 0; top: auto; width: 100%; height: auto; padding: 0 16px max(16px, env(safe-area-inset-bottom)); }
-  .home-column { margin-left: 0; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .home-pane-inner { bottom: 0; top: auto; width: 100%; height: auto; padding: 0 var(--home-edge) max(16px, env(safe-area-inset-bottom)); }
+  .home-pane-inner::before { content: ''; position: absolute; inset: -56px 0 0; background: linear-gradient(transparent, hsl(var(--background) / .92) 60%); }
+  .home-pane .ask-box { position: relative; }
+  .home-beside { display: none; }
+  .home-column { margin-left: 0; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) max(var(--home-edge), env(safe-area-inset-right)); }
   .home-work .home-column { padding-top: 72px; }
-  .home-note { padding-block: 10px; font-size: 16px; letter-spacing: -.01em; }
-  .home-globe { margin-left: 0; }
-  .home-card-caption { padding: 56px 14px 13px; font-size: 13px; }
-  .home-end { position: relative; min-height: 0; }
-  .home-end .home-split { padding-top: 80px; }
-  .home-end-links { order: 2; font-size: 36px; }
-  .home-resume :is(a, div) { font-size: 15px; }
+  .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: var(--home-large); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
+  .home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 56px 14px 13px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); line-height: 1.3; text-wrap: balance; }
+  .home-card-caption span + span { flex: none; }
+  .home-globe { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
+  .home-crate { margin-block: calc(-.08 * var(--stage)) 0; }
+  .home-end { min-height: 0; padding-top: 80px; }
+  .home-end-split { grid-template-columns: minmax(0, 1fr); gap: 56px; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
+  .home-end-links { order: 2; padding-left: 0; }
+  .home-end-links a { padding-block: 10px; }
 }

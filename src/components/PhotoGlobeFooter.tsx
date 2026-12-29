@@ -4,8 +4,8 @@ import { Link, useLocation } from "react-router-dom";
 import type { Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
 import { photoMapEntries } from "@/lib/photoMap";
 import { getMapboxToken } from "@/lib/mapboxToken";
-import { PHOTO_GLOBE_INITIAL_VIEW, PHOTO_GLOBE_MAPBOX_VIEW, PHOTO_GLOBE_VISIBLE_FRACTION, PHOTO_GLOBE_WHOLE_VIEW, layoutPhotoGlobePins, normalizeGlobeView, photoGlobePinSize, projectPhotoLocation, rotatePhotoGlobe, type GlobeView } from "@/lib/photoGlobe";
-import { motionReduced } from "@/hooks/useMotionPreference";
+import { driftPhotoGlobe, PHOTO_GLOBE_INITIAL_VIEW, PHOTO_GLOBE_MAPBOX_VIEW, PHOTO_GLOBE_VISIBLE_FRACTION, PHOTO_GLOBE_WHOLE_VIEW, layoutPhotoGlobePins, normalizeGlobeView, photoGlobePinGap, photoGlobePinSize, projectPhotoLocation, rotatePhotoGlobe, settlePhotoGlobePins, type GlobeView, type PinMemory } from "@/lib/photoGlobe";
+import { motionReduced, useMotionPreference } from "@/hooks/useMotionPreference";
 import { useTheme } from "@/components/ThemeProvider";
 import "./photo-globe-footer.css";
 
@@ -46,6 +46,8 @@ interface PhotoGlobeProps {
 export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
   const fraction = whole ? 1 : PHOTO_GLOBE_VISIBLE_FRACTION;
   const mapboxView = whole ? PHOTO_GLOBE_WHOLE_VIEW : PHOTO_GLOBE_MAPBOX_VIEW;
+  // The whole globe is drawn a little closer, because Mapbox leaves a margin around it.
+  const zoomOffset = whole ? -0.07 : -0.25;
   const initialView = whole ? PHOTO_GLOBE_WHOLE_VIEW : PHOTO_GLOBE_INITIAL_VIEW;
   const footer = useRef<HTMLElement>(null);
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -62,6 +64,8 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
   const [mapFailed, setMapFailed] = useState(false);
+  const nativePinMemory = useRef<PinMemory>({ time: 0, offsets: [] });
+  const mapPinMemory = useRef<PinMemory>({ time: 0, offsets: [] });
   const drag = useRef<GlobeDrag | null>(null);
   const location = useLocation();
   const { resolvedTheme } = useTheme();
@@ -111,7 +115,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
         if (disposed || !mapContainer.current) return;
         if (!mapbox.supported()) { setMapFailed(true); return; }
         const size = mapContainer.current.clientWidth;
-        const zoom = Math.log2(size * Math.PI / 512) - 0.25;
+        const zoom = Math.log2(size * Math.PI / 512) + zoomOffset;
         const map = new mapbox.Map({
           container: mapContainer.current,
           accessToken: token,
@@ -142,7 +146,11 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
           if (disposed) return;
           updateHorizon();
           for (const layer of map.getStyle().layers ?? []) {
-            if (layer.type === "raster") map.setPaintProperty(layer.id, "raster-saturation", -1);
+            if (layer.type === "raster") {
+              map.setPaintProperty(layer.id, "raster-saturation", -1);
+              // Lift the oceans off black, so the far side still reads as part of a globe.
+              map.setPaintProperty(layer.id, "raster-brightness-min", 0.13);
+            }
             if (layer.type === "symbol") map.setLayoutProperty(layer.id, "visibility", "none");
           }
           const background = getComputedStyle(footer.current ?? document.body).backgroundColor;
@@ -175,7 +183,8 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
               const { x, y } = map.project(entry.coordinates);
               return { x, y, visible: projectPhotoLocation(entry.coordinates, view, fraction).visible };
             });
-            const pins = layoutPhotoGlobePins(points, { diameter: map.getContainer().clientWidth, width, size: photoGlobePinSize(width), horizon, fraction });
+            const laid = layoutPhotoGlobePins(points, { diameter: map.getContainer().clientWidth, width, size: photoGlobePinSize(width), horizon: horizon + (whole ? photoGlobePinSize(width) * 0.35 : 0), fraction, gap: whole ? photoGlobePinGap(map.getContainer().clientWidth) : undefined });
+            const pins = whole ? settlePhotoGlobePins(laid, points, mapPinMemory.current, performance.now()) : laid;
             anchors.forEach((item, index) => {
               const { anchor, entry, marker } = item;
               const { x, y, opacity } = pins[index];
@@ -201,7 +210,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
         });
         observer = new ResizeObserver(() => {
           map.resize();
-          const nextZoom = Math.log2(mapContainer.current!.clientWidth * Math.PI / 512) - 0.25;
+          const nextZoom = Math.log2(mapContainer.current!.clientWidth * Math.PI / 512) + zoomOffset;
           map.setMinZoom(0);
           map.setMaxZoom(5);
           map.setZoom(nextZoom);
@@ -214,7 +223,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
     };
     void initialize();
     return () => { disposed = true; observer?.disconnect(); markers.forEach(marker => marker.remove()); mapRef.current?.remove(); mapRef.current = null; setMapReady(false); };
-  }, [nearby, token, useMapbox, fraction, mapboxView]);
+  }, [nearby, token, useMapbox, whole, fraction, mapboxView, zoomOffset]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -260,11 +269,67 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
     };
     coastFrame.current = requestAnimationFrame(coast);
   };
+
+  // The whole globe turns slowly by itself. It eases to rest while someone points at it, uses it, or has picked a place.
+  const reduced = useMotionPreference();
+  const held = useRef(false);
+  useEffect(() => {
+    const element = footer.current;
+    if (!whole || reduced || !nearby || selected || !element) return;
+    let frame = 0;
+    let previous = 0;
+    let pace = 0;
+    let visible = false;
+    let resume: ReturnType<typeof setTimeout> | undefined;
+    const turn = (time: number) => {
+      const seconds = previous ? Math.min(time - previous, 50) / 1000 : 0;
+      previous = time;
+      const resting = held.current || drag.current !== null || element.contains(document.activeElement);
+      pace += ((resting ? 0 : 1) - pace) * (1 - Math.exp(-seconds * 3));
+      if (pace > 0.01) {
+        const map = mapRef.current;
+        if (map && mapReady) {
+          const center = map.getCenter();
+          const next = driftPhotoGlobe({ longitude: center.lng, latitude: center.lat }, seconds, pace);
+          currentView.current = next;
+          map.jumpTo({ center: [next.longitude, next.latitude] });
+        } else {
+          const next = driftPhotoGlobe(currentView.current, seconds, pace);
+          currentView.current = next;
+          setView(next);
+        }
+      }
+      frame = requestAnimationFrame(turn);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === visible) return;
+      visible = entry.isIntersecting;
+      cancelAnimationFrame(frame);
+      previous = 0;
+      if (visible) frame = requestAnimationFrame(turn);
+    });
+    observer.observe(element);
+    const hold = () => { clearTimeout(resume); held.current = true; };
+    const release = (event: PointerEvent) => {
+      clearTimeout(resume);
+      resume = setTimeout(() => { held.current = false; }, event.pointerType === "mouse" ? 300 : 2500);
+    };
+    const world = element.querySelector<HTMLElement>(".photo-globe-crop");
+    world?.addEventListener("pointerenter", hold);
+    world?.addEventListener("pointerleave", release);
+    return () => {
+      cancelAnimationFrame(frame); clearTimeout(resume); observer.disconnect(); held.current = false;
+      world?.removeEventListener("pointerenter", hold); world?.removeEventListener("pointerleave", release);
+    };
+  }, [whole, reduced, nearby, selected, mapReady]);
+
   const pinSize = photoGlobePinSize(viewport.width);
-  const nativePins = layoutPhotoGlobePins(locations.map(entry => {
+  const nativePoints = locations.map(entry => {
     const { x, y, visible } = projectPhotoLocation(entry.coordinates, view, fraction);
     return { x: x * viewport.diameter / 100, y: y * viewport.diameter / 100, visible };
-  }), { ...viewport, size: pinSize, fraction });
+  });
+  const laidPins = layoutPhotoGlobePins(nativePoints, { ...viewport, size: pinSize, horizon: whole ? pinSize * 0.35 : 0, fraction, gap: whole ? photoGlobePinGap(viewport.diameter) : undefined });
+  const nativePins = whole && viewport.diameter ? settlePhotoGlobePins(laidPins, nativePoints, nativePinMemory.current, performance.now()) : laidPins;
   const active = locations.find(entry => entry.id === selected);
   const title = active && <>{active.location}<ArrowUpRight aria-hidden="true" /></>;
 

@@ -11,7 +11,14 @@ const MIN_THINKING = 900;
 
 // One question, one short written answer. The API key stays in /api/chat.
 // It sits where a bio would, and the answer opens beneath it, so the box never moves.
-export default function AskBox() {
+interface AskBoxProps {
+  /** The project beside the box. A question that names nothing else is about it. */
+  about?: string;
+  /** The quiet prompt inside the box. */
+  prompt?: string;
+}
+
+export default function AskBox({ about, prompt = "Ask about Isaac’s work" }: AskBoxProps) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,7 +40,7 @@ export default function AskBox() {
     const breath = new Promise(resolve => window.setTimeout(resolve, MIN_THINKING));
     let next: Omit<Answer, "id">;
     try {
-      const result = await askSiteAssistant([{ role: "user", content }], undefined, { brief: true });
+      const result = await askSiteAssistant([{ role: "user", content }], undefined, { brief: true, about });
       next = { text: (result.message ?? "").replace(/\s+/g, " ").trim(), source: result.sources?.find(source => source.url?.startsWith("/")) };
     } catch {
       next = { text: "Something went wrong. Please try again." };
@@ -66,12 +73,12 @@ export default function AskBox() {
             type="text"
             value={question}
             onChange={event => change(event.target.value)}
-            placeholder="Ask about Isaac’s work"
             aria-label="Ask about Isaac’s work"
             maxLength={500}
             autoComplete="off"
             enterKeyHint="send"
           />
+          {!question && <span key={prompt} className="ask-box-prompt" aria-hidden="true">{prompt}</span>}
           <button type="submit" disabled={busy || !question.trim()} aria-label="Ask" aria-busy={busy}>
             <ArrowUp size={18} aria-hidden="true" />
           </button>

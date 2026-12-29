@@ -173,12 +173,15 @@ const EditorialImage = ({
   eager = false,
   flush = false,
   overlayTitle,
+  picture,
   src,
 }: {
   alt: string;
   credit: string;
   creditHref?: string;
   creditId: string;
+  /** Names this frame so the project picture can fly to it. */
+  picture?: string;
   eager?: boolean;
   flush?: boolean;
   overlayTitle?: string;
@@ -189,6 +192,7 @@ const EditorialImage = ({
   return (
     <figure
       className="article-hero relative aspect-[16/9]"
+      data-picture={picture}
       style={flush ? { marginBottom: 0 } : undefined}
     >
       <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
@@ -561,6 +565,7 @@ const AIStateGovernmentIndexPage = () => {
                   alt="Utah state capitol building"
                   credit="Utah state capitol building. Credit: Lonely Planet"
                   creditId="utah-image-credit"
+                  picture="artificial-intelligence-in-state-government-index"
                   eager
                   src={HERO_IMAGE}
                 />
