@@ -7,7 +7,7 @@ const TIMEOUT_MS = 6000;
 type Resource = {
   id: string;
   type: string;
-  attributes?: { title?: string; name?: string };
+  attributes?: { title?: string; name?: string; files?: { href: string; meta?: { width?: number } }[] };
   relationships?: Record<string, { data?: { id: string; type: string }[] }>;
 };
 type Document = { data?: Resource | Resource[]; included?: Resource[] };
@@ -15,7 +15,8 @@ export type TidalSession = { token: string; clientId: string; expires: number };
 
 let session: TidalSession | null = null;
 let pending: Promise<TidalSession | null> | null = null;
-const tracks = new Map<string, { trackId: string; url: string } | null>();
+export type TidalRecord = { trackId: string; url: string; cover?: string };
+const tracks = new Map<string, TidalRecord | null>();
 
 export const resetTidalCache = () => { session = null; pending = null; tracks.clear(); };
 
@@ -63,7 +64,13 @@ export function rankAlbums(found: Resource[], wanted: Pick<MusicAlbum, "album">)
   return [...exact, ...editions].slice(0, 3);
 }
 
-/** The first track of the matching album, or null. The artist has to match, so a namesake never plays. */
+/** The smallest square cover that stays sharp on the front sleeve, exactly as TIDAL serves it. */
+export function pickCover(files: { href: string; meta?: { width?: number } }[] = []) {
+  const sizes = files.filter(file => file.href?.startsWith("https://")).sort((a, b) => (a.meta?.width ?? 0) - (b.meta?.width ?? 0));
+  return (sizes.find(file => (file.meta?.width ?? 0) >= 640) ?? sizes.at(-1))?.href;
+}
+
+/** The cover and first track of the matching album, or null. The artist has to match, so a namesake never plays. */
 export async function tidalTrack(record: number, country: string) {
   const wanted = musicAlbums[record];
   const key = `${record}:${country}`;
@@ -74,14 +81,16 @@ export async function tidalTrack(record: number, country: string) {
   const search = await read("/searchResults", [
     ["filter[query]", `${wanted.artist.split(",")[0]} ${wanted.album}`], ["countryCode", country], ["include", "albums"],
   ], current.token);
-  let match: { trackId: string; url: string } | null = null;
+  let match: TidalRecord | null = null;
   for (const candidate of rankAlbums((search.included ?? []).filter(item => item.type === "albums"), wanted)) {
-    const album = await read(`/albums/${encodeURIComponent(candidate.id)}`, [["countryCode", country], ["include", "artists"], ["include", "items"]], current.token);
+    const album = await read(`/albums/${encodeURIComponent(candidate.id)}`, [["countryCode", country], ["include", "artists"], ["include", "items"], ["include", "coverArt"]], current.token);
     const byArtist = (album.included ?? []).some(item => item.type === "artists" && artists.includes(plain(item.attributes?.name)));
     const data = Array.isArray(album.data) ? album.data[0] : album.data;
     const track = data?.relationships?.items?.data?.find(item => item.type === "tracks");
     if (byArtist && track) {
-      match = { trackId: track.id, url: `https://tidal.com/album/${candidate.id}` };
+      const art = data?.relationships?.coverArt?.data?.[0]?.id;
+      const cover = pickCover((album.included ?? []).find(item => item.type === "artworks" && item.id === art)?.attributes?.files);
+      match = { trackId: track.id, url: `https://tidal.com/album/${candidate.id}`, ...(cover && { cover }) };
       break;
     }
   }

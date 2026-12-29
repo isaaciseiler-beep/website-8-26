@@ -7,6 +7,8 @@ import { createRecordSound, type SoundState } from "@/lib/recordSound";
 import "./crate.css";
 
 const COUNT = musicAlbums.length;
+/** Records looked up at once, so TIDAL is never flooded. */
+const LOOKUPS = 3;
 const artwork = (image: string) => image.startsWith("https://i.scdn.co/") ? image : `/music-artwork/${image.split("/").pop()}`;
 /** TIDAL's album page once it is known, and a search for the album until then. */
 const tidalLink = ({ album, artist }: MusicAlbum) => `https://tidal.com/search?q=${encodeURIComponent(`${artist.split(",")[0]} ${album}`)}`;
@@ -35,6 +37,11 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
   const touched = useRef(false);
   const sound = useRef<ReturnType<typeof createRecordSound> | null>(null);
   const [preview, setPreview] = useState<SoundState>({ ready: false, record: 0, status: "idle" });
+
+  /** Covers come from TIDAL. The site's own copies show only while TIDAL is off, never beside it. */
+  const [source, setSource] = useState<"waiting" | "tidal" | "own">("waiting");
+  const [covers, setCovers] = useState<Record<number, string | null>>({});
+  const asked = useRef(new Set<number>());
 
   const flipTo = useCallback((stop: number) => { if (Math.round(stop) !== target.current) touched.current = true; target.current = Math.round(stop); wake.current(); }, []);
   /** Flips to a record the short way round. */
@@ -94,11 +101,36 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
     if (!element) return;
     const player = sound.current = createRecordSound(setPreview);
     const hide = () => { if (document.hidden) player.stop(); };
-    const observer = new IntersectionObserver(([entry]) => { if (entry.intersectionRatio >= 0.25) void player.prepare(); else player.stop(); }, { threshold: [0, 0.25] });
+    const observer = new IntersectionObserver(([entry]) => { if (entry.intersectionRatio < 0.25) player.stop(); }, { threshold: [0, 0.25] });
+    // Covers get a head start, so they are in place by the time the stack scrolls into view.
+    const near = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void player.prepare().then(ready => { if (sound.current === player) setSource(ready ? "tidal" : "own"); });
+    }, { rootMargin: "100% 0px" });
     observer.observe(element);
+    near.observe(element);
     document.addEventListener("visibilitychange", hide);
-    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", hide); player.dispose(); sound.current = null; };
+    return () => { observer.disconnect(); near.disconnect(); document.removeEventListener("visibilitychange", hide); player.dispose(); sound.current = null; };
   }, []);
+
+  // Looks up the sleeves in sight, front first, and a couple behind them.
+  useEffect(() => {
+    const player = sound.current;
+    if (source !== "tidal" || !player) return;
+    let live = true;
+    const queue = musicAlbums.map((_, index) => index)
+      .filter(index => !asked.current.has(index) && sleevePose(Math.max(0, crateDistance(index, front, COUNT) - 2)).visible)
+      .sort((a, b) => crateDistance(a, front, COUNT) - crateDistance(b, front, COUNT));
+    const next = async () => {
+      while (live && queue.length) {
+        const index = queue.shift()!;
+        asked.current.add(index);
+        const cover = await player.cover(index).catch(() => { asked.current.delete(index); return null; });
+        if (sound.current === player) setCovers(known => ({ ...known, [index]: cover }));
+      }
+    };
+    for (let count = 0; count < LOOKUPS; count++) void next();
+    return () => { live = false; };
+  }, [source, front]);
 
   // The keyboard follows the front sleeve.
   useEffect(() => {
@@ -189,13 +221,16 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
       onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={event => { if (event.target === event.currentTarget) endDrag(event); }}>
       <div className="crate-view">
         <div className="crate-rig">
-          {musicAlbums.map((album, index) => (
-            <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === front && current.url || tidalLink(album)} target="_blank" rel="noreferrer"
+          {musicAlbums.map((album, index) => {
+            const cover = source === "own" ? artwork(album.image) : covers[index];
+            return <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === front && current.url || tidalLink(album)} target="_blank" rel="noreferrer"
               tabIndex={index === front ? 0 : -1} aria-hidden={index !== front || undefined} aria-label={`${album.album} by ${album.artist}, on TIDAL`}
               onClick={event => { if (index === front) return; event.preventDefault(); if (!disabled) flipToRecord(index); }}>
-              <img src={artwork(album.image)} alt="" width={400} height={400} loading={inline ? "lazy" : "eager"} decoding="async" draggable={false} />
-            </a>
-          ))}
+              {cover ? <img key={cover} src={cover} alt="" width={400} height={400} decoding="async" draggable={false} onLoad={event => { event.currentTarget.dataset.loaded = ""; }}
+                onError={() => { if (source === "tidal") setCovers(known => ({ ...known, [index]: null })); }} />
+                : cover === null && <span className="crate-title" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>}
+            </a>;
+          })}
         </div>
       </div>
       <div ref={caption} className="crate-caption" aria-live="polite">

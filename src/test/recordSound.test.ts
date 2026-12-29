@@ -15,11 +15,19 @@ describe("record previews", () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
       const record = url.split("record=")[1];
       if (!record) return reply({ token: "t", clientId: "c", expires: Date.now() + 9e6 });
-      return record === "2" ? reply({}, 404) : reply({ trackId: `50${record}`, url: "https://tidal.com/album/77" });
+      return record === "2" ? reply({}, 404) : reply({ trackId: `50${record}`, url: "https://tidal.com/album/77", cover: `https://resources.tidal.com/${record}.jpg` });
     }));
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it("asks TIDAL once per record for its cover and song", async () => {
+    const sound = await create();
+    const [first, second] = await Promise.all([sound.cover(1), sound.cover(1)]);
+    expect([first, second]).toEqual(["https://resources.tidal.com/1.jpg", "https://resources.tidal.com/1.jpg"]);
+    expect(await sound.cover(2)).toBeNull();
+    sound.land(1); await settle();
+    expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith("record=1"))).toHaveLength(1);
+  });
   it("offers nothing when TIDAL isn't set up", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => reply({}, 503)));
     state = { ready: false, record: 0, status: "idle" };

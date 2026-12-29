@@ -1,6 +1,6 @@
 type TidalPlayer = typeof import("@tidal-music/player");
 type Session = { token: string; clientId: string; expires: number };
-type RecordTrack = { trackId: string; url: string };
+type RecordTrack = { trackId: string; url: string; cover?: string };
 export type SoundState = {
   /** TIDAL is set up, so there is something to offer. */
   ready: boolean;
@@ -30,6 +30,7 @@ export function createRecordSound(onChange: (state: SoundState) => void) {
   let quiet = false;
   let request = 0;
   const tracks = new Map<number, RecordTrack | null>();
+  const lookups = new Map<number, Promise<RecordTrack | null>>();
   const set = (next: Partial<SoundState>) => { state = { ...state, ...next }; onChange(state); };
 
   const loadSession = async () => {
@@ -57,14 +58,16 @@ export function createRecordSound(onChange: (state: SoundState) => void) {
   })().catch(() => null).then(tidal => { if (!tidal) loading = null; return tidal; });
 
   const findTrack = async (record: number) => {
-    if (!tracks.has(record)) {
+    if (tracks.has(record)) return tracks.get(record)!;
+    if (!lookups.has(record)) lookups.set(record, (async () => {
       const response = await fetch(`/api/tidal?record=${record}`);
       // A failed request can be tried again. A missing album stays missing.
       if (response.ok) tracks.set(record, await response.json() as RecordTrack);
       else if (response.status === 404) tracks.set(record, null);
       else throw new Error("TIDAL is unavailable");
-    }
-    return tracks.get(record) ?? null;
+      return tracks.get(record) ?? null;
+    })().finally(() => lookups.delete(record)));
+    return lookups.get(record)!;
   };
 
   const play = async (record: number) => {
@@ -97,7 +100,9 @@ export function createRecordSound(onChange: (state: SoundState) => void) {
 
   return {
     /** Asks once whether TIDAL is set up. Call when the stack comes into view. */
-    async prepare() { if (!state.ready && await loadSession()) set({ ready: true }); },
+    async prepare() { if (!state.ready && await loadSession()) set({ ready: true }); return state.ready; },
+    /** TIDAL's own cover, or null when it has none. */
+    async cover(record: number) { return (await findTrack(record))?.cover ?? null; },
     /** Someone brought a record to the front. */
     land(record: number) {
       if (!state.ready) return;

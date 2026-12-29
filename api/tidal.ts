@@ -10,7 +10,7 @@ const cached = (response: ApiResponse) => {
   return response;
 };
 
-/** Song previews for the record stack. No query: a playback session. ?record=3: that album's first track. */
+/** Covers and song previews for the record stack. No query: a playback session. ?record=3: that album's cover and first track. */
 export default async function handler(request: ApiRequest, response: ApiResponse) {
   if (request.method !== "GET") {
     response.setHeader("Allow", "GET");
@@ -30,7 +30,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       sendJson(cached(response), 200, track);
       return;
     }
-    return sendJson(response, 404, { error: "No preview for this album." });
+    return sendJson(cached(response), 404, { error: "Not on TIDAL." });
   } catch (error) {
     console.error("TIDAL preview failed", error instanceof Error ? error.message : "unknown");
     return sendJson(response, 502, { error: "TIDAL is unavailable." });

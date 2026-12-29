@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../../api/tidal";
-import { rankAlbums, resetTidalCache } from "../../server/tidal";
+import { pickCover, rankAlbums, resetTidalCache } from "../../server/tidal";
 import { musicAlbums } from "@/lib/musicAlbums";
 import type { ApiRequest, ApiResponse } from "../../server/http";
 
@@ -17,7 +17,7 @@ function catalog(artist: string, title = musicAlbums[0].album) {
     const url = String(input);
     if (url.includes("oauth2")) return reply({ access_token: "app-token", expires_in: 86400 });
     if (url.includes("/searchResults")) return reply({ included: [{ id: "77", type: "albums", attributes: { title } }] });
-    return reply({ data: { id: "77", type: "albums", relationships: { items: { data: [{ id: "501", type: "tracks" }, { id: "502", type: "tracks" }] } } }, included: [{ id: "9", type: "artists", attributes: { name: artist } }] });
+    return reply({ data: { id: "77", type: "albums", relationships: { items: { data: [{ id: "501", type: "tracks" }, { id: "502", type: "tracks" }] }, coverArt: { data: [{ id: "a1", type: "artworks" }] } } }, included: [{ id: "a1", type: "artworks", attributes: { files: [{ href: "https://resources.tidal.com/1280.jpg", meta: { width: 1280 } }, { href: "https://resources.tidal.com/640.jpg", meta: { width: 640 } }, { href: "https://resources.tidal.com/80.jpg", meta: { width: 80 } }] } }, { id: "9", type: "artists", attributes: { name: artist } }] });
   });
 }
 
@@ -45,7 +45,7 @@ describe("TIDAL previews", () => {
     const fetcher = catalog(musicAlbums[0].artist);
     vi.stubGlobal("fetch", fetcher);
     const result = await call("/api/tidal?record=0", { "x-vercel-ip-country": "TW" });
-    expect(result.body).toEqual({ trackId: "501", url: "https://tidal.com/album/77" });
+    expect(result.body).toEqual({ trackId: "501", url: "https://tidal.com/album/77", cover: "https://resources.tidal.com/640.jpg" });
     expect(String(fetcher.mock.calls[1][0])).toContain("countryCode=TW");
     await call("/api/tidal?record=0", { "x-vercel-ip-country": "TW" });
     expect(fetcher).toHaveBeenCalledTimes(3);
@@ -61,6 +61,10 @@ describe("TIDAL previews", () => {
     resetTidalCache();
     vi.stubGlobal("fetch", vi.fn(async () => reply({}, 500)));
     expect((await call("/api/tidal")).statusCode).toBe(502);
+  });
+  it("takes the largest cover when none is big enough, and only over https", () => {
+    expect(pickCover([{ href: "https://a/80", meta: { width: 80 } }, { href: "https://a/320", meta: { width: 320 } }, { href: "http://a/640", meta: { width: 640 } }])).toBe("https://a/320");
+    expect(pickCover([])).toBeUndefined();
   });
   it("prefers the exact title over a longer edition", () => {
     const albums = [{ id: "1", type: "albums", attributes: { title: "MUTT (Deluxe)" } }, { id: "2", type: "albums", attributes: { title: "Mutt" } }, { id: "3", type: "albums", attributes: { title: "Other" } }];

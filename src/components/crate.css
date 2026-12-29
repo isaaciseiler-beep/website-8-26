@@ -4,9 +4,14 @@
 .crate-view { --sleeve: min(46cqh, 72cqw); position: absolute; inset: 0; perspective: calc(var(--sleeve) * 3.75); perspective-origin: 50% 30%; }
 .crate-rig { position: absolute; left: 50%; top: 84%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-24deg); }
 .crate-sleeve { position: absolute; left: calc(var(--sleeve) / -2); top: calc(var(--sleeve) * -1); width: var(--sleeve); height: var(--sleeve); transform-origin: 50% 100%; backface-visibility: hidden; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
-.crate-sleeve img { width: 100%; height: 100%; object-fit: cover; background: hsl(var(--muted)); box-shadow: 0 0 0 1px rgb(0 0 0 / .12), 0 -6px 26px rgb(0 0 0 / .22); }
+.crate-sleeve { background: hsl(var(--muted)); box-shadow: 0 0 0 1px rgb(0 0 0 / .12), 0 -6px 26px rgb(0 0 0 / .22); }
+.crate-sleeve img { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
+.crate-sleeve img[data-loaded] { opacity: 1; }
+/* A record TIDAL has no cover for gets a plain sleeve with its name. */
+.crate-title { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 7%; font-size: calc(var(--sleeve) * .085); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.crate-title span + span { font-size: .5em; letter-spacing: 0; color: hsl(var(--foreground) / .6); }
 /* On dark, a shadow alone would lose the edges. */
-.dark .crate-sleeve img { box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 -6px 26px rgb(0 0 0 / .5); }
+.dark .crate-sleeve { box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 -6px 26px rgb(0 0 0 / .5); }
 .crate-sleeve:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 4px; }
 .crate-caption { position: absolute; left: calc(50% + min(23cqh, 36cqw) + 48px); right: 16px; top: 62%; transform: translateY(-50%); max-width: 240px; font-size: 17px; line-height: 1.4; letter-spacing: -.01em; text-wrap: balance; pointer-events: none; }
 .crate-caption p + p { color: hsl(var(--foreground) / .6); }
