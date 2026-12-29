@@ -39,15 +39,12 @@ function measureMapboxHorizon(map: MapboxMap, diameter: number) {
 }
 
 interface PhotoGlobeProps {
-  /** Shows the whole globe instead of its upper cap. */
+  /** Shows the whole globe, in color, instead of its upper cap. Its imagery credit belongs in the page footer. */
   whole?: boolean;
 }
 
 export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
   const fraction = whole ? 1 : PHOTO_GLOBE_VISIBLE_FRACTION;
-  const mapboxView = whole ? PHOTO_GLOBE_WHOLE_VIEW : PHOTO_GLOBE_MAPBOX_VIEW;
-  // The whole globe is drawn a little closer, because Mapbox leaves a margin around it.
-  const zoomOffset = whole ? -0.07 : -0.25;
   const initialView = whole ? PHOTO_GLOBE_WHOLE_VIEW : PHOTO_GLOBE_INITIAL_VIEW;
   const footer = useRef<HTMLElement>(null);
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -65,12 +62,12 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
   selectedRef.current = selected;
   const [mapFailed, setMapFailed] = useState(false);
   const nativePinMemory = useRef<PinMemory>({ time: 0, offsets: [] });
-  const mapPinMemory = useRef<PinMemory>({ time: 0, offsets: [] });
   const drag = useRef<GlobeDrag | null>(null);
   const location = useLocation();
   const { resolvedTheme } = useTheme();
   const token = getMapboxToken();
-  const useMapbox = Boolean(token) && !mapFailed;
+  // Mapbox requires its logo on the map itself, so the whole globe draws NASA imagery instead.
+  const useMapbox = Boolean(token) && !mapFailed && !whole;
 
   useEffect(() => {
     const measure = () => {
@@ -115,13 +112,13 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
         if (disposed || !mapContainer.current) return;
         if (!mapbox.supported()) { setMapFailed(true); return; }
         const size = mapContainer.current.clientWidth;
-        const zoom = Math.log2(size * Math.PI / 512) + zoomOffset;
+        const zoom = Math.log2(size * Math.PI / 512) - 0.25;
         const map = new mapbox.Map({
           container: mapContainer.current,
           accessToken: token,
           style: "mapbox://styles/mapbox/satellite-v9",
           projection: { name: "globe" },
-          center: [mapboxView.longitude, mapboxView.latitude],
+          center: [PHOTO_GLOBE_MAPBOX_VIEW.longitude, PHOTO_GLOBE_MAPBOX_VIEW.latitude],
           zoom, minZoom: zoom, maxZoom: zoom,
           pitch: 0, bearing: 0,
           attributionControl: false,
@@ -146,11 +143,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
           if (disposed) return;
           updateHorizon();
           for (const layer of map.getStyle().layers ?? []) {
-            if (layer.type === "raster") {
-              map.setPaintProperty(layer.id, "raster-saturation", -1);
-              // Lift the oceans off black, so the far side still reads as part of a globe.
-              map.setPaintProperty(layer.id, "raster-brightness-min", 0.13);
-            }
+            if (layer.type === "raster") map.setPaintProperty(layer.id, "raster-saturation", -1);
             if (layer.type === "symbol") map.setLayoutProperty(layer.id, "visibility", "none");
           }
           const background = getComputedStyle(footer.current ?? document.body).backgroundColor;
@@ -183,8 +176,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
               const { x, y } = map.project(entry.coordinates);
               return { x, y, visible: projectPhotoLocation(entry.coordinates, view, fraction).visible };
             });
-            const laid = layoutPhotoGlobePins(points, { diameter: map.getContainer().clientWidth, width, size: photoGlobePinSize(width), horizon: horizon + (whole ? photoGlobePinSize(width) * 0.35 : 0), fraction, gap: whole ? photoGlobePinGap(map.getContainer().clientWidth) : undefined });
-            const pins = whole ? settlePhotoGlobePins(laid, points, mapPinMemory.current, performance.now()) : laid;
+            const pins = layoutPhotoGlobePins(points, { diameter: map.getContainer().clientWidth, width, size: photoGlobePinSize(width), horizon, fraction });
             anchors.forEach((item, index) => {
               const { anchor, entry, marker } = item;
               const { x, y, opacity } = pins[index];
@@ -210,7 +202,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
         });
         observer = new ResizeObserver(() => {
           map.resize();
-          const nextZoom = Math.log2(mapContainer.current!.clientWidth * Math.PI / 512) + zoomOffset;
+          const nextZoom = Math.log2(mapContainer.current!.clientWidth * Math.PI / 512) - 0.25;
           map.setMinZoom(0);
           map.setMaxZoom(5);
           map.setZoom(nextZoom);
@@ -223,7 +215,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
     };
     void initialize();
     return () => { disposed = true; observer?.disconnect(); markers.forEach(marker => marker.remove()); mapRef.current?.remove(); mapRef.current = null; setMapReady(false); };
-  }, [nearby, token, useMapbox, whole, fraction, mapboxView, zoomOffset]);
+  }, [nearby, token, useMapbox, fraction]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -287,17 +279,9 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
       const resting = held.current || drag.current !== null || element.contains(document.activeElement);
       pace += ((resting ? 0 : 1) - pace) * (1 - Math.exp(-seconds * 3));
       if (pace > 0.01) {
-        const map = mapRef.current;
-        if (map && mapReady) {
-          const center = map.getCenter();
-          const next = driftPhotoGlobe({ longitude: center.lng, latitude: center.lat }, seconds, pace);
-          currentView.current = next;
-          map.jumpTo({ center: [next.longitude, next.latitude] });
-        } else {
-          const next = driftPhotoGlobe(currentView.current, seconds, pace);
-          currentView.current = next;
-          setView(next);
-        }
+        const next = driftPhotoGlobe(currentView.current, seconds, pace);
+        currentView.current = next;
+        setView(next);
       }
       frame = requestAnimationFrame(turn);
     };
@@ -321,7 +305,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
       cancelAnimationFrame(frame); clearTimeout(resume); observer.disconnect(); held.current = false;
       world?.removeEventListener("pointerenter", hold); world?.removeEventListener("pointerleave", release);
     };
-  }, [whole, reduced, nearby, selected, mapReady]);
+  }, [whole, reduced, nearby, selected]);
 
   const pinSize = photoGlobePinSize(viewport.width);
   const nativePoints = locations.map(entry => {
@@ -360,7 +344,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
         const map = mapReady ? mapRef.current : null;
         const center = map?.getCenter();
         const current = center ? { longitude: center.lng, latitude: center.lat } : currentView.current;
-        const next = event.key === "Home" ? map ? mapboxView : initialView : normalizeGlobeView({ longitude: current.longitude + (event.key === "ArrowLeft" ? -12 : event.key === "ArrowRight" ? 12 : 0), latitude: current.latitude + (event.key === "ArrowUp" ? 8 : event.key === "ArrowDown" ? -8 : 0) });
+        const next = event.key === "Home" ? map ? PHOTO_GLOBE_MAPBOX_VIEW : initialView : normalizeGlobeView({ longitude: current.longitude + (event.key === "ArrowLeft" ? -12 : event.key === "ArrowRight" ? 12 : 0), latitude: current.latitude + (event.key === "ArrowUp" ? 8 : event.key === "ArrowDown" ? -8 : 0) });
         applyView(next);
         map?.jumpTo({ center: [next.longitude, next.latitude] });
       }}>
@@ -389,7 +373,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
         }}
         onPointerUp={event => { if (event.isPrimary) releaseGlobe(event.timeStamp); }}
         onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
-        {nearby ? <Suspense fallback={null}><NativeSatelliteGlobe view={view} fraction={fraction} /></Suspense> : null}
+        {nearby ? <Suspense fallback={null}><NativeSatelliteGlobe view={view} fraction={fraction} color={whole} /></Suspense> : null}
         <div className="photo-globe-pins">
           {nearby ? locations.map((entry, index) => {
             const { x, y, opacity } = nativePins[index];
@@ -401,7 +385,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
           }) : null}
         </div>
       </div> : null}
-      {!useMapbox ? <details className="photo-globe-credit">
+      {!useMapbox && !whole ? <details className="photo-globe-credit">
         <summary aria-label="Imagery credit"><Info aria-hidden="true" /></summary>
         <a href="https://svs.gsfc.nasa.gov/4439" title="NASA Scientific Visualization Studio 8K land imagery with NASA Blue Marble ocean data (Reto Stöckli / Robert Simmon; ocean source CC BY-SA 3.0). Displayed in monochrome." target="_blank" rel="noreferrer">Imagery: NASA</a>
       </details> : null}

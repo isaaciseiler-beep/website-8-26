@@ -1,8 +1,10 @@
 import { expect, it } from "vitest";
-import { crateEase, crateStop, sleevePose } from "@/lib/crateMotion";
+import { crateDistance, crateEase, crateRecord, sleevePose } from "@/lib/crateMotion";
 
-it("rests on a record and stops at both ends", () => {
-  expect([crateStop(-3, 20), crateStop(4.4, 20), crateStop(99, 20)]).toEqual([0, 4, 19]);
+it("repeats forever, in both directions", () => {
+  expect([crateRecord(-3, 20), crateRecord(4.4, 20), crateRecord(41, 20)]).toEqual([17, 4, 1]);
+  expect([crateDistance(0, 20, 20), crateDistance(0, 19, 20), crateDistance(19, 0, 20)]).toEqual([0, 1, -1]);
+  expect(sleevePose(crateDistance(5, 6.01, 20)).visible).toBe(false);
 });
 
 it("arrives exactly, at any frame rate", () => {

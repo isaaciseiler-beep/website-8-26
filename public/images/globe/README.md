@@ -1,6 +1,6 @@
 # NASA satellite imagery
 
-The footer uses real NASA satellite mosaics in monochrome. It does not generate terrain, place names, clouds, or geography.
+The homepage globe shows real NASA satellite mosaics in natural color, credited in the page footer. The `/photos` globe uses them in monochrome when Mapbox is unavailable. It does not generate terrain, place names, clouds, or geography.
 
 ## Sources and attribution
 
@@ -16,8 +16,8 @@ The combined derivative JPEGs are made available under **CC BY-SA 3.0**, preserv
 - `nasa-satellite-2k.jpg`: 2048 × 1024 derivative, JPEG quality 90%; also the lightweight static fallback.
 - `nasa-blue-marble.jpg`: unchanged original 2K ocean source, retained for provenance and reproducibility.
 
-Processing used macOS AppKit to draw the original ocean image into an 8192 × 4096 RGB bitmap, then source-over the original NASA TIFF at its native resolution. The smaller variants use `sips --resampleWidth 4096` / `2048`. No sharpening, invented relief, scene generation, or detail synthesis was applied. The browser performs monochrome conversion and gentle sphere lighting at runtime.
+Processing used macOS AppKit to draw the original ocean image into an 8192 × 4096 RGB bitmap, then source-over the original NASA TIFF at its native resolution. The smaller variants use `sips --resampleWidth 4096` / `2048`. No sharpening, invented relief, scene generation, or detail synthesis was applied. The browser applies tone, monochrome conversion where used, and gentle sphere lighting at runtime.
 
 ## Rendering and performance
 
-Assets load only when the footer approaches the viewport. The renderer selects 2K, 4K, or 8K against actual display pixels and GPU limits, uses mipmaps with anisotropic filtering where supported, and honors Save-Data and low reported device memory. The framebuffer uses the actual device pixel ratio up to a 4096px GPU-aware width budget. Only the upper 40% of the sphere is allocated and drawn; the invisible lower 60% never consumes framebuffer pixels. The sphere does not rotate or redraw while idle. Live Mapbox, when configured, uses its own monochrome Satellite v9 imagery and attribution.
+Assets load only when the footer approaches the viewport. The renderer selects 2K, 4K, or 8K against actual display pixels and GPU limits, uses mipmaps with anisotropic filtering where supported, and honors Save-Data and low reported device memory. The framebuffer uses the actual device pixel ratio up to a 4096px GPU-aware width budget. Only the upper 40% of the sphere is allocated and drawn; the invisible lower 60% never consumes framebuffer pixels. The homepage draws the whole sphere, which turns slowly while on screen. Live Mapbox, when configured, uses its own monochrome Satellite v9 imagery and attribution.

@@ -12,7 +12,7 @@ import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { musicAlbums } from "@/lib/musicAlbums";
 import { albums } from "@/lib/photoAlbums";
 import { useSidebarState } from "@/lib/siteChrome";
-import { footerLinks, homeProjects, resume, type HomeCard } from "./home/homeContent";
+import { footerLinks, homeProjects, resume, type HomeCard, education, honors } from "./home/homeContent";
 import "./home/home.css";
 
 const Crate = lazy(() => import("@/components/Crate"));
@@ -48,6 +48,21 @@ function useTopicInView() {
   return { body, topic };
 }
 
+/** One titled list in the résumé. Rows with a project open it. */
+function Lines({ title, lines, className }: { title: string; lines: typeof resume; className?: string }) {
+  return (
+    <section className={className} aria-label={title}>
+      <h2>{title}</h2>
+      <ul className="home-resume">
+        {lines.map(({ name, detail, years, href }) => {
+          const row = <><span className="home-resume-place">{name}</span><span className="home-resume-role">{detail}</span>{years && <span className="home-resume-years">{years}</span>}</>;
+          return <li key={name}>{href ? <Link to={href} state={{ fromExplore: true }}>{row}</Link> : <div>{row}</div>}</li>;
+        })}
+      </ul>
+    </section>
+  );
+}
+
 /** The line above the question box: what is beside it right now. */
 function Beside({ title, detail }: { title: string; detail: string }) {
   const reduced = useMotionPreference();
@@ -81,7 +96,8 @@ export default function HomePage() {
   const project = homeProjects.find(card => card.key === (pointed ?? topic));
   const beside = project ? { title: project.title, detail: project.year }
     : topic === "music" ? { title: musicAlbums[record].album, detail: musicAlbums[record].artist }
-      : { title: "Photos", detail: `${albums.length} albums` };
+      : topic === "about" ? { title: "About", detail: "Seattle, WA" }
+        : { title: "Photos", detail: `${albums.length} albums` };
   const toggleSidebar = () => setSidebarOpen(open => !open);
 
   // Album links used to live on the homepage.
@@ -106,6 +122,16 @@ export default function HomePage() {
             </div>
           </section>
 
+          <section className="home-about" aria-labelledby="home-about-title" data-topic="about">
+            <div className="home-column">
+              <h2 id="home-about-title" className="home-heading">About</h2>
+              <div className="home-bio">
+                <p>I help people make sense of AI, and put it to work.</p>
+                <p>Today I work in operations at <a href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">Summation</a>, whose AI analyst reads a company’s data, checks its own work, and turns the answer into plans and revenue. It’s led by a co-founder of Opendoor and backed by Benchmark and Kleiner Perkins.</p>
+                <p>Before that, I tested ChatGPT features for OpenAI ahead of launch, scored 56 U.S. states and territories on how ready they are for it, and spent a year in Taiwan as a Fulbright Scholar, teaching educators to use AI. Earlier, I helped open a new office in Congress.</p>
+              </div>
+            </div>
+          </section>
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
             <div className="home-column">
               <h2 id="home-photos-title" className="home-heading">Photos</h2>
@@ -131,15 +157,14 @@ export default function HomePage() {
                 {label}<ArrowUpRight aria-hidden="true" strokeWidth={1.5} />
               </a>)}
             </nav>
-            <section aria-labelledby="home-resume-title">
-              <h2 id="home-resume-title">Experience</h2>
-              <ul className="home-resume">
-                {resume.map(({ id, organization, role, years, href }) => {
-                  const row = <><span className="home-resume-place">{organization}</span><span className="home-resume-role">{role}</span><span className="home-resume-years">{years}</span></>;
-                  return <li key={id}>{href ? <Link to={href} state={{ fromExplore: true }}>{row}</Link> : <div>{row}</div>}</li>;
-                })}
-              </ul>
-            </section>
+            <p className="home-credits">
+              Globe: <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA’s Scientific Visualization Studio</a> and Blue Marble by Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.
+            </p>
+            <Lines className="home-end-experience" title="Experience" lines={resume} />
+            <div className="home-end-honors">
+              <Lines title="Education" lines={education} />
+              <Lines title="Honors" lines={honors} />
+            </div>
           </div>
         </footer>
       </motion.main>

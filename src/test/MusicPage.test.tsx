@@ -42,11 +42,12 @@ describe("Record stack", () => {
     document.documentElement.style.overflow = "";
   });
 
-  it("flips from the keyboard, stops at both ends, and keeps focus on the front record", () => {
+  it("flips from the keyboard, loops past either end, and keeps focus on the front record", () => {
     render(<MusicPage />);
     rest(); inFront(0);
     screen.getByRole("link").focus();
-    fireEvent.keyDown(crate(), { key: "ArrowLeft" }); rest(); inFront(0);
+    fireEvent.keyDown(crate(), { key: "ArrowLeft" }); rest(); inFront(musicAlbums.length - 1);
+    fireEvent.keyDown(crate(), { key: "ArrowRight" }); rest(); inFront(0);
     fireEvent.keyDown(crate(), { key: "ArrowRight" }); rest(); inFront(1);
     expect(screen.getByRole("link")).toHaveFocus();
     fireEvent.keyDown(crate(), { key: "End" }); rest(); inFront(musicAlbums.length - 1);

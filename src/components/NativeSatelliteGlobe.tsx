@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PHOTO_GLOBE_VISIBLE_FRACTION, photoGlobeRasterPlan, type GlobeView } from "@/lib/photoGlobe";
 
-type Props = { view: GlobeView; fraction?: number };
+type Props = { view: GlobeView; fraction?: number; color?: boolean };
 // Only render the visible cap. This keeps native-DPR drawing economical on Retina screens.
 const VERTEX = `attribute vec2 a_position;
 void main() { gl_Position = vec4(a_position, 0.0, 1.0); }`;
 const FRAGMENT = `precision highp float;
-uniform sampler2D u_earth; uniform vec2 u_view; uniform vec2 u_resolution; uniform float u_rim_width;
+uniform sampler2D u_earth; uniform vec2 u_view; uniform vec2 u_resolution; uniform float u_rim_width; uniform float u_color;
 void main() {
   // Pixel centers define one exact circle, including fractional viewport sizes.
   vec2 p = vec2(2.0 * gl_FragCoord.x / u_resolution.x - 1.0,
@@ -23,24 +23,30 @@ void main() {
   // Prefilter the horizon in the same pass that draws the surface.
   float horizonBias = 3.5 * (1.0 - smoothstep(0.0, u_rim_width, insidePixels));
   vec3 satellite = texture2D(u_earth, uv, horizonBias).rgb;
+  float haze = pow(1.0 - z, 1.25);
   float gray = dot(satellite, vec3(0.299, 0.587, 0.114));
   float light = 0.76 + 0.24 * max(0.0, dot(vec3(surface, z), normalize(vec3(-0.5, 0.7, 1.3))));
   gray = pow(gray, 0.78) * light;
-  // Lift the oceans off black, so the far side still reads as part of a globe.
-  gray = 0.13 + 0.87 * gray;
   // Match Mapbox: haze evens out bright snow toward the horizon, then the rim dissolves into the page.
-  float haze = pow(1.0 - z, 1.25);
-  gray = mix(gray, 0.24, 0.55 * haze);
-  coverage *= 1.0 - 0.12 * haze;
+  gray = mix(gray, 0.18, 0.62 * haze);
+  // In color: the source oceans are an electric navy, so settle them into a calmer deep blue.
+  vec3 natural = pow(satellite, vec3(0.8));
+  float water = smoothstep(0.02, 0.16, satellite.b - max(satellite.r, satellite.g * 0.92));
+  float shallow = smoothstep(0.05, 0.5, satellite.g);
+  natural = mix(natural * 1.06, mix(vec3(0.035, 0.115, 0.215), vec3(0.16, 0.42, 0.50), shallow), 0.88 * water) * light;
+  // A little blue air gathers toward the edge.
+  natural = mix(natural, vec3(0.20, 0.34, 0.50), 0.5 * haze);
+  vec3 surfaceColor = mix(vec3(gray), natural, u_color);
+  coverage *= 1.0 - mix(0.3, 0.1, u_color) * haze;
   coverage *= smoothstep(0.0, u_rim_width, insidePixels);
   // Premultiplied coverage avoids a matte or fringe on either site background.
-  gl_FragColor = vec4(vec3(gray) * coverage, coverage);
+  gl_FragColor = vec4(surfaceColor * coverage, coverage);
 }`;
 
 type ConnectionNavigator = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 
 /** Real NASA satellite imagery, rendered locally when Mapbox is unavailable. */
-export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISIBLE_FRACTION }: Props) {
+export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISIBLE_FRACTION, color = false }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [rendererReady, setRendererReady] = useState(false);
   const [contextGeneration, setContextGeneration] = useState(0);
@@ -92,6 +98,7 @@ export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISI
     const viewUniform = gl.getUniformLocation(program, "u_view");
     const resolutionUniform = gl.getUniformLocation(program, "u_resolution");
     const rimWidthUniform = gl.getUniformLocation(program, "u_rim_width");
+    gl.uniform1f(gl.getUniformLocation(program, "u_color"), color ? 1 : 0);
     const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
     const maxViewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array;
     const maxFramebuffer = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number, maxViewport[0], maxViewport[1] / fraction);
@@ -163,7 +170,7 @@ export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISI
       gl.deleteShader(vertex);
       gl.deleteShader(fragment);
     };
-  }, [contextGeneration]);
+  }, [contextGeneration, color, fraction]);
 
   useLayoutEffect(() => { render.current?.(view); }, [view]);
   return <div className="photo-globe-satellite-fallback" data-renderer={rendererReady ? "webgl" : "static"} style={{ backgroundPosition: `${50 - view.longitude / 3.6}% center` }} aria-hidden="true">

@@ -1,12 +1,11 @@
-import { experienceEntries } from "@/lib/experience";
 import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 import { projectItems } from "@/lib/siteContent";
 
-/** The three projects on the homepage, newest first. Swap an entry to swap a project. `ask` fills in "Ask about …", and `focus` keeps the subject in the crop. */
+/** The three projects on the homepage, in the owner's order. Swap an entry to swap a project. `ask` fills in "Ask about …", and `focus` keeps the subject in the crop. */
 const HOME_PROJECTS: { id: string; ask: string; focus?: string }[] = [
-  { id: "fulbright-focus-group-sponsored-by-openai", ask: "the Taiwan project", focus: "38% 50%" },
-  { id: "artificial-intelligence-in-state-government-index", ask: "the state AI index", focus: "30% 50%" },
+  { id: "openai-product-testing-and-feedback", ask: "testing for OpenAI", focus: "50% 50%" },
   { id: "congressional-office-setup-100-day-report", ask: "the congressional office", focus: "50% 40%" },
+  { id: "artificial-intelligence-in-state-government-index", ask: "the state AI index", focus: "30% 50%" },
 ];
 
 export type HomeCard = { key: string; title: string; year: string; ask: string; image: string; href: string; focus?: string };
@@ -16,17 +15,26 @@ export const homeProjects: HomeCard[] = HOME_PROJECTS.flatMap(({ id, ask, focus 
   return project ? [{ key: id, title: project.title, year: project.year.slice(0, 4), ask, image: project.image, href: `/projects/${id}`, focus }] : [];
 });
 
-// Dates and roles come from the experience records, so there is one place to correct them.
-const RESUME = ["summation-ai", "fulbright-taiwan", "csg-ai-index", "openai-chatgpt-lab", "boehringer-communications-strategy", "washu-ai-journalism", "us-house"];
-const years = (period: string) => {
-  const found = period.match(/\d{4}/g) ?? [];
-  const last = /present/i.test(period) ? "Now" : found.at(-1);
-  return found[0] === last ? found[0] : `${found[0]}–${last}`;
-};
-export const resume = RESUME.flatMap(id => {
-  const entry = experienceEntries.find(item => item.id === id);
-  return entry ? [{ id, organization: entry.organization, role: entry.role, years: years(entry.period), href: entry.projectIds[0] ? `/projects/${entry.projectIds[0]}` : undefined }] : [];
-});
+type Line = { name: string; detail: string; years?: string; href?: string };
+
+// The owner's LinkedIn is the source for these names, titles, dates and honors. Change them there first.
+export const resume: Line[] = [
+  { name: "Summation", detail: "Operations", years: "2026–Now" },
+  { name: "OpenAI", detail: "ChatGPT Lab", years: "2025–2026", href: "/projects/openai-product-testing-and-feedback" },
+  { name: "The Fulbright Program", detail: "Taiwan Scholar", years: "2025–2026", href: "/projects/fulbright-focus-group-sponsored-by-openai" },
+  { name: "Boehringer Ingelheim", detail: "Operations", years: "2024–2025", href: "/projects/boehringer-cares-foundation-rebrand-strategy-shift" },
+  { name: "U.S. House of Representatives", detail: "Communications", years: "2022–2023", href: "/projects/congressional-office-setup-100-day-report" },
+  { name: "DCCC", detail: "Communications", years: "2022" },
+  { name: "Institute for Nonprofit News", detail: "Digital Ecosystems Research", years: "2021–2022", href: "/projects/2022-institute-for-nonprofit-news-index-survey" },
+];
+export const education: Line[] = [
+  { name: "Washington University in St. Louis", detail: "Bachelor of Arts, summa cum laude" },
+];
+export const honors: Line[] = [
+  { name: "Fulbright Scholar", detail: "The Fulbright Program", years: "2025–2026" },
+  { name: "Rhodes Scholarship Finalist", detail: "Rhodes Trust", years: "2025" },
+  { name: "Truman Scholarship", detail: "Harry S. Truman Scholarship Foundation", years: "2024" },
+];
 
 export const footerLinks = [
   { label: "Email", href: CONTACT_MAILTO },

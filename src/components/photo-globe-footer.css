@@ -16,9 +16,6 @@
   scroll-margin-top: 40px;
 }
 .photo-globe-footer[data-renderer="mapbox"] { --photo-globe-horizon: var(--photo-globe-mapbox-horizon, 0px); }
-/* Whole, it stands alone, with its credits in the empty corners. */
-.photo-globe-footer--whole .photo-globe-world { --photo-globe-control-gutter: 0px; }
-.photo-globe-footer--whole .photo-globe-credit { right: calc((100% - var(--photo-globe-diameter)) / 2); color: hsl(var(--foreground)); }
 .photo-globe-toolbar {
   --photo-globe-title-arc: 50% calc(100% + var(--photo-globe-radius) - var(--photo-globe-title-overlap));
   --photo-globe-title-blur-band: clamp(10px, 1.95cqw, 29px);
@@ -107,6 +104,7 @@
 .photo-globe-crop:focus-visible .photo-globe-native::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px hsl(var(--foreground) / .55); pointer-events: none; }
 .photo-globe-satellite-fallback { position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: url('/images/globe/nasa-satellite-2k.jpg') center / 200% 100%; filter: grayscale(1); }
 .photo-globe-satellite-fallback[data-renderer="static"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(circle at 32% 28%, transparent 30%, rgb(0 0 0 / .2) 68%, rgb(0 0 0 / .55) 100%); }
+.photo-globe-footer--whole .photo-globe-satellite-fallback { filter: none; }
 /* The shader owns the WebGL circle; a second CSS circle would resample its rim. */
 .photo-globe-satellite-fallback[data-renderer="webgl"] { background: none; filter: none; border-radius: 0; overflow: visible; }
 .photo-globe-satellite-fallback[data-renderer="static"] { mask-image: radial-gradient(circle closest-side, black 70%, rgb(0 0 0 / .72) calc(100% - 14px), transparent); }
