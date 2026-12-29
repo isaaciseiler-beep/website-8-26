@@ -10,7 +10,6 @@ const loaders: Record<string, () => Promise<unknown>> = {
   '/photos': () => import('@/pages/PhotosPage'),
   '/photos/music': () => import('@/pages/MusicPage'),
   '/projects/artificial-intelligence-in-state-government-index': () => import('@/pages/AIStateGovernmentIndexPage'),
-  '/projects/senior-thesis-local-journalism': () => import('@/pages/SeniorThesisLocalJournalismPage'),
 };
 const pending = new Map<string, Promise<unknown>>();
 export function warmRoute(path: string) {

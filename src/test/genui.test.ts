@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { blankBlock, reconcileComposition, composeLocal, resolveCanvasPlan, validateComposition, POLICY_ID, TAIWAN_ID } from '@/lib/genui';
 import { AI_LAYOUTS } from '@/lib/layouts';
 import { initialPlan } from '@/lib/canvas';

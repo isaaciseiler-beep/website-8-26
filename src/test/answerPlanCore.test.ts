@@ -1,5 +1,6 @@
 import { analyzePortfolioRequest } from '@/lib/portfolioRequestAnalysis';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { composeLocal, resolveCanvasPlan, validateComposition, blankBlock } from '@/lib/genui';
 import { initialPlan, CONTENT_VERSION, publicProjects } from '@/lib/canvas';
 import { portfolioEvidenceRegistry, getEvidence, resolveAnswerPlan, stableEvidenceId, stableSectionId, evidenceChangeEffects } from '@/lib/portfolioEvidenceRegistry';

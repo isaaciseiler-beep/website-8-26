@@ -16,7 +16,7 @@
 - [Building a Congressional Operation from Scratch](https://seiler.page/projects/congressional-office-setup-100-day-report.md): Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.
 - [Bringing the Boehringer Cares Rebrand to Life](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md): Implementing the Boehringer Cares rebrand across its website, employee communications, newsletter, and volunteering programs.
 - [Raised $20k for Local St. Louis Organizations](https://seiler.page/projects/stl-immigrant-refugee-support-grant-process.md): A student-led philanthropy process by Isaac Seiler's WashU team evaluating and supporting St. Louis immigrant and refugee-serving nonprofits.
-- [Helping Shape OpenAI's Products Before Launch](https://seiler.page/projects/openai-product-testing-and-feedback.md): Inside my work with OpenAI's first ChatGPT Lab: testing products before release, pressure-testing student use cases, contributing to launch campaigns, and turning 100 real workflows into a published book.
+- [Helping Shape OpenAI's Products Before Launch](https://seiler.page/projects/openai-product-testing-and-feedback.md): What I tested, what I pushed on, and what launched as part of OpenAI's first ChatGPT Lab.
 
 ## Notes on accuracy
 - Isaac took part in OpenAI's ChatGPT Lab and provided product feedback. That was a program, not a job at OpenAI.

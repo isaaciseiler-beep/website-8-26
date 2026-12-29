@@ -56,7 +56,6 @@ const WritingPage = lazyWithRetry(() => import("./pages/WritingPage.tsx"), "writ
 const MusicPage = lazyWithRetry(() => import("./pages/MusicPage.tsx"), "music");
 const ProjectDetailPage = lazyWithRetry(() => import("./pages/ProjectDetailPage.tsx"), "project-detail");
 const AIStateGovernmentIndexPage = lazyWithRetry(() => import("./pages/AIStateGovernmentIndexPage.tsx"), "ai-state-government-index");
-const SeniorThesisLocalJournalismPage = lazyWithRetry(() => import("./pages/SeniorThesisLocalJournalismPage.tsx"), "senior-thesis-local-journalism");
 const ExperienceGamePage = lazyWithRetry(() => import("./pages/ExperienceGamePage.tsx"), "experience-game");
 const FulbrightMapPage = lazyWithRetry(() => import("./pages/FulbrightMapPage.tsx"), "fulbright-map");
 const StrikeTrackerPage = lazyWithRetry(() => import("./pages/StrikeTrackerPage.tsx"), "strike-tracker");
@@ -150,7 +149,6 @@ const AnimatedRoutes = () => {
           <Route path="/writing/:slug" element={<Navigate to="/writing" replace />} />
           <Route path="/projects" element={<Navigate to="/work" replace />} />
           <Route path="/projects/artificial-intelligence-in-state-government-index" element={<AIStateGovernmentIndexPage />} />
-          <Route path="/projects/senior-thesis-local-journalism" element={<SeniorThesisLocalJournalismPage />} />
           <Route path="/projects/:id" element={<ProjectDetailPage />} />
           <Route path="/credentials" element={<Navigate to="/about" replace />} />
           <Route path="/experience" element={<Navigate to="/about" replace />} />

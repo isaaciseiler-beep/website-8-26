@@ -142,11 +142,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .photo-globe-pin-image { transition: scale var(--motion-fast) var(--motion-ease-enter), filter var(--motion-fast) var(--motion-ease-enter); }
 }
-/* On the whole globe, the foot of each stem is the exact place. */
-.photo-globe-footer--whole .photo-globe-pin { height: calc(var(--photo-globe-pin-size) + 12px); transform: translate(-50%, calc(-100% + 2.5px)); transform-origin: 50% 100%; }
-.photo-globe-footer--whole .photo-globe-pin-image { height: var(--photo-globe-pin-size); box-shadow: 0 0 0 1.5px white, 0 3px 8px rgb(0 0 0 / .35); transform-origin: 50% calc(100% + 12px); }
-.photo-globe-footer--whole .photo-globe-pin::before { content: ''; position: absolute; left: 50%; bottom: 2px; width: 1.5px; height: 10px; translate: -50% 0; background: white; opacity: var(--photo-globe-pin-opacity, 1); }
-.photo-globe-footer--whole .photo-globe-pin::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 5px; height: 5px; translate: -50% 0; border-radius: 50%; background: white; box-shadow: 0 0 0 1px rgb(0 0 0 / .35); opacity: var(--photo-globe-pin-opacity, 1); }
+/* On the whole globe, the middle of each photo is the exact place. */
+.photo-globe-footer--whole .photo-globe-pin-image { box-shadow: 0 0 0 1.5px white, 0 3px 8px rgb(0 0 0 / .35); }
 .photo-globe-footer--whole .photo-globe-pin.is-selected .photo-globe-pin-image { outline: none; scale: 1.3; }
 @media (pointer: coarse) { .photo-globe-footer--whole .photo-globe-pin-image::after { content: ''; position: absolute; inset: -7px; } }
 .photo-globe-pin-name {

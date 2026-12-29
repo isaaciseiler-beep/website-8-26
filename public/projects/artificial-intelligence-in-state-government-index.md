@@ -8,11 +8,11 @@ Isaac Seiler's August 2025 benchmark of generative AI adoption, training, govern
 
 ## Overview
 
-This work, published with the Council of State Governments, translates the GenAI hype cycle into a measurable picture of how state and territory governments are actually responding.
+I built this benchmark to see which state and territory governments are preparing their own operations for generative AI. It was published with the Council of State Governments.
 
-I built a public-information benchmark that scores all states and territories on concrete adoption signals including employee guidance, training, sandboxes, pilots, governance structures, and transparency, then paired the index with a policy roadmap for what leaders should do next.
+It scores all 50 states, five territories, and Washington, D.C., on things anyone can check: employee guidance, training, sandboxes, pilots, governance, and public plans. Recommendations for state leaders go with it.
 
-The headline result was stark: most states scored below 50/100, and only a small handful cleared 80, suggesting the U.S. state landscape is early, uneven, and often opaque.
+Most governments scored below 50 out of 100. Five scored above 80.
 
 
 
@@ -22,20 +22,20 @@ The headline result was stark: most states scored below 50/100, and only a small
 
 
 
-- GenAI Preparedness Score: a 15-criteria scoring framework grounded in publicly verifiable evidence.
-- Composite scoring: a weighted model combining preparedness with an efficiency adjustment.
-- State-by-state analysis and rankings with concise synopses explaining each placement.
-- A practitioner roadmap tied directly to observed policy, training, pilot, and transparency gaps.
+- A preparedness score with 15 criteria, each based on public evidence.
+- A composite score that adjusts for each government's resources.
+- Rankings for every state and territory, with a short explanation of each.
+- Recommendations for state leaders, based on the gaps in the data.
 
 
 
-## Final Products
+## Sources
 
 
 
 
 
-- [The GenAI Benchmark](https://docs.google.com/spreadsheets/d/1BhOYYJF75hnKdcfi5IejWD8tHovsdnay/edit?usp=sharing&ouid=107923489516143255873&rtpof=true&sd=true)
-- [Study Methodology and Background](https://docs.google.com/document/d/1jvnT2yJo47LchswQmj4DRZGEHYOoMGZB/edit)
-- [Recommendations to State Lawmakers](https://docs.google.com/document/d/1z1hLEEtHXN6JlZp3XSpEGSV2wMdmoTHD/edit)
-- [Executive Summary Presentation](https://docs.google.com/presentation/d/1jAaItGFd-F7s-wUSZRsxjfbmZnqmAT5V/edit?slide=id.p1#slide=id.p1)
+- [Benchmark data](https://docs.google.com/spreadsheets/d/1BhOYYJF75hnKdcfi5IejWD8tHovsdnay/edit?usp=sharing&ouid=107923489516143255873&rtpof=true&sd=true)
+- [Methodology and background](https://docs.google.com/document/d/1jvnT2yJo47LchswQmj4DRZGEHYOoMGZB/edit)
+- [Recommendations to state leaders](https://docs.google.com/document/d/1z1hLEEtHXN6JlZp3XSpEGSV2wMdmoTHD/edit)
+- [Executive summary slides](https://docs.google.com/presentation/d/1jAaItGFd-F7s-wUSZRsxjfbmZnqmAT5V/edit?slide=id.p1#slide=id.p1)

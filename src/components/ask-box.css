@@ -1,8 +1,8 @@
-/* The card sits in the exact middle and answers open beneath it, so it never moves.
+/* The card sits at the foot of its pane and answers open above it, so it never moves.
    Its greys are solid, because the page scrolls underneath. */
-.ask-box { --ask-rest: 0 0% 89%; --ask-focus: 0 0% 87%; --ask-dim: .15; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); width: 100%; height: 100%; margin-inline: auto; }
+.ask-box { --ask-rest: 0 0% 89%; --ask-focus: 0 0% 87%; --ask-dim: .15; display: flex; flex-direction: column-reverse; width: 100%; min-height: 0; }
 .dark .ask-box { --ask-rest: 0 0% 21%; --ask-focus: 0 0% 24%; --ask-dim: .5; }
-.ask-box-card { grid-row: 2; }
+.ask-box-card { flex: none; }
 .ask-box-form { position: relative; display: flex; align-items: center; gap: 8px; overflow: hidden; min-height: 60px; padding: 0 8px 0 16px; border-radius: var(--site-corner-radius); background: hsl(var(--ask-rest)); transition: background-color var(--motion-base) var(--motion-ease); }
 .ask-box-form:focus-within { background: hsl(var(--ask-focus)); }
 .ask-box-form input { position: relative; flex: 1; min-width: 0; height: 60px; border: 0; background: transparent; color: hsl(var(--foreground)); font: inherit; font-size: 16px; outline: none; -webkit-tap-highlight-color: transparent; }
@@ -23,9 +23,9 @@
 .is-thinking .ask-box-shade::before { animation-play-state: running; }
 @keyframes ask-pulse { 50% { opacity: var(--ask-dim); } }
 
-.ask-box-answer { color: hsl(var(--foreground)); grid-row: 3; font-size: clamp(17px, min(1.9vw, 3.2svh), 30px); line-height: 1.25; letter-spacing: -.025em; transition: opacity var(--motion-reveal) var(--motion-ease); }
+.ask-box-answer { min-height: 0; overflow-y: auto; color: hsl(var(--foreground)); font-size: clamp(17px, min(1.9vw, 3.2svh), 30px); line-height: 1.25; letter-spacing: -.025em; transition: opacity var(--motion-reveal) var(--motion-ease); }
 .ask-box-answer[aria-busy="true"] { opacity: 0; }
-.ask-box-answer > div { padding-top: 24px; }
+.ask-box-answer > div { padding-bottom: 20px; }
 .ask-box-answer p { text-wrap: pretty; -webkit-mask: linear-gradient(105deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat; mask: linear-gradient(105deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat; animation: ask-develop 1500ms cubic-bezier(.33, 0, .2, 1) both; }
 .ask-box-answer a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 8px; font-size: 14px; font-weight: 500; letter-spacing: 0; animation: ask-appear 700ms var(--motion-ease) 850ms both; }
 .ask-box-answer a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -35,7 +35,7 @@
 
 /* On a phone the card rests as a small pill, widens when used, and answers open above it. */
 @container home (max-width: 759px) {
-  .ask-box { display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; width: 100%; height: auto; }
+  .ask-box { align-items: center; gap: 8px; }
   .ask-box-card { width: 304px; transition: width var(--motion-reveal) var(--motion-ease); }
   .ask-box:is([data-active], :focus-within) .ask-box-card { width: 100%; }
   .ask-box-form { min-height: 52px; }

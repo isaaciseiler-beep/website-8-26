@@ -1,6 +1,7 @@
 import { act, waitFor, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import HomeExplore from '@/components/canvas/HomeExplore';
 import { CONTENT_VERSION, initialPlan } from '@/lib/canvas';
 import { blankBlock, resolveCanvasPlan, TAIWAN_ID } from '@/lib/genui';

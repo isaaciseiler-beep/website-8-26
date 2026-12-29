@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import handler from '../../api/intent';
 import { publicProjects, CONTENT_VERSION } from '@/lib/canvas';
 import { blankBlock, TAIWAN_ID } from '@/lib/genui';

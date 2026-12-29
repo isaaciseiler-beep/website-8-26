@@ -56,6 +56,6 @@ A student-led philanthropy process by Isaac Seiler's WashU team evaluating and s
 
 2025 cohort · PROJECT
 
-Inside my work with OpenAI's first ChatGPT Lab: testing products before release, pressure-testing student use cases, contributing to launch campaigns, and turning 100 real workflows into a published book.
+What I tested, what I pushed on, and what launched as part of OpenAI's first ChatGPT Lab.
 
 [Case study](https://seiler.page/projects/openai-product-testing-and-feedback) · [Full text](https://seiler.page/projects/openai-product-testing-and-feedback.md)

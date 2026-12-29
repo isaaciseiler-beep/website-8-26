@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { blankBlock } from '@/lib/genui';
 import { hiddenProjectIds } from '@/lib/siteContent';
 import { compositionLogEvidence, providerMetrics, providerHealth, providerRequest, recordProviderResult } from '../../server/provider-observability';

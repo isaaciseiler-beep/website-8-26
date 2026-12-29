@@ -24,8 +24,8 @@ function Card({ card, eager, onPoint }: { card: HomeCard; eager: boolean; onPoin
         onPointerEnter={event => { if (event.pointerType !== "touch") onPoint(card.key); }} onPointerLeave={() => onPoint(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible")) onPoint(card.key); }} onBlur={() => onPoint(null)}>
         <img src={card.image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} style={{ objectPosition: card.focus }} />
+        <span className="home-card-caption" aria-hidden="true"><span>{card.title}</span><span>{card.year}</span></span>
       </Link>
-      <p className="home-caption" aria-hidden="true"><span>{card.title}</span><span>{card.year}</span></p>
     </motion.article>
   );
 }

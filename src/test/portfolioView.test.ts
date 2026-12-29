@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { CONTENT_VERSION } from '@/lib/canvas';
 import { POLICY_ID, TAIWAN_ID } from '@/lib/genui';
 import { applyPortfolioAction, changeHistory, createPortableView, decodeView, encodeView, portfolioActionForRequest, readPortableView, travelHistory, viewUrl } from '@/lib/portfolioView';

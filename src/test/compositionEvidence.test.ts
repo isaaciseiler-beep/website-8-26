@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { publicProjects } from '@/lib/canvas';
 import { hiddenProjectIds, type ProjectItem } from '@/lib/siteContent';
 import { buildCompositionCatalog, buildProjectRoutingCriteria, compositionEvidenceFingerprint, compositionCatalog, evidenceRoutingCriteria, projectRoutingCriteria } from '../../server/composition-evidence';

@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import type { ApiRequest, ApiResponse } from '../../server/http';
 import { blankBlock, composeLocal, resolveCanvasPlan } from '@/lib/genui';
 import { CONTENT_VERSION, initialPlan } from '@/lib/canvas';

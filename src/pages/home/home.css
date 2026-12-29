@@ -5,11 +5,11 @@
 .home-body { position: relative; z-index: 1; background: hsl(var(--background)); }
 
 .home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--home-pane); pointer-events: none; }
-.home-pane-inner { position: sticky; top: 0; height: 100svh; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) var(--home-edge); }
+.home-pane-inner { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; padding: var(--home-top) var(--home-edge) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); }
 .home-pane .ask-box > * { pointer-events: auto; }
 .home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: var(--home-pane); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
 .home-work .home-column { padding-top: var(--home-top); }
-/* The pane already names each part here. */
+/* Beside the pane, each part speaks for itself. */
 .home-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .home-note { color: hsl(var(--foreground) / .56); font-size: var(--home-large); line-height: 1.25; letter-spacing: -.025em; transition: color var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
 a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
@@ -17,13 +17,14 @@ a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 .home-more svg { width: .8em; height: .8em; transition: transform var(--motion-base) var(--motion-ease); }
 .home-more:is(:hover, :focus-visible) svg { transform: translateX(4px); }
 
-.home-card { padding-bottom: var(--home-gap); }
 .home-card a { position: relative; display: block; overflow: hidden; aspect-ratio: 12 / 7; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); color: white; isolation: isolate; }
 .home-card img { width: 100%; height: 100%; object-fit: cover; }
 .home-card a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }
-/* What each picture is, always in view. */
-.home-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 12px 0 calc(28px - var(--home-gap)); line-height: 1.4; text-wrap: balance; }
-.home-caption span + span { flex: none; color: hsl(var(--foreground) / .56); font-variant-numeric: tabular-nums; }
+/* Pointing at a card names it. Without a pointer, the name stays. */
+.home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 72px 20px 18px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); font-size: 15px; line-height: 1.35; text-wrap: balance; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.home-card-caption span + span { flex: none; }
+.home-card a:is(:hover, :focus-visible) .home-card-caption { opacity: 1; }
+@media (hover: none) { .home-card-caption { opacity: 1; } }
 
 .home-bio { display: grid; gap: .9em; max-width: 24em; font-size: var(--home-large); line-height: 1.4; letter-spacing: -.02em; text-wrap: pretty; }
 .home-bio a { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: .18em; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
@@ -75,6 +76,7 @@ a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
   .home-pane .ask-box { position: relative; }
   .home-column { margin-left: 0; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) max(var(--home-edge), env(safe-area-inset-right)); }
   .home-work .home-column { padding-top: 72px; }
+  .home-card-caption { padding: 56px 14px 13px; }
   .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: var(--home-large); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
   .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
   .home-globe { margin-top: 0; }

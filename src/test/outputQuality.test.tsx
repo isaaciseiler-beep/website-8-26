@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { CareerExplorer, ProjectStory } from '@/components/canvas/PortfolioViews';
 import { composeLocal, presetComposition, validateComposition } from '@/lib/genui';
 import { initialPlan } from '@/lib/canvas';

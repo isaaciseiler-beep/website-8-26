@@ -10,7 +10,7 @@ type Answer = { id: number; text: string; source?: ChatSource };
 const MIN_THINKING = 900;
 
 // One question, one short written answer. The API key stays in /api/chat.
-// It sits where a bio would, and the answer opens beneath it, so the box never moves.
+// It sits at the foot of its pane, and the answer opens above it, so the box never moves.
 interface AskBoxProps {
   /** The project beside the box. A question that names nothing else is about it. */
   about?: string;

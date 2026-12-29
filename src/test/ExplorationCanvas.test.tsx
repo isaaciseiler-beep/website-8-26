@@ -2,6 +2,7 @@ import { fireEvent, render, screen, cleanup, act, within } from '@testing-librar
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import ExplorationCanvas from '@/components/canvas/ExplorationCanvas';
 import HomeExplore from '@/components/canvas/HomeExplore';
 import { blankBlock, composeLocal, TAIWAN_ID, presetComposition, validateComposition, type Composition } from '@/lib/genui';
