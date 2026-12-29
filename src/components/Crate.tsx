@@ -27,7 +27,6 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
   const reduced = useMotionPreference();
   const crate = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLDivElement>(null);
-  const vinyl = useRef<HTMLDivElement>(null);
   const sleeves = useRef<(HTMLAnchorElement | null)[]>([]);
   const travel = useRef({ at: 0, speed: 0 });
   const wheeling = useRef(false);
@@ -91,12 +90,6 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
         sleeve.style.transform = `translate3d(0, ${(pose.y - lift * 16) * unit}px, 0) scale(${pose.scale})`;
         sleeve.style.setProperty("--dim", String(pose.dim * (1 - 0.6 * lift)));
       });
-      // The record travels with the sleeve it belongs to.
-      if (vinyl.current) {
-        const pose = sleevePose(nearest - at);
-        vinyl.current.style.zIndex = String(Math.round(100 - (nearest - at) * 10) - 1);
-        vinyl.current.style.transform = `translate3d(0, ${pose.y * unit}px, 0) scale(${pose.scale})`;
-      }
       if (caption.current) caption.current.style.opacity = String(Math.max(0, 1 - Math.max(0, Math.abs(at - nearest) - 0.06) / 0.3));
       const record = crateRecord(at, COUNT);
       if (at !== target.current || wheeling.current) { if (touched.current && at !== target.current) sound.current?.leave(record); schedule(); return; }
@@ -244,7 +237,6 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
       onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={event => { if (event.target === event.currentTarget) endDrag(event); }}>
       <div className="crate-view">
         <div className="crate-rig">
-          <div ref={vinyl} className="crate-vinyl" aria-hidden="true"><div data-playing={current.status === "playing" || undefined}><span /></div></div>
           {musicAlbums.map((album, index) => {
             const cover = source === "own" ? artwork(album.image) : covers[index];
             return <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === front && current.url || tidalLink(album)} target="_blank" rel="noreferrer"

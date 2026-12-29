@@ -78,7 +78,7 @@ for (const theme of ['light', 'dark']) for (const width of [320, 1440]) for (con
     // Enter keyboard modality: programmatic focus after a mouse click is not :focus-visible.
     await page.keyboard.press('Tab');
     await page.locator('.work-item').first().focus();
-    await expect(page.locator('.work-item-arrow').first()).toHaveCSS('opacity', '1');
+    await expect(page.locator('.work-item').first()).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   });

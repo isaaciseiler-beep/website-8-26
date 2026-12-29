@@ -1,40 +1,15 @@
-.work-page{padding-top:132px;padding-bottom:132px;}
-/* The end column holds the year at rest and the arrow on hover, on the same right edge. */
-.work-list{--square:144px;--wide:calc(var(--square)*2.1);--gap:40px;--end:40px;--arrow:24px;max-width:1128px;container-type:inline-size;margin:0 auto;padding:0;list-style:none;}
+/* The AI pane on the left, as everywhere, and one line per project in the room beside it. Nothing else. */
+.work-page { min-height: 100svh; margin-left: var(--home-pane); padding: max(var(--home-top), 19svh) max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
+.work-list { margin: 0; padding: 0; list-style: none; }
 /* Rows touch, so the pointer never crosses a dead zone between them. */
-.work-item{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--wide) + var(--gap) + var(--end));column-gap:40px;align-items:center;padding-block:28px;color:inherit;text-decoration:none;border-radius:var(--site-corner-radius);}
-.work-item:focus-visible{outline:2px solid currentColor;outline-offset:4px;}
-/* Beside the open menu the titles ease down in size with the column, so no line breaks mid-slide. */
-.work-item-title{font-size:clamp(17px,min(1.8vw,(100cqw - 264px)/26),25px);font-weight:400;line-height:1.25;letter-spacing:-.015em;text-wrap:balance;}
-.work-item-stage{position:relative;height:var(--square);}
-.work-item-year{position:absolute;right:0;top:50%;translate:0 -50%;font-size:15px;line-height:1;font-variant-numeric:tabular-nums;color:hsl(var(--muted-foreground));opacity:clamp(0,1 - var(--open)*2.5,1);will-change:opacity;}
-.work-item-arrow{position:absolute;right:-3px;top:calc(50% - var(--arrow)/2);width:var(--arrow);height:var(--arrow);opacity:clamp(0,(var(--open) - .5)*2.5,1);transform:translate3d(calc((1 - var(--open))*-20px),0,0);will-change:transform,opacity;}
-
-/* The photo widens with transforms only. The outer frame holds the left corners still
-   while an identical window slides out from behind it, carrying the right corners.
-   The picture moves by the opposite amount, so it never shifts or scales.
-   Everything follows --open (0 to 1), one spring set in WorkPage, so the year has
-   gone before the arrow arrives in its place. */
-.work-photo{position:absolute;inset:0 auto 0 0;width:var(--wide);overflow:hidden;border-radius:var(--site-corner-radius);}
-.work-photo-window,.work-photo-picture{position:absolute;inset:0;will-change:transform;}
-.work-photo-window{overflow:hidden;border-radius:var(--site-corner-radius);transform:translate3d(calc((var(--square) - var(--wide))*(1 - var(--open))),0,0);}
-.work-photo-picture{background:hsl(var(--muted));transform:translate3d(calc((var(--wide) - var(--square))*(1 - var(--open))),0,0);}
-.work-photo-picture img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;}
-/* The one remote photograph is framed here instead of in a local crop. */
-.work-photo-picture img[data-project="congressional-office-setup-100-day-report"]{position:absolute;left:-49%;top:-9.5%;width:182%;height:auto;aspect-ratio:1.6;}
-
-/* The open menu needs the room the photo would widen into, so the photo keeps to its square. */
-@media(min-width:768px) and (hover:hover){
-  .work-item{transition:grid-template-columns var(--site-pan);}
-  body[data-site-sidebar-open] .work-item{grid-template-columns:minmax(0,1fr) calc(var(--square) + var(--gap) + var(--end));}
+.work-item { display: flex; align-items: center; gap: 14px; min-height: 58px; padding-block: 12px; color: inherit; font-size: 16px; line-height: 1.35; text-decoration: none; transition: opacity var(--motion-base) var(--motion-ease); }
+.work-item-title { flex: 0 1 auto; font-size: inherit; font-weight: 400; line-height: inherit; letter-spacing: -.01em; text-wrap: balance; }
+.work-item-line { flex: 1 0 24px; height: 1px; background: hsl(var(--foreground) / .16); transition: background-color var(--motion-base) var(--motion-ease); }
+.work-item-year { flex: none; font-family: inherit; color: hsl(var(--foreground) / .5); font-variant-numeric: tabular-nums; }
+.work-item:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; border-radius: var(--site-corner-inner); }
+@media (hover: hover) {
+  .work-list:has(.work-item:hover) .work-item:not(:hover) { opacity: .45; }
+  .work-item:hover .work-item-line { background: hsl(var(--foreground) / .5); }
 }
-@media(max-width:900px){.work-list{--square:112px;--gap:28px;}.work-item{column-gap:28px;padding-block:24px;}}
-/* Touch keeps the square and year, so the row only needs room for those. */
-@media(hover:none){.work-item{grid-template-columns:minmax(0,1fr) calc(var(--square) + var(--gap) + var(--end));}}
-@media(max-width:700px){
-  .work-page{padding-top:104px;padding-bottom:96px;}
-  .work-list{--square:88px;--gap:16px;--end:34px;--arrow:20px;}
-  .work-item{column-gap:20px;padding-block:18px;}
-  .work-item-title{font-size:18px;line-height:1.3;}
-  .work-item-year{font-size:14px;}
-}
+@container home (max-width: 759px) { .work-page { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); } }
+@container home (max-width: 600px) { .work-item { min-height: 72px; font-size: 15px; } }

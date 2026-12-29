@@ -4,24 +4,12 @@
 .crate:active { cursor: grabbing; }
 .crate-view { --sleeve: min(calc((100cqh - 168px) / 1.4), 74cqw, 460px); position: absolute; inset: 0 0 auto; height: var(--floor); overflow: hidden; }
 .crate-rig { position: absolute; left: 50%; top: 100%; width: 0; height: 0; }
-.crate-sleeve, .crate-vinyl { position: absolute; left: calc(var(--sleeve) / -2); top: calc(var(--sleeve) * -1); width: var(--sleeve); height: var(--sleeve); }
-.crate-sleeve, .crate-vinyl { transform-origin: 50% 0; }
-.crate-sleeve { background: hsl(var(--muted)); box-shadow: 0 -2px 10px rgb(0 0 0 / .28), 0 -14px 44px rgb(0 0 0 / .5); -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+.crate-sleeve { position: absolute; left: calc(var(--sleeve) / -2); top: calc(var(--sleeve) * -1); width: var(--sleeve); height: var(--sleeve); }
+.crate-sleeve { transform-origin: 50% 0; background: hsl(var(--muted)); box-shadow: 0 -2px 10px rgb(0 0 0 / .28), 0 -14px 44px rgb(0 0 0 / .5); -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
 /* Distance is only a shade laid between you and the sleeve. The front one has none. */
 .crate-shade { position: absolute; inset: -1px; background: hsl(var(--background)); opacity: var(--dim, 0); }
 .crate-sleeve { cursor: pointer; }
 
-/* A plain black record waits behind the front sleeve. Its edge slides out while a song plays. */
-.crate-vinyl { pointer-events: none; }
-.crate-vinyl > div { position: absolute; inset: 1.5%; opacity: 0; transition: transform 380ms cubic-bezier(.5, 0, .3, 1), opacity 0s 380ms; }
-.crate-vinyl > div[data-playing] { transform: translateX(15%); opacity: 1; transition: transform 1100ms cubic-bezier(.22, .9, .24, 1) 120ms; }
-.crate-vinyl > div::before, .crate-vinyl span { content: ''; position: absolute; inset: 0; border-radius: 50%; }
-.crate-vinyl > div::before { background: repeating-radial-gradient(circle, #131313 0 1px, #1c1c1c 1.5px 2.5px, #131313 3px 4px); box-shadow: inset 0 0 0 1px #2b2b2b, 0 6px 26px rgb(0 0 0 / .5); }
-/* Light catching the grooves. Real pressings are never perfectly even, so it drifts as the record turns. */
-.crate-vinyl span { background: conic-gradient(from 20deg, transparent 0 6%, rgb(255 255 255 / .13) 11%, transparent 17% 30%, rgb(255 255 255 / .05) 36%, transparent 43% 55%, rgb(255 255 255 / .15) 61%, transparent 68% 82%, rgb(255 255 255 / .06) 88%, transparent 95%); animation: crate-turn 7s linear infinite paused; }
-.crate-vinyl [data-playing] span { animation-play-state: running; }
-@keyframes crate-turn { to { rotate: 1turn; } }
-@media (prefers-reduced-motion: reduce) { .crate-vinyl span { animation: none; } }
 .crate-sleeve img { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
 .crate-sleeve img[data-loaded] { opacity: 1; }
 /* A record TIDAL has no cover for gets a plain sleeve with its name. */
