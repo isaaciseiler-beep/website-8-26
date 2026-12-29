@@ -30,7 +30,7 @@ export const roles: Line[] = [
   { name: "WashU", full: "Washington University in St. Louis", detail: "AI and Journalism Research", years: "2024–2025", href: "/projects/senior-thesis-local-journalism" },
   { name: "U.S. House of Representatives", detail: "Communications", years: "2022–2023", href: "/projects/congressional-office-setup-100-day-report" },
   { name: "DCCC", detail: "Communications", years: "2022" },
-  { name: "Institute for Nonprofit News", detail: "Digital Ecosystems Research", years: "2021–2022", href: "/projects/2022-institute-for-nonprofit-news-index-survey" },
+  { name: "Institute for Nonprofit News", detail: "Digital Ecosystems Research", years: "2021–2022" },
 ];
 export const education: Line[] = [
   { name: "WashU", full: "Washington University in St. Louis", detail: "B.A., summa cum laude" },

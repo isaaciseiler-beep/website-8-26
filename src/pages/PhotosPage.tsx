@@ -1,6 +1,6 @@
 import { useSidebarState } from "@/lib/siteChrome";
 import { usePageVisible } from "@/hooks/useMotionPreference";
-import { useNavigationMotion, motionReduced } from "@/hooks/useMotionPreference";
+import { motionReduced } from "@/hooks/useMotionPreference";
 import { useMotionPreference as useReducedMotion } from "@/hooks/useMotionPreference";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -13,7 +13,6 @@ import SiteHeader from "@/components/SiteHeader";
 import PhotoPreview from "@/components/PhotoPreview";
 import { preloadImage, preloadImages, isLowDataConnection } from "@/lib/imagePreload";
 import { albums, albumPhotos, coverFor, type Album, type Continent } from "@/lib/photoAlbums";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { HEADER_SCROLL_OFFSET } from "@/lib/scroll";
 import { shouldRestoreInitialScrollFor } from "@/lib/navigationScroll";
 import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
@@ -153,8 +152,6 @@ const PhotosPage = () => {
   const [previewIdx, setPreviewIdx] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const [globeVisible, setGlobeVisible] = useState(false);
-  const navigationMotion = useNavigationMotion(sidebarOpen);
-  const isMobile = useIsMobile();
 
   const filtered = filter === "All" ? shuffledAlbums : shuffledAlbums.filter(album => album.continent === filter);
   const currentAlbum = openAlbum ? albums.find((a) => a.location === openAlbum) : null;
@@ -206,14 +203,7 @@ const PhotosPage = () => {
       />
 
       <motion.div
-        animate={{
-          marginLeft: sidebarOpen && !isMobile ? 200 : 0,
-          width:
-            sidebarOpen && !isMobile
-              ? "calc(100% - 200px)"
-                : "100%",
-        }}
-        transition={navigationMotion}
+        className="site-room"
       >
         <motion.main
           ref={mainRef}

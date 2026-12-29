@@ -45,8 +45,29 @@ it.each([
 it("says so when nothing published fits", () => {
   for (const question of ["asdf qwer", "what's the weather like"]) {
     const reply = buildBriefAnswer(question, "general");
-    expect(reply.answer).toMatch(/^I don’t have anything published/);
+    expect(reply.answer).toMatch(/^The site doesn’t cover that/);
     expect(reply.source).toBeUndefined();
+  }
+});
+
+it.each([
+  ["Where did Isaac go to school?", /Washington University/],
+  ["What awards has he won?", /Truman/],
+  ["What music does Isaac like?", /records/],
+  ["What did he do before Summation?", /^Before Summation/],
+  ["Has Isaac managed a team?", /20 educators/],
+  ["Where does Isaac live?", /Seattle/],
+  ["Is Isaac good with data?", /17 in-depth interviews/],
+])("answers %s directly when the model is off", async (question, expected) => {
+  vi.stubEnv("MISTRAL_API_KEY", "");
+  const { message } = await post(question);
+  expect(message).toMatch(expected);
+  expect(message).toMatch(/\.$/);
+});
+
+it("never answers a specific question with a generic bio", () => {
+  for (const question of ["What's Isaac's favorite food?", "How old is Isaac? What's his birthday?", "Is Isaac a Republican?", "Does Isaac have experience with fundraising?"]) {
+    expect(buildBriefAnswer(question, "general").answer).toMatch(/^The site doesn’t cover that/);
   }
 });
 

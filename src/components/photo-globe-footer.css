@@ -142,6 +142,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .photo-globe-pin-image { transition: scale var(--motion-fast) var(--motion-ease-enter), filter var(--motion-fast) var(--motion-ease-enter); }
 }
+/* Nothing is cropped here, so the place name stands clear above the globe instead of sinking behind it. */
+.photo-globe-footer--whole { --photo-globe-title-overlap: -10px; --photo-globe-title-overscan: 0px; }
+.photo-globe-footer--whole :is(.photo-globe-location-control, .photo-globe-title-sharp) { mask-image: none; }
+.photo-globe-footer--whole .photo-globe-title-soft { display: none; }
 /* On the whole globe, the middle of each photo is the exact place. */
 .photo-globe-footer--whole .photo-globe-pin-image { box-shadow: 0 0 0 1.5px white, 0 3px 8px rgb(0 0 0 / .35); }
 .photo-globe-footer--whole .photo-globe-pin.is-selected .photo-globe-pin-image { outline: none; scale: 1.3; }

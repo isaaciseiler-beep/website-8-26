@@ -17,11 +17,11 @@ export function useOverlayFocus(open: boolean, kind: SiteOverlay, onClose: () =>
     const regions = () => [...document.querySelectorAll<HTMLElement>(`[data-site-overlay="${kind}"],[data-overlay-trigger="${kind}"]`)];
     const candidates = () => regions().flatMap(region => [region, ...region.querySelectorAll<HTMLElement>(focusable)])
       .filter(node => node.matches(focusable) && node.tabIndex >= 0 && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden' && !node.closest('[inert]'));
-    const initial = () => document.querySelector<HTMLElement>('[data-site-overlay="sidebar"] a,[data-site-overlay="sidebar"] button');
+    const initial = () => [...document.querySelectorAll<HTMLElement>('[data-site-overlay="sidebar"] :is(a, button)')].find(node => getComputedStyle(node).display !== 'none');
     const previous = new Map<HTMLElement, boolean>();
     const cover = () => {
       if (!mobile) return;
-      document.querySelectorAll<HTMLElement>('#root main,.photo-location-ticker,.site-home-link').forEach(node => {
+      document.querySelectorAll<HTMLElement>('#root main,#root .site-pan,.photo-location-ticker,.site-home-link').forEach(node => {
         if (!previous.has(node)) previous.set(node, node.hasAttribute('inert'));
         node.setAttribute('inert', '');
       });

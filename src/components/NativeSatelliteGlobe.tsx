@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { seattleNight } from "@/lib/daylight";
 import { PHOTO_GLOBE_VISIBLE_FRACTION, photoGlobeRasterPlan, type GlobeView } from "@/lib/photoGlobe";
 
-type Props = { view: GlobeView; fraction?: number; color?: boolean };
+type Props = { view: GlobeView; fraction?: number; /** Real colors, with day and night following Seattle. */ color?: boolean };
 // Only render the visible cap. This keeps native-DPR drawing economical on Retina screens.
 const VERTEX = `attribute vec2 a_position;
 void main() { gl_Position = vec4(a_position, 0.0, 1.0); }`;
@@ -9,7 +10,7 @@ const FRAGMENT = `#ifdef GL_OES_standard_derivatives
 #extension GL_OES_standard_derivatives : enable
 #endif
 precision highp float;
-uniform sampler2D u_earth; uniform vec2 u_view; uniform vec2 u_resolution; uniform float u_rim_width; uniform float u_color;
+uniform sampler2D u_earth; uniform sampler2D u_lights; uniform float u_night; uniform vec2 u_view; uniform vec2 u_resolution; uniform float u_rim_width; uniform float u_color;
 void main() {
   // Pixel centers define one exact circle, including fractional viewport sizes.
   vec2 p = vec2(2.0 * gl_FragCoord.x / u_resolution.x - 1.0,
@@ -54,6 +55,14 @@ void main() {
   natural += water * glint * vec3(0.10, 0.13, 0.16);
   // A thin line of air at the very edge, brighter on the sunny side.
   natural += pow(1.0 - z, 4.5) * mix(0.10, 0.62, sun) * vec3(0.36, 0.60, 0.95);
+  // At night the same Earth lies under faint moonlight, and the cities come on.
+  if (u_night > 0.0) {
+    vec3 moonlit = (vec3(dot(land, vec3(0.299, 0.587, 0.114))) * vec3(0.17, 0.21, 0.29) * (1.0 - water) + water * vec3(0.010, 0.017, 0.032)) * mix(0.55, 1.15, sun);
+    moonlit += pow(1.0 - z, 4.5) * mix(0.10, 0.34, sun) * vec3(0.30, 0.48, 0.85);
+    float city = texture2D(u_lights, uv, horizonBias).r;
+    natural = mix(natural, moonlit, u_night);
+    natural += u_night * u_night * smoothstep(0.0, 0.35, z) * (city * vec3(2.5, 1.75, 0.95) + city * city * vec3(1.0, 0.9, 0.7));
+  }
   vec3 surfaceColor = mix(vec3(gray), natural, u_color);
   coverage *= mix((1.0 - 0.3 * haze) * smoothstep(0.0, u_rim_width, insidePixels), 1.0, u_color);
   // Premultiplied coverage avoids a matte or fringe on either site background.
@@ -68,8 +77,21 @@ export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISI
   const [rendererReady, setRendererReady] = useState(false);
   const [contextGeneration, setContextGeneration] = useState(0);
   const render = useRef<((next: GlobeView) => void) | null>(null);
+  const loadLights = useRef<(() => void) | null>(null);
   const currentView = useRef(view);
   currentView.current = view;
+  const [night, setNight] = useState(() => color ? seattleNight(new Date()) : 0);
+  const currentNight = useRef(night);
+  currentNight.current = night;
+  const dark = night > 0;
+
+  useEffect(() => {
+    if (!color) return;
+    const update = () => setNight(seattleNight(new Date()));
+    update();
+    const timer = setInterval(update, 60_000);
+    return () => clearInterval(timer);
+  }, [color]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -113,6 +135,19 @@ export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISI
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     const anisotropy = gl.getExtension("EXT_texture_filter_anisotropic");
     if (anisotropy) gl.texParameterf(gl.TEXTURE_2D, anisotropy.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    // City lights sit on their own texture, black until the map arrives.
+    const lights = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, lights);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(gl.getUniformLocation(program, "u_earth"), 0);
+    gl.uniform1i(gl.getUniformLocation(program, "u_lights"), 1);
+    const nightUniform = gl.getUniformLocation(program, "u_night");
     const viewUniform = gl.getUniformLocation(program, "u_view");
     const resolutionUniform = gl.getUniformLocation(program, "u_resolution");
     const rimWidthUniform = gl.getUniformLocation(program, "u_rim_width");
@@ -141,6 +176,7 @@ export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISI
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(resolutionUniform, raster.width, raster.height);
       gl.uniform2f(viewUniform, next.longitude * Math.PI / 180, next.latitude * Math.PI / 180);
+      gl.uniform1f(nightUniform, currentNight.current);
       gl.uniform1f(rimWidthUniform, 14 * raster.width / Math.max(1, width));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
@@ -168,6 +204,27 @@ export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISI
       image.onerror = () => { pendingImages.delete(image); requestedTextureWidth = loadedTextureWidth; };
       image.src = color ? raster.texturePath.replace("nasa-satellite", "nasa-summer") : raster.texturePath;
     };
+    let lightsWanted = false;
+    loadLights.current = () => {
+      if (lightsWanted) return;
+      lightsWanted = true;
+      const image = new Image();
+      pendingImages.add(image);
+      image.decoding = "async";
+      image.onload = () => {
+        pendingImages.delete(image);
+        if (disposed || gl.isContextLost()) return;
+        gl.activeTexture(gl.TEXTURE1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.activeTexture(gl.TEXTURE0);
+        draw(currentView.current);
+      };
+      image.onerror = () => { pendingImages.delete(image); lightsWanted = false; };
+      image.src = `/images/globe/nasa-lights-${plan().textureWidth > 2048 ? 4 : 2}k.jpg`;
+    };
+    if (currentNight.current > 0) loadLights.current();
     render.current = draw;
     loadTexture();
     const resize = () => { draw(currentView.current); loadTexture(); };
@@ -181,8 +238,10 @@ export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISI
       window.removeEventListener("resize", resize);
       pendingImages.forEach(image => { image.onload = null; image.onerror = null; });
       render.current = null;
+      loadLights.current = null;
       observer.disconnect();
       gl.deleteTexture(texture);
+      gl.deleteTexture(lights);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vertex);
@@ -190,8 +249,9 @@ export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISI
     };
   }, [contextGeneration, color, fraction]);
 
-  useLayoutEffect(() => { render.current?.(view); }, [view]);
-  return <div className="photo-globe-satellite-fallback" data-renderer={rendererReady ? "webgl" : "static"} style={{ backgroundPosition: `${50 - view.longitude / 3.6}% center` }} aria-hidden="true">
+  useEffect(() => { if (dark) loadLights.current?.(); }, [dark]);
+  useLayoutEffect(() => { render.current?.(view); }, [view, night]);
+  return <div className="photo-globe-satellite-fallback" data-renderer={rendererReady ? "webgl" : "static"} style={{ backgroundPosition: `${50 - view.longitude / 3.6}% center`, filter: !rendererReady && dark ? `brightness(${1 - 0.72 * night})` : undefined }} aria-hidden="true">
     <canvas ref={canvas} className="photo-globe-satellite" style={{ height: `${fraction * 100}%` }} />
   </div>;
 }

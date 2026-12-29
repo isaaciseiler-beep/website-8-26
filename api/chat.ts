@@ -13,7 +13,7 @@ import {
   type NormalizedPageContext,
 } from "../server/assistant.js";
 import { BRIEF_INSTRUCTIONS, buildBriefAnswer, fitBrief, projectOnScreen, smallTalk } from "../server/brief.js";
-import { providerCallLimit } from "../server/composition-policy.js";
+import { visitorLimit } from "../server/visitor-limit.js";
 import {
   getAssistantGuidance,
   retrieveEvidence,
@@ -39,29 +39,10 @@ const DEFAULT_MODEL = "mistral-small-2603";
 // Past this, the visitor gets the written answer instead of waiting.
 const TIMEOUT_MS = 8000;
 const MAX_USER_MESSAGES = 5;
-const MAX_CALLS_PER_MINUTE = 12;
-const DEFAULT_DAILY_CALLS = 250;
 const MAX_MESSAGE_CHARS = 1600;
 
-// Per-instance safeguards for the paid key. Over the limit, visitors still get
-// the written answer built from published content.
-const recentCalls = new Map<string, { time: number; count: number }>();
-let daily = { date: "", count: 0 };
-const allowModelCall = (request: ApiRequest) => {
-  const now = Date.now();
-  const forwarded = request.headers?.["x-forwarded-for"];
-  const visitor = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0].trim()
-    || request.socket?.remoteAddress || "unknown";
-  for (const [id, entry] of recentCalls) if (now - entry.time > 60_000) recentCalls.delete(id);
-  const date = new Date(now).toISOString().slice(0, 10);
-  if (daily.date !== date) daily = { date, count: 0 };
-  const entry = recentCalls.get(visitor) ?? { time: now, count: 0 };
-  if (entry.count >= MAX_CALLS_PER_MINUTE || daily.count >= providerCallLimit(process.env.CHAT_DAILY_CALL_LIMIT, DEFAULT_DAILY_CALLS)) return false;
-  entry.count += 1;
-  recentCalls.set(visitor, entry);
-  daily.count += 1;
-  return true;
-};
+// Over the limit, visitors still get the written answer built from published content.
+const allowModelCall = visitorLimit({ perMinute: 12, perDay: 250, dailySetting: "CHAT_DAILY_CALL_LIMIT" });
 
 const getEnvValue = (value?: string) => {
   const trimmed = value?.trim();

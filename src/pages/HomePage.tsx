@@ -1,32 +1,30 @@
 import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
+import ArrowButton from "@/components/ArrowButton";
 import AskBox from "@/components/AskBox";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useMotionPreference, useNavigationMotion } from "@/hooks/useMotionPreference";
-import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { useSidebarState } from "@/lib/siteChrome";
+import { profilePhotoUrl } from "@/lib/tileImages";
 import { bio, education, footerLinks, homeProjects, honors, roles, type HomeCard, type Line } from "./home/homeContent";
 import "./home/home.css";
 
 const Crate = lazy(() => import("@/components/Crate"));
 const PhotoGlobe = lazy(() => import("@/components/PhotoGlobeFooter"));
 
-function Card({ card, eager, onPoint }: { card: HomeCard; eager: boolean; onPoint: (key: string | null) => void }) {
-  const reduced = useMotionPreference();
+/** All three are there from the first moment, so whatever fits in the window is already showing. */
+function Card({ card, first, onPoint }: { card: HomeCard; first: boolean; onPoint: (key: string | null) => void }) {
   return (
-    <motion.article className="home-card" data-topic={card.key} initial={reduced || eager ? false : { opacity: 0 }} whileInView={{ opacity: 1 }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }} transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal * 1.6, ease: MOTION_EASE }}>
+    <article className="home-card" data-topic={card.key}>
       <Link to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`} data-picture={card.key}
         onPointerEnter={event => { if (event.pointerType !== "touch") onPoint(card.key); }} onPointerLeave={() => onPoint(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible")) onPoint(card.key); }} onBlur={() => onPoint(null)}>
-        <img src={card.image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} style={{ objectPosition: card.focus }} />
+        <img src={card.image} alt="" loading="eager" decoding="async" draggable={false} style={{ objectPosition: card.focus }} {...(first ? { fetchpriority: "high" } : {})} />
         <span className="home-card-caption" aria-hidden="true"><span>{card.title}</span><span>{card.year}</span></span>
       </Link>
-    </motion.article>
+    </article>
   );
 }
 
@@ -69,7 +67,6 @@ export default function HomePage() {
   const location = useLocation();
   const [params] = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const navigationMotion = useNavigationMotion(sidebarOpen);
   const offset = !useIsMobile() && sidebarOpen;
   const { body, topic } = useTopicInView();
   const [pointed, setPointed] = useState<string | null>(null);
@@ -82,18 +79,18 @@ export default function HomePage() {
   return (
     <div className="home">
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
-      <motion.main className="home-page" initial={false} animate={{ marginLeft: offset ? 200 : 0 }} transition={navigationMotion}>
+      <main className="home-page site-pan">
         <h1 className="sr-only">Isaac Seiler</h1>
         <div ref={body} className="home-body">
           {/* The question box stays beside everything, then leaves as the résumé is uncovered. */}
-          <div className="home-pane"><div className="home-pane-inner">
+          <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
             <AskBox about={project?.key} prompt={project && `Ask about ${project.ask}`} />
           </div></div>
 
           <section className="home-work" aria-label="Work">
             <div className="home-column">
-              {homeProjects.map((card, index) => <Card key={card.key} card={card} eager={index === 0} onPoint={setPointed} />)}
-              <Link className="home-note home-more" to="/work">All projects<ArrowRight aria-hidden="true" strokeWidth={1.5} /></Link>
+              {homeProjects.map((card, index) => <Card key={card.key} card={card} first={index === 0} onPoint={setPointed} />)}
+              <ArrowButton to="/work">All projects</ArrowButton>
             </div>
           </section>
 
@@ -101,17 +98,20 @@ export default function HomePage() {
             <div className="home-column">
               <h2 id="home-about-title" className="home-heading">About</h2>
               <div className="home-bio">
+                <img src={profilePhotoUrl} alt="Isaac Seiler on a street at night, smiling" width={3888} height={3888} loading="lazy" decoding="async" draggable={false} />
+                <div className="home-bio-text">
                 {bio.map(paragraph => {
                   const [before, after] = paragraph.split("Summation");
                   return <p key={paragraph}>{before}{after !== undefined && <><a href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">Summation</a>{after}</>}</p>;
                 })}
+                </div>
               </div>
             </div>
           </section>
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
             <h2 id="home-photos-title" className="home-heading">Photos</h2>
             <div className="home-globe"><Suspense fallback={null}><PhotoGlobe whole /></Suspense></div>
-            <Link className="home-note home-more" to="/photos">All albums<ArrowRight aria-hidden="true" strokeWidth={1.5} /></Link>
+            <ArrowButton to="/photos">Photos</ArrowButton>
           </section>
 
           <section className="home-music" data-topic="music" aria-labelledby="home-music-title">
@@ -134,12 +134,12 @@ export default function HomePage() {
               <details className="home-credits" onToggle={event => { if (event.currentTarget.open) event.currentTarget.lastElementChild?.scrollIntoView({ block: "nearest" }); }}>
                 <summary>Globe credits<Plus aria-hidden="true" strokeWidth={1.5} /></summary>
                 <p>
-                  <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA’s Scientific Visualization Studio</a> and Blue Marble by Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.
+                  <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA’s Scientific Visualization Studio</a> and Blue Marble by Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. City lights by <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps" target="_blank" rel="noopener noreferrer">NASA Earth Observatory</a>, shown after dark in Seattle.
                 </p>
               </details>
           </div>
         </footer>
-      </motion.main>
+      </main>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
     </div>
   );

@@ -122,7 +122,7 @@ it('restores the committed exploration, local metric and unfinished draft on bro
 });
 
 
-it.each([1280, 768, 767, 390])('retains a desktop sidebar and reveals the destination under a full-width menu at %ipx', async (width) => {
+it.each([1280, 768, 767, 390])('closes the menu once the chosen page is ready at %ipx', async (width) => {
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   const values = new Map<string, string>();
   Object.defineProperty(window, 'localStorage', { configurable: true, value: {
@@ -154,18 +154,10 @@ it.each([1280, 768, 767, 390])('retains a desktop sidebar and reveals the destin
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Destination' })).toBeVisible());
   expect(document.querySelector('[data-site-overlay="sidebar"]')).toBe(sidebar);
   expect(screen.getByRole('button', { name: 'Toggle menu' })).toBe(header);
-  if (width < 768) {
-    await waitFor(() => expect(header).toHaveAttribute('aria-expanded', 'false'));
-    expect(sidebar).toHaveAttribute('inert');
-    await waitFor(() => expect(document.querySelector('main')).not.toHaveAttribute('inert'));
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Destination' })).toHaveFocus());
-  } else {
-    expect(header).toHaveAttribute('aria-expanded', 'true');
-    expect(sidebar).not.toHaveAttribute('inert');
-    fireEvent.click(header);
-    expect(sidebar).toHaveAttribute('inert');
-    expect(document.querySelector('main')).not.toHaveAttribute('inert');
-  }
+  await waitFor(() => expect(header).toHaveAttribute('aria-expanded', 'false'));
+  expect(sidebar).toHaveAttribute('inert');
+  await waitFor(() => expect(document.querySelector('main')).not.toHaveAttribute('inert'));
+  if (width < 768) await waitFor(() => expect(screen.getByRole('heading', { name: 'Destination' })).toHaveFocus());
 });
 
 it('restores an expanded help explanation and draft when returning to the same history entry',async()=>{

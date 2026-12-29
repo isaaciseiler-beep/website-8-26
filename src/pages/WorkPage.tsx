@@ -1,12 +1,11 @@
 import { useSidebarState } from "@/lib/siteChrome";
-import { useMotionPreference, useNavigationMotion } from "@/hooks/useMotionPreference";
+import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion, useSpring, type MotionStyle } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
 import SiteHeader from '@/components/SiteHeader';
-import { useIsMobile } from '@/hooks/use-mobile';
 import WorkRoll from './work/WorkRoll';
 import { workRows, type WorkRowData } from './work/workRows';
 import './work-page.css';
@@ -61,18 +60,12 @@ export default function WorkPage() {
   const [params] = useSearchParams();
   const reduced = useMotionPreference();
   const roll = params.get('view') === 'roll' && !reduced;
-  const navigationMotion = useNavigationMotion(sidebarOpen);
-  const isMobile = useIsMobile();
   const toggleSidebar = () => setSidebarOpen(open => !open);
-  const offset = !isMobile && sidebarOpen;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
-      <motion.div
-        animate={{ marginLeft: sidebarOpen && !isMobile ? 200 : 0, width: offset ? 'calc(100% - 200px)' : '100%' }}
-        transition={navigationMotion}
-      >
+      <div className="site-room">
         <main className={roll ? undefined : 'work-page photos-shell'} aria-label="Work">
           <h1 className="sr-only">Work</h1>
           {roll ? <WorkRoll paused={sidebarOpen} /> : (
@@ -81,7 +74,7 @@ export default function WorkPage() {
             </ul>
           )}
         </main>
-      </motion.div>
+      </div>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
     </div>
   );

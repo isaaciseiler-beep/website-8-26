@@ -233,6 +233,7 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
           })}
         </div>
       </div>
+      <div className="crate-foot">
       <div ref={caption} className="crate-caption" aria-live="polite">
         <p>{release.album}</p>
         <p>{release.artist}</p>
@@ -248,6 +249,7 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
           </a>
         </div>
       )}
+      </div>
     </div>
   );
 }

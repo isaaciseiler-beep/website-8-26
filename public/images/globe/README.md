@@ -9,6 +9,8 @@ The homepage globe shows real NASA satellite mosaics in summer color (`nasa-summ
 
 - **Seafloor and summer land:** NASA Blue Marble: Next Generation with topography and bathymetry, Reto Stöckli / NASA Earth Observatory, as distributed in the npm package [three-globe](https://www.npmjs.com/package/three-globe) (4096 × 2048).
 
+- **City lights:** NASA Earth Observatory's [Earth at Night](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps) imagery, as distributed in the npm package three-globe (`earth-night.jpg`, 4096 × 2048).
+
 The combined derivative JPEGs are made available under **CC BY-SA 3.0**, preserving the ocean source's attribution and share-alike terms.
 
 ## Local files and processing
@@ -17,6 +19,7 @@ The combined derivative JPEGs are made available under **CC BY-SA 3.0**, preserv
 - `nasa-satellite-4k.jpg`: 4096 × 2048 derivative, JPEG quality 92%.
 - `nasa-satellite-2k.jpg`: 2048 × 1024 derivative, JPEG quality 90%; also the lightweight static fallback.
 - `nasa-summer-{8k,4k,2k}.jpg`: the homepage surface, built by `scripts/globe/make-summer.py`. The 8K mosaic is a winter one, so fine detail comes from it only where there is no snow; color and snowy ground come from the two Blue Marble images. Greenland, Antarctica and high peaks keep their ice. The date line seam is blended.
+- `nasa-lights-{4k,2k}.jpg`: only the lights, as gray, taken by `scripts/globe/make-night.py`. The homepage globe loads them when it is dark in Seattle.
 - `nasa-blue-marble.jpg`: unchanged original 2K ocean source, retained for provenance and reproducibility.
 
 Processing used macOS AppKit to draw the original ocean image into an 8192 × 4096 RGB bitmap, then source-over the original NASA TIFF at its native resolution. The smaller variants use `sips --resampleWidth 4096` / `2048`. For the winter files, no sharpening, invented relief, scene generation, or detail synthesis was applied. The browser applies tone, monochrome conversion where used, and gentle sphere lighting at runtime.

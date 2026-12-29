@@ -403,11 +403,7 @@ const ExperiencePage = () => {
       />
 
       <motion.div
-        animate={{
-          paddingLeft: sidebarOpen && !isMobile ? 200 : 0,
-        }}
-        className="min-w-0"
-        transition={{ duration: MOTION_DURATION.panel, ease: MOTION_EASE }}
+        className="site-room min-w-0"
       >
         <motion.main
           className="pt-28"

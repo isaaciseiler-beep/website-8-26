@@ -1,12 +1,11 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import AskBox from "@/components/AskBox";
 import BackArrow from "@/components/BackArrow";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { motionReduced, useNavigationMotion } from "@/hooks/useMotionPreference";
+import { motionReduced } from "@/hooks/useMotionPreference";
 import useProjectReturn from "@/hooks/useProjectReturn";
 import { useSidebarState } from "@/lib/siteChrome";
 import "../home/home.css";
@@ -80,7 +79,6 @@ interface ProjectLayoutProps {
 export default function ProjectLayout({ id, title, ask, headings, children }: ProjectLayoutProps) {
   const { back, label } = useProjectReturn();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const navigationMotion = useNavigationMotion(sidebarOpen);
   const offset = !useIsMobile() && sidebarOpen;
   const { line, current } = useReading(headings);
   const [listOpen, setListOpen] = useState(false);
@@ -89,7 +87,7 @@ export default function ProjectLayout({ id, title, ask, headings, children }: Pr
   return (
     <div className="home project" data-project-id={id}>
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
-      <motion.div className="home-page" initial={false} animate={{ marginLeft: offset ? 200 : 0 }} transition={navigationMotion}>
+      <div className="home-page site-pan">
         <div className="project-bar" onKeyDown={event => { if (event.key === "Escape") setListOpen(false); }}>
           <button type="button" aria-expanded={listOpen} aria-controls="project-bar-list" onClick={() => setListOpen(open => !open)}>
             <span>{headings[current]}</span><ChevronDown aria-hidden="true" strokeWidth={1.5} />
@@ -98,7 +96,7 @@ export default function ProjectLayout({ id, title, ask, headings, children }: Pr
             <Contents headings={headings} current={current} onChoose={() => setListOpen(false)} />
           </nav>
         </div>
-        <div className="home-pane"><div className="home-pane-inner">
+        <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
           <nav className="project-contents" aria-label="On this page">
             <span className="project-line" aria-hidden="true"><span ref={line} /></span>
             <Contents headings={headings} current={current} />
@@ -110,7 +108,7 @@ export default function ProjectLayout({ id, title, ask, headings, children }: Pr
           <h1>{title}</h1>
           {children}
         </main>
-      </motion.div>
+      </div>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
     </div>
   );

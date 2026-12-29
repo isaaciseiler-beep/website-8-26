@@ -1,8 +1,9 @@
 /* Every length follows the sleeve, so the stack keeps its shape at any size. */
-.crate { --sleeve: min(46cqh, 72cqw); position: relative; container-type: size; width: 100%; height: 100%; overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
+/* The records stand on the floor, and the words sit right under them. */
+.crate { --floor: calc(100% - 136px); --sleeve: min(46cqh, 72cqw); position: relative; container-type: size; width: 100%; height: 100%; overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
 .crate:active { cursor: grabbing; }
 .crate-view { --sleeve: min(46cqh, 72cqw); position: absolute; inset: 0; perspective: calc(var(--sleeve) * 3.75); perspective-origin: 50% 30%; }
-.crate-rig { position: absolute; left: 50%; top: 84%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-24deg); }
+.crate-rig { position: absolute; left: 50%; top: var(--floor); width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-24deg); }
 .crate-sleeve { position: absolute; left: calc(var(--sleeve) / -2); top: calc(var(--sleeve) * -1); width: var(--sleeve); height: var(--sleeve); transform-origin: 50% 100%; backface-visibility: hidden; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
 .crate-sleeve { background: hsl(var(--muted)); box-shadow: 0 0 0 1px rgb(0 0 0 / .12), 0 -6px 26px rgb(0 0 0 / .22); }
 .crate-sleeve img { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
@@ -13,25 +14,18 @@
 /* On dark, a shadow alone would lose the edges. */
 .dark .crate-sleeve { box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 -6px 26px rgb(0 0 0 / .5); }
 .crate-sleeve:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 4px; }
-.crate-caption { position: absolute; left: calc(50% + min(23cqh, 36cqw) + 48px); right: 16px; top: 62%; transform: translateY(-50%); max-width: 240px; font-size: 17px; line-height: 1.4; letter-spacing: -.01em; text-wrap: balance; pointer-events: none; }
-.crate-caption p + p { color: hsl(var(--foreground) / .6); }
-@container (max-width: 759px) {
-  .crate-rig { top: 78%; }
-  .crate-caption { inset: calc(78% + 32px) 24px auto; max-width: none; transform: none; text-align: center; }
-}
+.crate-foot { position: absolute; inset: calc(var(--floor) + 22px) 16px auto; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.crate-caption { max-width: 22em; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; text-align: center; text-wrap: balance; }
+.crate-caption p + p { color: hsl(var(--foreground) / .56); }
 
 /* Play, and where the song comes from. TIDAL asks for its mark and a link beside anything it plays. */
-.crate-sound { position: absolute; left: 50%; top: calc(84% + 28px); display: flex; align-items: center; gap: 6px; translate: -50% 0; color: hsl(var(--foreground) / .56); font-size: 14px; white-space: nowrap; cursor: default; }
+.crate-sound { display: flex; align-items: center; gap: 6px; margin-top: 4px; pointer-events: auto; color: hsl(var(--foreground) / .56); font-size: 14px; white-space: nowrap; cursor: default; }
 .crate-sound :is(a, button) { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 10px; transition: color var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
 .crate-sound :is(a, button:not(:disabled)):is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 .crate-sound :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: -4px; border-radius: 6px; }
 .crate-sound button:disabled { opacity: .35; }
 .crate-sound button svg { width: 16px; height: 16px; fill: currentColor; stroke-width: 1.5; }
 .crate-sound a svg { width: 18px; }
-@container (max-width: 759px) { .crate-sound { top: calc(78% + 88px); } }
 
 /* Inside a longer page, up and down belongs to the page. */
 .crate--inline { height: clamp(440px, 82svh, 820px); touch-action: pan-y pinch-zoom; }
-/* One line under the stack, like the captions above it: the record on the left, its song on the right. */
-.crate--inline .crate-caption { display: flex; flex-wrap: wrap; column-gap: .6em; inset: calc(84% + 36px) auto auto 0; max-width: calc(100% - 150px); transform: none; font-size: 16px; text-align: left; }
-.crate--inline .crate-sound { left: auto; right: -10px; top: calc(84% + 25px); translate: none; font-size: 16px; }

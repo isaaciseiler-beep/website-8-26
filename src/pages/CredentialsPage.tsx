@@ -177,15 +177,7 @@ const CredentialsPage = () => {
       />
 
       <motion.div
-        animate={{
-          marginLeft: sidebarOpen && !isMobile ? 200 : 0,
-          width:
-            sidebarOpen && !isMobile
-              ? "calc(100% - 200px)"
-                : "100%",
-        }}
-        transition={{ duration: MOTION_DURATION.panel, ease: MOTION_EASE }}
-        className="h-full min-w-0 overflow-hidden"
+        className="site-room h-full min-w-0 overflow-hidden"
       >
         <main className="h-full overflow-hidden px-4 pb-4 pt-20 sm:px-5 sm:pb-5 sm:pt-24 lg:px-6 lg:pb-6 [@media(max-height:760px)]:pb-3 [@media(max-height:760px)]:pt-16 lg:[@media(max-height:760px)]:pt-20">
           <motion.div

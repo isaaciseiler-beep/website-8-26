@@ -1,5 +1,4 @@
 import { useSidebarState } from "@/lib/siteChrome";
-import { useNavigationMotion } from "@/hooks/useMotionPreference";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -26,7 +25,6 @@ const SectionFallback = () => <div className="home-photo-section-fallback" aria-
 const ModernIndex = () => {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const navigationMotion = useNavigationMotion(sidebarOpen);
   const [activeSection, setActiveSection] = useState("hero");
   const isMobile = useIsMobile();
   const firstSectionScrollRef = useRef(true);
@@ -123,13 +121,7 @@ const ModernIndex = () => {
       />
 
       <motion.div
-        animate={{
-          marginLeft: sidebarOpen && !isMobile ? 200 : 0,
-          width: sidebarOpen && !isMobile
-            ? "calc(100% - 200px)"
-              : "100%",
-        }}
-        transition={navigationMotion}
+        className="site-room"
       >
         <main>
           <Suspense fallback={<SectionFallback />}>

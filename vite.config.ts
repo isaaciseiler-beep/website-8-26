@@ -13,6 +13,7 @@ import { llmsText } from "./api/public-content";
 import chatFeedbackHandler from "./api/chat-feedback";
 import strikeTrackerHandler from "./api/strike-tracker";
 import tidalHandler from "./api/tidal";
+import transcribeHandler from "./api/transcribe";
 import { topLevelPages, projectPriorityOrder } from "./scripts/seo-data.mjs";
 
 const applyEnv = (key: string, value?: string) => {
@@ -83,6 +84,11 @@ const localApiPlugin = (mode: string): Plugin => ({
       const env = loadEnv(mode, process.cwd(), "");
       for (const key of ["MISTRAL_API_KEY", "MISTRAL_CHAT_MODEL", "CHAT_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
       void chatHandler(request, response);
+    });
+    server.middlewares.use("/api/transcribe", (request, response) => {
+      const env = loadEnv(mode, process.cwd(), "");
+      for (const key of ["MISTRAL_API_KEY", "MISTRAL_TRANSCRIBE_MODEL", "TRANSCRIBE_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
+      void transcribeHandler(request, response);
     });
     server.middlewares.use("/api/strike-tracker", (request, response) => {
       const env = loadEnv(mode, process.cwd(), "");

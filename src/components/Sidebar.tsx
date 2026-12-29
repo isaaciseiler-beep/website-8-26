@@ -1,10 +1,10 @@
 import { useOverlayFocus } from "@/hooks/useOverlayFocus";
 import { useSiteChrome } from "@/lib/siteChrome";
-import { useNavigationMotion, useMotionPreference } from "@/hooks/useMotionPreference";
+import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { warmRoute } from "@/lib/routePreload";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, ChevronRight, Mail, Moon, Sun } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Mail, Moon, Sun } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTheme, type Theme } from "@/components/ThemeProvider";
 import SidebarSearch from "@/components/SidebarSearch";
@@ -109,7 +109,6 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
   const [query, setQuery] = useState("");
   // Escape steps back through the panel: it clears a search first, then closes.
   useOverlayFocus(open, "sidebar", () => { if (query) setQuery(""); else (onClose ?? onToggle)(); });
-  const navigationMotion = useNavigationMotion(open);
   const reduced = useMotionPreference();
   const navigate = useNavigate();
   const location = useLocation();
@@ -131,9 +130,14 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
       setHandoff('waiting');
     };
     const ready = () => {
-      if (!pendingNavigation.current) return;
+      const covered = pendingNavigation.current;
       pendingNavigation.current = false;
-      if (window.innerWidth >= 768) { setHandoff(null); return; }
+      if (!covered || window.innerWidth >= 768) {
+        setHandoff(null);
+        // The new page arrives where the old one stood, then both slide back together.
+        if (isSiteOverlayOpen()) requestAnimationFrame(() => close.current());
+        return;
+      }
       setHandoff('fade');
       close.current();
       requestAnimationFrame(() => {
@@ -173,6 +177,21 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
     return () => {
       setSiteOverlayOpen("sidebar", false);
     };
+  }, [open]);
+
+  // Park the invisible menu offscreen before restoring its ordinary slide,
+  // so finishing the fade cannot reveal a sliding panel.
+  useEffect(() => {
+    if (handoff !== 'fade' && handoff !== 'park') return;
+    const timer = window.setTimeout(() => setHandoff(handoff === 'fade' ? 'park' : null), handoff === 'park' ? 50 : reduced ? 0 : MOTION_DURATION.panel * 1000);
+    return () => window.clearTimeout(timer);
+  }, [handoff, reduced]);
+
+  // A search stays readable until the menu has left.
+  useEffect(() => {
+    if (open) return;
+    const timer = window.setTimeout(() => setQuery(""), MOTION_DURATION.pan * 1000);
+    return () => window.clearTimeout(timer);
   }, [open]);
 
   useEffect(() => {
@@ -249,25 +268,23 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
         </motion.button>
       ) : null}
 
-      <motion.nav
+      <nav
         data-site-overlay="sidebar"
+        data-shown={open || handoff === 'fade' || handoff === 'waiting' || undefined}
+        data-handoff={handoff ?? undefined}
         aria-label="Main navigation"
-        className={`site-sidebar-panel fixed inset-y-0 left-0 z-[45] isolate flex h-[100dvh] w-screen transform-gpu flex-col justify-between overflow-y-auto overscroll-contain px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-20 will-change-transform md:w-[var(--site-panel-width)] md:pb-6 md:pt-20 ${
+        className={`site-sidebar-panel fixed inset-y-0 right-0 z-[45] isolate flex h-[100dvh] flex-col justify-between overflow-y-auto overscroll-contain ${
           open ? "pointer-events-auto" : "pointer-events-none"
         }`}
-        initial={false}
         aria-hidden={!open}
         {...(!open ? { inert: "" } : {})}
-        animate={{ x: handoff === 'fade' || handoff === 'waiting' ? 0 : open ? 0 : "-100%", opacity: handoff === 'fade' || handoff === 'park' ? 0 : 1 }}
-        transition={handoff === 'park' ? { duration: 0 } : handoff ? { type: 'tween', duration: reduced ? 0 : MOTION_DURATION.panel, ease: EASE } : navigationMotion}
-        onAnimationComplete={() => {
-          // Park the invisible menu offscreen before restoring its ordinary
-          // slide state, so finishing the fade cannot reveal a sliding panel.
-          if (handoff === 'fade') setHandoff('park');
-          else if (handoff === 'park') setHandoff(null);
-          if (!open) setQuery("");
+        onClick={event => {
+          // A link to the page you are on has nothing to load, so it only closes the menu.
+          const link = (event.target as Element).closest('a');
+          if (link?.getAttribute('href') === location.pathname) close.current();
         }}
       >
+        <button type="button" className="sidebar-close" onClick={() => close.current()} aria-label="Close menu"><ChevronLeft aria-hidden="true" strokeWidth={1.65} /></button>
         <SidebarSearch query={query} onQueryChange={setQuery} open={open}>
         <div className="block flex-none">
               <div className="relative flex flex-col gap-0.5">
@@ -385,7 +402,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
               </div>
             </motion.div>
         </SidebarSearch>
-      </motion.nav>
+      </nav>
     </>
   );
 };

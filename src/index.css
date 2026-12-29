@@ -39,7 +39,8 @@
     --ring: 88 24% 8%;
     --highlight: 68 100% 81%;
     --image-scrim: 88 24% 8%;
-    --site-panel-width: 200px;
+    --site-panel-width: calc(37% - 24px);
+    --site-pan: 600ms cubic-bezier(.32, .72, 0, 1);
     --bio-font-size: clamp(1.1rem, 2.6vw, 2.62rem);
     --sidebar-nav-font-size: calc(var(--bio-font-size) * 0.8);
     --motion-ease: cubic-bezier(0.2, 0.78, 0.22, 1);
@@ -1414,25 +1415,23 @@
       overscroll-behavior: none;
     }
 
-    #root main {
-      translate: 0 0;
+    #root :is(main, .site-pan) {
       backface-visibility: hidden;
-      transition: translate var(--motion-navigation-close) var(--motion-ease-navigation);
-      will-change: translate;
+      transition: translate var(--site-pan);
     }
 
-    body[data-site-sidebar-open] #root main {
-      translate: 100vw 0;
+    #root .site-pan main { transition: none; }
+
+    body[data-site-sidebar-open] #root :is(main, .site-pan) {
+      translate: -100vw 0;
       pointer-events: none;
     }
 
-    body[data-sidebar-navigation-fade] #root main {
-      translate: 0 0;
-      transition: none;
-    }
+    body[data-site-sidebar-open] #root .site-pan main { translate: none; }
 
-    body[data-site-sidebar-open] #root main {
-      transition-duration: var(--motion-reveal);
+    body[data-sidebar-navigation-fade] #root :is(main, .site-pan) {
+      translate: none;
+      transition: none;
     }
 
     .home-section-frame {
@@ -4766,10 +4765,33 @@ body::-webkit-scrollbar,
   padding-left: max(24px, env(safe-area-inset-left));
   padding-top: calc(16px + env(safe-area-inset-top));
 }
+/* The menu waits off the right edge. It is as wide as the AI pane, and on pages with that pane everything
+   moves left by the same distance at once: one camera pan, with nothing resized. Other pages make room for it. */
 .site-sidebar-panel {
-  padding-left: max(24px, env(safe-area-inset-left));
-  padding-right: max(24px, env(safe-area-inset-right));
-  padding-top: calc(80px + env(safe-area-inset-top));
+  width: 100%;
+  padding: calc(80px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(24px, env(safe-area-inset-left));
+  translate: 100% 0;
+  transition: translate var(--site-pan), opacity var(--motion-base) var(--motion-ease-enter);
+}
+.site-sidebar-panel[data-shown] { translate: none; }
+.site-sidebar-panel:is([data-handoff="fade"], [data-handoff="park"]) { opacity: 0; }
+.site-sidebar-panel[data-handoff="park"] { transition: none; }
+.sidebar-close { display: none; }
+@media (min-width: 768px) {
+  /* A little inner room on the left, so focus rings are not cut off. */
+  .site-sidebar-panel { width: calc(var(--site-panel-width) + 8px); padding-left: 8px; }
+  .site-pan { transition: translate var(--site-pan); }
+  .site-room { transition: width var(--site-pan); }
+  body[data-site-sidebar-open] .site-pan { translate: calc(-1 * var(--site-panel-width)) 0; }
+  body[data-site-sidebar-open] .site-room { width: calc(100% - var(--site-panel-width)); }
+  /* The logo travels with the page, and the arrow is waiting at the top of the menu. */
+  .site-header-xray { transition: translate var(--site-pan); }
+  body[data-site-sidebar-open]:has(.site-pan) .site-header-xray { translate: calc(24px - 37vw) 0; visibility: hidden; transition: translate var(--site-pan), visibility 0s 600ms; }
+  body[data-site-sidebar-open] .site-nav-toggle-xray { opacity: 0; visibility: hidden; transition: opacity var(--motion-fast) var(--motion-ease), visibility 0s var(--motion-fast); }
+  body[data-site-sidebar-open]:has(.site-pan) .site-nav-toggle-xray { opacity: 1; transition: visibility 0s 600ms; }
+  .sidebar-close { position: absolute; top: calc(4px + env(safe-area-inset-top)); left: -7px; display: grid; place-items: center; width: 44px; height: 44px; }
+  .sidebar-close svg { width: 14px; height: 14px; }
+  .sidebar-close:focus-visible { outline: 1px solid currentColor; outline-offset: -8px; }
 }
 @media (pointer: coarse), (max-width: 767px) {
   .site-header-xray { padding-top: calc(6px + env(safe-area-inset-top)); }
@@ -4848,3 +4870,7 @@ img[data-image-state="error"] { visibility: hidden; }
 
 /* Route announcements focus a landmark, not a full-page interactive control. */
 .route-scene main[tabindex="-1"]:focus,.route-scene main h1[tabindex="-1"]:focus{outline:none;}
+
+/* The grey shared by the AI box and the buttons beside it. */
+:root { --bar-fill: 0 0% 96%; --bar-fill-lit: 0 0% 92%; --bar-line: hsl(0 0% 0% / .14); }
+.dark { --bar-fill: 0 0% 9%; --bar-fill-lit: 0 0% 14%; --bar-line: hsl(0 0% 100% / .16); }

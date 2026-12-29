@@ -14,6 +14,7 @@ export const MOTION_DURATION = {
   panel: 0.34,
   fold: 0.56,
   navigationClose: 0.56,
+  pan: 0.6,
 } as const;
 
 export const MOTION_REVEAL = {

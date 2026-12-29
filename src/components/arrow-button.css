@@ -1,0 +1,11 @@
+.arrow-button { display: inline-flex; align-items: center; justify-self: start; gap: 10px; min-height: 44px; padding: 0 16px 0 18px; box-shadow: inset 0 0 0 1px var(--bar-line); border-radius: 14px; background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); font-size: 16px; line-height: 1; transition: background-color var(--motion-base) var(--motion-ease); }
+.arrow-button:is(:hover, :focus-visible) { background: hsl(var(--bar-fill-lit)); }
+.arrow-button:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.arrow-button-window { position: relative; width: 16px; height: 16px; overflow: hidden; }
+.arrow-button-window svg { position: absolute; inset: 0; width: 16px; height: 16px; }
+.arrow-button-window svg:first-child { translate: -130% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrow-button-window svg { transition: translate 420ms cubic-bezier(.6, 0, .15, 1); }
+  .arrow-button:is(:hover, :focus-visible) .arrow-button-window svg:first-child { translate: none; }
+  .arrow-button:is(:hover, :focus-visible) .arrow-button-window svg:last-child { translate: 130% 0; }
+}

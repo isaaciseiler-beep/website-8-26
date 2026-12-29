@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import AskBox from "@/components/AskBox";
+import * as voice from "@/lib/voice";
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 const ask = (text: string) => {
   render(<MemoryRouter><AskBox /></MemoryRouter>);
@@ -34,7 +35,7 @@ it("ignores an empty question and explains a failed one", async () => {
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Something went wrong"), { timeout: 3000 });
 });
 
-it("shows the focus line for the keyboard but not for a click", () => {
+it("marks focus for the keyboard but not for a click", () => {
   render(<MemoryRouter><AskBox /></MemoryRouter>);
   const input = screen.getByRole("textbox");
   const form = input.closest("form")!;
@@ -52,4 +53,25 @@ it("starts over when the field is emptied", async () => {
   expect(await screen.findByText("Isaac works in operations at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "" } });
   expect(screen.queryByText("Isaac works in operations at Summation.")).not.toBeInTheDocument();
+});
+
+it("offers the mic only where the browser can record", () => {
+  render(<MemoryRouter><AskBox /></MemoryRouter>);
+  expect(screen.queryByRole("button", { name: "Ask out loud" })).not.toBeInTheDocument();
+});
+
+it("puts spoken words in the field to check, and explains a blocked microphone", async () => {
+  const session = { stop: vi.fn(), cancel: vi.fn(), text: Promise.resolve("Who is Isaac?") };
+  const listen = vi.spyOn(voice, "listen").mockReturnValue(session);
+  vi.spyOn(voice, "voiceSupported").mockReturnValue(true);
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  const fetcher = vi.fn();
+  vi.stubGlobal("fetch", fetcher);
+  render(<MemoryRouter><AskBox /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "Ask out loud" }));
+  await waitFor(() => expect(screen.getByRole("textbox")).toHaveValue("Who is Isaac?"));
+  expect(fetcher).not.toHaveBeenCalled();
+  listen.mockReturnValue({ ...session, text: Promise.reject(new voice.VoiceError("denied")) });
+  fireEvent.click(screen.getByRole("button", { name: "Ask out loud" }));
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("The microphone is blocked"));
 });
