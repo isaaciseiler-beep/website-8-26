@@ -39,8 +39,7 @@
     --ring: 88 24% 8%;
     --highlight: 68 100% 81%;
     --image-scrim: 88 24% 8%;
-    --site-panel-width: calc(37% - 24px);
-    --site-pan: 600ms cubic-bezier(.32, .72, 0, 1);
+    --site-swap: 320ms cubic-bezier(.4, 0, .2, 1);
     --bio-font-size: clamp(1.1rem, 2.6vw, 2.62rem);
     --sidebar-nav-font-size: calc(var(--bio-font-size) * 0.8);
     --motion-ease: cubic-bezier(0.2, 0.78, 0.22, 1);
@@ -1410,28 +1409,10 @@
       --sidebar-nav-font-size: clamp(1.65rem, 7.5vw, 2.25rem);
     }
 
-    body[data-site-sidebar-open] {
+    /* Held on the page itself, so the AI pane stays in place while the menu fades in. */
+    html:has(body[data-site-sidebar-open]) {
       overflow: hidden;
       overscroll-behavior: none;
-    }
-
-    #root :is(main, .site-pan) {
-      backface-visibility: hidden;
-      transition: translate var(--site-pan);
-    }
-
-    #root .site-pan main { transition: none; }
-
-    body[data-site-sidebar-open] #root :is(main, .site-pan) {
-      translate: -100vw 0;
-      pointer-events: none;
-    }
-
-    body[data-site-sidebar-open] #root .site-pan main { translate: none; }
-
-    body[data-sidebar-navigation-fade] #root :is(main, .site-pan) {
-      translate: none;
-      transition: none;
     }
 
     .home-section-frame {
@@ -4765,27 +4746,21 @@ body::-webkit-scrollbar,
   padding-left: max(24px, env(safe-area-inset-left));
   padding-top: calc(16px + env(safe-area-inset-top));
 }
-/* The menu waits off the right edge. It is as wide as the AI pane, and on pages with that pane everything
-   moves left by the same distance at once: one camera pan, with nothing resized. Other pages make room for it. */
+/* The menu takes over the AI pane: the same place, width and foot, one fading into the other.
+   The page never moves, and the pane keeps its conversation underneath. On a phone it covers the screen. */
 .site-sidebar-panel {
   width: 100%;
   padding: calc(80px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-  translate: 100% 0;
-  transition: translate var(--site-pan), opacity var(--motion-base) var(--motion-ease-enter);
+  visibility: hidden;
+  transition: opacity var(--site-swap), visibility 0s 320ms;
 }
-.site-sidebar-panel[data-shown] { translate: none; }
-.site-sidebar-panel:is([data-handoff="fade"], [data-handoff="park"]) { opacity: 0; }
-.site-sidebar-panel[data-handoff="park"] { transition: none; }
-/* The logo and arrow never move. While the page is underneath them, it fades out as it passes. */
-body::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 40; height: 104px; background: linear-gradient(hsl(var(--background)) 30%, transparent); opacity: 0; transition: opacity var(--site-pan); pointer-events: none; }
+.site-sidebar-panel:not([data-shown]), .site-sidebar-panel:is([data-handoff="fade"], [data-handoff="park"]) { opacity: 0; }
+.site-sidebar-panel[data-shown] { visibility: visible; transition-delay: 0s; }
 @media (min-width: 768px) {
-  body[data-site-sidebar-open]::before { opacity: 1; }
-  /* A little inner room on the left, so focus rings are not cut off. */
-  .site-sidebar-panel { width: calc(var(--site-panel-width) + 8px); padding-left: 8px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
-  .site-pan { transition: translate var(--site-pan); }
-  .site-room { width: 100%; transition: width var(--site-pan); }
-  body[data-site-sidebar-open] .site-pan { translate: calc(-1 * var(--site-panel-width)) 0; }
-  body[data-site-sidebar-open] .site-room { width: calc(100% - var(--site-panel-width)); }
+  .site-sidebar-panel { width: 37%; padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  /* Pages without the pane fade out beside the menu instead of being cut, and dim while it is open. */
+  body:not(:has(.home-pane))::before { content: ''; position: fixed; inset: 0 0 0 37%; z-index: 44; background: linear-gradient(90deg, hsl(var(--background)), hsl(var(--background) / .62) 200px); opacity: 0; transition: opacity var(--site-swap); pointer-events: none; }
+  body[data-site-sidebar-open]:not(:has(.home-pane))::before { opacity: 1; }
 }
 
 /* Contact on the left, light and dark on the right. */

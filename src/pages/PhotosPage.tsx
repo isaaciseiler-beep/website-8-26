@@ -203,7 +203,6 @@ const PhotosPage = () => {
       />
 
       <motion.div
-        className="site-room"
       >
         <motion.main
           ref={mainRef}

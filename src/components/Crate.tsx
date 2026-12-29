@@ -33,6 +33,7 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
   /** How far each sleeve is raised, from 0 to 1, and the one being pointed at. */
   const lifts = useRef<number[]>(musicAlbums.map(() => 0));
   const pointed = useRef<number | null>(null);
+  const pointer = useRef({ x: 0, y: 0 });
   const [named, setNamed] = useState<number | null>(null);
   const target = useRef(0);
   const wake = useRef(() => {});
@@ -61,7 +62,7 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
   }, []);
   /** Lets go of the stack. It runs on at the speed it had, then finds the nearest record. */
   const settle = useCallback((thrown: boolean) => flipTo(crateRest(target.current, thrown ? travel.current.speed : 0)), [flipTo]);
-  const point = (index: number | null) => { pointed.current = index; setNamed(index); wake.current(); };
+  const point = (index: number | null) => { if (pointed.current === index) return; pointed.current = index; setNamed(index); wake.current(); };
   useEffect(() => {
     const element = crate.current;
     if (!element) return;
@@ -234,14 +235,18 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
   return (
     <div ref={crate} className={`crate${inline ? " crate--inline" : ""}`} role="group" aria-label="Records. Use the arrow keys to flip through them."
       onKeyDown={handleKey} onClickCapture={guardClick} onDragStart={event => event.preventDefault()}
-      onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={event => { if (event.target === event.currentTarget) endDrag(event); }}>
+      onPointerDown={startDrag} onPointerMove={event => { pointer.current = { x: event.clientX, y: event.clientY }; moveDrag(event); }} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={event => { if (event.target === event.currentTarget) endDrag(event); }}>
       <div className="crate-view">
         <div className="crate-rig">
           {musicAlbums.map((album, index) => {
             const cover = source === "own" ? artwork(album.image) : covers[index];
             return <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === front && current.url || tidalLink(album)} target="_blank" rel="noreferrer"
               tabIndex={index === front ? 0 : -1} aria-hidden={index !== front || undefined} aria-label={`${album.album} by ${album.artist}, on TIDAL`}
-              onPointerEnter={event => { if (event.pointerType === "mouse" && !drag.current?.moved && !disabled) point(index); }} onPointerLeave={() => { if (pointed.current === index) point(null); }}
+              onPointerMove={event => {
+                // Only a real movement counts. A sleeve sliding under a still pointer keeps the front one's name.
+                const still = event.clientX === pointer.current.x && event.clientY === pointer.current.y;
+                if (event.pointerType === "mouse" && !still && !drag.current?.moved && !disabled && travel.current.at === target.current) point(index);
+              }} onPointerLeave={() => { if (pointed.current === index) point(null); }}
               onClick={event => { if (index === front) return; event.preventDefault(); if (!disabled) { point(null); flipToRecord(index); } }}>
               {cover ? <img key={cover} src={cover} alt="" width={400} height={400} decoding="async" draggable={false} onLoad={event => { event.currentTarget.dataset.loaded = ""; }}
                 onError={() => { if (source === "tidal") setCovers(known => ({ ...known, [index]: null })); }} />

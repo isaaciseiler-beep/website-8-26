@@ -403,7 +403,7 @@ const ExperiencePage = () => {
       />
 
       <motion.div
-        className="site-room min-w-0"
+        className="min-w-0"
       >
         <motion.main
           className="pt-28"

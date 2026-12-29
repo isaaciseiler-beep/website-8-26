@@ -134,7 +134,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
       pendingNavigation.current = false;
       if (!covered || window.innerWidth >= 768) {
         setHandoff(null);
-        // The new page arrives where the old one stood, then both slide back together.
+        // The new page is in place before the menu fades.
         if (isSiteOverlayOpen()) requestAnimationFrame(() => close.current());
         return;
       }
@@ -179,8 +179,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
     };
   }, [open]);
 
-  // Park the invisible menu offscreen before restoring its ordinary slide,
-  // so finishing the fade cannot reveal a sliding panel.
+  // Rest the invisible menu before restoring its ordinary fade.
   useEffect(() => {
     if (handoff !== 'fade' && handoff !== 'park') return;
     const timer = window.setTimeout(() => setHandoff(handoff === 'fade' ? 'park' : null), handoff === 'park' ? 50 : reduced ? 0 : MOTION_DURATION.panel * 1000);
@@ -190,7 +189,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
   // A search stays readable until the menu has left.
   useEffect(() => {
     if (open) return;
-    const timer = window.setTimeout(foldSearch, MOTION_DURATION.pan * 1000);
+    const timer = window.setTimeout(foldSearch, MOTION_DURATION.swap * 1000);
     return () => window.clearTimeout(timer);
   }, [open]);
 
@@ -268,7 +267,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
         data-shown={open || handoff === 'fade' || handoff === 'waiting' || undefined}
         data-handoff={handoff ?? undefined}
         aria-label="Main navigation"
-        className={`site-sidebar-panel fixed inset-y-0 right-0 z-[45] isolate flex h-[100dvh] flex-col justify-between overflow-y-auto overscroll-contain ${
+        className={`site-sidebar-panel fixed inset-y-0 left-0 z-[45] isolate flex h-[100dvh] flex-col justify-between overflow-y-auto overscroll-contain ${
           open ? "pointer-events-auto" : "pointer-events-none"
         }`}
         aria-hidden={!open}

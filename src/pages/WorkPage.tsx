@@ -16,7 +16,7 @@ export default function WorkPage() {
   return (
     <div className="home">
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
-      <div className="home-page site-pan">
+      <div className="home-page">
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
           <AskBox prompt="Ask about Isaac’s work" />
         </div></div>

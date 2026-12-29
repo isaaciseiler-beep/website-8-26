@@ -79,7 +79,7 @@ export default function HomePage() {
   return (
     <div className="home">
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
-      <main className="home-page site-pan">
+      <main className="home-page">
         <h1 className="sr-only">Isaac Seiler</h1>
         <div ref={body} className="home-body">
           {/* The question box stays beside everything, then leaves as the résumé is uncovered. */}

@@ -33,7 +33,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} activeSection="about" showToggle={false} />
-      <main className="site-room min-h-screen px-6 pb-24 pt-32 md:pt-40">
+      <main className="min-h-screen px-6 pb-24 pt-32 md:pt-40">
         <article className="mx-auto max-w-xl">
           <h1 className="mb-8 text-3xl font-medium tracking-tight">About</h1>
           <div className="space-y-6 text-lg leading-relaxed">

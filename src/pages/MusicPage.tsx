@@ -23,7 +23,7 @@ export default function MusicPage() {
   return (
     <div className="music-page bg-background text-foreground">
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
-      <div className="site-room music-shell">
+      <div className="music-shell">
         <main className="music-main" aria-label="Music">
           <h1 className="sr-only">What I'm listening to</h1>
           <Crate disabled={sidebarOpen} />

@@ -21,7 +21,7 @@ export function useOverlayFocus(open: boolean, kind: SiteOverlay, onClose: () =>
     const previous = new Map<HTMLElement, boolean>();
     const cover = () => {
       if (!mobile) return;
-      document.querySelectorAll<HTMLElement>('#root main,#root .site-pan,.photo-location-ticker,.site-home-link').forEach(node => {
+      document.querySelectorAll<HTMLElement>('#root main,#root .home-page,.photo-location-ticker,.site-home-link').forEach(node => {
         if (!previous.has(node)) previous.set(node, node.hasAttribute('inert'));
         node.setAttribute('inert', '');
       });

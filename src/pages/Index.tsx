@@ -121,7 +121,6 @@ const ModernIndex = () => {
       />
 
       <motion.div
-        className="site-room"
       >
         <main>
           <Suspense fallback={<SectionFallback />}>

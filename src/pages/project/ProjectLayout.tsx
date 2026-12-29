@@ -87,7 +87,7 @@ export default function ProjectLayout({ id, title, ask, headings, children }: Pr
   return (
     <div className="home project" data-project-id={id}>
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
-      <div className="home-page site-pan">
+      <div className="home-page">
         <div className="project-bar" onKeyDown={event => { if (event.key === "Escape") setListOpen(false); }}>
           <button type="button" aria-expanded={listOpen} aria-controls="project-bar-list" onClick={() => setListOpen(open => !open)}>
             <span>{headings[current]}</span><ChevronDown aria-hidden="true" strokeWidth={1.5} />
