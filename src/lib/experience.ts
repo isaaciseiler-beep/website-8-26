@@ -16,7 +16,7 @@ export interface ExperienceEntry {
 export const experienceIntro = {
   title: "The work that motivates me",
   paragraphs: [
-    "I lead marketing and communications at Summation, a decision-grade AI company in the Seattle area.",
+    "I work in operations at Summation, a decision-grade AI company in the Seattle area.",
     "My work sits at the intersection of AI, emerging tech, communications, operations, and the systems people use every day.",
     "For me, that has meant building programs around AI literacy, supporting early product feedback, researching how technology changes society, designing digital and IRL communications systems, and helping teams leverage communication tools to achieve their goals.",
     "I do not come from a traditional technical background. A lot of my growth has come from learning quickly, figuring out new tools, and using AI to build systems I would not have been able to build a few years ago.",
@@ -29,15 +29,15 @@ export const experienceEntries: ExperienceEntry[] = [
     id: "summation-ai",
     organization: "Summation",
     organizationUrl: "https://www.summation.com/",
-    role: "Marketing and Communications",
+    role: "Operations",
     period: "2026-Present",
     location: "Seattle, Washington",
     image: "/webpreview-linkedin.png",
     paragraphs: [
-      "I lead marketing and communications at Summation, a decision-grade AI company that connects to live business data and helps enterprise teams understand what changed, why it happened, and what to do next.",
+      "I work in operations at Summation, a decision-grade AI company that connects to live business data and helps enterprise teams understand what changed, why it happened, and what to do next.",
       "The role brings together my experience in AI, strategy, writing, and translating complex technology into language people can trust and act on.",
     ],
-    focus: ["AI marketing", "communications strategy", "go-to-market", "enterprise AI"],
+    focus: ["operations", "communications strategy", "enterprise AI"],
     projectIds: [],
     newsIds: [],
   },

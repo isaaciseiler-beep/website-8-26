@@ -1,11 +1,11 @@
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
-import { CRATE_DRIFT, crateDistance, crateEase, crateRecord, sleevePose } from "@/lib/crateMotion";
+import { crateDistance, crateEase, crateRecord, sleevePose } from "@/lib/crateMotion";
 import { musicAlbums } from "@/lib/musicAlbums";
 import "./crate.css";
 
 const COUNT = musicAlbums.length;
-const artwork = (image: string) => `/music-artwork/${image.split("/").pop()}`;
+const artwork = (image: string) => image.startsWith("https://i.scdn.co/") ? image : `/music-artwork/${image.split("/").pop()}`;
 
 interface CrateProps {
   /** Rests the stack while something covers it. */
@@ -16,7 +16,7 @@ interface CrateProps {
   onFront?: (index: number) => void;
 }
 
-/** An endless stack of record sleeves. It rolls slowly by itself, and rests while someone uses it. It is always silent. */
+/** An endless stack of record sleeves. It moves only when someone moves it, and it is always silent. */
 export default function Crate({ disabled = false, inline = false, onFront }: CrateProps) {
   const reduced = useMotionPreference();
   const crate = useRef<HTMLDivElement>(null);
@@ -28,10 +28,6 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
   const drag = useRef<{ id: number; start: number; at: number; sideways: boolean; last: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const [front, setFront] = useState(0);
-  // Pointing at the stack, focusing it, or touching it holds it still.
-  const held = useRef(false);
-  const [resting, setResting] = useState(false);
-  const resume = useRef<ReturnType<typeof setTimeout>>();
 
   const flipTo = useCallback((stop: number) => { target.current = Math.round(stop); wake.current(); }, []);
   /** Flips to a record the short way round. */
@@ -45,40 +41,16 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
   }, []);
   /** Lets go of the stack, leaning toward the way it was moving. */
   const settle = useCallback((direction: number) => flipTo(target.current + Math.sign(direction) * 0.3), [flipTo]);
-  const hold = useCallback(() => {
-    clearTimeout(resume.current);
-    if (held.current) return;
-    held.current = true;
-    setResting(true);
-    if (!drag.current) settle(0);
-  }, [settle]);
-  const letGo = useCallback((delay: number) => {
-    clearTimeout(resume.current);
-    resume.current = setTimeout(() => {
-      const element = crate.current;
-      if (drag.current || element?.matches(":hover") && matchMedia("(hover: hover)").matches || element?.contains(document.activeElement) && document.activeElement?.matches(":focus-visible")) return;
-      held.current = false;
-      setResting(false);
-      wake.current();
-    }, delay);
-  }, []);
-  useEffect(() => () => clearTimeout(resume.current), []);
-
   useEffect(() => {
     const element = crate.current;
     if (!element) return;
     let frame = 0;
     let previous = 0;
     let unit = 1;
-    let pace = 0;
-    let onScreen = false;
     const draw = (time: number) => {
       frame = 0;
       const seconds = previous ? Math.min(time - previous, 40) / 1000 : 0.016;
       previous = time;
-      const drifting = onScreen && !reduced && !disabled && !held.current;
-      pace = drifting ? pace + (1 - pace) * (1 - Math.exp(-seconds * 2)) : 0;
-      target.current += CRATE_DRIFT * pace * seconds;
       position.current = reduced ? target.current : crateEase(position.current, target.current, seconds, drag.current?.moved ? 24 : 7);
       const at = position.current;
       const nearest = Math.round(at);
@@ -92,7 +64,7 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
         sleeve.style.transform = `translate3d(0, ${pose.y * unit}px, ${pose.z * unit}px) rotateX(${pose.tilt}deg)`;
       });
       if (caption.current) caption.current.style.opacity = String(Math.max(0, 1 - Math.max(0, Math.abs(at - nearest) - 0.06) / 0.3));
-      if (drifting || at !== target.current) schedule(); else previous = 0;
+      if (at !== target.current) schedule(); else previous = 0;
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
     wake.current = schedule;
@@ -100,10 +72,8 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     measure();
-    const sight = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; previous = 0; schedule(); });
-    sight.observe(element);
-    return () => { observer.disconnect(); sight.disconnect(); cancelAnimationFrame(frame); wake.current = () => {}; };
-  }, [reduced, disabled]);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); wake.current = () => {}; };
+  }, [reduced]);
 
   useEffect(() => { onFront?.(front); }, [front, onFront]);
 
@@ -128,15 +98,14 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
       if (event.ctrlKey || event.metaKey || inline && !sideways) return;
       event.preventDefault();
       if (disabled) return;
-      hold();
       const delta = (sideways ? event.deltaX : event.deltaY) * (event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? 400 : 1);
       nudge(Math.max(-160, Math.min(160, delta)) / 420);
       clearTimeout(release);
-      release = setTimeout(() => { settle(0); letGo(1800); }, 170);
+      release = setTimeout(() => settle(0), 170);
     };
     element.addEventListener("wheel", wheel, { passive: false });
     return () => { element.removeEventListener("wheel", wheel); clearTimeout(release); };
-  }, [disabled, inline, hold, letGo, nudge, settle]);
+  }, [disabled, inline, nudge, settle]);
 
   const startDrag = (event: PointerEvent<HTMLElement>) => {
     suppressClick.current = false;
@@ -145,7 +114,6 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
     const sideways = inline && event.pointerType !== "mouse";
     const at = sideways ? event.clientX : event.clientY;
     drag.current = { id: event.pointerId, start: at, at, sideways, last: 0, moved: false };
-    hold();
   };
   const moveDrag = (event: PointerEvent<HTMLElement>) => {
     const current = drag.current;
@@ -155,6 +123,7 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
       if (Math.abs(at - current.start) < 6) return;
       current.moved = true;
       suppressClick.current = true;
+      // Taking over a touch makes the sleeve under it report a lost capture, which is not the end of the swipe.
       event.currentTarget.setPointerCapture?.(event.pointerId);
     }
     const distance = (current.sideways ? -1 : 1) * (at - current.at);
@@ -167,7 +136,6 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
     if (!current || current.id !== event.pointerId) return;
     drag.current = null;
     settle(current.moved && event.type === "pointerup" ? current.last : 0);
-    letGo(2500);
   };
   // Letting go of a drag must not open or pick a record.
   const guardClick = (event: MouseEvent<HTMLElement>) => {
@@ -185,17 +153,14 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
     const record = event.key === "Home" ? 0 : event.key === "End" ? COUNT - 1 : null;
     if (next === null && record === null) return;
     event.preventDefault();
-    hold();
     if (next !== null) flipTo(next); else flipToRecord(record!);
   };
 
   const release = musicAlbums[front];
   return (
     <div ref={crate} className={`crate${inline ? " crate--inline" : ""}`} role="group" aria-label="Records. Use the arrow keys to flip through them."
-      onPointerEnter={event => { if (event.pointerType === "mouse") hold(); }} onPointerLeave={() => letGo(400)}
-      onFocus={event => { if (event.target.matches(":focus-visible")) hold(); }} onBlur={() => letGo(400)}
       onKeyDown={handleKey} onClickCapture={guardClick} onDragStart={event => event.preventDefault()}
-      onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
+      onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={event => { if (event.target === event.currentTarget) endDrag(event); }}>
       <div className="crate-view">
         <div className="crate-rig">
           {musicAlbums.map((album, index) => (
@@ -207,7 +172,7 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
           ))}
         </div>
       </div>
-      <div ref={caption} className="crate-caption" aria-live={resting ? "polite" : "off"}>
+      <div ref={caption} className="crate-caption" aria-live="polite">
         <p>{release.album}</p>
         <p>{release.artist}</p>
       </div>

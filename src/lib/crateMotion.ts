@@ -4,9 +4,6 @@ const smooth = (value: number) => { const t = clamp(value, 0, 1); return t * t *
 /** How many sleeves stand behind the front one before they fade out. */
 const DEPTH = 11;
 
-/** Records per second while the stack rolls by itself. */
-export const CRATE_DRIFT = 0.2;
-
 /** The stack repeats forever. This is the record at a position, however far it has rolled. */
 export const crateRecord = (position: number, count: number) => ((Math.round(position) % count) + count) % count;
 

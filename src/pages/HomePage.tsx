@@ -1,6 +1,6 @@
 import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import AskBox from "@/components/AskBox";
 import PhotoStrip from "@/components/PhotoStrip";
@@ -49,13 +49,13 @@ function useTopicInView() {
 }
 
 /** One titled list in the résumé. Rows with a project open it. */
-function Lines({ title, lines, className }: { title: string; lines: typeof resume; className?: string }) {
+function Lines({ title, lines }: { title: string; lines: typeof resume }) {
   return (
-    <section className={className} aria-label={title}>
+    <section className="home-end-part" aria-label={title}>
       <h2>{title}</h2>
       <ul className="home-resume">
         {lines.map(({ name, detail, years, href }) => {
-          const row = <><span className="home-resume-place">{name}</span><span className="home-resume-role">{detail}</span>{years && <span className="home-resume-years">{years}</span>}</>;
+          const row = <><span className="home-resume-place">{name}</span><span className="home-resume-role">{detail}</span><span className="home-resume-years">{years}</span></>;
           return <li key={name}>{href ? <Link to={href} state={{ fromExplore: true }}>{row}</Link> : <div>{row}</div>}</li>;
         })}
       </ul>
@@ -127,8 +127,8 @@ export default function HomePage() {
               <h2 id="home-about-title" className="home-heading">About</h2>
               <div className="home-bio">
                 <p>I help people make sense of AI, and put it to work.</p>
-                <p>Today I work in operations at <a href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">Summation</a>, whose AI analyst reads a company’s data, checks its own work, and turns the answer into plans and revenue. It’s led by a co-founder of Opendoor and backed by Benchmark and Kleiner Perkins.</p>
-                <p>Before that, I tested ChatGPT features for OpenAI ahead of launch, scored 56 U.S. states and territories on how ready they are for it, and spent a year in Taiwan as a Fulbright Scholar, teaching educators to use AI. Earlier, I helped open a new office in Congress.</p>
+                <p>Today I work in operations at <a href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">Summation</a>, an AI company led by a co-founder of Opendoor and backed by Benchmark and Kleiner Perkins.</p>
+                <p>Before that, I tested features for OpenAI ahead of launch, spent a year in Taiwan as a Fulbright Scholar, and helped build a new congressional office from the ground up, landing interviews with The New York Times, CNN, and MSNBC and helping it reach 350,000 people a week.</p>
               </div>
             </div>
           </section>
@@ -151,21 +151,23 @@ export default function HomePage() {
         </div>
 
         <footer className="home-end" aria-label="Résumé and contact" onFocus={uncover}>
-          <div className="home-end-split">
-            <nav className="home-end-links" aria-label="Contact">
-              {footerLinks.map(({ label, href }) => <a key={label} href={href} {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
-                {label}<ArrowUpRight aria-hidden="true" strokeWidth={1.5} />
-              </a>)}
-            </nav>
-            <p className="home-credits">
-              Globe: <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA’s Scientific Visualization Studio</a> and Blue Marble by Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.
-            </p>
-            <Lines className="home-end-experience" title="Experience" lines={resume} />
-            <div className="home-end-honors">
-              <Lines title="Education" lines={education} />
-              <Lines title="Honors" lines={honors} />
+          <Lines title="Experience" lines={resume} />
+          <Lines title="Education" lines={education} />
+          <Lines title="Honors" lines={honors} />
+          <section className="home-end-part" aria-label="Contact">
+            <h2>Contact</h2>
+            <div className="home-end-contact">
+              <nav className="home-end-links" aria-label="Contact">
+                {footerLinks.map(({ label, href }) => <a key={label} href={href} {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{label}</a>)}
+              </nav>
+              <details className="home-credits" onToggle={event => { if (event.currentTarget.open) event.currentTarget.lastElementChild?.scrollIntoView({ block: "nearest" }); }}>
+                <summary>Globe credits<Plus aria-hidden="true" strokeWidth={1.5} /></summary>
+                <p>
+                  <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA’s Scientific Visualization Studio</a> and Blue Marble by Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.
+                </p>
+              </details>
             </div>
-          </div>
+          </section>
         </footer>
       </motion.main>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />

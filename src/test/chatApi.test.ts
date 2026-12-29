@@ -137,14 +137,14 @@ describe("chat API", () => {
       responseCalls += 1;
       const output = responseCalls === 1
         ? {
-            answer: "Isaac leads marketing and communications at Summation.",
+            answer: "Isaac works in operations at Summation.",
             confidence: "high",
             evidence_ids: ["bio"],
             suggested_questions: ["What work best demonstrates that?"],
           }
         : {
             approved: true,
-            answer: "Isaac leads marketing and communications at Summation, with a portfolio focused on making complex technology clear.",
+            answer: "Isaac works in operations at Summation, with a portfolio focused on making complex technology clear.",
             confidence: "high",
             evidence_ids: ["bio"],
             suggested_questions: ["Which projects show that most clearly?"],

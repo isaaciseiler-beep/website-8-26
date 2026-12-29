@@ -47,8 +47,8 @@ export const smallTalk = (question: string): string | null => {
 };
 
 export const PUBLISHED_BRIEFS: Record<string, string> = {
-  bio: "Isaac is a Seattle-based generalist who leads marketing and communications at Summation. He has also worked in public policy, education, research, and journalism.",
-  "current-role": "Isaac leads marketing and communications at Summation, a Seattle-area AI company that shows enterprise teams what changed in their business, why, and what to do next.",
+  bio: "Isaac is a Seattle-based generalist who works in operations at Summation. He has also worked in public policy, education, research, and journalism.",
+  "current-role": "Isaac works in operations at Summation, a Seattle-area AI company that shows enterprise teams what changed in their business, why, and what to do next.",
   "artificial-intelligence-in-state-government-index": "Isaac designed a 15-point benchmark of how ready U.S. states and territories are for AI, published with the Council of State Governments. Most scored below 50 out of 100.",
   "congressional-office-setup-100-day-report": "As communications director, Isaac helped launch a new congressional office, built its local-to-national press network, and led its 100 Day Report.",
   "senior-thesis-local-journalism": "For his senior thesis, Isaac studied local journalism in Australia. He built and analyzed his own dataset from 17 in-depth interviews.",
@@ -76,7 +76,7 @@ const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boole
   [/\b(?:boehringer|rebrand\w*|newsletter)\b/, "boehringer-cares-foundation-rebrand-strategy-shift"],
   [/\b(?:summation|current(?:ly)?|now|today|job)\b/, "current-role"],
   [/\b(?:openai|chatgpt|product test\w*)\b/, "openai-product-testing-and-feedback"],
-  [/\b(?:ai|artificial intelligence)\b/, { answer: "Isaac has tested ChatGPT products before launch, taught educators in Taiwan, and scored state governments on readiness. He now leads marketing at Summation, an AI company.", source: work }],
+  [/\b(?:ai|artificial intelligence)\b/, { answer: "Isaac has tested ChatGPT products before launch, taught educators in Taiwan, and scored state governments on readiness. He now works in operations at Summation, an AI company.", source: work }],
   [/\b(?:work|projects?|portfolio|case stud\w+|experience|done)\b/, { answer: "Isaac’s work spans AI, public policy, education, and communications. The Work page has the full case studies.", source: work }, true],
   [/\b(?:who|about|bio\w*|background|isaac)\b/, "bio", true],
 ];

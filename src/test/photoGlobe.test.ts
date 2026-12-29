@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { driftPhotoGlobe, settlePhotoGlobePins, globeViewForLocation, layoutPhotoGlobePins, normalizeGlobeView, PHOTO_GLOBE_INITIAL_VIEW, photoGlobePinOpacity, projectPhotoLocation, rotatePhotoGlobe, photoGlobeRasterPlan } from "@/lib/photoGlobe";
+import { driftPhotoGlobe, globeViewForLocation, layoutPhotoGlobePins, normalizeGlobeView, PHOTO_GLOBE_INITIAL_VIEW, photoGlobePinOpacity, photoGlobePinSizes, projectPhotoLocation, rotatePhotoGlobe, photoGlobeRasterPlan } from "@/lib/photoGlobe";
 import { photoMapEntries } from "@/lib/photoMap";
 
 describe("photo globe navigation", () => {
@@ -38,22 +38,23 @@ describe("photo globe navigation", () => {
 });
 
 describe("photo globe layout", () => {
-  const layout = { diameter: 1000, width: 1000, size: 50 };
-  it("separates photos taken close together and leaves the others in place", () => {
-    const [a, b, alone] = layoutPhotoGlobePins([{ x: 500, y: 200, visible: true }, { x: 510, y: 205, visible: true }, { x: 300, y: 250, visible: true }], layout);
-    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(50);
-    expect(alone).toEqual({ x: 300, y: 250, opacity: 1 });
-  });
-  it("keeps every starting photo from overlapping on phones and desktops", () => {
-    for (const [diameter, width, size] of [[650, 390, 48], [1102, 1102, 55], [1600, 1600, 72]]) {
-      const points = photoMapEntries.filter(entry => entry.albumFolder).map(entry => {
-        const { x, y, visible } = projectPhotoLocation(entry.coordinates, PHOTO_GLOBE_INITIAL_VIEW);
-        return { x: x * diameter / 100, y: y * diameter / 100, visible };
+  const layout = { diameter: 1000, width: 1000, sizes: [50, 50] };
+  const places = photoMapEntries.filter(entry => entry.albumFolder).map(entry => entry.coordinates);
+  it("keeps every photo on its real place, however the globe is turned", () => {
+    const sizes = photoGlobePinSizes(places, 760, 48);
+    for (let longitude = -180; longitude < 180; longitude += 15) for (const latitude of [-40, 0, 22, 60]) {
+      const points = places.map(place => {
+        const { x, y, visible } = projectPhotoLocation(place, { longitude, latitude }, 1);
+        return { x: x * 7.6, y: y * 7.6, visible };
       });
-      const pins = layoutPhotoGlobePins(points, { diameter, width, size }).filter(pin => pin.opacity === 1);
-      expect(pins.length).toBeGreaterThan(5);
-      pins.forEach((pin, index) => pins.slice(index + 1).forEach(other => expect(Math.hypot(pin.x - other.x, pin.y - other.y)).toBeGreaterThanOrEqual(size - 1)));
+      layoutPhotoGlobePins(points, { diameter: 760, width: 760, sizes, fraction: 1 }).forEach((pin, index) => {
+        expect(pin.x).toBe(points[index].x);
+        expect(pin.y).toBe(points[index].y);
+      });
     }
+  });
+  it("draws photos with close neighbors smaller, and the rest full size", () => {
+    expect(photoGlobePinSizes([[120, 23], [121, 24], [-20, 60]], 760, 48)).toEqual([30, 30, 48]);
   });
   it("hides photos that would hang over the rim or sit behind it", () => {
     const [rim, behind] = layoutPhotoGlobePins([{ x: 500, y: 105, visible: true }, { x: 500, y: 300, visible: false }], { ...layout, horizon: 100 });
@@ -77,12 +78,6 @@ describe("satellite detail and drawing budget", () => {
   });
 });
 
-it("drifts slowly and eases crowded photos into place", () => {
+it("turns slowly", () => {
   expect(driftPhotoGlobe({ longitude: -179, latitude: 20 }, 1)).toEqual({ longitude: 178, latitude: 20 });
-  const memory = { time: 0, offsets: [] };
-  const point = [{ x: 10, y: 10 }];
-  expect(settlePhotoGlobePins([{ x: 14, y: 10, opacity: 1 }], point, memory, 0)[0].x).toBe(14);
-  const next = settlePhotoGlobePins([{ x: 34, y: 10, opacity: 1 }], point, memory, 16)[0].x;
-  expect(next).toBeGreaterThan(14);
-  expect(next).toBeLessThan(18);
 });

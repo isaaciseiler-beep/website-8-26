@@ -54,6 +54,13 @@ describe("Record stack", () => {
     fireEvent.keyDown(crate(), { key: "Home" }); rest(); inFront(0);
   });
 
+  it("never moves by itself", () => {
+    render(<Crate inline />);
+    rest();
+    expect(frames).toHaveLength(0);
+    inFront(0);
+  });
+
   it("brings a record behind to the front, and opens only the front one", () => {
     const { container } = render(<Crate />);
     rest();
@@ -84,6 +91,9 @@ describe("Record stack", () => {
     pointer("pointerup", 200, 300, "touch");
     rest(); inFront(0);
     pointer("pointerdown", 200, 100, "touch");
+    pointer("pointermove", 150, 100, "touch");
+    // The touched sleeve gives up its own capture as the stack takes over.
+    fireEvent(screen.getByRole("link"), new MouseEvent("lostpointercapture", { bubbles: true }));
     pointer("pointermove", 60, 100, "touch");
     pointer("pointerup", 60, 100, "touch");
     rest(); inFront(1);

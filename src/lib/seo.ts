@@ -19,7 +19,7 @@ export function metadataForPath(pathname: string) {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: `${SITE_URL}/`, name: SITE_NAME, description: SITE_DESCRIPTION, inLanguage: "en-US", publisher: { "@id": personId } },
-      { "@type": "Person", "@id": personId, name: SITE_NAME, url: SITE_URL, description: PROFILE_SUMMARY, knowsAbout: PROFILE_EXPERTISE, sameAs: SAME_AS, jobTitle: "Marketing and Communications", worksFor: { "@type": "Organization", name: "Summation", url: "https://www.summation.com/" }, mainEntityOfPage: { "@id": `${SITE_URL}/about#webpage` } },
+      { "@type": "Person", "@id": personId, name: SITE_NAME, url: SITE_URL, description: PROFILE_SUMMARY, knowsAbout: PROFILE_EXPERTISE, sameAs: SAME_AS, jobTitle: "Operations", worksFor: { "@type": "Organization", name: "Summation", url: "https://www.summation.com/" }, mainEntityOfPage: { "@id": `${SITE_URL}/about#webpage` } },
       ...(project ? [{ "@type": "CreativeWork", "@id": workId, name: project.title, description, url: canonical, image, dateCreated: project.year, author: { "@id": personId }, citation: project.sections.flatMap(section => (section.links ?? []).map(link => ({ "@type": "CreativeWork", name: link.label, url: link.href }))) }] : []),
       { "@type": path === "/about" ? "ProfilePage" : path === "/work" ? "CollectionPage" : "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description, isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": project ? workId : personId }, ...(path === "/about" || project ? { mainEntity: { "@id": project ? workId : personId } } : {}) },
     ],

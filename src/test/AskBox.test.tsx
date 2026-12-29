@@ -14,12 +14,12 @@ const ask = (text: string) => {
 
 it("shows a plain written answer with one internal link", async () => {
   const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
-    message: "Isaac leads marketing at Summation.",
+    message: "Isaac works in operations at Summation.",
     sources: [{ id: "x", title: "Out", source: "", url: "https://example.com" }, { id: "bio", title: "About", source: "", url: "/about" }],
   })));
   vi.stubGlobal("fetch", fetcher);
   ask("  What does Isaac do?  ");
-  expect(await screen.findByText("Isaac leads marketing at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(await screen.findByText("Isaac works in operations at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
   expect(screen.getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(["/about"]);
   expect(JSON.parse(fetcher.mock.calls[0][1].body)).toMatchObject({ brief: true, messages: [{ role: "user", content: "What does Isaac do?" }] });
 });
@@ -47,9 +47,9 @@ it("shows the focus line for the keyboard but not for a click", () => {
 });
 
 it("starts over when the field is emptied", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "Isaac leads marketing at Summation." }))));
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "Isaac works in operations at Summation." }))));
   ask("What is Isaac working on now?");
-  expect(await screen.findByText("Isaac leads marketing at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(await screen.findByText("Isaac works in operations at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "" } });
-  expect(screen.queryByText("Isaac leads marketing at Summation.")).not.toBeInTheDocument();
+  expect(screen.queryByText("Isaac works in operations at Summation.")).not.toBeInTheDocument();
 });

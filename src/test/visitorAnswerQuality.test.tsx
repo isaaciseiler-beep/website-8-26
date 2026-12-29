@@ -96,7 +96,7 @@ describe('independent first-visit holdouts', () => {
     const result=compose('What is he doing these days?');
     expect(result.blocks[0]).toMatchObject({kind:'timeline',answerId:'current',roleId:'summation-ai'});
     render(<CareerExplorer block={result.blocks[0]} onChange={()=>{}}/>);
-    expect(screen.getByText(/Isaac leads marketing and communications at Summation/)).toBeVisible();
+    expect(screen.getByText(/Isaac works in operations at Summation/)).toBeVisible();
   });
 
   it('compares fields through their documented methods', () => {

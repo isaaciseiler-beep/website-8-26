@@ -17,12 +17,14 @@ export const homeProjects: HomeCard[] = HOME_PROJECTS.flatMap(({ id, ask, focus 
 
 type Line = { name: string; detail: string; years?: string; href?: string };
 
-// The owner's LinkedIn is the source for these names, titles, dates and honors. Change them there first.
+// These follow the owner's LinkedIn, plus two research roles the owner asked to keep: the state AI index and the WashU thesis.
 export const resume: Line[] = [
   { name: "Summation", detail: "Operations", years: "2026–Now" },
   { name: "OpenAI", detail: "ChatGPT Lab", years: "2025–2026", href: "/projects/openai-product-testing-and-feedback" },
   { name: "The Fulbright Program", detail: "Taiwan Scholar", years: "2025–2026", href: "/projects/fulbright-focus-group-sponsored-by-openai" },
+  { name: "Council of State Governments", detail: "AI Adoption Research", years: "2025", href: "/projects/artificial-intelligence-in-state-government-index" },
   { name: "Boehringer Ingelheim", detail: "Operations", years: "2024–2025", href: "/projects/boehringer-cares-foundation-rebrand-strategy-shift" },
+  { name: "Washington University in St. Louis", detail: "AI, Digital Platforms, and Journalism Research", years: "2024–2025", href: "/projects/senior-thesis-local-journalism" },
   { name: "U.S. House of Representatives", detail: "Communications", years: "2022–2023", href: "/projects/congressional-office-setup-100-day-report" },
   { name: "DCCC", detail: "Communications", years: "2022" },
   { name: "Institute for Nonprofit News", detail: "Digital Ecosystems Research", years: "2021–2022", href: "/projects/2022-institute-for-nonprofit-news-index-survey" },

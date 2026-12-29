@@ -59,8 +59,8 @@ const strengths = [
 const evidence = [
   {
     org: "Summation",
-    role: "Marketing and communications",
-    proof: "Lead marketing and communications for a Seattle-area company building decision-grade AI for enterprise teams.",
+    role: "Operations",
+    proof: "Work in operations for a Seattle-area company building decision-grade AI for enterprise teams.",
   },
   {
     org: "OpenAI",
@@ -102,7 +102,7 @@ const fit = [
 
 const recognitions = ["Fulbright Scholar", "Truman Scholar", "Rhodes finalist", "OpenAI ChatGPT Lab"];
 const mobileEvidence = [
-  "Summation AI marketing and communications.",
+  "Operations at Summation AI.",
   "OpenAI product and GTM feedback.",
   "Fulbright AI literacy in Taiwan.",
   "CSG state AI adoption benchmark.",

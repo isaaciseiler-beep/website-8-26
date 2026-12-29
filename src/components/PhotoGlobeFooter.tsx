@@ -4,13 +4,14 @@ import { Link, useLocation } from "react-router-dom";
 import type { Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
 import { photoMapEntries } from "@/lib/photoMap";
 import { getMapboxToken } from "@/lib/mapboxToken";
-import { driftPhotoGlobe, PHOTO_GLOBE_INITIAL_VIEW, PHOTO_GLOBE_MAPBOX_VIEW, PHOTO_GLOBE_VISIBLE_FRACTION, PHOTO_GLOBE_WHOLE_VIEW, layoutPhotoGlobePins, normalizeGlobeView, photoGlobePinGap, photoGlobePinSize, projectPhotoLocation, rotatePhotoGlobe, settlePhotoGlobePins, type GlobeView, type PinMemory } from "@/lib/photoGlobe";
+import { driftPhotoGlobe, PHOTO_GLOBE_INITIAL_VIEW, PHOTO_GLOBE_MAPBOX_VIEW, PHOTO_GLOBE_VISIBLE_FRACTION, PHOTO_GLOBE_WHOLE_VIEW, layoutPhotoGlobePins, normalizeGlobeView, photoGlobePinSize, photoGlobePinSizes, projectPhotoLocation, rotatePhotoGlobe, type GlobeView } from "@/lib/photoGlobe";
 import { motionReduced, useMotionPreference } from "@/hooks/useMotionPreference";
 import { useTheme } from "@/components/ThemeProvider";
 import "./photo-globe-footer.css";
 
 const NativeSatelliteGlobe = lazy(() => import("./NativeSatelliteGlobe"));
 const locations = photoMapEntries.filter(entry => Boolean(entry.albumFolder));
+const places = locations.map(entry => entry.coordinates);
 const albumHref = (folder: string) => `/photos?album=${encodeURIComponent(folder)}`;
 
 type GlobeDrag = {
@@ -38,6 +39,9 @@ function measureMapboxHorizon(map: MapboxMap, diameter: number) {
   return surface;
 }
 
+/** Places this close hide each other. Choosing the one in front again moves on to the next, so each can be reached. */
+const STACKED = 24;
+
 interface PhotoGlobeProps {
   /** Shows the whole globe, in color, instead of its upper cap. Its imagery credit belongs in the page footer. */
   whole?: boolean;
@@ -60,8 +64,14 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
   const [selected, setSelected] = useState("");
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
+  const pick = (id: string, at: (id: string) => { x: number; y: number }) => {
+    if (selectedRef.current !== id) return id;
+    const here = at(id);
+    const stack = locations.filter(entry => { const { x, y } = at(entry.id); return Math.hypot(x - here.x, y - here.y) < STACKED; });
+    return stack[(stack.findIndex(entry => entry.id === id) + 1) % stack.length].id;
+  };
+  const pickRef = useRef(pick);
   const [mapFailed, setMapFailed] = useState(false);
-  const nativePinMemory = useRef<PinMemory>({ time: 0, offsets: [] });
   const drag = useRef<GlobeDrag | null>(null);
   const location = useLocation();
   const { resolvedTheme } = useTheme();
@@ -158,15 +168,16 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
             anchor.lastElementChild!.textContent = entry.location;
             anchor.addEventListener("pointerdown", event => event.stopPropagation());
             anchor.addEventListener("click", () => {
-              selectedRef.current = entry.id;
-              setSelected(entry.id);
+              const next = pickRef.current(entry.id, id => { const { x, y } = map.project(locations.find(item => item.id === id)!.coordinates); return { x, y }; });
+              selectedRef.current = next;
+              setSelected(next);
               map.triggerRepaint();
             });
             const marker = new mapbox.Marker({ element: anchor, anchor: "center", occludedOpacity: 0 }).setLngLat(entry.coordinates).addTo(map);
             // Mapbox assigns role="img" to marker elements during construction.
             anchor.setAttribute("role", "button");
             markers.push(marker);
-            return { anchor, entry, marker, offsetX: 0, offsetY: 0 };
+            return { anchor, entry };
           });
           const updatePins = () => {
             const center = map.getCenter();
@@ -176,18 +187,13 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
               const { x, y } = map.project(entry.coordinates);
               return { x, y, visible: projectPhotoLocation(entry.coordinates, view, fraction).visible };
             });
-            const pins = layoutPhotoGlobePins(points, { diameter: map.getContainer().clientWidth, width, size: photoGlobePinSize(width), horizon, fraction });
-            anchors.forEach((item, index) => {
-              const { anchor, entry, marker } = item;
-              const { x, y, opacity } = pins[index];
+            const diameter = map.getContainer().clientWidth;
+            const sizes = photoGlobePinSizes(places, diameter, photoGlobePinSize(width));
+            const pins = layoutPhotoGlobePins(points, { diameter, width, sizes, horizon, fraction });
+            anchors.forEach(({ anchor, entry }, index) => {
+              const { opacity } = pins[index];
               const visible = opacity > 0;
-              const offsetX = x - points[index].x;
-              const offsetY = y - points[index].y;
-              if (Math.abs(offsetX - item.offsetX) > .1 || Math.abs(offsetY - item.offsetY) > .1) {
-                item.offsetX = offsetX;
-                item.offsetY = offsetY;
-                marker.setOffset([offsetX, offsetY]);
-              }
+              anchor.style.setProperty("--photo-globe-pin-size", `${sizes[index]}px`);
               anchor.style.visibility = visible ? "visible" : "hidden";
               anchor.style.setProperty("--photo-globe-pin-opacity", String(opacity));
               anchor.tabIndex = visible ? 0 : -1;
@@ -307,18 +313,16 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
     };
   }, [whole, reduced, nearby, selected]);
 
-  const pinSize = photoGlobePinSize(viewport.width);
+  const pinSizes = photoGlobePinSizes(places, viewport.diameter, photoGlobePinSize(viewport.width));
   const nativePoints = locations.map(entry => {
     const { x, y, visible } = projectPhotoLocation(entry.coordinates, view, fraction);
     return { x: x * viewport.diameter / 100, y: y * viewport.diameter / 100, visible };
   });
-  const laidPins = layoutPhotoGlobePins(nativePoints, { ...viewport, size: pinSize, horizon: whole ? pinSize * 0.35 : 0, fraction, gap: whole ? photoGlobePinGap(viewport.diameter) : undefined });
-  const nativePins = whole && viewport.diameter ? settlePhotoGlobePins(laidPins, nativePoints, nativePinMemory.current, performance.now()) : laidPins;
+  const nativePins = layoutPhotoGlobePins(nativePoints, { ...viewport, sizes: pinSizes, horizon: whole ? 16 : 0, fraction });
   const active = locations.find(entry => entry.id === selected);
   const title = active && <>{active.location}<ArrowUpRight aria-hidden="true" /></>;
 
-  return <footer ref={footer} id="photo-globe" className={`photo-globe-footer${whole ? " photo-globe-footer--whole" : ""}`} data-renderer={useMapbox && mapReady ? "mapbox" : "native"} aria-label="Photographs around the world"
-    style={{ "--photo-globe-pin-size": `${pinSize}px` } as CSSProperties}>
+  return <footer ref={footer} id="photo-globe" className={`photo-globe-footer${whole ? " photo-globe-footer--whole" : ""}`} data-renderer={useMapbox && mapReady ? "mapbox" : "native"} aria-label="Photographs around the world">
     <div className="photo-globe-toolbar">
       <div className="photo-globe-location-control">
         <div className="photo-globe-title-sharp" aria-live="polite" aria-atomic="true">
@@ -377,8 +381,8 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
         <div className="photo-globe-pins">
           {nearby ? locations.map((entry, index) => {
             const { x, y, opacity } = nativePins[index];
-            return <button key={entry.id} type="button" className={`photo-globe-pin${selected === entry.id ? " is-selected" : ""}`} aria-label={`Select ${entry.location}`} aria-pressed={selected === entry.id} onClick={() => { stopCoast(); setSelected(entry.id); }}
-              style={{ left: x, top: y, display: opacity > 0 ? undefined : "none", "--photo-globe-pin-opacity": opacity } as CSSProperties}>
+            return <button key={entry.id} type="button" className={`photo-globe-pin${selected === entry.id ? " is-selected" : ""}`} aria-label={`Select ${entry.location}`} aria-pressed={selected === entry.id} onClick={() => { stopCoast(); setSelected(pick(entry.id, id => nativePoints[locations.findIndex(item => item.id === id)])); }}
+              style={{ left: x, top: y, display: opacity > 0 ? undefined : "none", "--photo-globe-pin-opacity": opacity, "--photo-globe-pin-size": `${pinSizes[index]}px` } as CSSProperties}>
               <span className="photo-globe-pin-image" style={{ backgroundImage: `url("${entry.globeImage}")` }} />
               <span className="photo-globe-pin-name" aria-hidden="true">{entry.location}</span>
             </button>;

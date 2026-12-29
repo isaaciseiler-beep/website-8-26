@@ -62,13 +62,13 @@ const PROFILE_CHUNKS: KnowledgeChunk[] = [
     title: "Current Role at Summation",
     source: "Current public role",
     content:
-      "Isaac leads marketing and communications at Summation, a decision-grade AI company in the Seattle area. Summation connects to live business data and helps enterprise teams understand what changed, why it happened, and what to do next. The role combines AI, strategy, writing, communications, and translating complex technology.",
+      "Isaac works in operations at Summation, a decision-grade AI company in the Seattle area. Summation connects to live business data and helps enterprise teams understand what changed, why it happened, and what to do next. The role combines AI, strategy, writing, communications, and translating complex technology.",
     url: "/about",
     metadata: {
       kind: "current-role",
-      role: "Marketing and communications lead",
-      skills: ["product marketing", "communications", "positioning", "AI", "enterprise technology", "translation"],
-      tags: ["Summation", "current work", "marketing", "communications", "AI"],
+      role: "Operations",
+      skills: ["operations", "communications", "AI", "enterprise technology", "translation"],
+      tags: ["Summation", "current work", "operations", "communications", "AI"],
     },
   },
   {

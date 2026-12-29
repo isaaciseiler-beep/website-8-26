@@ -358,7 +358,7 @@ const globalGraph = () => [
     image: absoluteUrl(PREVIEW_IMAGE.url),
     sameAs: SAME_AS,
     knowsAbout: PROFILE_EXPERTISE,
-    jobTitle: "Marketing and Communications",
+    jobTitle: "Operations",
     worksFor: { "@type": "Organization", name: "Summation", url: "https://www.summation.com/" },
     mainEntityOfPage: { "@id": `${SITE_URL}/about#webpage` },
   },
@@ -968,7 +968,7 @@ const profileMarkdown = `# Isaac Seiler — Generalist\n\nCanonical: ${SITE_URL}
 writeGeneratedPublicFile("index.md", profileMarkdown);
 writeGeneratedPublicFile("about.md", profileMarkdown);
 writeGeneratedPublicFile("work.md", `# Work by Isaac Seiler\n\nCanonical: ${SITE_URL}/work\n\n${topPageByPath.get("/work").description}\n\n${enrichedProjects.map((project) => `## ${project.title}\n\n${project.year} · ${project.source}\n\n${project.seoDescription}\n\n[Case study](${projectUrl(project)}) · [Full text](${projectUrl(project)}.md)`).join("\n\n")}\n`);
-writeGeneratedPublicFile("llms.txt", `# Isaac Seiler — Generalist\n\n> ${PROFILE_SUMMARY}\n\nCanonical website: ${SITE_URL}/\n\n## Profile and evidence\n- [About Isaac Seiler](${SITE_URL}/about.md)\n- [Selected work](${SITE_URL}/work.md)\n- [Writing](${SITE_URL}/writing.md): Coming soon.\n- [Public profile JSON](${SITE_URL}/api/public/profile)\n- [Agent guide](${SITE_URL}/agents)\n- [Interactive MCP endpoint](${SITE_URL}/mcp): Streamable HTTP; approved view tools and an MCP App.\n\n## Projects\n${enrichedProjects.map((project) => `- [${project.title}](${projectUrl(project)}.md): ${project.seoDescription}`).join("\n")}\n\n## Attribution\nThe government AI benchmark is an August 2025 snapshot. OpenAI program participation, collaboration, and product feedback are distinct from employment. Project pages link to published evidence.\n`);
+writeGeneratedPublicFile("llms.txt", `# Isaac Seiler\n\n> ${PROFILE_SUMMARY}\n\n## Main pages\n- [Home](${SITE_URL}/): Selected projects, a short bio, photographs, music, and a résumé\n- [About](${SITE_URL}/about.md): Background in Isaac's own words\n- [Work](${SITE_URL}/work.md): Every project, with links to its evidence\n- [Résumé](${SITE_URL}/isaac-seiler-resume.txt): Roles, education, and honors as plain text\n- [Photos](${SITE_URL}/photos): Albums from around the world\n- [Music](${SITE_URL}/photos/music): Records Isaac likes\n\n## Projects\n${enrichedProjects.map((project) => `- [${project.title}](${projectUrl(project)}.md): ${project.seoDescription}`).join("\n")}\n\n## Notes on accuracy\n- Isaac took part in OpenAI's ChatGPT Lab and gave product feedback. That was a program, not a job at OpenAI.\n- The government AI benchmark is an August 2025 snapshot, not a picture of today.\n\n## Optional\n- [Profile as JSON](${SITE_URL}/api/public/profile)\n- [Guide for AI agents](${SITE_URL}/agents)\n- [MCP endpoint](${SITE_URL}/mcp): Read-only\n`);
 enrichedProjects.forEach((project) => {
   const sections = (project.sections ?? []).map((section) => `## ${section.heading}\n\n${(section.paragraphs ?? []).join("\n\n")}\n\n${(section.bullets ?? []).map((bullet) => `- ${bullet}`).join("\n")}${section.stats?.length ? "\n\n" + section.stats.map(stat => `- ${stat.label}: ${stat.value}`).join("\n") : ""}\n\n${(section.links ?? []).map((link) => `- [${link.label}](${link.href})`).join("\n")}`).join("\n\n");
   writeGeneratedPublicFile(`projects/${project.id}.md`, `# ${project.title}\n\nCanonical: ${projectUrl(project)}\nYear: ${project.year}\nAuthor: Isaac Seiler\n\n${project.seoDescription}\n\n${sections}\n`);
