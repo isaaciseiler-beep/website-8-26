@@ -5,7 +5,29 @@ import Sidebar from '@/components/Sidebar';
 import SiteHeader from '@/components/SiteHeader';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useNavigationMotion } from '@/hooks/useMotionPreference';
-import { PROFILE_SUMMARY } from '@/lib/siteIdentity.mjs';
+import { Link } from 'react-router-dom';
+import { PROFILE_BIO } from '@/lib/siteIdentity.mjs';
+import { education, honors, roles, type Line } from './home/homeContent';
+
+/** The résumé as plain text, with formal names. */
+function Lines({ title, lines }: { title: string; lines: Line[] }) {
+  return (
+    <section className="mt-14">
+      <h2 className="mb-4 font-normal text-foreground/55">{title}</h2>
+      <ul className="space-y-4">
+        {lines.map(({ name, full, detail, years, href }) => (
+          <li key={name} className="flex items-baseline justify-between gap-6">
+            <span>
+              {href ? <Link to={href} className="underline-offset-4 hover:underline">{full ?? name}</Link> : full ?? name}
+              {detail && <span className="block text-foreground/55">{detail}</span>}
+            </span>
+            {years && <span className="shrink-0 tabular-nums text-foreground/55">{years}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function AboutPage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
@@ -25,10 +47,11 @@ export default function AboutPage() {
         <article className="mx-auto max-w-xl">
           <h1 className="mb-8 text-3xl font-medium tracking-tight">About</h1>
           <div className="space-y-6 text-lg leading-relaxed">
-            <p>{PROFILE_SUMMARY}</p>
-            <p>Previously, Isaac helped build a congressional office and managed communications for a Member of Congress, led AI literacy work with educators in Taiwan with support from OpenAI, and researched how AI and digital platforms affect journalism.</p>
-            <p>He is a Fulbright and Truman Scholar and was a member of the first cohort of OpenAI’s ChatGPT Lab.</p>
+            {PROFILE_BIO.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           </div>
+          <Lines title="Experience" lines={roles} />
+          <Lines title="Education" lines={education} />
+          <Lines title="Honors" lines={honors} />
         </article>
       </motion.main>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />

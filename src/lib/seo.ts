@@ -1,6 +1,7 @@
 import { projectSeo, topLevelPages, SAME_AS } from "../../scripts/seo-data.mjs";
 import { projectItems, hiddenProjectIds } from "./siteContent";
-import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, PROFILE_SUMMARY, PROFILE_EXPERTISE, PREVIEW_IMAGE_URL } from "./site";
+import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, PREVIEW_IMAGE_URL } from "./site";
+import { PROFILE_UPDATED, personNode } from "./siteIdentity.mjs";
 
 export function metadataForPath(pathname: string) {
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -19,9 +20,9 @@ export function metadataForPath(pathname: string) {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: `${SITE_URL}/`, name: SITE_NAME, description: SITE_DESCRIPTION, inLanguage: "en-US", publisher: { "@id": personId } },
-      { "@type": "Person", "@id": personId, name: SITE_NAME, url: SITE_URL, description: PROFILE_SUMMARY, knowsAbout: PROFILE_EXPERTISE, sameAs: SAME_AS, jobTitle: "Operations", worksFor: { "@type": "Organization", name: "Summation", url: "https://www.summation.com/" }, mainEntityOfPage: { "@id": `${SITE_URL}/about#webpage` } },
+      personNode(SAME_AS),
       ...(project ? [{ "@type": "CreativeWork", "@id": workId, name: project.title, description, url: canonical, image, dateCreated: project.year, author: { "@id": personId }, citation: project.sections.flatMap(section => (section.links ?? []).map(link => ({ "@type": "CreativeWork", name: link.label, url: link.href }))) }] : []),
-      { "@type": path === "/about" ? "ProfilePage" : path === "/work" ? "CollectionPage" : "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description, isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": project ? workId : personId }, ...(path === "/about" || project ? { mainEntity: { "@id": project ? workId : personId } } : {}) },
+      { "@type": path === "/about" ? "ProfilePage" : path === "/work" ? "CollectionPage" : "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description, isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": project ? workId : personId }, ...(path === "/about" ? { dateModified: PROFILE_UPDATED } : {}), ...(path === "/about" || project ? { mainEntity: { "@id": project ? workId : personId } } : {}) },
     ],
   };
   return { title, description, image, canonical, structuredData, robots: indexable ? "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" : "noindex,follow" };

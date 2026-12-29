@@ -24,9 +24,11 @@ void main() {
   float longitude = atan(surface.x, z * cos(u_view.y) - surface.y * sin(u_view.y)) + u_view.x;
   float across = longitude / 6.28318530718 + 0.5;
 #ifdef GL_OES_standard_derivatives
-  // Behind the pole the angle jumps a full turn, which would draw a thin line. Measure it from the other side there.
-  float wrapped = fract((longitude - u_view.x) / 6.28318530718) + u_view.x / 6.28318530718 + 0.5;
-  if (fwidth(wrapped) < fwidth(across)) across = wrapped;
+  // Behind the pole the angle jumps a full turn, and the wrong mipmap there draws a thin line.
+  // Only pixels that see the jump measure from the other side. Never compare the two for equality:
+  // everywhere else they tie, and rounding would pick at random and speckle half the globe.
+  if (abs(dFdx(across)) + abs(dFdy(across)) > 0.5)
+    across = fract((longitude - u_view.x) / 6.28318530718) + u_view.x / 6.28318530718 + 0.5;
 #endif
   vec2 uv = vec2(across, 0.5 - latitude / 3.14159265359);
   // Prefilter the horizon in the same pass that draws the surface.
@@ -46,7 +48,7 @@ void main() {
   land = mix(vec3(dot(land, vec3(0.299, 0.587, 0.114))), land, 1.08);
   vec3 sea = mix(satellite, vec3(satellite.g) * vec3(0.55, 1.05, 1.65) + vec3(0.004, 0.016, 0.040), 0.62);
   sea = mix(vec3(dot(sea, vec3(0.299, 0.587, 0.114))), sea, 0.74) * 0.80;
-  vec3 natural = mix(land, sea, water) * mix(0.20, 1.12, sun);
+  vec3 natural = mix(land, sea, water) * mix(0.34, 1.12, sun);
   // The sun catches the water softly.
   float glint = pow(max(0.0, dot(reflect(vec3(0.0, 0.0, -1.0), normal), normalize(vec3(-0.62, 0.48, 0.62)))), 14.0);
   natural += water * glint * vec3(0.10, 0.13, 0.16);

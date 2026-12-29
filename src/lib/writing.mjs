@@ -1,1 +1,1 @@
-export const writingIndexMarkdown = '# Writing\n\nComing soon\n';
+export const writingIndexMarkdown = '# Writing\n\nCanonical: https://seiler.page/writing\n\nComing soon\n';

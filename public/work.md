@@ -2,7 +2,7 @@
 
 Canonical: https://seiler.page/work
 
-Selected work by Isaac Seiler across communications, strategy, research, artificial intelligence, journalism, and visual identity.
+Projects by Isaac Seiler: a state government AI index, AI literacy in Taiwan, product feedback to OpenAI, a congressional office, and journalism research.
 
 ## Leading AI Literacy Efforts in Taiwan
 

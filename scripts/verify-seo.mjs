@@ -15,7 +15,9 @@ for (const route of routes) {
   const graph = JSON.parse(scripts[0][1])["@graph"];
   assert.ok(graph.find(node => node["@type"] === "Person")?.description.includes("generalist"));
   if (route === "/about") assert.equal(graph.find(node => node["@type"] === "ProfilePage")?.mainEntity["@id"], `${SITE_URL}/#person`);
-  assert.equal((html.match(/<noscript/g) ?? []).length, 1, `One route-specific fallback: ${route}`);
+  assert.equal((html.match(/<div data-static-page>/g) ?? []).length, 1, `One plain page: ${route}`);
+  assert.equal((html.match(/<h1/g) ?? []).length, 1, `One main heading: ${route}`);
+  assert.ok(html.includes('classList.add("scripted")'), `Plain page stays hidden while the app loads: ${route}`);
   assert.ok(html.includes('type="application/rss+xml"'), `Feed discovery: ${route}`);
   const markdown = read(`${route === "/" ? "index" : route.slice(1)}.md`);
   assert.ok(markdown.includes("Canonical:") || route === "/agents", `Markdown: ${route}`);

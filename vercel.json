@@ -353,7 +353,7 @@
     },
     {
       "source": "/photos",
-      "destination": "/index.html"
+      "destination": "/photos/index.html"
     },
     {
       "source": "/photos/locations",
@@ -361,7 +361,7 @@
     },
     {
       "source": "/photos/music",
-      "destination": "/index.html"
+      "destination": "/photos/music/index.html"
     },
     {
       "source": "/experience/arcade",

@@ -1,13 +1,38 @@
-# Isaac Seiler — Generalist
+# Isaac Seiler
 
-Canonical: https://seiler.page/about
+Canonical: https://seiler.page/
+Updated: 2026-12-29
 
-Isaac Seiler is a Seattle-based generalist with experience across AI, public policy, education, research, journalism, and communications. He works in operations at Summation and has worked across government, enterprise, and international education.
+Isaac Seiler is a Seattle-based generalist who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office.
 
-I'm Isaac, a Seattle-based generalist working across AI, public policy, education, research, and communications. I work in operations at Summation.
+## In Isaac's words
 
-Previously, I helped build a congressional office and managed communications for a Member of Congress, led AI literacy work with educators in Taiwan with support from OpenAI, and researched how AI and digital platforms affect journalism.
+I help people make sense of AI, and put it to work.
 
-I'm also a Fulbright and Truman Scholar and was a member of the first cohort of OpenAI's ChatGPT Lab.
+Today I work in operations at Summation, an AI company led by a co-founder of Opendoor and backed by Benchmark and Kleiner Perkins.
+
+Before that, I provided feedback to OpenAI on features ahead of launch and spent a year in Taiwan as a Fulbright Scholar. I also built digital programs for political campaigns and was the founding staffer of a congressional office.
+
+## Experience
+
+- Summation, Operations, 2026–Now
+- [OpenAI](https://seiler.page/projects/openai-product-testing-and-feedback), ChatGPT Lab, 2025–2026
+- [The Fulbright Program](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai), Taiwan Scholar, 2025–2026
+- [Council of State Governments](https://seiler.page/projects/artificial-intelligence-in-state-government-index), AI Adoption Research, 2025
+- [Boehringer Ingelheim](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift), Operations, 2024–2025
+- [Washington University in St. Louis](https://seiler.page/projects/senior-thesis-local-journalism), AI and Journalism Research, 2024–2025
+- [U.S. House of Representatives](https://seiler.page/projects/congressional-office-setup-100-day-report), Communications, 2022–2023
+- DCCC, Communications, 2022
+- Institute for Nonprofit News, Digital Ecosystems Research, 2021–2022
+
+## Education
+
+- Washington University in St. Louis, B.A., summa cum laude
+
+## Honors
+
+- Fulbright Scholar, The Fulbright Program, 2025–2026
+- Rhodes Scholarship Finalist, Rhodes Trust, 2025
+- Truman Scholarship, Truman Foundation, 2024
 
 [Work](https://seiler.page/work) · [LinkedIn](https://www.linkedin.com/in/isaacseiler/) · [Email](mailto:isaaciseiler@gmail.com)

@@ -43,7 +43,7 @@
     <image:image>
       <image:loc>https://seiler.page/webpreview-linkedin.png</image:loc>
       <image:title>About</image:title>
-      <image:caption>Isaac Seiler is a generalist working across AI, public policy, education, research, and communications. Explore projects and experience across fields.</image:caption>
+      <image:caption>Isaac Seiler works in operations at Summation in Seattle. Bio, experience at the U.S. House and Boehringer Ingelheim, a Fulbright year in Taiwan, education, and honors.</image:caption>
     </image:image>
   </url>
   <url>
@@ -53,7 +53,7 @@
     <image:image>
       <image:loc>https://seiler.page/project-images/bicares.jpg</image:loc>
       <image:title>Work</image:title>
-      <image:caption>Selected work by Isaac Seiler across communications, strategy, research, artificial intelligence, journalism, and visual identity.</image:caption>
+      <image:caption>Projects by Isaac Seiler: a state government AI index, AI literacy in Taiwan, product feedback to OpenAI, a congressional office, and journalism research.</image:caption>
     </image:image>
   </url>
   <url>
@@ -64,6 +64,16 @@
       <image:loc>https://pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev/Taiwan/14BC8F70-A1CE-4D79-8FBE-665B57EB131F_1_105_c.jpeg</image:loc>
       <image:title>Photos</image:title>
       <image:caption>Photo albums by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, New Zealand, Portugal, Thailand, Vietnam, Korea, and more, with a globe of where each was taken.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://seiler.page/photos/music</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://seiler.page/webpreview-linkedin.png</image:loc>
+      <image:title>Music</image:title>
+      <image:caption>Records Isaac Seiler likes, in a stack you can flip through.</image:caption>
     </image:image>
   </url>
   <url>

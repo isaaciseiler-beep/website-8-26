@@ -1,14 +1,13 @@
 # Isaac Seiler
 
-> Isaac Seiler is a Seattle-based generalist with experience across AI, public policy, education, research, journalism, and communications. He works in operations at Summation and has worked across government, enterprise, and international education.
+> Isaac Seiler is a Seattle-based generalist who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office.
 
 ## Main pages
 - [Home](https://seiler.page/): Selected projects, a short bio, photographs, music, and a résumé
-- [About](https://seiler.page/about.md): Background in Isaac's own words
+- [About](https://seiler.page/about.md): Bio, experience, education, and honors
 - [Work](https://seiler.page/work.md): Every project, with links to its evidence
-- [Résumé](https://seiler.page/isaac-seiler-resume.txt): Roles, education, and honors as plain text
-- [Photos](https://seiler.page/photos): Albums from around the world
-- [Music](https://seiler.page/photos/music): Records Isaac likes
+- [Photos](https://seiler.page/photos.md): Albums from around the world
+- [Music](https://seiler.page/photos/music.md): Records Isaac likes
 
 ## Projects
 - [Leading AI Literacy Efforts in Taiwan](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai.md): Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.
@@ -20,7 +19,7 @@
 - [Helping Shape OpenAI's Products Before Launch](https://seiler.page/projects/openai-product-testing-and-feedback.md): Inside my work with OpenAI's first ChatGPT Lab: testing products before release, pressure-testing student use cases, contributing to launch campaigns, and turning 100 real workflows into a published book.
 
 ## Notes on accuracy
-- Isaac took part in OpenAI's ChatGPT Lab and gave product feedback. That was a program, not a job at OpenAI.
+- Isaac took part in OpenAI's ChatGPT Lab and provided product feedback. That was a program, not a job at OpenAI.
 - The government AI benchmark is an August 2025 snapshot, not a picture of today.
 
 ## Optional

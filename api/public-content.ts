@@ -1,6 +1,7 @@
 import { records, publicProfile, searchPublic, albums, albumPhotos, CONTENT_VERSION } from "../src/lib/canvas.js";
 import type { ApiRequest, ApiResponse } from "../server/http.js";
 import { SITE_URL } from "../src/lib/site.js";
+import { llmsText as directory } from "../src/lib/siteIdentity.mjs";
 import { agentGuideMarkdown } from "../src/lib/agentGuide.mjs";
 
 export function publicContent(path: string, params = new URLSearchParams()) {
@@ -48,25 +49,4 @@ export function markdown(path: string) {
   return `# ${record.title}\n\nCanonical: ${record.canonicalUrl}\nContent version: ${CONTENT_VERSION}\n\n${record.summary}\n\n${record.body}\n\n${record.sources.map(s=>`[${s.label}](${s.href})`).join("\n")}${record.type === "album" ? `\n\n${albumPhotos(albums.find(a=>`album-${a.folder}`===id)!).map((url,i)=>`[Photograph ${i+1}](${url})`).join("\n")}` : ""}`;
 }
 
-export function llmsText() {
-  return `# Isaac Seiler — Tech Generalist
-
-> ${publicProfile.summary}
-
-Canonical website: ${SITE_URL}/
-
-## Profile and evidence
-- [About Isaac Seiler](${SITE_URL}/about.md): Biography, current role, and experience across fields.
-- [Selected work](${SITE_URL}/work.md): Published projects and their primary sources.
-- [Writing](${SITE_URL}/writing.md): Coming soon.
-- [Public profile JSON](${SITE_URL}/api/public/profile)
-- [Agent guide](${SITE_URL}/agents)
-- [Interactive MCP endpoint](${SITE_URL}/mcp): Streamable HTTP; approved view tools and an MCP App.
-
-## Projects
-${records.filter(record => record.type === "project").map(record => `- [${record.title}](${record.canonicalUrl}.md): ${record.summary}`).join("\n")}
-
-## Attribution
-The government AI benchmark is an August 2025 snapshot. OpenAI program participation, collaboration, and product feedback are distinct from employment. Project pages link to published evidence.
-`;
-}
+export const llmsText = () => directory(records.filter(record => record.type === "project").map(record => ({ title: record.title, url: record.canonicalUrl, description: record.summary })));

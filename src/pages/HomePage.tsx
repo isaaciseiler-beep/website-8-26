@@ -1,6 +1,6 @@
 import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import AskBox from "@/components/AskBox";
 import Sidebar from "@/components/Sidebar";
@@ -9,10 +9,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useMotionPreference, useNavigationMotion } from "@/hooks/useMotionPreference";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { musicAlbums } from "@/lib/musicAlbums";
-import { CONTACT_MAILTO } from "@/lib/site";
 import { albums } from "@/lib/photoAlbums";
 import { useSidebarState } from "@/lib/siteChrome";
-import { bio, footerLinks, homeProjects, honors, leadRoles, otherRoles, type HomeCard, type Line } from "./home/homeContent";
+import { bio, education, footerLinks, homeProjects, honors, roles, type HomeCard, type Line } from "./home/homeContent";
 import "./home/home.css";
 
 const Crate = lazy(() => import("@/components/Crate"));
@@ -48,15 +47,18 @@ function useTopicInView() {
   return { body, topic };
 }
 
-/** One list in the résumé. Rows with a project open it. */
-function Lines({ lines, className, label }: { lines: Line[]; className: string; label: string }) {
+/** One part of the résumé. Rows with a project open it. */
+function Lines({ title, lines }: { title: string; lines: Line[] }) {
   return (
-    <ul className={className} aria-label={label}>
-      {lines.map(({ name, detail, years, href }) => {
-        const row = <><span className="home-resume-place">{name}</span>{detail && <span className="home-resume-role">{detail}</span>}{years && <span className="home-resume-years">{years}</span>}</>;
-        return <li key={name}>{href ? <Link to={href} state={{ fromExplore: true }}>{row}</Link> : <div>{row}</div>}</li>;
-      })}
-    </ul>
+    <section className="home-end-part">
+      <h3>{title}</h3>
+      <ul className="home-resume" aria-label={title}>
+        {lines.map(({ name, detail, years, href }) => {
+          const row = <><span>{name}</span><span className="home-resume-role">{detail}</span><span className="home-resume-years">{years}</span></>;
+          return <li key={name}>{href ? <Link to={href} state={{ fromExplore: true }}>{row}</Link> : <div>{row}</div>}</li>;
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -146,16 +148,12 @@ export default function HomePage() {
 
         <footer className="home-end" aria-label="Résumé and contact" onFocus={uncover}>
           <h2 className="sr-only">Résumé</h2>
-          <Lines className="home-lead" label="Experience" lines={leadRoles} />
-          <div className="home-end-split">
-            <section><h3>Education and honors</h3><Lines className="home-resume" label="Education and honors" lines={honors} /></section>
-            <section><h3>Also</h3><Lines className="home-resume" label="More experience" lines={otherRoles} /></section>
-          </div>
-          <div className="home-end-split home-end-contact">
-            <a className="home-email" href={CONTACT_MAILTO}>Say hello<ArrowUpRight aria-hidden="true" strokeWidth={1.5} /></a>
-            <div>
-              <nav className="home-end-links" aria-label="Elsewhere">
-                {footerLinks.map(({ label, href }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
+          <Lines title="Experience" lines={roles} />
+          <Lines title="Education" lines={education} />
+          <Lines title="Honors" lines={honors} />
+          <div className="home-end-contact">
+              <nav className="home-end-links" aria-label="Contact">
+                {footerLinks.map(({ label, href }) => <a key={label} href={href} {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{label}</a>)}
               </nav>
               <details className="home-credits" onToggle={event => { if (event.currentTarget.open) event.currentTarget.lastElementChild?.scrollIntoView({ block: "nearest" }); }}>
                 <summary>Globe credits<Plus aria-hidden="true" strokeWidth={1.5} /></summary>
@@ -163,7 +161,6 @@ export default function HomePage() {
                   <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA’s Scientific Visualization Studio</a> and Blue Marble by Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.
                 </p>
               </details>
-            </div>
           </div>
         </footer>
       </motion.main>

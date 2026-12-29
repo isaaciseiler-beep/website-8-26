@@ -43,7 +43,7 @@ describe("search and answer engine identity", () => {
 
   it("serves the Photos route directly and points legacy map links to its globe", () => {
     expect(vercelConfig.redirects.some(route => route.source === "/photos")).toBe(false);
-    expect(vercelConfig.rewrites).toContainEqual({ source: "/photos", destination: "/index.html" });
+    expect(vercelConfig.rewrites).toContainEqual({ source: "/photos", destination: "/photos/index.html" });
     for (const source of ["/photos/map", "/photos/map.md"]) {
       expect(vercelConfig.redirects).toContainEqual({ source, destination: "/photos#photo-globe", permanent: true });
     }

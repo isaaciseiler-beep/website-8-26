@@ -2,7 +2,8 @@ import { writingIndexMarkdown } from "../src/lib/writing.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { PROFILE_BIO, PROFILE_EXPERTISE, PROFILE_SUMMARY } from "../src/lib/siteIdentity.mjs";
+import { build } from "esbuild";
+import { PROFILE_BIO, PROFILE_SUMMARY, PROFILE_UPDATED, llmsText, personNode } from "../src/lib/siteIdentity.mjs";
 import { agentGuideMarkdown, agentInterface } from "../src/lib/agentGuide.mjs";
 import {
   CONTACT_EMAIL,
@@ -21,13 +22,18 @@ import {
 } from "./seo-data.mjs";
 
 const root = process.cwd();
+// The pages' own content, so the plain HTML says what the visible page says.
+const bundle = await build({
+  stdin: { contents: `export * from "@/pages/home/homeContent"; export { musicAlbums } from "@/lib/musicAlbums"; export { albums } from "@/lib/photoAlbums";`, resolveDir: root, loader: "ts" },
+  alias: { "@": path.join(root, "src") }, bundle: true, write: false, format: "esm", platform: "node", logLevel: "error",
+});
+const { albums, homeProjects, honors, education, musicAlbums, roles } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`);
 const siteContentPath = path.join(root, "src/lib/siteContent.ts");
 const publicDir = path.join(root, "public");
 const distDir = path.join(root, "dist");
 const distIndexPath = path.join(distDir, "index.html");
 const buildHasDist = fs.existsSync(distIndexPath);
 const baseDistHtml = buildHasDist ? fs.readFileSync(distIndexPath, "utf8") : "";
-const buildTimestamp = new Date().toUTCString();
 
 const sourceText = fs.readFileSync(siteContentPath, "utf8");
 const sourceFile = ts.createSourceFile(
@@ -326,16 +332,6 @@ const breadcrumbFor = (items) => ({
   })),
 });
 
-const siteNavigationItems = () =>
-  topLevelPages.filter((page) => page.path !== "/").map((page, index) => ({
-    "@type": "SiteNavigationElement",
-    "@id": `${absoluteUrl(page.path)}#navigation-link`,
-    position: index + 1,
-    name: page.navTitle,
-    description: page.sitelinkDescription ?? page.description,
-    url: absoluteUrl(page.path),
-  }));
-
 const globalGraph = () => [
   {
     "@type": "WebSite",
@@ -348,32 +344,7 @@ const globalGraph = () => [
     publisher: { "@id": `${SITE_URL}/#person` },
     hasPart: topLevelPages.map((page) => ({ "@id": `${absoluteUrl(page.path)}#webpage` })),
   },
-  {
-    "@type": "Person",
-    "@id": `${SITE_URL}/#person`,
-    name: SITE_NAME,
-    url: SITE_URL,
-    description: PROFILE_SUMMARY,
-    email: `mailto:${CONTACT_EMAIL}`,
-    image: absoluteUrl(PREVIEW_IMAGE.url),
-    sameAs: SAME_AS,
-    knowsAbout: PROFILE_EXPERTISE,
-    jobTitle: "Operations",
-    worksFor: { "@type": "Organization", name: "Summation", url: "https://www.summation.com/" },
-    mainEntityOfPage: { "@id": `${SITE_URL}/about#webpage` },
-  },
-  {
-    "@type": "ItemList",
-    "@id": `${SITE_URL}/#site-navigation`,
-    name: "Primary site sections",
-    itemListElement: topLevelPages.filter((page) => page.path !== "/").map((page, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: page.navTitle,
-      url: absoluteUrl(page.path),
-    })),
-  },
-  ...siteNavigationItems(),
+  personNode(SAME_AS),
 ];
 
 const imageObjectFor = (image) => ({
@@ -424,7 +395,6 @@ const projectStructuredData = (project) => ({
       creator: { "@id": `${SITE_URL}/#person` },
       keywords: project.keywords.join(", "),
       about: project.about.map((name) => ({ "@type": "Thing", name })),
-      mentions: project.keywords.slice(0, 12).map((name) => ({ "@type": "Thing", name })),
       hasPart: sectionHeadings(project).map((heading, index) => ({
         "@type": "CreativeWork",
         position: index + 1,
@@ -513,7 +483,7 @@ const pageStructuredData = (page) => {
       description: page.description,
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#person` },
-      ...(page.path === "/about" ? { mainEntity: { "@id": `${SITE_URL}/#person` } } : {}),
+      ...(page.path === "/about" ? { mainEntity: { "@id": `${SITE_URL}/#person` }, dateModified: PROFILE_UPDATED } : {}),
       primaryImageOfPage: {
         "@type": "ImageObject",
         url: image.url,
@@ -526,12 +496,14 @@ const pageStructuredData = (page) => {
     },
   ];
 
-  if (page.path === "/") {
+  if (page.path === "/photos/music") {
     graph.push({
-      "@type": "ImageGallery",
-      "@id": `${SITE_URL}/#priority-images`,
-      name: "Priority images for Isaac Seiler",
-      associatedMedia: priorityImageObjects.map(imageObjectFor),
+      "@type": "ItemList",
+      name: "Records Isaac Seiler likes",
+      itemListElement: musicAlbums.map(({ album, artist }, index) => ({
+        "@type": "ListItem", position: index + 1,
+        item: { "@type": "MusicAlbum", name: album, byArtist: { "@type": "MusicGroup", name: artist } },
+      })),
     });
   }
 
@@ -617,7 +589,7 @@ const applyHead = (html, route) => {
     nextHtml = setMetaByProperty(nextHtml, "article:section", route.section ?? "Work");
     nextHtml = setMetaByProperty(nextHtml, "article:published_time", route.year ? `${route.year}-01-01` : "");
   }
-  nextHtml = insertPrimaryImagePreload(nextHtml, image);
+  if (route.preloadImage) nextHtml = insertPrimaryImagePreload(nextHtml, image);
   return insertJsonLd(nextHtml, route.structuredData);
 };
 
@@ -631,34 +603,6 @@ const renderNav = () => `
           .join("\n        ")}
       </nav>`;
 
-const renderSitelinkCandidates = () => `
-      <section aria-label="Important site sections">
-        <h2>Important Sections</h2>
-        <ul>
-          ${topLevelPages
-            .filter((page) => page.path !== "/")
-            .map(
-              (page) =>
-                `<li><a href="${escapeHtml(page.path)}">${escapeHtml(page.navTitle)}</a>: ${escapeHtml(page.sitelinkDescription ?? page.description)}</li>`,
-            )
-            .join("")}
-        </ul>
-      </section>`;
-
-const renderPriorityImages = () => `
-      <section>
-        <h2>Priority Images</h2>
-        ${priorityImageObjects
-          .map(
-            (image) => `
-        <figure>
-          <a href="${escapeHtml(image.page)}"><img src="${escapeHtml(htmlImageSrc(image.url))}" alt="${escapeHtml(image.alt)}" width="${image.width}" height="${image.height}" loading="${image.position === 1 ? "eager" : "lazy"}" decoding="async" fetchpriority="${image.position === 1 ? "high" : "auto"}" /></a>
-          <figcaption>${escapeHtml(image.caption)}</figcaption>
-        </figure>`,
-          )
-          .join("")}
-      </section>`;
-
 const renderProjectSummary = (project) => `
         <article>
           <h3><a href="${escapeHtml(projectLinkPath(project))}">${escapeHtml(project.title)}</a></h3>
@@ -666,21 +610,34 @@ const renderProjectSummary = (project) => `
           <p>${escapeHtml(project.seoDescription)}</p>
         </article>`;
 
+const projectPaths = new Set(enrichedProjects.map(projectLinkPath));
+const renderLines = (lines) => `<ul>${lines.map(({ name, full, detail, years, href }) => {
+  const place = escapeHtml(full ?? name);
+  return `<li>${projectPaths.has(href) ? `<a href="${href}">${place}</a>` : place}${detail ? `, ${escapeHtml(detail)}` : ""}${years ? `, ${years}` : ""}</li>`;
+}).join("")}</ul>`;
+const renderBio = () => PROFILE_BIO.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("\n      ");
+const renderResume = () => `<h2>Experience</h2>${renderLines(roles)}
+      <h2>Education</h2>${renderLines(education)}
+      <h2>Honors</h2>${renderLines(honors)}`;
+const renderContact = () => `<p><a href="mailto:${CONTACT_EMAIL}">Email Isaac</a> · <a href="${SAME_AS[0]}">LinkedIn</a> · <a href="${SAME_AS[2]}">GitHub</a></p>`;
+const renderRecords = () => `<ul>${musicAlbums.map(({ album, artist }) => `<li>${escapeHtml(album)}, ${escapeHtml(artist)}</li>`).join("")}</ul>`;
+const renderAlbums = () => `<ul>${albums.map(({ folder, location, photos }) => `<li><a href="/photos?album=${encodeURIComponent(folder)}">${escapeHtml(location)}</a>, ${photos.length} photographs</li>`).join("")}</ul>`;
+
 const renderHomepageFallback = () => `
     <main>
       ${renderNav()}
       <h1>Isaac Seiler</h1>
-      <p>${escapeHtml(SITE_DESCRIPTION)}</p>
-      ${renderSitelinkCandidates()}
-      ${renderPriorityImages()}
-      <section>
-        <h2>Featured Work</h2>
-        ${priorityImageObjects
-          .map((image) => projectById.get(image.page.replace("/projects/", "")))
-          .filter(Boolean)
-          .map(renderProjectSummary)
-          .join("")}
-      </section>
+      <h2>Work</h2>
+      ${homeProjects.map(({ key }) => projectById.get(key)).filter(Boolean).map(renderProjectSummary).join("")}
+      <p><a href="/work">All projects</a></p>
+      <h2>About</h2>
+      ${renderBio()}
+      <h2>Photos</h2>
+      <p>${albums.length} albums: ${albums.map(({ location }) => escapeHtml(location)).join(", ")}. <a href="/photos">All albums</a></p>
+      <h2>Music</h2>
+      ${renderRecords()}
+      ${renderResume()}
+      ${renderContact()}
     </main>`;
 
 const renderProjectsFallback = () => `
@@ -698,23 +655,8 @@ const renderProjectFallback = (project) => `
       <article>
         <h1>${escapeHtml(project.title)}</h1>
         <p>${escapeHtml(project.seoDescription)}</p>
-        <section>
-          <h2>Project Snapshot</h2>
-          <ul>
-            <li>Project type: ${escapeHtml(project.source)}</li>
-            <li>Year: ${escapeHtml(project.year)}</li>
-            <li>Primary topics: ${escapeHtml(project.about.join(", "))}</li>
-          </ul>
-        </section>
+        <p>${escapeHtml(project.source)}, ${escapeHtml(project.year)}</p>
         <img src="${escapeHtml(htmlImageSrc(project.seoImage.url))}" alt="${escapeHtml(project.seoImage.alt)}" width="${project.seoImage.width}" height="${project.seoImage.height}" loading="eager" decoding="async" fetchpriority="high" />
-        ${
-          project.proofPoints.length
-            ? `<section>
-          <h2>Key Proof Points</h2>
-          <ul>${project.proofPoints.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
-        </section>`
-            : ""
-        }
         ${(project.sections ?? [])
           .map(
             (section) => `
@@ -735,51 +677,34 @@ const renderProjectFallback = (project) => `
         </section>`,
           )
           .join("")}
-        <section>
-          <h2>Related Isaac Seiler Sections</h2>
-          <ul>
-            <li><a href="/about">About</a></li>
-            <li><a href="/work">Work</a></li>
-            <li><a href="/photos">Photographs</a></li>
-          </ul>
-        </section>
       </article>
     </main>`;
 
 const renderPageFallback = (page) => {
   if (page.path === "/") return renderHomepageFallback();
   if (page.path === "/work") return renderProjectsFallback();
-  if (page.path === "/about") return `
-    <main>${renderNav()}<h1>About Isaac Seiler</h1>
-      ${PROFILE_BIO.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
-      <p><a href="mailto:${CONTACT_EMAIL}">Email Isaac</a> · <a href="${SAME_AS[0]}">LinkedIn</a> · <a href="${SAME_AS[2]}">GitHub</a></p>
-      <h2>Selected work across fields</h2>${enrichedProjects.map(renderProjectSummary).join("")}
-    </main>`;
-
+  const body = {
+    "/about": () => `<h1>About Isaac Seiler</h1>
+      ${renderBio()}
+      ${renderResume()}
+      ${renderContact()}`,
+    "/photos": () => `<h1>Photos</h1><p>${escapeHtml(page.description)}</p>${renderAlbums()}`,
+    "/photos/music": () => `<h1>What I’m listening to</h1>${renderRecords()}`,
+    "/writing": () => "<h1>Writing</h1><p>Coming soon</p>",
+  }[page.path];
   return `
     <main>
       ${renderNav()}
-      <h1>${escapeHtml(page.navTitle)}</h1>
-      <p>${escapeHtml(page.description)}</p>
-      <section>
-        <h2>Related Links</h2>
-        <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/about">About</a></li>
-          <li><a href="/work">Work</a></li>
-          <li><a href="/photos">Photographs</a></li>
-        </ul>
-      </section>
+      ${body()}
     </main>`;
 };
 
 const replaceRoot = (html, fallback) =>
   html.replace(
     '<div id="root"></div>',
-    // Keep the crawlable, no-JavaScript document without painting it before
-    // React mounts. Rendering this markup directly in #root caused the old
-    // fallback layout to flash on every cold load and refresh.
-    `<div id="root"><noscript data-seo-fallback>${fallback}</noscript></div>`,
+    // Crawlers that skip JavaScript read this as ordinary page text. Browsers hide it before the
+    // first paint (see the script in index.html), and React replaces it, so it never flashes.
+    `<div id="root"><div data-static-page>${fallback}</div></div>`,
   );
 
 const htmlImageSrc = (url) => {
@@ -801,6 +726,7 @@ const routeForProject = (project) => ({
   description: project.seoDescription,
   keywords: project.keywords,
   image: project.seoImage,
+  preloadImage: true,
   ogType: "website",
   section: project.source,
   year: project.year,
@@ -901,10 +827,8 @@ const imageSitemapXml = () => {
 `;
 };
 
-const robotsTxt = () => `${aiCrawlerAgents
-  .map((agent) => `User-agent: ${agent}\nAllow: /\nAllow: /api/public/\nAllow: /api/public-content\nDisallow: /fulbrightmap\nDisallow: /strike-tracker\nDisallow: /api/\n`)
-  .join("\n")}
-User-agent: *
+const robotsTxt = () => `# Every search engine and AI tool is welcome. These are named so the choice is explicit.
+${[...aiCrawlerAgents, "*"].map((agent) => `User-agent: ${agent}`).join("\n")}
 Allow: /
 Allow: /api/public/
 Allow: /api/public-content
@@ -928,7 +852,6 @@ const rssFeedXml = () => `<?xml version="1.0" encoding="UTF-8"?>
     <link>${escapeXml(absoluteUrl("/work"))}</link>
     <description>${escapeXml(SITE_DESCRIPTION)}</description>
     <language>en-us</language>
-    <lastBuildDate>${buildTimestamp}</lastBuildDate>
     <atom:link href="${escapeXml(absoluteUrl("/feed.xml"))}" rel="self" type="application/rss+xml" />
     ${rssProjects
       .map(
@@ -964,11 +887,14 @@ writeGeneratedPublicFile("robots.txt", robotsTxt());
 writeGeneratedPublicFile("feed.xml", rssFeedXml());
 
 // These resources must ship with the build, not depend on Vite's dev middleware.
-const profileMarkdown = `# Isaac Seiler — Generalist\n\nCanonical: ${SITE_URL}/about\n\n${PROFILE_SUMMARY}\n\n${PROFILE_BIO.join("\n\n")}\n\n[Work](${SITE_URL}/work) · [LinkedIn](${SAME_AS[0]}) · [Email](mailto:${CONTACT_EMAIL})\n`;
-writeGeneratedPublicFile("index.md", profileMarkdown);
-writeGeneratedPublicFile("about.md", profileMarkdown);
+const markdownLines = (lines) => lines.map(({ name, full, detail, years, href }) => `- ${projectPaths.has(href) ? `[${full ?? name}](${SITE_URL}${href})` : full ?? name}${detail ? `, ${detail}` : ""}${years ? `, ${years}` : ""}`).join("\n");
+const profileMarkdown = (canonical) => `# Isaac Seiler\n\nCanonical: ${canonical}\nUpdated: ${PROFILE_UPDATED}\n\n${PROFILE_SUMMARY}\n\n## In Isaac's words\n\n${PROFILE_BIO.join("\n\n")}\n\n## Experience\n\n${markdownLines(roles)}\n\n## Education\n\n${markdownLines(education)}\n\n## Honors\n\n${markdownLines(honors)}\n\n[Work](${SITE_URL}/work) · [LinkedIn](${SAME_AS[0]}) · [Email](mailto:${CONTACT_EMAIL})\n`;
+writeGeneratedPublicFile("index.md", profileMarkdown(`${SITE_URL}/`));
+writeGeneratedPublicFile("about.md", profileMarkdown(`${SITE_URL}/about`));
+writeGeneratedPublicFile("photos.md", `# Photos by Isaac Seiler\n\nCanonical: ${SITE_URL}/photos\n\n${topPageByPath.get("/photos").description}\n\n${albums.map(({ folder, location, photos }) => `- [${location}](${SITE_URL}/photos?album=${encodeURIComponent(folder)}), ${photos.length} photographs`).join("\n")}\n`);
+writeGeneratedPublicFile("photos/music.md", `# Records Isaac Seiler likes\n\nCanonical: ${SITE_URL}/photos/music\n\n${musicAlbums.map(({ album, artist }) => `- ${album}, ${artist}`).join("\n")}\n`);
 writeGeneratedPublicFile("work.md", `# Work by Isaac Seiler\n\nCanonical: ${SITE_URL}/work\n\n${topPageByPath.get("/work").description}\n\n${enrichedProjects.map((project) => `## ${project.title}\n\n${project.year} · ${project.source}\n\n${project.seoDescription}\n\n[Case study](${projectUrl(project)}) · [Full text](${projectUrl(project)}.md)`).join("\n\n")}\n`);
-writeGeneratedPublicFile("llms.txt", `# Isaac Seiler\n\n> ${PROFILE_SUMMARY}\n\n## Main pages\n- [Home](${SITE_URL}/): Selected projects, a short bio, photographs, music, and a résumé\n- [About](${SITE_URL}/about.md): Background in Isaac's own words\n- [Work](${SITE_URL}/work.md): Every project, with links to its evidence\n- [Résumé](${SITE_URL}/isaac-seiler-resume.txt): Roles, education, and honors as plain text\n- [Photos](${SITE_URL}/photos): Albums from around the world\n- [Music](${SITE_URL}/photos/music): Records Isaac likes\n\n## Projects\n${enrichedProjects.map((project) => `- [${project.title}](${projectUrl(project)}.md): ${project.seoDescription}`).join("\n")}\n\n## Notes on accuracy\n- Isaac took part in OpenAI's ChatGPT Lab and gave product feedback. That was a program, not a job at OpenAI.\n- The government AI benchmark is an August 2025 snapshot, not a picture of today.\n\n## Optional\n- [Profile as JSON](${SITE_URL}/api/public/profile)\n- [Guide for AI agents](${SITE_URL}/agents)\n- [MCP endpoint](${SITE_URL}/mcp): Read-only\n`);
+writeGeneratedPublicFile("llms.txt", llmsText(enrichedProjects.map((project) => ({ title: project.title, url: projectUrl(project), description: project.seoDescription }))));
 enrichedProjects.forEach((project) => {
   const sections = (project.sections ?? []).map((section) => `## ${section.heading}\n\n${(section.paragraphs ?? []).join("\n\n")}\n\n${(section.bullets ?? []).map((bullet) => `- ${bullet}`).join("\n")}${section.stats?.length ? "\n\n" + section.stats.map(stat => `- ${stat.label}: ${stat.value}`).join("\n") : ""}\n\n${(section.links ?? []).map((link) => `- [${link.label}](${link.href})`).join("\n")}`).join("\n\n");
   writeGeneratedPublicFile(`projects/${project.id}.md`, `# ${project.title}\n\nCanonical: ${projectUrl(project)}\nYear: ${project.year}\nAuthor: Isaac Seiler\n\n${project.seoDescription}\n\n${sections}\n`);
@@ -992,5 +918,3 @@ console.log(`Generated SEO assets for ${topLevelPages.length} top-level routes a
 console.log(`Prioritized ${priorityImageObjects.length} image candidates for image search.`);
 
 writeGeneratedPublicFile("writing.md", writingIndexMarkdown);
-const writingPage = topPageByPath.get('/writing');
-writeDistRoute(routeForPage(writingPage), `<main>${renderNav()}<p>Coming soon</p></main>`);
