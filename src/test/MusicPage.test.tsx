@@ -11,13 +11,13 @@ let frames: FrameRequestCallback[] = [];
 let clock = 0;
 /** Runs animation frames until the stack comes to rest. */
 const rest = () => act(() => { for (let count = 0; frames.length && count < 600; count++) frames.shift()!(clock += 16); });
-const nameOf = (index: number) => `${musicAlbums[index].album} by ${musicAlbums[index].artist}, on Spotify`;
+const nameOf = (index: number) => `${musicAlbums[index].album} by ${musicAlbums[index].artist}, on TIDAL`;
 /** Only the front sleeve is offered to screen readers and the Tab key. */
 const inFront = (index: number) => {
   const links = screen.getAllByRole("link");
   expect(links).toHaveLength(1);
   expect(links[0]).toHaveAccessibleName(nameOf(index));
-  expect(links[0]).toHaveAttribute("href", musicAlbums[index].spotifyUrl);
+  expect(links[0]).toHaveAttribute("href", expect.stringMatching(/^https:\/\/tidal\.com\//));
 };
 const crate = () => screen.getByRole("group", { name: /Records/ });
 const pointer = (type: string, x: number, y: number, pointerType = "mouse") => {

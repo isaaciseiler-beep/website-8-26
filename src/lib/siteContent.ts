@@ -630,12 +630,6 @@ export const projectItems: ProjectItem[] = [
           "The first big project asked a deceptively simple question: what are college students actually using ChatGPT for? Together, the Lab built a collection of 100 real workflows—less a prompt library than a snapshot of how students were learning, creating, researching, and getting unstuck.",
           "My contributions came from the places I was already using ChatGPT: research, writing, policy, and the small technical problems that can derail a day. I helped turn those examples into a public book and story that other students could recognize themselves in.",
         ],
-        bullets: [
-          "Explaining a complex news-media bargaining policy from ten different angles.",
-          "Generating stronger academic titles and a clean first-pass abstract.",
-          "Making sense of a statistical correlation in my electric-vehicle research.",
-          "Turning an opaque error message into a practical next step.",
-        ],
         links: [
           { label: "Explore the 100 Chats Project", href: "https://chatgpt.com/100chats-project" },
           { label: "Read 100 ways college students use ChatGPT", href: "https://edunewsletter.openai.com/p/100-ways-college-students-are-using" },

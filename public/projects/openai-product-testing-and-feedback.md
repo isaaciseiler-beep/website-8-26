@@ -22,10 +22,7 @@ The first big project asked a deceptively simple question: what are college stud
 
 My contributions came from the places I was already using ChatGPT: research, writing, policy, and the small technical problems that can derail a day. I helped turn those examples into a public book and story that other students could recognize themselves in.
 
-- Explaining a complex news-media bargaining policy from ten different angles.
-- Generating stronger academic titles and a clean first-pass abstract.
-- Making sense of a statistical correlation in my electric-vehicle research.
-- Turning an opaque error message into a practical next step.
+
 
 - [Explore the 100 Chats Project](https://chatgpt.com/100chats-project)
 - [Read 100 ways college students use ChatGPT](https://edunewsletter.openai.com/p/100-ways-college-students-are-using)

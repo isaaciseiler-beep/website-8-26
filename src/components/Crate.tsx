@@ -1,11 +1,15 @@
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { crateDistance, crateEase, crateRecord, sleevePose } from "@/lib/crateMotion";
-import { musicAlbums } from "@/lib/musicAlbums";
+import { musicAlbums, type MusicAlbum } from "@/lib/musicAlbums";
+import { createRecordSound, type SoundState } from "@/lib/recordSound";
 import "./crate.css";
 
 const COUNT = musicAlbums.length;
 const artwork = (image: string) => image.startsWith("https://i.scdn.co/") ? image : `/music-artwork/${image.split("/").pop()}`;
+/** TIDAL's album page once it is known, and a search for the album until then. */
+const tidalLink = ({ album, artist }: MusicAlbum) => `https://tidal.com/search?q=${encodeURIComponent(`${artist.split(",")[0]} ${album}`)}`;
 
 interface CrateProps {
   /** Rests the stack while something covers it. */
@@ -16,7 +20,7 @@ interface CrateProps {
   onFront?: (index: number) => void;
 }
 
-/** An endless stack of record sleeves. It moves only when someone moves it, and it is always silent. */
+/** An endless stack of record sleeves. It moves only when someone moves it, and plays a preview of the record they land on. */
 export default function Crate({ disabled = false, inline = false, onFront }: CrateProps) {
   const reduced = useMotionPreference();
   const crate = useRef<HTMLDivElement>(null);
@@ -28,14 +32,18 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
   const drag = useRef<{ id: number; start: number; at: number; sideways: boolean; last: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const [front, setFront] = useState(0);
+  const touched = useRef(false);
+  const sound = useRef<ReturnType<typeof createRecordSound> | null>(null);
+  const [preview, setPreview] = useState<SoundState>({ ready: false, record: 0, status: "idle" });
 
-  const flipTo = useCallback((stop: number) => { target.current = Math.round(stop); wake.current(); }, []);
+  const flipTo = useCallback((stop: number) => { if (Math.round(stop) !== target.current) touched.current = true; target.current = Math.round(stop); wake.current(); }, []);
   /** Flips to a record the short way round. */
   const flipToRecord = (index: number) => {
     const behind = crateDistance(index, Math.round(target.current), COUNT);
     flipTo(Math.round(target.current) + (behind > COUNT / 2 ? behind - COUNT : behind));
   };
   const nudge = useCallback((amount: number) => {
+    touched.current = true;
     target.current += amount;
     wake.current();
   }, []);
@@ -64,7 +72,10 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
         sleeve.style.transform = `translate3d(0, ${pose.y * unit}px, ${pose.z * unit}px) rotateX(${pose.tilt}deg)`;
       });
       if (caption.current) caption.current.style.opacity = String(Math.max(0, 1 - Math.max(0, Math.abs(at - nearest) - 0.06) / 0.3));
-      if (at !== target.current) schedule(); else previous = 0;
+      const record = crateRecord(at, COUNT);
+      if (at !== target.current) { if (touched.current) sound.current?.leave(record); schedule(); return; }
+      previous = 0;
+      if (touched.current && !drag.current) { touched.current = false; sound.current?.land(record); }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
     wake.current = schedule;
@@ -77,6 +88,18 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
 
   useEffect(() => { onFront?.(front); }, [front, onFront]);
 
+  // Songs belong to this part of the page: they stop when it scrolls away, or the tab does.
+  useEffect(() => {
+    const element = crate.current;
+    if (!element) return;
+    const player = sound.current = createRecordSound(setPreview);
+    const hide = () => { if (document.hidden) player.stop(); };
+    const observer = new IntersectionObserver(([entry]) => { if (entry.intersectionRatio >= 0.25) void player.prepare(); else player.stop(); }, { threshold: [0, 0.25] });
+    observer.observe(element);
+    document.addEventListener("visibilitychange", hide);
+    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", hide); player.dispose(); sound.current = null; };
+  }, []);
+
   // The keyboard follows the front sleeve.
   useEffect(() => {
     const focused = document.activeElement;
@@ -85,6 +108,7 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
 
   useEffect(() => {
     if (!disabled) return;
+    sound.current?.stop();
     drag.current = null;
     settle(0);
   }, [disabled, settle]);
@@ -157,6 +181,8 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
   };
 
   const release = musicAlbums[front];
+  const current = preview.record === front ? preview : { ...preview, status: "idle" as const, url: undefined };
+  const active = current.status === "playing" || current.status === "loading";
   return (
     <div ref={crate} className={`crate${inline ? " crate--inline" : ""}`} role="group" aria-label="Records. Use the arrow keys to flip through them."
       onKeyDown={handleKey} onClickCapture={guardClick} onDragStart={event => event.preventDefault()}
@@ -164,8 +190,8 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
       <div className="crate-view">
         <div className="crate-rig">
           {musicAlbums.map((album, index) => (
-            <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={album.spotifyUrl} target="_blank" rel="noreferrer"
-              tabIndex={index === front ? 0 : -1} aria-hidden={index !== front || undefined} aria-label={`${album.album} by ${album.artist}, on Spotify`}
+            <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === front && current.url || tidalLink(album)} target="_blank" rel="noreferrer"
+              tabIndex={index === front ? 0 : -1} aria-hidden={index !== front || undefined} aria-label={`${album.album} by ${album.artist}, on TIDAL`}
               onClick={event => { if (index === front) return; event.preventDefault(); if (!disabled) flipToRecord(index); }}>
               <img src={artwork(album.image)} alt="" width={400} height={400} loading={inline ? "lazy" : "eager"} decoding="async" draggable={false} />
             </a>
@@ -176,6 +202,17 @@ export default function Crate({ disabled = false, inline = false, onFront }: Cra
         <p>{release.album}</p>
         <p>{release.artist}</p>
       </div>
+      {preview.ready && (
+        <div className="crate-sound" onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+          <button type="button" disabled={current.status === "missing"} onClick={() => sound.current?.toggle(front)} aria-label={active ? "Pause preview" : current.status === "missing" ? "No preview for this record" : "Play preview"}>
+            {active ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+          </button>
+          <a href={current.url ?? tidalLink(release)} target="_blank" rel="noreferrer" aria-label={`Listen to ${release.album} on TIDAL`}>
+            <svg viewBox="0 3.9 24 16.2" aria-hidden="true"><path fill="currentColor" d="M12.012 3.992L8.008 7.996 4.004 3.992 0 7.996 4.004 12l4.004-4.004L12.012 12l-4.004 4.004 4.004 4.004 4.004-4.004L12.012 12l4.004-4.004-4.004-4.004zM16.042 7.996l3.979-3.979L24 7.996l-3.979 3.979z" /></svg>
+            {current.status === "missing" ? "No preview on TIDAL" : "TIDAL"}
+          </a>
+        </div>
+      )}
     </div>
   );
 }

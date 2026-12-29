@@ -7,10 +7,6 @@
 .home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--home-pane); pointer-events: none; }
 .home-pane-inner { position: sticky; top: 0; height: 100svh; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) var(--home-edge); }
 .home-pane .ask-box > * { pointer-events: auto; }
-/* The box is 60px tall in the exact middle. This line rests just above it. */
-.home-beside { position: absolute; inset: auto var(--home-edge) calc(50% + 54px) max(var(--home-edge), env(safe-area-inset-left)); font-size: var(--home-large); line-height: 1.25; letter-spacing: -.025em; text-wrap: balance; }
-.home-beside p + p { color: hsl(var(--foreground) / .56); }
-
 .home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: var(--home-pane); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
 .home-work .home-column { padding-top: var(--home-top); }
 /* The pane already names each part here. */
@@ -21,10 +17,13 @@ a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 .home-more svg { width: .8em; height: .8em; transition: transform var(--motion-base) var(--motion-ease); }
 .home-more:is(:hover, :focus-visible) svg { transform: translateX(4px); }
 
+.home-card { padding-bottom: var(--home-gap); }
 .home-card a { position: relative; display: block; overflow: hidden; aspect-ratio: 12 / 7; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); color: white; isolation: isolate; }
 .home-card img { width: 100%; height: 100%; object-fit: cover; }
 .home-card a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }
-.home-card-caption { display: none; }
+/* What each picture is, always in view. */
+.home-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 12px 0 calc(28px - var(--home-gap)); line-height: 1.4; text-wrap: balance; }
+.home-caption span + span { flex: none; color: hsl(var(--foreground) / .56); font-variant-numeric: tabular-nums; }
 
 .home-bio { display: grid; gap: .9em; max-width: 24em; font-size: var(--home-large); line-height: 1.4; letter-spacing: -.02em; text-wrap: pretty; }
 .home-bio a { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: .18em; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
@@ -68,23 +67,15 @@ a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 /* The résumé can only wait underneath when all of it fits on screen. */
 @media (max-height: 699px) { .home-end { position: relative; } }
 
-@container home (min-width: 760px) {
-  /* The pane names the record in front. */
-  .home-crate .crate-caption { display: none; }
-}
-
 @container home (max-width: 759px) {
   /* No room for a pane, so the box shrinks to a pill at the foot of the screen, and the page fades out behind it. */
   .home-pane { display: flex; align-items: flex-end; width: 100%; }
   .home-pane-inner { bottom: 0; top: auto; width: 100%; height: auto; padding: 0 var(--home-edge) max(16px, env(safe-area-inset-bottom)); }
   .home-pane-inner::before { content: ''; position: absolute; inset: -56px 0 0; background: linear-gradient(transparent, hsl(var(--background) / .92) 60%); }
   .home-pane .ask-box { position: relative; }
-  .home-beside { display: none; }
   .home-column { margin-left: 0; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) max(var(--home-edge), env(safe-area-inset-right)); }
   .home-work .home-column { padding-top: 72px; }
   .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: var(--home-large); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
-  .home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 56px 14px 13px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); line-height: 1.3; text-wrap: balance; }
-  .home-card-caption span + span { flex: none; }
   .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
   .home-globe { margin-top: 0; }
   .home-crate { margin-block: calc(-.08 * var(--stage)) 0; }

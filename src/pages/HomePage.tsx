@@ -1,5 +1,5 @@
 import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, Plus } from "lucide-react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import AskBox from "@/components/AskBox";
@@ -8,8 +8,6 @@ import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useMotionPreference, useNavigationMotion } from "@/hooks/useMotionPreference";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
-import { musicAlbums } from "@/lib/musicAlbums";
-import { albums } from "@/lib/photoAlbums";
 import { useSidebarState } from "@/lib/siteChrome";
 import { bio, education, footerLinks, homeProjects, honors, roles, type HomeCard, type Line } from "./home/homeContent";
 import "./home/home.css";
@@ -26,8 +24,8 @@ function Card({ card, eager, onPoint }: { card: HomeCard; eager: boolean; onPoin
         onPointerEnter={event => { if (event.pointerType !== "touch") onPoint(card.key); }} onPointerLeave={() => onPoint(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible")) onPoint(card.key); }} onBlur={() => onPoint(null)}>
         <img src={card.image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} style={{ objectPosition: card.focus }} />
-        <span className="home-card-caption" aria-hidden="true"><span>{card.title}</span><span>{card.year}</span></span>
       </Link>
+      <p className="home-caption" aria-hidden="true"><span>{card.title}</span><span>{card.year}</span></p>
     </motion.article>
   );
 }
@@ -62,22 +60,6 @@ function Lines({ title, lines }: { title: string; lines: Line[] }) {
   );
 }
 
-/** The line above the question box: what is beside it right now. */
-function Beside({ title, detail }: { title: string; detail: string }) {
-  const reduced = useMotionPreference();
-  return (
-    <div className="home-beside" aria-hidden="true">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: reduced ? 0 : MOTION_DURATION.exit } }}
-          transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, ease: MOTION_EASE }}>
-          <p>{title}</p>
-          <p>{detail}</p>
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  );
-}
-
 /** The résumé waits underneath the page. Tabbing into it lifts the page off first. */
 const uncover = (event: FocusEvent) => {
   if (event.target.matches(":focus-visible")) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
@@ -91,12 +73,7 @@ export default function HomePage() {
   const offset = !useIsMobile() && sidebarOpen;
   const { body, topic } = useTopicInView();
   const [pointed, setPointed] = useState<string | null>(null);
-  const [record, setRecord] = useState(0);
   const project = homeProjects.find(card => card.key === (pointed ?? topic));
-  const beside = project ? { title: project.title, detail: project.year }
-    : topic === "music" ? { title: musicAlbums[record].album, detail: musicAlbums[record].artist }
-      : topic === "about" ? { title: "About", detail: "Seattle, WA" }
-        : { title: "Photos", detail: `${albums.length} albums` };
   const toggleSidebar = () => setSidebarOpen(open => !open);
 
   // Album links used to live on the homepage.
@@ -110,7 +87,6 @@ export default function HomePage() {
         <div ref={body} className="home-body">
           {/* The question box stays beside everything, then leaves as the résumé is uncovered. */}
           <div className="home-pane"><div className="home-pane-inner">
-            <Beside {...beside} />
             <AskBox about={project?.key} prompt={project && `Ask about ${project.ask}`} />
           </div></div>
 
@@ -141,7 +117,7 @@ export default function HomePage() {
           <section className="home-music" data-topic="music" aria-labelledby="home-music-title">
             <div className="home-column">
               <h2 id="home-music-title" className="home-heading">Music</h2>
-              <div className="home-crate"><Suspense fallback={null}><Crate inline onFront={setRecord} /></Suspense></div>
+              <div className="home-crate"><Suspense fallback={null}><Crate inline /></Suspense></div>
             </div>
           </section>
         </div>
