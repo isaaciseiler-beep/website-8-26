@@ -10,8 +10,8 @@ type Answer = { id: number; text: string; source?: ChatSource };
 const MIN_THINKING = 900;
 
 // One question, one short written answer. The API key stays in /api/chat.
-// It sits where a bio would. A few starting questions hold that space until there is an answer.
-export default function AskBox({ questions = [] }: { questions?: readonly string[] }) {
+// It sits where a bio would, and the answer opens beneath it, so the box never moves.
+export default function AskBox() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,24 +45,12 @@ export default function AskBox({ questions = [] }: { questions?: readonly string
   };
 
   const submit = (event: FormEvent) => { event.preventDefault(); void ask(question); };
-  // Emptying the field starts over and brings the questions back.
+  // Emptying the field starts over.
   const change = (text: string) => { setQuestion(text); if (!text && !busy) setAnswer(null); };
-  const starting = !busy && !answer;
 
   return (
     <section className="ask-box" aria-label="Ask about Isaac">
       <div className="ask-box-column">
-        <div className="ask-box-page">
-          {questions.length > 0 && <ul className="ask-box-questions" {...(starting ? {} : { inert: "" })} data-hidden={!starting || undefined}>
-            {questions.map(text => <li key={text}><button type="button" onClick={() => void ask(text)}>{text}</button></li>)}
-          </ul>}
-          <div className="ask-box-answer" role="status" aria-live="polite" aria-busy={busy}>
-            {answer && <div key={answer.id}>
-              <p>{answer.text}</p>
-              {answer.source?.url && <Link to={answer.source.url}>Read more <ArrowRight size={14} aria-hidden="true" /></Link>}
-            </div>}
-          </div>
-        </div>
         <div className={`ask-box-card${busy ? " is-thinking" : ""}`}>
           <span className="ask-box-aura" aria-hidden="true" />
           <form className={`ask-box-form${keyboard ? " is-keyboard" : ""}`} onSubmit={submit}
@@ -88,6 +76,12 @@ export default function AskBox({ questions = [] }: { questions?: readonly string
               <ArrowUp size={18} aria-hidden="true" />
             </button>
           </form>
+        </div>
+        <div className="ask-box-answer" role="status" aria-live="polite" aria-busy={busy}>
+          {answer && <div key={answer.id}>
+            <p>{answer.text}</p>
+            {answer.source?.url && <Link to={answer.source.url}>Read more <ArrowRight size={14} aria-hidden="true" /></Link>}
+          </div>}
         </div>
       </div>
     </section>

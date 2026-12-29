@@ -28,6 +28,9 @@
 .home-end-links { display: flex; flex-direction: column; align-items: flex-start; }
 .home-rail-note { color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
 a.home-rail-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
+.home-more { display: inline-flex; align-items: center; justify-self: start; gap: .35em; margin-top: 8px; padding-block: 10px; }
+.home-more svg { width: .8em; height: .8em; transition: transform var(--motion-base) var(--motion-ease); }
+.home-more:is(:hover, :focus-visible) svg { transform: translateX(4px); }
 .home-stack .photo-strip { margin-bottom: calc(-1 * var(--home-gap)); padding: 0; }
 .home-stack .photo-strip-frame { width: 100%; }
 /* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height. */
@@ -53,7 +56,7 @@ a.home-rail-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 @container home (max-width: 759px) {
   .home-split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .home-rail { position: relative; height: auto; justify-content: flex-start; gap: 40px; }
-  .home-work .home-rail { min-height: calc(100svh - 72px); justify-content: space-between; padding-bottom: 0; }
+  .home-work .home-rail { padding-bottom: 0; }
   .home :is(.home-photos, .home-music) .home-rail { flex-direction: row; align-items: baseline; justify-content: space-between; padding-block: 72px 0; }
   .home-rail-note { padding-block: 10px; font-size: 16px; letter-spacing: -.01em; }
   .home-radio { min-height: 0; padding-block: 0 72px; }

@@ -1,6 +1,6 @@
 import { type FocusEvent, lazy, Suspense } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import AskBox from "@/components/AskBox";
 import PhotoStrip from "@/components/PhotoStrip";
@@ -10,7 +10,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useMotionPreference, useNavigationMotion } from "@/hooks/useMotionPreference";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { useSidebarState } from "@/lib/siteChrome";
-import { footerLinks, homeQuestions, photoRows, projectRows, resume, type HomeCard } from "./home/homeContent";
+import { footerLinks, photoRows, projectRows, resume, type HomeCard } from "./home/homeContent";
 import "./home/home.css";
 
 const Radio = lazy(() => import("@/components/Radio"));
@@ -58,10 +58,13 @@ export default function HomePage() {
         <section className="home-sheet home-work" aria-label="Work">
           <div className="home-split">
             <div className="home-rail">
-              <h1>Isaac Seiler</h1>
-              <AskBox questions={homeQuestions} />
+              <h1 className="sr-only">Isaac Seiler</h1>
+              <AskBox />
             </div>
-            <div className="home-stack"><Rows rows={projectRows} eager state={{ fromExplore: true }} /></div>
+            <div className="home-stack">
+              <Rows rows={projectRows} eager state={{ fromExplore: true }} />
+              <Link className="home-rail-note home-more" to="/work">All projects<ArrowRight aria-hidden="true" strokeWidth={1.5} /></Link>
+            </div>
           </div>
         </section>
 
