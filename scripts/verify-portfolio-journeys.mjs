@@ -9,7 +9,7 @@ const results=[];
 try{
  for(const theme of ['light','dark'])for(const width of [1440,320]){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'no-preference'});
-  await context.addInitScript(value=>localStorage.setItem('theme',value),theme);
+  await context.addInitScript(value=>localStorage.setItem('appearance',value),theme);
   const page=await context.newPage();page.setDefaultTimeout(15000);page.setDefaultNavigationTimeout(20000);
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   const record=name=>{results.push({theme,width,name,ok:true});console.log(`${theme} ${width}: ${name}`);};

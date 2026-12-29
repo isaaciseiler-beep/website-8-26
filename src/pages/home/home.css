@@ -1,23 +1,20 @@
-/* Three stacked sheets and a résumé. Each sheet's curved lower edge lifts off the one beneath it. */
-.home { --home-curve: clamp(20px, 2.6vw, 40px); --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-type: clamp(20px, 1.9vw, 30px); min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); }
+/* One continuous surface: a question box on the left, everything else scrolling on the right, and a résumé waiting underneath. */
+.home { --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-space: clamp(96px, 12vw, 200px); --home-type: clamp(20px, 1.9vw, 30px); min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); }
 .home-page { position: relative; container: home / inline-size; }
-.home-sheet { position: relative; z-index: 3; border-radius: 0 0 var(--home-curve) var(--home-curve); background: hsl(var(--background)); color: hsl(var(--foreground)); }
-.home-work { padding-bottom: clamp(32px, 4vw, 64px); }
-.home :is(.home-photos, .home-music) { margin-top: calc(-1 * var(--home-curve)); padding-top: var(--home-curve); }
-.home .home-photos { --background: 0 0% 11%; --foreground: 0 0% 96%; --muted: 0 0% 17%; z-index: 2; overflow: clip; }
-/* Always light, because the radio is black. */
-.home .home-music { --background: 60 4% 91%; --foreground: 0 0% 7%; z-index: 1; }
-.home-radio { display: grid; align-items: center; min-height: 100svh; padding-block: 56px; }
-.home .home-end { --background: 0 0% 4%; --foreground: 0 0% 96%; position: sticky; bottom: 0; z-index: 0; display: grid; align-items: end; min-height: 100svh; margin-top: calc(-1 * var(--home-curve)); padding-top: var(--home-curve); background: hsl(var(--background)); color: hsl(var(--foreground)); }
+.home-body { position: relative; z-index: 1; background: hsl(var(--background)); }
+.home-end { position: sticky; bottom: 0; z-index: 0; display: grid; align-items: end; min-height: 100svh; }
 
+.home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: 37%; pointer-events: none; }
+.home-pane-inner { position: sticky; top: 0; height: 100svh; padding-inline: max(clamp(24px, 3cqw, 64px), env(safe-area-inset-left)) clamp(24px, 3cqw, 64px); }
+.home-pane .ask-box > * { pointer-events: auto; }
+.home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: 37%; padding: 0 max(24px, env(safe-area-inset-right)) var(--home-space) 0; }
+.home-work .home-column { padding-top: var(--home-top); }
+.home-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 8px; }
+.home-column h2, .home-note { font-size: var(--home-type); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
+.home-crate { height: clamp(440px, 82svh, 820px); }
 .home-split { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: clamp(32px, 6cqw, 120px); padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right)); }
-.home-rail { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: space-between; height: 100svh; padding-block: var(--home-top) 32px; }
-.home-rail :is(h1, h2), .home-rail-note { font-size: var(--home-type); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
-.home-stack { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; padding-top: var(--home-top); }
 
-.home-row--pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--home-gap); }
 .home-card a { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); color: white; isolation: isolate; }
-.home-row--pair .home-card a { aspect-ratio: 4 / 5; }
 .home-card img { width: 100%; height: 100%; object-fit: cover; }
 .home-card a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }
 .home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 72px 20px 18px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); font-size: 15px; line-height: 1.35; text-wrap: balance; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
@@ -26,15 +23,16 @@
 @media (hover: none) { .home-card-caption { opacity: 1; } }
 
 .home-end-links { display: flex; flex-direction: column; align-items: flex-start; }
-.home-rail-note { color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
-a.home-rail-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
+.home-note { color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
+a.home-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 .home-more { display: inline-flex; align-items: center; justify-self: start; gap: .35em; margin-top: 8px; padding-block: 10px; }
 .home-more svg { width: .8em; height: .8em; transition: transform var(--motion-base) var(--motion-ease); }
 .home-more:is(:hover, :focus-visible) svg { transform: translateX(4px); }
-.home-stack .photo-strip { margin-bottom: calc(-1 * var(--home-gap)); padding: 0; }
-.home-stack .photo-strip-frame { width: 100%; }
+.home-column .photo-strip { margin-bottom: calc(-1 * var(--home-gap)); padding: 0; }
+.home-column .photo-strip-frame { width: 100%; }
 /* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height. */
-.home-globe { margin-top: clamp(48px, 8vw, 128px); content-visibility: auto; contain-intrinsic-height: auto clamp(370px, 50cqw, 815px); }
+.home-globe { margin-left: 37%; padding-bottom: var(--home-space); content-visibility: auto; contain-intrinsic-height: auto 84svh; }
+.home-globe .photo-globe-footer { --photo-globe-diameter: min(calc(100cqw - 32px), 84svh, 900px); padding-top: 0; }
 
 .home-end .home-split { align-items: end; padding-block: var(--home-top) max(32px, env(safe-area-inset-bottom)); }
 .home-end-links { font-size: clamp(32px, 3.9cqw, 60px); line-height: 1.16; letter-spacing: -.035em; }
@@ -48,23 +46,23 @@ a.home-rail-note:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 .home-resume-role { grid-row: 2; }
 .home-resume-years { grid-area: 1 / 2 / 3; align-self: center; font-variant-numeric: tabular-nums; }
 .home-resume a:is(:hover, :focus-visible) :is(.home-resume-role, .home-resume-years) { color: hsl(var(--foreground)); }
-.home :is(a.home-rail-note, .home-end-links a, .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.home :is(a.home-note, .home-end-links a, .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 
 /* The résumé can only wait underneath when all of it fits on screen. */
-@media (max-height: 759px) { .home .home-end { position: relative; z-index: 0; } }
+@media (max-height: 759px) { .home-end { position: relative; z-index: 0; } }
 
 @container home (max-width: 759px) {
-  .home-split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .home-rail { position: relative; height: auto; justify-content: flex-start; gap: 40px; }
-  .home-work .home-rail { padding-bottom: 0; }
-  .home :is(.home-photos, .home-music) .home-rail { flex-direction: row; align-items: baseline; justify-content: space-between; padding-block: 72px 0; }
-  .home-rail-note { padding-block: 10px; font-size: 16px; letter-spacing: -.01em; }
-  .home-radio { min-height: 0; padding-block: 0 72px; }
-  .home-stack { padding-top: 0; }
+  .home-split { grid-template-columns: minmax(0, 1fr); gap: 64px; }
+  /* No room for a pane, so the box shrinks to a pill that floats over the foot of the screen. */
+  .home-pane { display: flex; align-items: flex-end; width: 100%; }
+  .home-pane-inner { bottom: 0; top: auto; width: 100%; height: auto; padding: 0 16px max(16px, env(safe-area-inset-bottom)); }
+  .home-column { margin-left: 0; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .home-work .home-column { padding-top: 72px; }
+  .home-note { padding-block: 10px; font-size: 16px; letter-spacing: -.01em; }
+  .home-globe { margin-left: 0; }
   .home-card-caption { padding: 56px 14px 13px; font-size: 13px; }
-  .home-row--pair .home-card-caption span + span { display: none; }
-  .home .home-end { position: relative; min-height: 0; }
-  .home-end .home-split { gap: 64px; padding-top: 80px; }
+  .home-end { position: relative; min-height: 0; }
+  .home-end .home-split { padding-top: 80px; }
   .home-end-links { order: 2; font-size: 36px; }
   .home-resume :is(a, div) { font-size: 15px; }
 }

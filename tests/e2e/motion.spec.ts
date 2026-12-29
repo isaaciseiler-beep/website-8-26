@@ -6,7 +6,7 @@ for (const theme of ['light', 'dark']) for (const width of [320, 1440]) for (con
   test(`${theme} ${width} ${reducedMotion}: motion lifecycle`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion });
-    await page.addInitScript(value => localStorage.setItem('theme', value), theme);
+    await page.addInitScript(value => localStorage.setItem('appearance', value), theme);
     // Deliberately exercise authored UI; these are not live provider-health checks.
     await page.route('**/api/compose', route => route.fulfill({ json: { configured: false } }));
     await page.route('**/api/intent', route => route.fulfill({ status: 503, json: {} }));

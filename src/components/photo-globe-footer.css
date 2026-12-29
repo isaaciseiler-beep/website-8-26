@@ -16,6 +16,9 @@
   scroll-margin-top: 40px;
 }
 .photo-globe-footer[data-renderer="mapbox"] { --photo-globe-horizon: var(--photo-globe-mapbox-horizon, 0px); }
+/* Whole, it stands alone, with its credits in the empty corners. */
+.photo-globe-footer--whole .photo-globe-world { --photo-globe-control-gutter: 0px; }
+.photo-globe-footer--whole .photo-globe-credit { right: calc((100% - var(--photo-globe-diameter)) / 2); color: hsl(var(--foreground)); }
 .photo-globe-toolbar {
   --photo-globe-title-arc: 50% calc(100% + var(--photo-globe-radius) - var(--photo-globe-title-overlap));
   --photo-globe-title-blur-band: clamp(10px, 1.95cqw, 29px);
@@ -108,21 +111,8 @@
 .photo-globe-satellite-fallback[data-renderer="webgl"] { background: none; filter: none; border-radius: 0; overflow: visible; }
 .photo-globe-satellite-fallback[data-renderer="static"] { mask-image: radial-gradient(circle closest-side, black 70%, rgb(0 0 0 / .72) calc(100% - 14px), transparent); }
 .photo-globe-satellite { display: block; width: 100%; height: 100%; }
-.photo-globe-satellite-fallback[data-renderer="static"]::before, .photo-globe-world .mapboxgl-canvas-container::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--photo-globe-diameter) * var(--photo-globe-visible-fraction));
-  pointer-events: none;
-  backdrop-filter: blur(5px);
-  mask-image: radial-gradient(
-    circle var(--photo-globe-radius) at 50% calc(var(--photo-globe-diameter) / 2),
-    transparent calc(100% - var(--photo-globe-rim-width)),
-    black calc(100% - 4px) 100%,
-    transparent calc(100% + 3px)
-  );
-}
-.photo-globe-satellite-fallback[data-renderer="static"]::before { z-index: 1; }
+/* Dissolve the rim with a mask. A backdrop blur here spreads over the whole map inside a rounded, clipped parent. */
+.photo-globe-world .mapboxgl-canvas { mask-image: radial-gradient(circle var(--photo-globe-radius) at 50% 50%, black calc(100% - var(--photo-globe-rim-width)), transparent 100%); }
 .photo-globe-pins { position: absolute; inset: 0; pointer-events: none; }
 .photo-globe-pin {
   position: absolute;

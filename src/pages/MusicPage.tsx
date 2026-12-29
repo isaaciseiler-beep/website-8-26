@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import Radio from "@/components/Radio";
+import Crate from "@/components/Crate";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -26,12 +26,12 @@ export default function MusicPage() {
   }, []);
 
   return (
-    <div className="radio-page bg-background text-foreground">
+    <div className="music-page bg-background text-foreground">
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
-      <motion.div className="radio-shell" animate={{ marginLeft: offset ? 200 : 0, width: offset ? "calc(100% - 200px)" : "100%" }} transition={navigationMotion}>
-        <main className="radio-main" aria-label="Music">
+      <motion.div className="music-shell" animate={{ marginLeft: offset ? 200 : 0, width: offset ? "calc(100% - 200px)" : "100%" }} transition={navigationMotion}>
+        <main className="music-main" aria-label="Music">
           <h1 className="sr-only">What I'm listening to</h1>
-          <Radio disabled={sidebarOpen} />
+          <Crate disabled={sidebarOpen} />
         </main>
       </motion.div>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />

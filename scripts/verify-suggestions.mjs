@@ -8,7 +8,7 @@ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECU
 const results=[];
 try{
  for(const theme of ['light','dark'])for(const width of [1440,320]){
-  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});await context.addInitScript(theme=>localStorage.setItem('theme',theme),theme);
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});await context.addInitScript(theme=>localStorage.setItem('appearance',theme),theme);
   const page=await context.newPage();page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto(base,{waitUntil:'domcontentloaded'});const input=page.getByRole('textbox',{name:'Explore',exact:true});await input.waitFor();
   let calls=0;page.on('request',request=>{if(/\/api\/(intent|compose)$/.test(request.url())&&request.method()==='POST')calls++;});

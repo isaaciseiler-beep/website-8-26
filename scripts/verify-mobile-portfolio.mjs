@@ -9,7 +9,7 @@ const results = [];
 try {
   for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
-    await context.addInitScript(value => localStorage.setItem('theme', value), theme);
+    await context.addInitScript(value => localStorage.setItem('appearance', value), theme);
     const page = await context.newPage();
     const device = await context.newCDPSession(page);
     async function resize(size) {

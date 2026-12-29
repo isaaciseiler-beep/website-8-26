@@ -26,7 +26,7 @@ const cases=[
 try{
  for(const theme of ['light','dark']){
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
-  await context.addInitScript(value=>localStorage.setItem('theme',value),theme);
+  await context.addInitScript(value=>localStorage.setItem('appearance',value),theme);
   const page=await context.newPage();page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(15000);
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   async function contained(){

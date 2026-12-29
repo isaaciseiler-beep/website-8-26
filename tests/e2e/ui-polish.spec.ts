@@ -30,7 +30,7 @@ for (const width of [320, 1280]) test(`${width}: modal keyboard loops and Escape
 for (const theme of ['light', 'dark']) test(`${theme}: text spacing overrides retain readable controls at 320px`, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(value => localStorage.setItem('theme', value), theme);
+  await page.addInitScript(value => localStorage.setItem('appearance', value), theme);
   await page.route('**/api/compose', route => route.fulfill({ json: { configured: false } }));
   await page.route('**/api/intent', route => route.fulfill({ status: 503, json: {} }));
   await page.goto('/');
@@ -54,7 +54,7 @@ for (const theme of ['light', 'dark']) for (const width of [320, 1280]) {
   test(`${theme} ${width}: utilities, feedback, empty results and Search remain readable`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.addInitScript(value => localStorage.setItem('theme', value), theme);
+    await page.addInitScript(value => localStorage.setItem('appearance', value), theme);
     await page.route('**/api/compose', route => route.fulfill({ json: { configured: false } }));
     await page.route('**/api/intent', route => route.fulfill({ status: 503, json: {} }));
     await page.goto('/');

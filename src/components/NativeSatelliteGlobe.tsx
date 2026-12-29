@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PHOTO_GLOBE_VISIBLE_FRACTION, photoGlobeRasterPlan, type GlobeView } from "@/lib/photoGlobe";
 
-type Props = { view: GlobeView };
+type Props = { view: GlobeView; fraction?: number };
 // Only render the visible cap. This keeps native-DPR drawing economical on Retina screens.
 const VERTEX = `attribute vec2 a_position;
 void main() { gl_Position = vec4(a_position, 0.0, 1.0); }`;
@@ -38,7 +38,7 @@ void main() {
 type ConnectionNavigator = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 
 /** Real NASA satellite imagery, rendered locally when Mapbox is unavailable. */
-export default function NativeSatelliteGlobe({ view }: Props) {
+export default function NativeSatelliteGlobe({ view, fraction = PHOTO_GLOBE_VISIBLE_FRACTION }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [rendererReady, setRendererReady] = useState(false);
   const [contextGeneration, setContextGeneration] = useState(0);
@@ -92,9 +92,9 @@ export default function NativeSatelliteGlobe({ view }: Props) {
     const rimWidthUniform = gl.getUniformLocation(program, "u_rim_width");
     const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
     const maxViewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array;
-    const maxFramebuffer = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number, maxViewport[0], maxViewport[1] / PHOTO_GLOBE_VISIBLE_FRACTION);
+    const maxFramebuffer = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number, maxViewport[0], maxViewport[1] / fraction);
     const connection = navigator as ConnectionNavigator;
-    const plan = (width = element.clientWidth) => photoGlobeRasterPlan(width, window.devicePixelRatio || 1, maxTexture, maxFramebuffer, (connection.deviceMemory ?? 8) <= 4, Boolean(connection.connection?.saveData));
+    const plan = (width = element.clientWidth) => photoGlobeRasterPlan(width, window.devicePixelRatio || 1, maxTexture, maxFramebuffer, (connection.deviceMemory ?? 8) <= 4, Boolean(connection.connection?.saveData), fraction);
     let ready = false;
     let loadedTextureWidth = 0;
     let requestedTextureWidth = 0;
@@ -165,6 +165,6 @@ export default function NativeSatelliteGlobe({ view }: Props) {
 
   useLayoutEffect(() => { render.current?.(view); }, [view]);
   return <div className="photo-globe-satellite-fallback" data-renderer={rendererReady ? "webgl" : "static"} style={{ backgroundPosition: `${50 - view.longitude / 3.6}% center` }} aria-hidden="true">
-    <canvas ref={canvas} className="photo-globe-satellite" style={{ height: `${PHOTO_GLOBE_VISIBLE_FRACTION * 100}%` }} />
+    <canvas ref={canvas} className="photo-globe-satellite" style={{ height: `${fraction * 100}%` }} />
   </div>;
 }

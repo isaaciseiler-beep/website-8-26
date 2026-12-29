@@ -6,7 +6,7 @@ for (const theme of ['light', 'dark']) for (const width of [375, 749, 1440]) for
   test(`${theme} ${width} ${reducedMotion}: suggestion handoff and Clear fold`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.emulateMedia({ reducedMotion });
-    await page.addInitScript(value => localStorage.setItem('theme', value), theme);
+    await page.addInitScript(value => localStorage.setItem('appearance', value), theme);
     // Authored UI motion, independent of provider latency or live availability.
     await page.route('**/api/compose', route => route.fulfill({ json: { configured: false } }));
     await page.route('**/api/intent', route => route.fulfill({ status: 503, json: {} }));

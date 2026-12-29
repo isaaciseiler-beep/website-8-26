@@ -126,7 +126,7 @@ test("desktop Ask AI focuses quickly and keeps the answer panel on screen", asyn
 
 test("light mode stays white and overflow-free at representative widths", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.addInitScript(() => localStorage.setItem("theme", "light"));
+  await page.addInitScript(() => localStorage.setItem("appearance", "light"));
   const paths = [
     "/",
     "/about",

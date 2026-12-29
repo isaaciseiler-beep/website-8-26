@@ -4,7 +4,8 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 
 export type Theme = "dark" | "light" | "system" | "skull";
 type ResolvedTheme = "dark" | "light";
-const STORAGE_KEY = "theme";
+// The old "theme" key was written on every visit, so it never told a choice from the default.
+const STORAGE_KEY = "appearance";
 
 interface ThemeContextType {
   theme: Theme;
@@ -16,8 +17,8 @@ interface ThemeContextType {
 const PRE_SKULL_THEME_KEY = "pre-skull-theme";
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: "light",
-  resolvedTheme: "light",
+  theme: "dark",
+  resolvedTheme: "dark",
   setTheme: () => {},
   exitSkullMode: () => {},
 });
@@ -25,12 +26,8 @@ const ThemeContext = createContext<ThemeContextType>({
 export const useTheme = () => useContext(ThemeContext);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const storedTheme = window.localStorage.getItem(STORAGE_KEY);
-    if (storedTheme === "dark" || storedTheme === "light") return storedTheme;
-    if (storedTheme === "skull") return window.localStorage.getItem(PRE_SKULL_THEME_KEY) === "dark" ? "dark" : "light";
-    return "light";
-  });
+  // Dark unless the visitor picked light. The script in index.html reads the same key before first paint.
+  const [theme, setTheme] = useState<Theme>(() => window.localStorage.getItem(STORAGE_KEY) === "light" ? "light" : "dark");
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() =>
     window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
   );
@@ -49,6 +46,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => () => themeTransition.current?.skipTransition(), []);
   const applyTheme = (requested: Theme) => {
     const next = requested === "skull" ? "light" : requested;
+    window.localStorage.setItem(STORAGE_KEY, next);
 
     themeTransition.current?.skipTransition();
     const commit = () => flushSync(() => setTheme(next));
@@ -71,7 +69,6 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useLayoutEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, theme);
     const root = document.documentElement;
 
     root.classList.toggle("skull", theme === "skull");

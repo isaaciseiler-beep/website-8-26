@@ -75,7 +75,7 @@ for(const theme of ['light','dark']) test(`${theme}: linked evidence keeps local
   let requests=0;
   await page.setViewportSize({width:theme==='light'?1440:390,height:900});
   await page.addInitScript(value=>{
-    localStorage.setItem('theme',value);
+    localStorage.setItem('appearance',value);
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text:string)=>{(window as Window & {copiedView?:string}).copiedView=text;}}});
   },theme);
   await page.route('**/api/compose',route=>route.fulfill({json:{configured:false}}));
@@ -571,7 +571,7 @@ for(const width of [390,736])for(const mode of ['light','dark'] as const)for(con
   test(`${width} ${mode} ${reducedMotion}: role choices share the reading edges and work without a native popup`,async({page})=>{
     await page.setViewportSize({width,height:900});
     await page.emulateMedia({reducedMotion});
-    await page.addInitScript(mode=>localStorage.setItem('theme',mode),mode);
+    await page.addInitScript(mode=>localStorage.setItem('appearance',mode),mode);
     await page.route('**/api/compose',route=>route.fulfill({json:{configured:false}}));
     await page.route('**/api/intent',route=>route.fulfill({status:503,json:{}}));
     await page.goto('/');

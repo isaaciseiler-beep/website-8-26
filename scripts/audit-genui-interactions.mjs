@@ -12,7 +12,7 @@ let page;const started=Date.now();const errors=[];const samples=[];let operation
 const prompts=['How to explore','Who is Isaac?','How did Isaac turn participant feedback into changes in the Taiwan teaching program?','Explore all projects','Tell me about the ChatGPT Lab','Compare AI policy and teaching in Taiwan','Rank governments by AI preparedness','What connects Isaac’s work across fields?','Explore Isaac’s career','How does this website work?','What did Isaac learn in Taiwan?','Compare California and Washington'];
 try {
  const context=await browser.newContext({viewport:{width:1280,height:900}});
- await context.addInitScript(()=>localStorage.setItem('theme','light'));
+ await context.addInitScript(()=>localStorage.setItem('appearance','light'));
  page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/compose',route=>route.fulfill({json:{configured:false}}));
  await page.route('**/api/intent',route=>route.fulfill({status:503,json:{}}));

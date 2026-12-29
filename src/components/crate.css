@@ -1,0 +1,19 @@
+/* Every length follows the sleeve, so the stack keeps its shape at any size. */
+.crate { --sleeve: min(46cqh, 72cqw); position: relative; container-type: size; width: 100%; height: 100%; overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
+.crate:active { cursor: grabbing; }
+.crate-view { --sleeve: min(46cqh, 72cqw); position: absolute; inset: 0; perspective: calc(var(--sleeve) * 3.75); perspective-origin: 50% 30%; }
+.crate-rig { position: absolute; left: 50%; top: 84%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-24deg); }
+.crate-sleeve { position: absolute; left: calc(var(--sleeve) / -2); top: calc(var(--sleeve) * -1); width: var(--sleeve); height: var(--sleeve); transform-origin: 50% 100%; backface-visibility: hidden; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+.crate-sleeve img { width: 100%; height: 100%; object-fit: cover; background: hsl(var(--muted)); box-shadow: 0 0 0 1px rgb(0 0 0 / .12), 0 -6px 26px rgb(0 0 0 / .22); }
+/* On dark, a shadow alone would lose the edges. */
+.dark .crate-sleeve img { box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 -6px 26px rgb(0 0 0 / .5); }
+.crate-sleeve:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 4px; }
+.crate-caption { position: absolute; left: calc(50% + min(23cqh, 36cqw) + 48px); right: 16px; top: 62%; transform: translateY(-50%); max-width: 240px; font-size: 17px; line-height: 1.4; letter-spacing: -.01em; text-wrap: balance; pointer-events: none; }
+.crate-caption p + p { color: hsl(var(--foreground) / .6); }
+@container (max-width: 759px) {
+  .crate-rig { top: 78%; }
+  .crate-caption { inset: calc(78% + 32px) 24px auto; max-width: none; transform: none; text-align: center; }
+}
+
+/* Inside a longer page, up and down belongs to the page. */
+.crate--inline { height: clamp(440px, 82svh, 820px); touch-action: pan-y pinch-zoom; }

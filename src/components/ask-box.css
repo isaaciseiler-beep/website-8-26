@@ -1,8 +1,10 @@
-.ask-box-column { width: min(544px, 100%); }
-
-.ask-box-card { position: relative; isolation: isolate; }
-.ask-box-form { position: relative; display: flex; align-items: center; gap: 8px; overflow: hidden; min-height: 60px; padding: 0 8px 0 16px; border-radius: var(--site-corner-radius); background: color-mix(in srgb, hsl(var(--foreground)) 6%, hsl(var(--background))); transition: background-color var(--motion-base) var(--motion-ease); }
-.ask-box-form:focus-within { background: color-mix(in srgb, hsl(var(--foreground)) 9%, hsl(var(--background))); }
+/* The card sits in the exact middle and answers open beneath it, so it never moves.
+   Its greys are solid, because the page scrolls underneath. */
+.ask-box { --ask-rest: 0 0% 89%; --ask-focus: 0 0% 87%; --ask-dim: .15; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); width: min(544px, 100%); height: 100%; margin-inline: auto; }
+.dark .ask-box { --ask-rest: 0 0% 21%; --ask-focus: 0 0% 24%; --ask-dim: .5; }
+.ask-box-card { grid-row: 2; }
+.ask-box-form { position: relative; display: flex; align-items: center; gap: 8px; overflow: hidden; min-height: 60px; padding: 0 8px 0 16px; border-radius: var(--site-corner-radius); background: hsl(var(--ask-rest)); transition: background-color var(--motion-base) var(--motion-ease); }
+.ask-box-form:focus-within { background: hsl(var(--ask-focus)); }
 .ask-box-form input { position: relative; flex: 1; min-width: 0; height: 60px; border: 0; background: transparent; color: hsl(var(--foreground)); font: inherit; font-size: 16px; outline: none; -webkit-tap-highlight-color: transparent; }
 .ask-box-form input::placeholder { color: hsl(var(--foreground) / .65); opacity: 1; }
 /* Keyboard focus shows as a short line that draws in under the text. A click shows only the deeper tone. */
@@ -13,29 +15,39 @@
 .ask-box-form button[aria-busy="true"] { opacity: 0; }
 .ask-box-form button:focus-visible, .ask-box-answer a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
-/* While it thinks, the card breathes: dusk light drifts through it and swells past its edges.
-   Every layer fades in and out, so it never starts or stops abruptly. */
-.ask-box-aura, .ask-box-light { position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity 600ms var(--motion-ease); }
-.ask-box-aura, .ask-box-light { background: linear-gradient(100deg, #f2a65a, #e0709a 22%, #8a6fd1 44%, #4f8fd6 62%, #5fc0b4 80%, #f2a65a) 0 0 / 300% 100%; }
-.ask-box-aura { z-index: -1; inset: -6px; border-radius: calc(var(--site-corner-radius) + 6px); filter: blur(22px); }
-.is-thinking .ask-box-aura { opacity: .6; animation: ask-drift 7s linear infinite, ask-swell 2.6s ease-in-out infinite; }
-.is-thinking .ask-box-light { opacity: .3; animation: ask-drift 7s linear infinite; }
-.is-thinking .ask-box-form { animation: ask-breathe 2.6s ease-in-out infinite; }
-@keyframes ask-drift { to { background-position: -300% 0; } }
-@keyframes ask-swell { 0%, 100% { transform: scale(.985, .9); } 50% { transform: scale(1.015, 1.18); } }
-@keyframes ask-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.012); } }
+/* While it thinks, the card's own grey eases darker and back. The outer layer fades the pulse
+   in and out, and the pulse holds its place when paused, so it never jumps. */
+.ask-box-shade { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms var(--motion-ease); pointer-events: none; }
+.ask-box-shade::before { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; animation: ask-pulse 1800ms ease-in-out infinite paused; }
+.is-thinking .ask-box-shade { opacity: 1; }
+.is-thinking .ask-box-shade::before { animation-play-state: running; }
+@keyframes ask-pulse { 50% { opacity: var(--ask-dim); } }
 
-.ask-box-answer { color: hsl(var(--foreground)); font-size: clamp(20px, 1.9vw, 30px); line-height: 1.25; letter-spacing: -.025em; transition: opacity var(--motion-reveal) var(--motion-ease); }
+.ask-box-answer { color: hsl(var(--foreground)); grid-row: 3; font-size: clamp(17px, min(1.9vw, 3.2svh), 28px); line-height: 1.25; letter-spacing: -.025em; transition: opacity var(--motion-reveal) var(--motion-ease); }
 .ask-box-answer[aria-busy="true"] { opacity: 0; }
-.ask-box-answer > div { padding-top: 28px; }
+.ask-box-answer > div { padding-top: 24px; }
 .ask-box-answer p { text-wrap: pretty; -webkit-mask: linear-gradient(105deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat; mask: linear-gradient(105deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat; animation: ask-develop 1500ms cubic-bezier(.33, 0, .2, 1) both; }
 .ask-box-answer a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 8px; font-size: 14px; font-weight: 500; letter-spacing: 0; animation: ask-appear 700ms var(--motion-ease) 850ms both; }
 .ask-box-answer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ask-box .ask-box-close { display: none; }
 @keyframes ask-develop { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 @keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
 
+/* On a phone the card rests as a small pill, widens when used, and answers open above it. */
+@container home (max-width: 759px) {
+  .ask-box { display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; width: 100%; height: auto; }
+  .ask-box-card { width: 268px; transition: width var(--motion-reveal) var(--motion-ease); }
+  .ask-box:is([data-active], :focus-within) .ask-box-card { width: 100%; }
+  .ask-box-form { min-height: 52px; }
+  .ask-box-form input { height: 52px; }
+  .ask-box-answer { width: 100%; font-size: 18px; line-height: 1.35; letter-spacing: -.015em; }
+  .ask-box-answer > div { position: relative; padding: 16px 52px 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--ask-rest)); }
+  .ask-box .ask-box-close { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .is-thinking :is(.ask-box-aura, .ask-box-light, .ask-box-form), .ask-box-answer :is(p, a) { animation: none; }
+  .ask-box-answer :is(p, a) { animation: none; }
   .ask-box-answer p { -webkit-mask: none; mask: none; }
   .ask-box-form::after { transition: none; }
+  .is-thinking .ask-box-shade::before { opacity: var(--ask-dim); }
 }

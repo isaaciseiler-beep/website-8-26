@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import type { Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
 import { photoMapEntries } from "@/lib/photoMap";
 import { getMapboxToken } from "@/lib/mapboxToken";
-import { PHOTO_GLOBE_INITIAL_VIEW, PHOTO_GLOBE_MAPBOX_VIEW, PHOTO_GLOBE_VISIBLE_FRACTION, layoutPhotoGlobePins, normalizeGlobeView, photoGlobePinSize, projectPhotoLocation, rotatePhotoGlobe, type GlobeView } from "@/lib/photoGlobe";
+import { PHOTO_GLOBE_INITIAL_VIEW, PHOTO_GLOBE_MAPBOX_VIEW, PHOTO_GLOBE_VISIBLE_FRACTION, PHOTO_GLOBE_WHOLE_VIEW, layoutPhotoGlobePins, normalizeGlobeView, photoGlobePinSize, projectPhotoLocation, rotatePhotoGlobe, type GlobeView } from "@/lib/photoGlobe";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { useTheme } from "@/components/ThemeProvider";
 import "./photo-globe-footer.css";
@@ -38,7 +38,15 @@ function measureMapboxHorizon(map: MapboxMap, diameter: number) {
   return surface;
 }
 
-export default function PhotoGlobeFooter() {
+interface PhotoGlobeProps {
+  /** Shows the whole globe instead of its upper cap. */
+  whole?: boolean;
+}
+
+export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
+  const fraction = whole ? 1 : PHOTO_GLOBE_VISIBLE_FRACTION;
+  const mapboxView = whole ? PHOTO_GLOBE_WHOLE_VIEW : PHOTO_GLOBE_MAPBOX_VIEW;
+  const initialView = whole ? PHOTO_GLOBE_WHOLE_VIEW : PHOTO_GLOBE_INITIAL_VIEW;
   const footer = useRef<HTMLElement>(null);
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
@@ -47,7 +55,7 @@ export default function PhotoGlobeFooter() {
   const pendingView = useRef<GlobeView | null>(null);
   const pendingFrame = useRef<number | null>(null);
   const [mapReady, setMapReady] = useState(false);
-  const [view, setView] = useState<GlobeView>(PHOTO_GLOBE_INITIAL_VIEW);
+  const [view, setView] = useState<GlobeView>(initialView);
   const currentView = useRef(view);
   const coastFrame = useRef<number | null>(null);
   const [selected, setSelected] = useState("");
@@ -109,7 +117,7 @@ export default function PhotoGlobeFooter() {
           accessToken: token,
           style: "mapbox://styles/mapbox/satellite-v9",
           projection: { name: "globe" },
-          center: [PHOTO_GLOBE_MAPBOX_VIEW.longitude, PHOTO_GLOBE_MAPBOX_VIEW.latitude],
+          center: [mapboxView.longitude, mapboxView.latitude],
           zoom, minZoom: zoom, maxZoom: zoom,
           pitch: 0, bearing: 0,
           attributionControl: false,
@@ -165,9 +173,9 @@ export default function PhotoGlobeFooter() {
             const width = footer.current?.clientWidth ?? 0;
             const points = locations.map(entry => {
               const { x, y } = map.project(entry.coordinates);
-              return { x, y, visible: projectPhotoLocation(entry.coordinates, view).visible };
+              return { x, y, visible: projectPhotoLocation(entry.coordinates, view, fraction).visible };
             });
-            const pins = layoutPhotoGlobePins(points, { diameter: map.getContainer().clientWidth, width, size: photoGlobePinSize(width), horizon });
+            const pins = layoutPhotoGlobePins(points, { diameter: map.getContainer().clientWidth, width, size: photoGlobePinSize(width), horizon, fraction });
             anchors.forEach((item, index) => {
               const { anchor, entry, marker } = item;
               const { x, y, opacity } = pins[index];
@@ -206,7 +214,7 @@ export default function PhotoGlobeFooter() {
     };
     void initialize();
     return () => { disposed = true; observer?.disconnect(); markers.forEach(marker => marker.remove()); mapRef.current?.remove(); mapRef.current = null; setMapReady(false); };
-  }, [nearby, token, useMapbox]);
+  }, [nearby, token, useMapbox, fraction, mapboxView]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -254,13 +262,13 @@ export default function PhotoGlobeFooter() {
   };
   const pinSize = photoGlobePinSize(viewport.width);
   const nativePins = layoutPhotoGlobePins(locations.map(entry => {
-    const { x, y, visible } = projectPhotoLocation(entry.coordinates, view);
+    const { x, y, visible } = projectPhotoLocation(entry.coordinates, view, fraction);
     return { x: x * viewport.diameter / 100, y: y * viewport.diameter / 100, visible };
-  }), { ...viewport, size: pinSize });
+  }), { ...viewport, size: pinSize, fraction });
   const active = locations.find(entry => entry.id === selected);
   const title = active && <>{active.location}<ArrowUpRight aria-hidden="true" /></>;
 
-  return <footer ref={footer} id="photo-globe" className="photo-globe-footer" data-renderer={useMapbox && mapReady ? "mapbox" : "native"} aria-label="Photographs around the world"
+  return <footer ref={footer} id="photo-globe" className={`photo-globe-footer${whole ? " photo-globe-footer--whole" : ""}`} data-renderer={useMapbox && mapReady ? "mapbox" : "native"} aria-label="Photographs around the world"
     style={{ "--photo-globe-pin-size": `${pinSize}px` } as CSSProperties}>
     <div className="photo-globe-toolbar">
       <div className="photo-globe-location-control">
@@ -275,7 +283,7 @@ export default function PhotoGlobeFooter() {
       </div>
       <span id="photo-globe-instructions" className="sr-only">Use arrow keys to rotate the globe. Home resets the view. Select a photograph to show its location above, then follow the location link to open its album.</span>
     </div>
-    <div className="photo-globe-crop" style={{ "--photo-globe-visible-fraction": PHOTO_GLOBE_VISIBLE_FRACTION } as CSSProperties}
+    <div className="photo-globe-crop" style={{ "--photo-globe-visible-fraction": fraction } as CSSProperties}
       role="group" tabIndex={0} aria-label="Photo globe" aria-describedby="photo-globe-instructions"
       onKeyDown={event => {
         if (event.target !== event.currentTarget || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"].includes(event.key)) return;
@@ -287,7 +295,7 @@ export default function PhotoGlobeFooter() {
         const map = mapReady ? mapRef.current : null;
         const center = map?.getCenter();
         const current = center ? { longitude: center.lng, latitude: center.lat } : currentView.current;
-        const next = event.key === "Home" ? map ? PHOTO_GLOBE_MAPBOX_VIEW : PHOTO_GLOBE_INITIAL_VIEW : normalizeGlobeView({ longitude: current.longitude + (event.key === "ArrowLeft" ? -12 : event.key === "ArrowRight" ? 12 : 0), latitude: current.latitude + (event.key === "ArrowUp" ? 8 : event.key === "ArrowDown" ? -8 : 0) });
+        const next = event.key === "Home" ? map ? mapboxView : initialView : normalizeGlobeView({ longitude: current.longitude + (event.key === "ArrowLeft" ? -12 : event.key === "ArrowRight" ? 12 : 0), latitude: current.latitude + (event.key === "ArrowUp" ? 8 : event.key === "ArrowDown" ? -8 : 0) });
         applyView(next);
         map?.jumpTo({ center: [next.longitude, next.latitude] });
       }}>
@@ -316,7 +324,7 @@ export default function PhotoGlobeFooter() {
         }}
         onPointerUp={event => { if (event.isPrimary) releaseGlobe(event.timeStamp); }}
         onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
-        {nearby ? <Suspense fallback={null}><NativeSatelliteGlobe view={view} /></Suspense> : null}
+        {nearby ? <Suspense fallback={null}><NativeSatelliteGlobe view={view} fraction={fraction} /></Suspense> : null}
         <div className="photo-globe-pins">
           {nearby ? locations.map((entry, index) => {
             const { x, y, opacity } = nativePins[index];

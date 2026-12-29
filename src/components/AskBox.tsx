@@ -1,12 +1,12 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowRight, ArrowUp, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { askSiteAssistant, type ChatSource } from "@/lib/chatClient";
 import "./ask-box.css";
 
 type Answer = { id: number; text: string; source?: ChatSource };
 
-// Long enough for the card to take one full breath, even when the answer is instant.
+// Long enough for the card to reach its darkest grey, even when the answer is instant.
 const MIN_THINKING = 900;
 
 // One question, one short written answer. The API key stays in /api/chat.
@@ -48,41 +48,41 @@ export default function AskBox() {
   // Emptying the field starts over.
   const change = (text: string) => { setQuestion(text); if (!text && !busy) setAnswer(null); };
 
+  const active = busy || Boolean(question) || Boolean(answer);
+
   return (
-    <section className="ask-box" aria-label="Ask about Isaac">
-      <div className="ask-box-column">
-        <div className={`ask-box-card${busy ? " is-thinking" : ""}`}>
-          <span className="ask-box-aura" aria-hidden="true" />
-          <form className={`ask-box-form${keyboard ? " is-keyboard" : ""}`} onSubmit={submit}
-            onPointerDown={() => { pressed.current = true; setKeyboard(false); }}
-            onFocus={event => {
-              // Browsers treat a clicked text field as keyboard focus, so tell the two apart here.
-              if (event.target instanceof HTMLInputElement && !pressed.current) setKeyboard(true);
-              pressed.current = false;
-            }}
-            onBlur={() => { pressed.current = false; setKeyboard(false); }}>
-            <span className="ask-box-light" aria-hidden="true" />
-            <input
-              type="text"
-              value={question}
-              onChange={event => change(event.target.value)}
-              placeholder="Ask about Isaac’s work"
-              aria-label="Ask about Isaac’s work"
-              maxLength={500}
-              autoComplete="off"
-              enterKeyHint="send"
-            />
-            <button type="submit" disabled={busy || !question.trim()} aria-label="Ask" aria-busy={busy}>
-              <ArrowUp size={18} aria-hidden="true" />
-            </button>
-          </form>
-        </div>
-        <div className="ask-box-answer" role="status" aria-live="polite" aria-busy={busy}>
-          {answer && <div key={answer.id}>
-            <p>{answer.text}</p>
-            {answer.source?.url && <Link to={answer.source.url}>Read more <ArrowRight size={14} aria-hidden="true" /></Link>}
-          </div>}
-        </div>
+    <section className="ask-box" data-active={active || undefined} aria-label="Ask about Isaac">
+      <div className={`ask-box-card${busy ? " is-thinking" : ""}`}>
+        <form className={`ask-box-form${keyboard ? " is-keyboard" : ""}`} onSubmit={submit}
+          onPointerDown={() => { pressed.current = true; setKeyboard(false); }}
+          onFocus={event => {
+            // Browsers treat a clicked text field as keyboard focus, so tell the two apart here.
+            if (event.target instanceof HTMLInputElement && !pressed.current) setKeyboard(true);
+            pressed.current = false;
+          }}
+          onBlur={() => { pressed.current = false; setKeyboard(false); }}>
+          <span className="ask-box-shade" aria-hidden="true" />
+          <input
+            type="text"
+            value={question}
+            onChange={event => change(event.target.value)}
+            placeholder="Ask about Isaac’s work"
+            aria-label="Ask about Isaac’s work"
+            maxLength={500}
+            autoComplete="off"
+            enterKeyHint="send"
+          />
+          <button type="submit" disabled={busy || !question.trim()} aria-label="Ask" aria-busy={busy}>
+            <ArrowUp size={18} aria-hidden="true" />
+          </button>
+        </form>
+      </div>
+      <div className="ask-box-answer" role="status" aria-live="polite" aria-busy={busy}>
+        {answer && <div key={answer.id}>
+          <p>{answer.text}</p>
+          {answer.source?.url && <Link to={answer.source.url}>Read more <ArrowRight size={14} aria-hidden="true" /></Link>}
+          <button type="button" className="ask-box-close" aria-label="Close answer" onClick={() => change("")}><X size={18} aria-hidden="true" /></button>
+        </div>}
       </div>
     </section>
   );

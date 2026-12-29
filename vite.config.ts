@@ -12,7 +12,6 @@ import mcpHandler from "./api/mcp";
 import { llmsText } from "./api/public-content";
 import chatFeedbackHandler from "./api/chat-feedback";
 import strikeTrackerHandler from "./api/strike-tracker";
-import tidalHandler from "./api/tidal";
 import { topLevelPages, projectPriorityOrder } from "./scripts/seo-data.mjs";
 
 const applyEnv = (key: string, value?: string) => {
@@ -47,11 +46,6 @@ const localApiPlugin = (mode: string): Plugin => ({
         const env = loadEnv(mode, process.cwd(), "");
         for (const key of ["TYPESAFE_API_KEY", "JEV_MODEL", "INTENT_DAILY_CALL_LIMIT", "MISTRAL_API_KEY"]) applyEnv(key, env[key]);
         void intentHandler(request, response); return;
-      }
-      if (url.pathname === "/api/tidal") {
-        const env = loadEnv(mode, process.cwd(), "");
-        for (const key of ["TIDAL_CLIENT_ID", "TIDAL_CLIENT_SECRET"]) applyEnv(key, env[key]);
-        void tidalHandler(request, response); return;
       }
       if (url.pathname.startsWith("/api/public/")) { publicHandler(request, response); return; }
       if (url.pathname === "/mcp") { void mcpHandler(request,response); return; }
@@ -122,10 +116,6 @@ export default defineConfig(({ mode }) => ({
     },
     dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@tanstack/react-query", "@tanstack/query-core"],
   },
-  // TIDAL's player uses top-level await. It is loaded on demand, only when someone turns the radio's
-  // sound on, so an older browser that cannot parse it simply gets no previews.
-  esbuild: { supported: { "top-level-await": true } },
-  optimizeDeps: { exclude: ["@tidal-music/player"] },
   build: {
     rollupOptions: {
       output: {

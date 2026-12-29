@@ -1,5 +1,4 @@
 import { experienceEntries } from "@/lib/experience";
-import { featuredPhotos } from "@/lib/photoAlbums";
 import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 import { projectItems } from "@/lib/siteContent";
 
@@ -10,19 +9,12 @@ const HOME_PROJECTS: { id: string; focus?: string }[] = [
   { id: "congressional-office-setup-100-day-report", focus: "50% 40%" },
 ];
 
-export type HomeCard = { key: string; title: string; detail?: string; image: string; href: string; focus?: string };
+export type HomeCard = { key: string; title: string; year: string; image: string; href: string; focus?: string };
 
-const projects = new Map(projectItems.map(project => [project.id, project]));
-export const projectRows: HomeCard[][] = HOME_PROJECTS.flatMap(({ id, focus }) => {
-  const project = projects.get(id);
-  return project ? [[{ key: id, title: project.title, detail: project.year.slice(0, 4), image: project.image, href: `/projects/${id}`, focus }]] : [];
+export const homeProjects: HomeCard[] = HOME_PROJECTS.flatMap(({ id, focus }) => {
+  const project = projectItems.find(item => item.id === id);
+  return project ? [{ key: id, title: project.title, year: project.year.slice(0, 4), image: project.image, href: `/projects/${id}`, focus }] : [];
 });
-
-const photo = (id: string, focus?: string): HomeCard[] => {
-  const match = featuredPhotos.find(item => item.large === `/photo-strip/${id}-l.jpg`);
-  return match ? [{ key: id, title: match.location, image: match.large, href: `/photos?album=${encodeURIComponent(match.folder)}`, focus }] : [];
-};
-export const photoRows: HomeCard[][] = [photo("11"), [...photo("19", "52% 50%"), ...photo("25")]];
 
 // Dates and roles come from the experience records, so there is one place to correct them.
 const RESUME = ["summation-ai", "fulbright-taiwan", "csg-ai-index", "openai-chatgpt-lab", "boehringer-communications-strategy", "washu-ai-journalism", "us-house"];
