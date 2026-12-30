@@ -262,11 +262,9 @@ export default function Crate() {
             return <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === named && current.url || tidalLink(album)} target="_blank" rel="noreferrer"
               tabIndex={index === front ? 0 : -1} aria-hidden={index !== front || undefined} aria-label={`${album.album} by ${album.artist}, on TIDAL`}
               onClick={event => { if (index === front) return; event.preventDefault(); flipToRecord(index); }}>
-              {/* The pane runs on below the cover in the cover's own colors: the same picture, mirrored, blurred, and darkened. */}
               <span className="crate-cover">{cover ? <img key={cover} src={cover} alt="" width={400} height={400} decoding="async" draggable={false} onLoad={event => { event.currentTarget.closest("a")!.dataset.loaded = ""; }}
                 onError={() => { if (source === "tidal") setCovers(known => ({ ...known, [index]: null })); }} />
                 : cover === null && <span className="crate-title" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>}</span>
-              <span className="crate-label" aria-hidden="true">{cover && <img src={cover} alt="" decoding="async" draggable={false} />}</span>
               <span className="crate-caption" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>
             </a>;
           })}

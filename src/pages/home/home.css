@@ -77,7 +77,7 @@
   .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: inherit; font-weight: 400; }
   .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
   /* On a phone, one and a half. */
-  .home-crate .crate { --sleeve: calc((100cqw - 3px) / 1.5); --label: 88px; }
+  .home-crate .crate { --sleeve: calc((100cqw - 3px) / 1.4); --label: 84px; }
   /* Its last line stops above the box, which stays over the foot of the screen. */
   .home-end { padding: 80px max(var(--home-edge), env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + 100px) max(var(--home-edge), env(safe-area-inset-left)); }
 }
@@ -87,7 +87,7 @@
   .home-pane-inner { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   .home-pane-inner::before { inset-block-start: -32px; }
   .home-card a, .home-photos .photo-roll { aspect-ratio: auto; height: calc(100svh - 146px); }
-  .home-crate .crate { --label: 60px; --sleeve: max(168px, calc(100svh - 196px)); }
+  .home-crate .crate { --label: 60px; --sleeve: max(200px, calc(100svh - 146px)); }
   .home-crate .crate-caption { right: 68px; left: 14px; }
   .home-crate .crate-caption span:first-child { -webkit-line-clamp: 1; }
 }
