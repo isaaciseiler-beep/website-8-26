@@ -1,22 +1,30 @@
 /* The AI pane on the left, as everywhere, and the bio and résumé as plain text beside it. */
 .about-page { margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; font-size: var(--text-base); line-height: 1.55; }
-.about-page h1 { font-size: var(--text-title); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; outline: none; }
-/* Words on the left, the photo on the right, both ending on the same edges as the lists below. */
-.about-bio { display: grid; grid-template: auto 1fr / minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 16px clamp(24px, 3.4vw, 64px); }
-.about-bio > div { display: grid; gap: 1em; line-height: 1.6; text-wrap: pretty; }
-.about-photo { grid-area: 1 / 2 / span 2; position: relative; display: block; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
+.about-page h1 { outline: none; }
+/* Words on the left, the photo on the right. The first line starts level with the photo and the last ends level with it. */
+.about-page { --about-gap: clamp(24px, 3.4vw, 64px); --trim: calc((1cap - 1lh) / 2); }
+.about-bio { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: var(--about-gap); }
+.about-bio > div { display: flex; flex-direction: column; align-self: stretch; gap: 1em; margin-block: var(--trim); line-height: 1.6; text-wrap: pretty; }
+.about-bio > div > :last-child { margin-top: auto; }
+.about-photo { grid-area: 1 / 2; position: relative; display: block; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
 .about-photo img { display: block; width: 100%; height: auto; }
 .about-bio a { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: .18em; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
 .about-bio a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-.about-page section { margin-top: var(--section-space); }
+.about-page section { container: about-lines / inline-size; margin-top: var(--section-space); }
 .about-page h2 { margin-bottom: 14px; font-weight: 400; }
-.about-page h2, .about-quiet { color: hsl(var(--foreground) / var(--quiet)); }
+.about-page h2, .about-detail, .about-years { color: hsl(var(--foreground) / var(--quiet)); }
 .about-page ul { display: grid; gap: 14px; }
-.about-page li { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
-.about-page li > span + span { flex: none; }
-.about-page li > span > .about-quiet { display: block; }
+.about-page li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 24px; }
+.about-detail { grid-area: 2 / 1; }
+.about-years { grid-area: 1 / 2; }
+/* With room, each entry is one line, and the roles start where the photo does. */
+@container about-lines (min-width: 640px) {
+  .about-page li { grid-template-columns: minmax(0, 3fr) minmax(20.5em, 2fr); column-gap: var(--about-gap); }
+  .about-detail { grid-area: 1 / 2; }
+  .about-years { justify-self: end; }
+}
 .about-page li a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
 @media (pointer: coarse) { .about-page li a { position: relative; } .about-page li a::before { content: ''; position: absolute; inset: -12px 0; } }
 .about-page li a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-@container home (max-width: 759px) { .about-page { margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); } .about-bio { gap: 16px 28px; } }
-@container home (max-width: 559px) { .about-bio { display: block; } .about-photo { margin-block: 20px 24px; } }
+@container home (max-width: 759px) { .about-page { margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); } .about-page { --about-gap: 28px; } }
+@container home (max-width: 559px) { .about-bio { display: block; } .about-photo { margin-bottom: 24px; } .about-bio > div { margin-block: 0; } }

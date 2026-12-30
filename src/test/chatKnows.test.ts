@@ -86,3 +86,7 @@ describe("what the chat always knows", () => {
     expect(SITE_NOTES).not.toMatch(/youngest|Hillary/i);
   });
 });
+
+it.each(["What are Isaac's interests?", "Is Isaac into local AI models?", "what do they think about model alignment"])("knows what interests Isaac: %s", question => {
+  expect(buildBriefAnswer(question, "general").answer).toContain("interface design, local AI models and model alignment");
+});

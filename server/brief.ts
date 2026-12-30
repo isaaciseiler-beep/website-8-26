@@ -158,6 +158,7 @@ const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boole
   [/\b(?:accomplish\w*|achieve\w*|proud\w*|impressive)\b/, { answer: "A few stand out: being a congressional office’s founding staffer, leading a ChatGPT lab for educators in Taiwan, and scoring 56 U.S. states and territories on AI.", source: work }],
   [/\b(?:leaders?|leadership|manage[ds]?|manager|teams?)\b/, { answer: "Isaac led a ChatGPT lab for 20 educators in Taiwan, and ran communications as a congressional office’s founding staffer.", source: work }],
   [/\b(?:strengths?|strongest|skills?|good at|best at|hire|qualified|qualifications)\b/, { answer: "Isaac’s strengths are strategy, communications, research, and writing, along with a hands-on understanding of AI. The projects show each one at work.", source: work }],
+  [/\blocal (?:ai|llms?|models?|language models?)\b|\balign(?:ment|ed)\b|\b(?:interface|ui|ux) design\b|\binterest(?:s|ed in)\b/, { answer: "Isaac is most interested in interface design, local AI models and model alignment.", source: about }],
   [/\b(?:taiwan|fulbright|teach\w*|educat\w*|classrooms?)\b/, "fulbright-focus-group-sponsored-by-openai"],
   [/\b(?:congress\w*|capitol|press|100 day)\b/, "congressional-office-setup-100-day-report"],
   [/\b(?:states?|governments?|benchmark|index)\b/, "artificial-intelligence-in-state-government-index"],
