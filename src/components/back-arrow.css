@@ -2,5 +2,5 @@
 .site-back-arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: var(--site-corner-radius); }
 @media (pointer: coarse) {
   .site-back-arrow.site-back-arrow.site-back-arrow { flex-basis: 44px; width: 44px; height: 44px; margin-left: -10px; }
-  .album-photo-header .site-back-arrow { margin-block: -10px; }
+  .album-photo-header .site-back-arrow.site-back-arrow { margin-block: -12px; }
 }

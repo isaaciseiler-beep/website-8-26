@@ -22,7 +22,7 @@ export default function WorkPage() {
         </div></div>
         <main className="work-page" aria-label="Work">
           <h1 className="sr-only">Work</h1>
-          <ul className="work-list">
+          <ul className="work-list starts-page">
             {workRows.map(project => (
               <li key={project.id}>
                 <Link className="work-item" to={project.href} state={{ fromWork: true }}>

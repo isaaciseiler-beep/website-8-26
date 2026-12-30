@@ -12,8 +12,8 @@ export default function WritingPage() {
   const toggleSidebar = () => setSidebarOpen(open => !open);
   return <div className="min-h-screen bg-background text-foreground">
     <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} activeSection="writing" showToggle={false} />
-    <main className="writing-shell">
-      <p className="writing-coming-soon">Coming soon</p>
+    <main className="writing-shell beside-menu">
+      <p className="writing-coming-soon starts-page">Coming soon</p>
     </main>
     <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
   </div>;

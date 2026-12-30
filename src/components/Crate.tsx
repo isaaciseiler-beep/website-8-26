@@ -37,20 +37,7 @@ function Progress({ playing, record, read }: { playing: boolean; record: number;
   return <svg className="crate-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" /><circle ref={ring} cx="20" cy="20" r="19" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} /></svg>;
 }
 
-/** One name gives way to the next, both on screen for a moment, so there is never a blank. */
-function Caption({ album }: { album: MusicAlbum }) {
-  const [shown, setShown] = useState<{ now: MusicAlbum; before?: MusicAlbum }>({ now: album });
-  if (shown.now !== album) setShown({ now: album, before: shown.now });
-  const words = ({ album: title, artist }: MusicAlbum) => <><p>{title}</p><p>{artist}</p></>;
-  return (
-    <div className="crate-caption">
-      {shown.before && <div key={`out ${shown.before.image}`} className="crate-caption-out" aria-hidden="true" onAnimationEnd={() => setShown({ now: album })}>{words(shown.before)}</div>}
-      <div key={shown.now.image} data-arriving={shown.before && "" }>{words(shown.now)}</div>
-    </div>
-  );
-}
-
-/** An endless row of album covers, all one size. The one at the left edge is named below, and half of the third shows there is more. It moves only when someone moves it, and plays a preview of the record they land on. */
+/** An endless row of album covers, all one size. The one at the left edge is named inside its own pane, and half of the third shows there is more. It moves only when someone moves it, and plays a preview of the record they land on. */
 export default function Crate() {
   const reduced = useMotionPreference();
   const crate = useRef<HTMLDivElement>(null);
@@ -128,6 +115,8 @@ export default function Crate() {
         sleeve.style.visibility = pose.visible ? "visible" : "hidden";
         if (!pose.visible) return;
         sleeve.style.transform = `translate3d(${pose.x}px, 0, 0)`;
+        // A name travels with its record, and is there only near the front.
+        sleeve.style.setProperty("--named", Math.max(0, 1 - Math.abs(distance) * 2.6).toFixed(3));
       });
       if (glide.current) { if (touched.current) sound.current?.leave(record); schedule(); return; }
       if (held.current) { sound.current?.leave(record); return; }
@@ -273,26 +262,26 @@ export default function Crate() {
             return <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === named && current.url || tidalLink(album)} target="_blank" rel="noreferrer"
               tabIndex={index === front ? 0 : -1} aria-hidden={index !== front || undefined} aria-label={`${album.album} by ${album.artist}, on TIDAL`}
               onClick={event => { if (index === front) return; event.preventDefault(); flipToRecord(index); }}>
-              {cover ? <img key={cover} src={cover} alt="" width={400} height={400} decoding="async" draggable={false} onLoad={event => { event.currentTarget.dataset.loaded = ""; }}
+              {/* The pane runs on below the cover in the cover's own colors: the same picture, mirrored, blurred, and darkened. */}
+              <span className="crate-cover">{cover ? <img key={cover} src={cover} alt="" width={400} height={400} decoding="async" draggable={false} onLoad={event => { event.currentTarget.closest("a")!.dataset.loaded = ""; }}
                 onError={() => { if (source === "tidal") setCovers(known => ({ ...known, [index]: null })); }} />
-                : cover === null && <span className="crate-title" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>}
+                : cover === null && <span className="crate-title" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>}</span>
+              <span className="crate-label" aria-hidden="true">{cover && <img src={cover} alt="" decoding="async" draggable={false} />}</span>
+              <span className="crate-caption" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>
             </a>;
           })}
         </div>
         <a className="crate-tidal" href={current.url ?? tidalLink(release)} target="_blank" rel="noreferrer" aria-label={`Open ${release.album} on TIDAL`} onPointerDown={event => event.stopPropagation()}><TidalLogo /></a>
-      </div>
-      <div className="crate-foot">
-        <Caption album={release} />
-        <span className="sr-only" aria-live="polite">{release.album} by {release.artist}</span>
-        <div className="crate-sound" onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
-          {preview.ready && current.status !== "missing" && (
+        {preview.ready && current.status !== "missing" && (
+          <div className="crate-sound" onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
             <button type="button" onClick={() => sound.current?.toggle(named)} aria-label={active ? "Pause preview" : "Play preview"}>
               <Progress playing={current.status === "playing"} record={named} read={() => sound.current?.progress(named) ?? 0} />
               {active ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
+      <span className="sr-only" aria-live="polite">{release.album} by {release.artist}</span>
     </div>
   );
 }

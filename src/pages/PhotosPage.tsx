@@ -191,7 +191,7 @@ const PhotosPage = () => {
       <motion.div
       >
         <motion.main
-          className="pt-28 pb-0"
+          className="photos-start"
           initial={false}
         >
           <div className="photo-route-content">
@@ -202,7 +202,7 @@ const PhotosPage = () => {
                 transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.fast, ease: EASE }}
                 className="photos-shell"
               >
-                <header className="album-photo-header">
+                <header className="album-photo-header starts-page">
                   <BackArrow
                     onClick={() => { if (location.state?.fromGallery) navigate(-1); else setSearchParams({}, { state: { restoreGallery: true } }); }}
                     label="All photos"
@@ -234,7 +234,7 @@ const PhotosPage = () => {
                 transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.fast, ease: EASE }}
                 className="photos-shell photo-overview-shell"
               >
-                <h1 className="sr-only">Photos</h1>
+                <h1 className="photo-page-title starts-page">Photos</h1>
                 <div id="photo-gallery" className="site-corner photo-album-gallery">
                   {filtered.map((album, i) => (
                     <motion.div

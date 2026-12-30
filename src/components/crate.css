@@ -1,26 +1,29 @@
-/* One straight row of covers, every one the same size, a hairline apart. The left one is flush with the column, and the third is cut in half, so the row runs on.
+/* One straight row of records, every one the same size, a hairline apart: the whole cover, and under it a label in the cover's own colors. The left one is flush with the column, and the third is cut in half, so the row runs on.
    Its right side stays square, because that is where it carries on. */
-.crate { position: relative; width: 100%; overflow: hidden; touch-action: pan-y pinch-zoom; overscroll-behavior-x: contain; user-select: none; -webkit-user-select: none; cursor: grab; }
+.crate { --label: 88px; position: relative; width: 100%; overflow: hidden; touch-action: pan-y pinch-zoom; overscroll-behavior-x: contain; user-select: none; -webkit-user-select: none; cursor: grab; }
 .crate:active { cursor: grabbing; }
-.crate-view { position: relative; height: var(--sleeve); overflow: hidden; border-radius: var(--site-corner-radius) 0 0 var(--site-corner-radius); }
+.crate-view { position: relative; height: calc(var(--sleeve) + var(--label)); overflow: hidden; border-radius: var(--site-corner-radius) 0 0 var(--site-corner-radius); }
 .crate-rig { position: absolute; left: 0; top: 0; }
-.crate-sleeve { position: absolute; left: 0; top: 0; width: var(--sleeve); height: var(--sleeve); background: hsl(var(--muted)); cursor: pointer; will-change: transform; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
-.crate-sleeve img { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
-.crate-sleeve img[data-loaded] { opacity: 1; }
+.crate-sleeve { position: absolute; left: 0; top: 0; width: var(--sleeve); height: calc(var(--sleeve) + var(--label)); overflow: hidden; background: hsl(0 0% 13%); color: white; cursor: pointer; will-change: transform; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+.crate-cover { position: absolute; z-index: 1; inset: 0 0 auto; height: var(--sleeve); }
+.crate-sleeve img { display: block; width: 100%; height: var(--sleeve); object-fit: contain; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
+.crate-sleeve[data-loaded] img { opacity: 1; }
+/* The cover's lower edge carries on into the label, softened until it is only color. */
+.crate-label { position: absolute; inset: var(--sleeve) 0 0; overflow: hidden; }
+.crate-label img { position: absolute; left: -15%; top: -12%; width: 130%; max-width: none; height: auto; aspect-ratio: 1; object-fit: cover; scale: 1 -1; filter: blur(26px) saturate(1.15); }
+.crate-label::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / .6); }
 /* A record TIDAL has no cover for gets a plain sleeve with its name. */
 .crate-title { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 7%; font-size: calc(var(--sleeve) * .085); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.crate-title span + span { font-size: .5em; letter-spacing: 0; color: hsl(var(--foreground) / .6); }
+.crate-title span + span { font-size: .5em; letter-spacing: 0; color: rgb(255 255 255 / .6); }
 .crate-sleeve:focus-visible { outline: 2px solid white; outline-offset: -6px; }
-.crate-foot { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 32px; padding-top: 18px; pointer-events: none; }
-.crate-caption { flex: 1; min-width: 0; font-size: var(--text-base); line-height: 1.35; }
-.crate-caption { position: relative; }
-.crate-caption-out { position: absolute; inset: 0; animation: crate-out var(--move) both; }
-.crate-caption > [data-arriving] { animation: crate-in var(--move) both; }
-.crate-caption p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.crate-caption p + p { color: hsl(var(--foreground) / .56); }
+/* Only the front record is named. Its name comes along with it. */
+.crate-caption { position: absolute; z-index: 2; inset: var(--sleeve) 84px 0 20px; display: flex; flex-direction: column; justify-content: center; font-size: var(--text-base); line-height: 1.35; opacity: var(--named, 0); }
+.crate-caption span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.crate-caption span:first-child { display: -webkit-box; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.crate-caption span + span { color: rgb(255 255 255 / .8); }
 
-/* Where the covers and songs come from. It sits still on the corner of the row while the covers pass under it, and a wide, faint shadow keeps it clear on a pale one. */
-.crate-tidal { position: absolute; right: 24px; bottom: 18px; color: white; filter: drop-shadow(0 0 14px rgb(0 0 0 / .3)) drop-shadow(0 1px 4px rgb(0 0 0 / .16)); transition: opacity var(--motion-fast) var(--motion-ease); }
+/* Where the covers and songs come from. It sits still in the corner while the records pass under it, on the same line as the names, with a wide, faint shadow. */
+.crate-tidal { position: absolute; right: 24px; bottom: calc((var(--label) - 16px) / 2); z-index: 3; color: white; filter: drop-shadow(0 0 14px rgb(0 0 0 / .3)) drop-shadow(0 1px 4px rgb(0 0 0 / .16)); transition: opacity var(--motion-fast) var(--motion-ease); }
 .crate-tidal::before { content: ''; position: absolute; inset: -14px; }
 .crate-tidal svg { display: block; width: auto; height: 16px; }
 @media (hover: hover) { .crate-tidal:hover { opacity: .7; } }
@@ -28,8 +31,7 @@
 .crate-tidal:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; border-radius: 2px; }
 
 /* Play, with how far along it is. */
-.crate-sound { display: flex; flex: none; align-items: center; gap: 16px; color: hsl(var(--foreground)); cursor: default; }
-.crate-sound > * { pointer-events: auto; }
+.crate-sound { position: absolute; z-index: 3; left: calc(var(--sleeve) - 62px); bottom: calc((var(--label) - 44px) / 2); color: white; cursor: default; }
 .crate-sound button { position: relative; display: grid; place-items: center; height: 44px; transition: opacity var(--motion-fast) var(--motion-ease); }
 @media (hover: hover) { .crate-sound button:hover { opacity: .7; } }
 .crate-sound button:active { opacity: .5; }
@@ -40,5 +42,4 @@
 .crate-ring { position: absolute; inset: 2px; width: 40px; height: 40px; overflow: visible; rotate: -90deg; }
 .crate-ring circle { fill: none; stroke: currentColor; stroke-width: 1.5; }
 .crate-ring circle:first-child { opacity: .22; }
-@keyframes crate-out { to { opacity: 0; } }
 @keyframes crate-in { from { opacity: 0; } }

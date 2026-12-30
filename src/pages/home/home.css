@@ -33,30 +33,10 @@
 .home-intro { font-size: var(--text-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
 @container home (min-width: 880px) { .home-intro .arrow-line-clause { display: block; white-space: nowrap; } }
 
-/* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height.
-   Its place name rises into the space above, so that space is taken back. */
-.home-photos { container: photos / inline-size; margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
-.home-globe { --photo-globe-title-size: var(--text-title); margin-top: calc(-.76 * var(--photo-globe-title-size) - 6px); content-visibility: auto; contain-intrinsic-height: auto 84svh; }
-.home-globe .photo-globe-footer { --photo-globe-title-size: inherit; --photo-globe-diameter: min(100cqw, 84svh, 900px); padding-top: 0; }
-.home-photos-foot { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: var(--home-gap); pointer-events: none; }
-.home-photos-foot > * { pointer-events: auto; }
-.home-photos-foot .arrow-button { flex: none; }
-/* The credit is a small mark at the right margin. It unfolds to the left on one line, over nothing and moving nothing. */
-.home-credit { position: relative; display: flex; align-items: center; height: 16px; font-size: var(--text-small); line-height: 16px; }
-.home-credit button { position: relative; display: block; color: hsl(var(--foreground) / .4); transition: color var(--motion-fast) var(--motion-ease); }
-.home-credit button::before { content: ''; position: absolute; inset: -15px; }
-.home-credit svg { width: 14px; height: 14px; }
-.home-credit button:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 50%; }
-.home-credit[data-open] button { color: hsl(var(--foreground)); }
-.home-credit p { position: absolute; right: 100%; padding-right: 10px; color: hsl(var(--foreground) / .56); white-space: nowrap; visibility: hidden; opacity: 0; translate: 6px 0; transition: opacity var(--move), translate var(--move), visibility 0s var(--motion-panel); }
-.home-credit[data-open] p { visibility: visible; opacity: 1; translate: none; transition-delay: 0s; }
-.home-credit a { position: relative; transition: color var(--motion-fast) var(--motion-ease); }
-.home-credit a:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
-/* The globe narrows toward its foot, so the button rests in the corner on the same line as the globe's lowest edge. */
-@container photos (min-width: 640px) { .home-photos-foot { height: 0; margin-top: 0; } }
-/* It starts where the page's column does and runs off the side of the window. At rest it shows two and a half covers. What is written under them stays in the column. */
+.home-photos { display: grid; gap: var(--home-gap); margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
+.home-photos .arrow-button { justify-self: start; }
+/* It starts where the page's column does and runs off the side of the window. At rest it shows two and a half records. */
 .home-crate { --bleed: max(var(--home-edge), env(safe-area-inset-right)); container-type: inline-size; min-width: 0; margin-right: calc(-1 * var(--bleed)); }
-.home-crate .crate-foot { padding-right: var(--bleed); }
 .home-crate .crate-tidal { right: var(--bleed); }
 .home-crate .crate { --sleeve: calc((100cqw - 6px) / 2.5); }
 
@@ -72,7 +52,7 @@
 .home-resume-role, .home-resume-years { padding-left: 24px; color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
 .home-resume-years { text-align: right; }
 .home-resume a:is(:hover, :focus-visible) :is(.home-resume-role, .home-resume-years) { color: hsl(var(--foreground)); }
-.home :is(.home-credit a, .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.home .home-resume a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 
 /* With less width, what each was goes under its name. */
 @container home (max-width: 1019px) {
@@ -95,12 +75,10 @@
   .home-card-caption { padding: 56px 14px 13px; }
   .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: inherit; font-weight: 400; }
   .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
-  .home-globe { margin-top: 0; }
   /* On a phone, one and a half. */
-  .home-crate .crate { --sleeve: calc((100cqw - 3px) / 1.5); }
+  .home-crate .crate { --sleeve: calc((100cqw - 3px) / 1.5); --label: 88px; }
   /* Its last line stops above the box, which stays over the foot of the screen. */
   .home-end { padding: 80px max(var(--home-edge), env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + 100px) max(var(--home-edge), env(safe-area-inset-left)); }
-  .home-credit p { top: 28px; right: 0; width: max-content; max-width: 19em; padding: 0; text-align: right; white-space: normal; }
 }
 @media (max-width: 759px) {
   /* The page fades out under the logo, so words never run through it. It ends where the first card starts. */

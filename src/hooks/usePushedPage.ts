@@ -31,7 +31,7 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
     const state = shown.current;
     if (!page) return;
     const wide = () => window.innerWidth >= 768;
-    const push = open && wide() && !page.querySelector(".home-pane");
+    const push = open && wide() && !page.querySelector(".home-pane, .beside-menu");
     const arrived = state.path !== path;
     state.path = path;
 

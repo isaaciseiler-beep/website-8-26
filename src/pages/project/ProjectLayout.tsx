@@ -96,19 +96,22 @@ export default function ProjectLayout({ id, title, ask, question, headings, chil
             <span>{headings[current]}</span><ChevronDown aria-hidden="true" strokeWidth={1.5} />
           </button>
           <nav id="project-bar-list" aria-label="On this page" hidden={!listOpen}>
+            <button type="button" className="project-bar-back" onClick={back}>{label}</button>
             <Contents headings={headings} current={current} onChoose={() => setListOpen(false)} />
           </nav>
         </div>
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
+          <div className="project-side">
+          <BackArrow onClick={back} label={label} className="project-back" />
           <nav className="project-contents" aria-label="On this page">
             <span className="project-line" aria-hidden="true"><span ref={line} /></span>
             <Contents headings={headings} current={current} />
           </nav>
+          </div>
           <AskBox about={id} prompt={`Ask about ${ask ?? "this project"}`} question={question} />
         </div></div>
         <main className="project-page">
-          <BackArrow onClick={back} label={label} className="project-back" />
-          <h1>{title}</h1>
+          <h1 className="starts-page">{title}</h1>
           {children}
         </main>
       </div>

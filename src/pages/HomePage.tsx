@@ -1,8 +1,8 @@
 import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Info } from "lucide-react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import ArrowButton, { ArrowLine } from "@/components/ArrowButton";
 import AskBox from "@/components/AskBox";
+import PhotoRoll from "@/components/PhotoRoll";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -12,7 +12,6 @@ import { bio, education, homeProjects, honors, roles, type HomeCard, type Line }
 import "./home/home.css";
 
 const Crate = lazy(() => import("@/components/Crate"));
-const PhotoGlobe = lazy(() => import("@/components/PhotoGlobeFooter"));
 
 /** The one-line introduction between the projects and the photos. It rests for now, and true brings it back. */
 const SHOW_INTRO: boolean = false;
@@ -58,20 +57,6 @@ function Lines({ title, lines }: { title: string; lines: Line[] }) {
         })}
       </ul>
     </section>
-  );
-}
-
-/** The ocean picture's license asks for its authors, the license, and that it was changed. All of it is always in the page, folded into one small mark. */
-function GlobeCredit() {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="home-credit" data-open={open || undefined} onKeyDown={event => { if (event.key === "Escape") setOpen(false); }}
-      onPointerEnter={event => { if (event.pointerType === "mouse") setOpen(true); }} onPointerLeave={event => { if (event.pointerType === "mouse") setOpen(false); }}
-      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
-      <button type="button" aria-label="Globe image credit" aria-expanded={open} aria-controls="globe-credit" onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setOpen(true); }}
-        onPointerUp={event => { if (event.pointerType !== "mouse") setOpen(shown => !shown); }}><Info strokeWidth={1.5} aria-hidden="true" /></button>
-      <p id="globe-credit">Globe: <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA</a>, Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p>
-    </div>
   );
 }
 
@@ -128,11 +113,8 @@ export default function HomePage() {
           </section>}
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
             <h2 id="home-photos-title" className="home-heading">Photos</h2>
-            <div className="home-globe"><Suspense fallback={null}><PhotoGlobe whole /></Suspense></div>
-            <div className="home-photos-foot">
-              <ArrowButton to="/photos">Photos</ArrowButton>
-              <GlobeCredit />
-            </div>
+            <PhotoRoll />
+            <ArrowButton to="/photos">All photos</ArrowButton>
           </section>
 
           <section id="music" className="home-music" data-topic="music" aria-labelledby="home-music-title">

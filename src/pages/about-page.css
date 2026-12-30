@@ -1,10 +1,10 @@
 /* The AI pane on the left, as everywhere, and the bio and résumé as plain text beside it. */
-.about-page { margin-left: var(--home-side); padding: calc(var(--home-top) - 6px) max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; font-size: var(--text-base); line-height: 1.55; }
+.about-page { margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; font-size: var(--text-base); line-height: 1.55; }
 .about-page h1 { font-size: var(--text-title); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; outline: none; }
 /* Words on the left, the photo on the right, both ending on the same edges as the lists below. */
-.about-bio { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: clamp(24px, 3.4vw, 64px); margin-top: 28px; }
-.about-bio > div { display: grid; gap: 1em; order: -1; margin-top: -.35em; line-height: 1.6; text-wrap: pretty; }
-.about-bio img { width: 100%; height: auto; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
+.about-bio { display: grid; grid-template: auto 1fr / minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 16px clamp(24px, 3.4vw, 64px); }
+.about-bio > div { display: grid; gap: 1em; line-height: 1.6; text-wrap: pretty; }
+.about-bio img { grid-area: 1 / 2 / span 2; width: 100%; height: auto; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
 .about-bio a { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: .18em; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
 .about-bio a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .about-page section { margin-top: clamp(48px, 4.6vw, 72px); }
@@ -17,4 +17,4 @@
 .about-page li a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
 @media (pointer: coarse) { .about-page li a { position: relative; } .about-page li a::before { content: ''; position: absolute; inset: -12px 0; } }
 .about-page li a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-@container home (max-width: 759px) { .about-page { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); } .about-bio { grid-template-columns: 1fr; } .about-bio > div { order: 0; margin-top: 0; } }
+@container home (max-width: 759px) { .about-page { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); } .about-bio { display: block; } .about-bio img { margin-block: 20px 24px; } }

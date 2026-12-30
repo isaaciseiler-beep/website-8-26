@@ -4,7 +4,7 @@ import Crate from "@/components/Crate";
 
 vi.mock("@tidal-music/player", () => ({}));
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-const images = () => [...document.querySelectorAll(".crate-sleeve img")].map(image => image.getAttribute("src")!);
+const images = () => [...document.querySelectorAll(".crate-cover img")].map(image => image.getAttribute("src")!);
 beforeEach(() => {
   vi.stubGlobal("IntersectionObserver", class {
     constructor(private seen: (entries: unknown[]) => void) {}

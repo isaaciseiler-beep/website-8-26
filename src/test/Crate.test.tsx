@@ -59,12 +59,13 @@ describe("Record stack", () => {
     inFront(0);
   });
 
-  it("names the record at the left edge, and is never without a name", () => {
+  it("names only the record at the left edge", () => {
     const { container } = render(<Crate />);
     rest();
-    const names = () => [...container.querySelectorAll(".crate-caption > div:not([aria-hidden])")].map(node => node.textContent);
+    const names = () => [...container.querySelectorAll<HTMLElement>("a.crate-sleeve")].filter(sleeve => Number(sleeve.style.getPropertyValue("--named")) === 1).map(sleeve => sleeve.querySelector(".crate-caption")!.textContent);
     fireEvent.click(container.querySelectorAll("a.crate-sleeve")[1]);
-    for (let count = 0; frames.length && count < 200; count++) { act(() => { frames.shift()!(clock += 16); }); expect(names()).toHaveLength(1); }
+    for (let count = 0; frames.length && count < 200; count++) { act(() => { frames.shift()!(clock += 16); }); expect(names().length).toBeLessThan(2); }
+    expect(names()).toHaveLength(1);
     expect(names()[0]).toBe(musicAlbums[1].album + musicAlbums[1].artist);
   });
 

@@ -163,13 +163,13 @@ export default function SidebarSearch({ query, onQueryChange, open, expanded, on
     <form className="sidebar-search" role="search" data-expanded={expanded || undefined} onSubmit={openChosen}
       onBlur={event => { if (!query && !event.currentTarget.contains(event.relatedTarget)) onExpand(false); }}>
       <button ref={button} type="button" className="sidebar-search-icon" aria-label="Search" aria-expanded={expanded} onClick={() => { if (expanded) input.current?.focus({ preventScroll: true }); else onExpand(true); }}>
-        <span><Search viewBox="2 2 20 20" strokeWidth={2} aria-hidden="true" /></span>
+        <Search viewBox="2 2 20 20" strokeWidth={1.75} aria-hidden="true" />
       </button>
       <div className="sidebar-search-field" {...(!expanded ? { inert: "" } : {})}>
         <input ref={input} value={query} onChange={event => onQueryChange(event.target.value)} onKeyDown={step} placeholder="Search"
           role="combobox" aria-expanded={searching && rows.length > 0} aria-controls="site-search-results" aria-autocomplete="list" aria-activedescendant={searching && chosen ? rowId(chosen.id) : undefined}
           aria-label="Search the site" autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search" />
-        <button type="button" aria-label={query ? "Clear search" : "Close search"} onClick={clear}><X strokeWidth={1.5} aria-hidden="true" /></button>
+        <button type="button" aria-label={query ? "Clear search" : "Close search"} onClick={clear}><X strokeWidth={1.75} aria-hidden="true" /></button>
       </div>
     </form>
     <div className={`sidebar-stage${searching ? " is-searching" : ""}`}>
