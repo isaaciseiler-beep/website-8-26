@@ -1455,7 +1455,10 @@
   }
   /* No text-rendering here: on a Mac, geometricPrecision draws the same weight thinner than the words around it. */
   /* The room to press lies to the right of the chevron, so it never covers the logo. */
-  .site-nav-toggle-xray { display: flex; align-items: center; min-width: 28px; height: 20px; }
+  .site-nav-toggle-xray { position: relative; display: flex; align-items: center; min-width: 28px; height: 20px; }
+  /* As tall to press as it is on a phone, and the turning chevron itself is never what gets pressed. */
+  .site-nav-toggle-xray::before { content: ''; position: absolute; inset: -12px -8px -12px 0; }
+  .site-nav-toggle-xray > span { pointer-events: none; }
   .site-home-link { display: flex; align-items: center; }
   .site-home-link:focus-visible, .site-nav-toggle-xray:focus-visible {
     outline: 1px solid currentColor;
@@ -4810,6 +4813,7 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
   .site-header-xray { padding-top: calc(var(--row) - 22px); }
   .site-home-link { min-height: 44px; }
   .site-nav-toggle-xray { width: 44px; height: 44px; }
+  .site-nav-toggle-xray::before { inset: 0; }
   .site-sidebar-panel .sidebar-main-nav-item { min-height: 44px; }
   .site-sidebar-panel button.sidebar-main-nav-item { min-width: 44px; }
 }

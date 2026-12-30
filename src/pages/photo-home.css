@@ -54,6 +54,8 @@ img:is(
 .photos-start { padding-top: 56px; padding-bottom: var(--page-end); }
 /* On a phone the bar of places is as wide as the photographs, so the last row stops above it. */
 @media (max-width: 767px) { .photos-start { padding-top: var(--page-start); } .photos-start[data-places] { padding-bottom: calc(var(--page-end) + var(--bar-height) + 24px); } }
+/* On a phone the photographs pass under a plain strip of the page, so the logo and the X are never on top of one. It ends before the first photograph starts. */
+@media (max-width: 767px) { .photos-start::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(56px + env(safe-area-inset-top)); background: hsl(var(--background)); pointer-events: none; } }
 .photos-back { position: fixed; mix-blend-mode: difference; transition: opacity var(--motion-fast) var(--motion-ease), visibility var(--motion-fast); }
 .photos-back[data-away] { visibility: hidden; opacity: 0; pointer-events: none; }
 .photo-album-gallery a.photo-tile { display: block; }
