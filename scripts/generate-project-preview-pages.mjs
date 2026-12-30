@@ -319,6 +319,7 @@ const priorityImageObjects = priorityImages.map((image, index) => {
   };
 });
 
+const listedPages = topLevelPages.filter((page) => !page.hidden);
 const topPageByPath = new Map(topLevelPages.map((page) => [page.path, page]));
 
 const breadcrumbFor = (items) => ({
@@ -342,7 +343,7 @@ const globalGraph = () => [
     description: SITE_DESCRIPTION,
     inLanguage: "en-US",
     publisher: { "@id": `${SITE_URL}/#person` },
-    hasPart: topLevelPages.map((page) => ({ "@id": `${absoluteUrl(page.path)}#webpage` })),
+    hasPart: listedPages.map((page) => ({ "@id": `${absoluteUrl(page.path)}#webpage` })),
   },
   personNode(SAME_AS),
 ];
@@ -490,7 +491,7 @@ const pageStructuredData = (page) => {
         width: image.width,
         height: image.height,
       },
-      significantLink: topLevelPages
+      significantLink: listedPages
         .filter((candidate) => candidate.path !== page.path)
         .map((candidate) => absoluteUrl(candidate.path)),
     },
@@ -614,7 +615,7 @@ const insertEarlyPictures = (html, routePath) => {
 
 const renderNav = () => `
       <nav aria-label="Primary">
-        ${topLevelPages
+        ${listedPages
           .map(
             (page) =>
               `<a href="${escapeHtml(page.path)}" title="${escapeHtml(page.sitelinkDescription ?? page.description)}">${escapeHtml(page.navTitle)}</a>`,
@@ -775,7 +776,7 @@ const urlEntry = ({ loc, changefreq, priority, images = [] }) => `
   </url>`;
 
 const sitemapXml = () => {
-  const pageEntries = topLevelPages.map((page) => {
+  const pageEntries = listedPages.map((page) => {
     const image = normalizeImage(page.image ?? PREVIEW_IMAGE, `${page.navTitle} preview image`);
     const images = page.path === "/" ? priorityImageObjects : [{ ...image, title: page.navTitle, caption: page.description }];
     return urlEntry({

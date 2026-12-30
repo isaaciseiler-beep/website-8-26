@@ -1,6 +1,6 @@
 /* A project page. The left pane says where you are and holds the AI box; the story runs down the right.
    Three text sizes, one measure, one picture shape, and space instead of boxes. */
-.project { --project-quiet: hsl(var(--foreground) / .56); --project-text: hsl(var(--foreground) / .82); }
+.project { --project-quiet: hsl(var(--foreground) / var(--quiet)); --project-text: hsl(var(--foreground) / .82); }
 .project .home-pane-inner { justify-content: space-between; gap: 24px; }
 
 /* It stays put. Only the line and the highlight move. */
@@ -9,7 +9,7 @@
 .project-contents a:is([aria-current], :hover, :focus-visible) { color: hsl(var(--foreground)); }
 .project-line { position: absolute; inset: 6px auto 6px 0; width: 1px; background: hsl(var(--foreground) / .2); }
 .project-line span { position: absolute; inset: 0; background: hsl(var(--foreground)); transform: scaleY(0); transform-origin: 50% 0; }
-.project :is(.project-contents a, .project-bar :is(a, button), .project-page a):focus-visible { outline: 1px solid currentColor; outline-offset: 2px; border-radius: 2px; }
+.project :is(.project-contents a, .project-bar :is(a, button), .project-page a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 .project-bar { display: none; }
 
 .project-page { margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }

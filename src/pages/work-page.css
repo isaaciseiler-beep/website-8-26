@@ -6,8 +6,8 @@
 .work-list > :first-child .work-item { min-height: 0; padding-block: 0 18px; }
 .work-item-title { flex: 0 1 auto; font-size: inherit; font-weight: 400; line-height: inherit; text-wrap: balance; }
 .work-item-line { flex: 1 0 24px; height: 1px; background: hsl(var(--foreground) / .16); transition: background-color var(--motion-base) var(--motion-ease); }
-.work-item-year { flex: none; font-family: inherit; color: hsl(var(--foreground) / .5); }
-.work-item:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; border-radius: var(--site-corner-inner); }
+.work-item-year { flex: none; font-family: inherit; color: hsl(var(--foreground) / var(--quiet)); }
+.work-item:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: var(--site-corner-inner); }
 @media (hover: hover) {
   .work-list:has(.work-item:hover) .work-item:not(:hover) { opacity: .45; }
   .work-item:hover .work-item-line { background: hsl(var(--foreground) / .5); }

@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, ChevronRight, Mail } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "@/components/ThemeProvider";
+import { WRITING_OPEN } from "@/lib/writing.mjs";
 import SidebarSearch from "@/components/SidebarSearch";
 import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 import { scrollToPageSection } from "@/lib/scroll";
@@ -43,7 +44,7 @@ interface SitemapItem {
 export const sitemapItems: SitemapItem[] = [
   { id: "about", label: "About", href: "/about" },
   { id: "projects", label: "Work", href: "/work" },
-  { id: "writing", label: "Writing", href: "/writing" },
+  ...(WRITING_OPEN ? [{ id: "writing", label: "Writing", href: "/writing" }] : []),
   { id: "photos", label: "Photos", href: "/photos" },
 ];
 

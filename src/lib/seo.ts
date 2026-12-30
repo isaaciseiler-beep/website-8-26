@@ -13,7 +13,7 @@ export function metadataForPath(pathname: string) {
   const description = page?.description ?? (project ? override?.description ?? project.summary : SITE_DESCRIPTION);
   const image = new URL(override?.image?.url ?? project?.image ?? page?.image?.url ?? PREVIEW_IMAGE_URL, SITE_URL).href;
   const canonical = new URL(path, SITE_URL).href;
-  const indexable = Boolean(page || project || isAgentGuide);
+  const indexable = Boolean(page && !page.hidden || project || isAgentGuide);
   const personId = `${SITE_URL}/#person`;
   const workId = `${canonical}#creativework`;
   const structuredData = {

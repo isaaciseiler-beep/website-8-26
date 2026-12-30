@@ -1,2 +1,2 @@
 .writing-shell { padding: var(--page-start) 24px 120px var(--page-side); }
-.writing-coming-soon { max-width: 640px; font-size: var(--text-base); line-height: 1.5; color: hsl(var(--foreground) / .56); }
+.writing-coming-soon { max-width: 640px; font-size: var(--text-base); line-height: 1.5; color: hsl(var(--foreground) / var(--quiet)); }

@@ -8,8 +8,10 @@ import { usePushedPage } from '@/hooks/usePushedPage';
 import { useSidebarState } from '@/lib/siteChrome';
 import { MOTION_DURATION, MOTION_EASE_NAVIGATION } from '@/lib/motion';
 import ScrollManager from './ScrollManager';
-import { holdPicture, landPicture } from '@/lib/pictureFlight';
+import { holdPicture, keepLeaving, landPicture } from '@/lib/pictureFlight';
 import RouteLoader from './RouteLoader';
+
+const address = ({ pathname, search }: Location) => pathname + search;
 
 type Frame = { location: Location; restoring: boolean; arrival: number };
 
@@ -24,6 +26,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
   const scene = useRef<HTMLDivElement>(null);
   const animation = useRef<Animation | null>(null);
   const picture = useRef<ReturnType<typeof holdPicture>>(null);
+  const leaving = useRef<(() => void) | null>(null);
   const flight = useRef<(() => void) | null>(null);
   useLayoutEffect(() => { current.current = frame; }, [frame]);
   usePushedPage(scene, useSidebarState()[0], frame.location.pathname);
@@ -33,11 +36,16 @@ export default function PageTransitions({ children }: { children: (location: Loc
     window.dispatchEvent(new CustomEvent('site-page-ready'));
     const held = picture.current;
     picture.current = null;
+    const left = leaving.current;
+    leaving.current = null;
     if (motionReduced() || !scene.current?.animate) return;
+    left?.();
     animation.current?.cancel();
     flight.current = held && landPicture(held);
     // Behind a flying picture the rest of the page starts from nothing.
-    animation.current = scene.current.animate([{ opacity: flight.current ? 0 : 0.72 }, { opacity: 1 }], {
+    // Two albums' worth of photographs cross over each other, so only the title has to arrive.
+    const arriving = left ? scene.current.querySelector<HTMLElement>('.album-photo-header, .photo-page-title') : scene.current;
+    animation.current = arriving && arriving.animate([{ opacity: flight.current || left ? 0 : 0.72 }, { opacity: 1 }], {
       duration: MOTION_DURATION.panel * 1000,
       easing: `cubic-bezier(${MOTION_EASE_NAVIGATION.join(',')})`,
     });
@@ -53,7 +61,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
     const previous = current.current.location;
     const fullMenu = window.innerWidth < 768 && document.body.hasAttribute('data-site-sidebar-open');
     if (fullMenu) window.dispatchEvent(new CustomEvent('site-sidebar-navigation'));
-    const albumChanged = requested.pathname === '/' && new URLSearchParams(requested.search).get('album') !== new URLSearchParams(previous.search).get('album');
+    const albumChanged = requested.pathname === '/photos' && new URLSearchParams(requested.search).get('album') !== new URLSearchParams(previous.search).get('album');
     // Drafts, hash sharing and query controls keep their own lifecycle.
     if (requested.pathname === previous.pathname && !albumChanged) {
       saveNavigationPosition(previous);
@@ -65,7 +73,8 @@ export default function PageTransitions({ children }: { children: (location: Loc
     void warmRoute(requested.pathname).then(() => {
       if (cancelled || ticket !== serial.current) return;
       saveNavigationPosition(current.current.location);
-      picture.current = fullMenu || motionReduced() ? null : holdPicture(current.current.location.pathname, requested.pathname);
+      picture.current = fullMenu || motionReduced() ? null : holdPicture(address(current.current.location), address(requested));
+      leaving.current = albumChanged && !fullMenu && !motionReduced() ? keepLeaving(document.querySelector<HTMLElement>('.album-photo-grid, .photo-album-gallery'), picture.current?.name) : null;
       const next: Frame = { location: requested, restoring, arrival: ticket };
       // Suspense retains the outgoing page until the destination commits. No
       // viewport snapshot can freeze the sidebar or cover its closing motion.

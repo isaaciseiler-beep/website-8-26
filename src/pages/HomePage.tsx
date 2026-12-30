@@ -8,7 +8,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarState } from "@/lib/siteChrome";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
-import { bio, education, homeProjects, honors, roles, type HomeCard, type Line } from "./home/homeContent";
+import { bio, homeProjects, homeRoles, type HomeCard, type Line } from "./home/homeContent";
 import "./home/home.css";
 
 const Crate = lazy(() => import("@/components/Crate"));
@@ -127,9 +127,8 @@ export default function HomePage() {
 
         <footer ref={end} className="home-end" aria-label="Résumé" onFocus={uncover}>
           <h2 className="sr-only">Résumé</h2>
-          <Lines title="Experience" lines={roles} />
-          <Lines title="Education" lines={education} />
-          <Lines title="Honors" lines={honors} />
+          <Lines title="Experience" lines={homeRoles} />
+          <div className="home-end-more"><ArrowButton to="/about">Full résumé</ArrowButton></div>
         </footer>
       </main>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />

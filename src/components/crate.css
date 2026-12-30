@@ -28,14 +28,14 @@
 .crate-tidal svg { display: block; width: auto; height: 16px; }
 @media (hover: hover) { .crate-tidal:hover { opacity: .7; } }
 .crate-tidal:active { opacity: .5; }
-.crate-tidal:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; border-radius: 2px; }
+.crate-tidal:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 2px; }
 
 /* Play, with how far along it is. */
 .crate-sound { position: absolute; z-index: 3; left: calc(var(--sleeve) - 62px); bottom: calc((var(--label) - 44px) / 2); color: white; cursor: default; }
 .crate-sound button { position: relative; display: grid; place-items: center; height: 44px; transition: opacity var(--motion-fast) var(--motion-ease); }
 @media (hover: hover) { .crate-sound button:hover { opacity: .7; } }
 .crate-sound button:active { opacity: .5; }
-.crate-sound button:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; border-radius: 6px; }
+.crate-sound button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 6px; }
 .crate-sound button { width: 44px; animation: crate-in var(--move) both; }
 .crate-sound button > svg:not(.crate-ring) { width: 15px; height: 15px; fill: currentColor; stroke-width: 0; }
 .crate-sound .lucide-play { translate: 1px 0; }

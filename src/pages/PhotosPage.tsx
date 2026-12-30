@@ -1,4 +1,5 @@
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
+import { keepLeaving } from "@/lib/pictureFlight";
 import { useSidebarState } from "@/lib/siteChrome";
 import { usePageVisible } from "@/hooks/useMotionPreference";
 import { motionReduced } from "@/hooks/useMotionPreference";
@@ -39,12 +40,14 @@ const shuffleArray = <T,>(arr: T[]) => {
 // The page may have picked it already, to start the first covers early (generate-project-preview-pages).
 const early = (typeof window === "undefined" ? [] : window.albumOrder ?? []).map(folder => albums.find(album => album.folder === folder)).filter((album): album is Album => Boolean(album));
 const shuffledAlbums = early.length === albums.length ? early : shuffleArray(albums);
-const shuffledPhotos = new Map(albums.map(album => [album.folder, shuffleArray(albumPhotos(album))]));
+// The cover comes first, because opening an album grows it into that place.
+const shuffledPhotos = new Map(albums.map(album => [album.folder, [coverFor(album), ...shuffleArray(albumPhotos(album).filter(photo => photo !== coverFor(album)))]]));
 
 const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
   const [hovering, setHovering] = useState(false);
   const [flashIdx, setFlashIdx] = useState(-1);
   const [decodedSrcs, setDecodedSrcs] = useState<Set<string>>(() => new Set([coverFor(album)]));
+  const [arrived, setArrived] = useState(false);
   const reduced = useReducedMotion();
   const visible = usePageVisible();
   const photos = useMemo(() => shuffledPhotos.get(album.folder) ?? [], [album.folder]);
@@ -87,9 +90,10 @@ const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
       to={`/photos?album=${encodeURIComponent(album.folder)}`}
       state={{ fromGallery: true }}
       aria-label={`Open ${album.location} album`}
-      className="photo-tile relative cursor-pointer overflow-hidden group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+      data-picture={`album:${album.folder}`}
+      className="photo-tile"
       onPointerEnter={event => { if (event.pointerType !== "touch") { setHovering(true); prepareAlbum(); } }}
-      onFocus={() => { setHovering(true); prepareAlbum(); }}
+      onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setHovering(true); prepareAlbum(); }}
       onBlur={() => setHovering(false)}
       onPointerLeave={() => setHovering(false)}
       onTouchStart={prepareAlbum}
@@ -100,12 +104,12 @@ const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
             key={src}
             src={sizedPhoto(src, "cover")}
             onError={event => showStoredPhoto(event.currentTarget, src)}
+            onLoad={src === cover ? () => setArrived(true) : undefined}
             data-primary-cover={src === cover ? "true" : undefined}
             alt=""
             className="absolute inset-0 w-full h-full object-cover"
             style={{
-              opacity: src === activeImage ? 1 : 0,
-              filter: "grayscale(0%)",
+              opacity: arrived && (src === cover || src === activeImage) ? 1 : 0,
               transition: reduced ? "none" : "opacity var(--motion-base) var(--motion-ease)",
             }}
             loading={first ? "eager" : "lazy"}
@@ -149,8 +153,6 @@ const PhotosPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const reduceMotion = useReducedMotion();
-  const filterScrollFrame = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(filterScrollFrame.current), []);
   const [filter, setFilter] = useState("All");
   const openAlbum = albums.find(album => album.folder === searchParams.get("album"))?.location ?? null;
   const [previewIdx, setPreviewIdx] = useState<number | null>(null);
@@ -162,16 +164,12 @@ const PhotosPage = () => {
   const previewImages = currentAlbumPhotos;
 
   const selectLocation = (location: string) => {
-    setFilter(location);
-    if (window.scrollY > 0) {
-      cancelAnimationFrame(filterScrollFrame.current);
-      filterScrollFrame.current = requestAnimationFrame(() => {
-        const gallery = document.getElementById("photo-gallery");
-        if (!gallery) return;
-        const top = Math.max(0, window.scrollY + gallery.getBoundingClientRect().top - GALLERY_SCROLL_OFFSET);
-        window.scrollTo({ top, behavior: reduceMotion ? "instant" : "smooth" });
-      });
-    }
+    if (location === filter) return;
+    // The old photographs fade over the new ones, which are already in place at the top.
+    const leave = reduceMotion ? null : keepLeaving(document.getElementById("photo-gallery"));
+    flushSync(() => setFilter(location));
+    window.scrollTo({ top: 0, behavior: "instant" });
+    leave?.();
     if (searchParams.has("album")) { const next = new URLSearchParams(searchParams); next.delete("album"); setSearchParams(next); }
   };
 
@@ -214,13 +212,11 @@ const PhotosPage = () => {
                   {Array.from({ length: Math.ceil(currentAlbumPhotos.length / 2) }, (_, row) => <div className={`album-photo-row${row % 2 ? ' album-photo-row--reverse' : ''}`} key={row}>
                     {currentAlbumPhotos.slice(row * 2, row * 2 + 2).map((photo, column) => {
                       const index = row * 2 + column;
-                      return <motion.button type="button" key={photo} initial={reduceMotion ? false : { opacity: 0 }} whileInView={{ opacity: 1 }}
-                        viewport={{ once: true, amount: 0.02, margin: "0px 0px 60px 0px" }}
-                        transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.reveal, ease: EASE }}
+                      return <button type="button" key={photo} data-photo={index} data-picture={index ? undefined : `album:${currentAlbum.folder}`}
                         className={`photo-tile album-photo-tile${column === (row % 2 ? 0 : 1) ? ' album-photo-tile--square' : ''}`}
                         aria-label={`Open ${currentAlbum.location} photograph ${index + 1}`} onClick={() => setPreviewIdx(index)}>
-                        <img src={sizedPhoto(photo, "tile")} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding="async" fetchpriority={index < 2 ? "high" : "auto"}/>
-                      </motion.button>;
+                        <img src={sizedPhoto(photo, "tile")} onLoad={event => { event.currentTarget.dataset.loaded = ""; }} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding="async" fetchpriority={index < 2 ? "high" : "auto"}/>
+                      </button>;
                     })}
                   </div>)}
                 </div>

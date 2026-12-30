@@ -1,7 +1,7 @@
 /* Only words and an arrow. What you can tap is still as tall as a button. */
 .arrow-button { position: relative; display: inline-flex; align-items: center; justify-self: start; gap: 10px; border-radius: 2px; color: hsl(var(--foreground)); font-size: var(--text-base); line-height: 1; }
 .arrow-button::before { content: ''; position: absolute; inset: -16px -14px; }
-.arrow-button:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+.arrow-button:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .arrow-button-window { position: relative; width: 16px; height: 16px; overflow: hidden; }
 .arrow-button-window svg { position: absolute; inset: 0; width: 16px; height: 16px; }
 .arrow-button-window svg:first-child { translate: -130% 0; }

@@ -9,7 +9,7 @@
 .album-photo-grid { --album-ratio: 1.6; --album-track: 1.6fr; container: album-photos / inline-size; display: grid; gap: 3px; overflow: hidden; border-radius: var(--site-corner-radius); }
 .album-photo-row { display: grid; grid-template-columns: minmax(0, var(--album-track)) minmax(0, 1fr); gap: 3px; }
 .album-photo-row--reverse { grid-template-columns: minmax(0, 1fr) minmax(0, var(--album-track)); }
-.album-photo-tile { min-width: 0; aspect-ratio: var(--album-ratio); padding: 0; border: 0; border-radius: 0; background: hsl(var(--muted)); cursor: pointer; }
+.album-photo-tile { min-width: 0; aspect-ratio: var(--album-ratio); padding: 0; border: 0; border-radius: 0; background: hsl(var(--bar-fill)); cursor: pointer; }
 .album-photo-tile--square { aspect-ratio: 1; }
 .album-photo-row:has(> :only-child) { grid-template-columns: 1fr; }
 .album-photo-row > :only-child { aspect-ratio: 2 / 1; }
@@ -18,7 +18,12 @@
   .album-photo-row, .album-photo-row--reverse { grid-template-columns: minmax(0, 1fr); }
   .album-photo-row > :only-child { aspect-ratio: var(--album-ratio); }
 }
-.photo-tile { position: relative; overflow: hidden; isolation: isolate; }
+.photo-tile { position: relative; overflow: hidden; isolation: isolate; background: hsl(var(--bar-fill)); }
+/* Until a photograph arrives its place is grey, and then it fades in. Every page loads this way. */
+.album-photo-tile img { opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.album-photo-tile img[data-loaded] { opacity: 1; }
+.photo-tile:focus-visible { outline: 2px solid white; outline-offset: -5px; }
+.photo-tile:focus-visible::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 6px rgb(0 0 0 / .4); }
 .album-photo-tile img { width: 100%; height: var(--album-edge-trim-height, 100%); object-fit: cover; }
 /* These two Washington State photographs need their bottom three source rows trimmed. */
 img:is(
@@ -32,7 +37,6 @@ img:is(
 .photo-hover-label { position: absolute; inset: auto 0 0; padding: 16px; text-align: left; color: white; font-size: var(--text-base); font-weight: 400; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); z-index: 1; }
 .photo-hover-label::before { content: ''; position: absolute; inset: -32px 0 0; z-index: -1; background: linear-gradient(transparent, rgb(0 0 0 / .55)); }
 .photo-tile:focus-visible .photo-hover-label { opacity: 1; transform: translateY(0); }
-.album-photo-tile:focus-visible { outline: 2px solid white; outline-offset: -4px; }
 @media (hover: hover) {
   .photo-tile:hover .photo-hover-label { opacity: 1; transform: translateY(0); }
 }
@@ -61,7 +65,8 @@ img:is(
 .photo-location-ticker .work-library-tabs { gap: 0; margin: 0; padding-inline: 8px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .photo-location-ticker .work-library-tabs::-webkit-scrollbar { display: none; }
 .photo-location-ticker .pill-tab { flex: none; min-height: var(--bar-height); padding: 0 14px; font-weight: 400; white-space: nowrap; }
-.photo-location-ticker .pill-tab.is-active { color: hsl(var(--foreground)); }
+.photo-location-ticker .pill-tab.is-active { color: hsl(var(--primary)); }
+.photo-location-ticker .pill-tab:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; }
 @media (max-width: 767px) {
   .photo-location-ticker { bottom: max(16px, env(safe-area-inset-bottom)); width: calc(100vw - 48px); }
   .photo-location-ticker .work-library-tabs { justify-content: space-between; width: 100%; }

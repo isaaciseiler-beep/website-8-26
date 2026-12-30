@@ -31,6 +31,9 @@ export const roles: Line[] = [
   { name: "DCCC", detail: "Communications", years: "2022" },
   { name: "Institute for Nonprofit News", detail: "Digital Ecosystems Research", years: "2021–2022" },
 ];
+/** The homepage shows these. The full list is on About. */
+const HOME_ROLES = ["Summation", "OpenAI", "The Fulbright Program", "Council of State Governments", "U.S. House of Representatives"];
+export const homeRoles = roles.filter(role => HOME_ROLES.includes(role.name));
 export const education: Line[] = [
   { name: "WashU", full: "Washington University in St. Louis", detail: "B.A., summa cum laude" },
 ];

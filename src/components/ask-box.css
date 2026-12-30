@@ -19,12 +19,12 @@
 @media (hover: none) { .ask-box-form .ask-box-clear { display: none; } }
 @media (hover: hover) { .ask-box-form button:not(:disabled):hover { opacity: .7; } }
 .ask-box-form button:not(:disabled):active { opacity: .5; }
-.ask-box-form .ask-box-clear { width: 32px; color: hsl(var(--foreground) / .56); animation: ask-appear 300ms var(--motion-ease) both; }
+.ask-box-form .ask-box-clear { width: 32px; color: hsl(var(--foreground) / var(--quiet)); animation: ask-appear 300ms var(--motion-ease) both; }
 .ask-box-form button:focus-visible { background: hsl(var(--foreground) / .12); }
 .ask-box-stop { fill: currentColor; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
 /* After a message lifts out, the prompt waits for it to clear the box. */
 .ask-box-form[data-busy] .ask-box-prompt span { animation-delay: 260ms; }
-.ask-box-form[data-talking] .ask-box-prompt { color: hsl(var(--foreground) / .56); }
+.ask-box-form[data-talking] .ask-box-prompt { color: hsl(var(--foreground) / var(--quiet)); }
 /* While it listens, the bar is the voice: strands drawn from the mic to the arrow. */
 .ask-box-wave { position: absolute; inset: 0 var(--side); width: calc(100% - 2 * var(--side)); height: 100%; opacity: 0; transition: opacity 320ms var(--motion-ease); pointer-events: none; }
 .ask-box-wave[data-on] { opacity: 1; }
@@ -94,13 +94,13 @@
 .ask-choices[data-shown] { height: auto; visibility: visible; opacity: 1; animation: ask-appear 340ms cubic-bezier(.4, 0, .4, 1) 130ms backwards; transition: none; }
 .ask-choices > div { display: flex; flex-wrap: wrap; column-gap: 24px; }
 .ask-choices :is(a, button) { display: inline-flex; align-items: flex-end; min-height: 36px; color: hsl(var(--foreground)); font-weight: 500; line-height: 26px; transition: opacity var(--motion-fast) var(--motion-ease); }
-.ask-choices [data-quiet] { color: hsl(var(--foreground) / .56); font-weight: 400; }
+.ask-choices [data-quiet] { color: hsl(var(--foreground) / var(--quiet)); font-weight: 400; }
 @media (hover: hover) { .ask-choices :is(a, button):hover { opacity: .7; } }
 @media (pointer: coarse) { .ask-choices :is(a, button) { min-height: 44px; padding-bottom: 5px; } }
 /* The note, set apart by one fine line, to look over before it goes. */
 .ask-letter { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding: 2px 0 2px 16px; box-shadow: inset 1px 0 hsl(var(--foreground) / .24); }
 .ask-letter p { text-wrap: pretty; white-space: pre-line; }
-.ask-letter p + p { color: hsl(var(--foreground) / .56); }
+.ask-letter p + p { color: hsl(var(--foreground) / var(--quiet)); }
 
 /* The chat's reaction, on the corner of what was said. */
 .ask-tapback { position: absolute; top: -14px; left: -14px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: hsl(var(--bar-fill)); box-shadow: 0 0 0 2px hsl(var(--background)); color: hsl(var(--foreground) / .8); font-size: 7.5px; line-height: 1; letter-spacing: 0; text-align: center; animation: ask-tap var(--move) both; }
@@ -119,7 +119,7 @@
 
 /* Pull the conversation left to see when each message was sent. */
 .ask-thread-scroll { touch-action: pan-y; }
-.ask-at { position: absolute; right: 0; bottom: 9px; color: hsl(var(--foreground) / .56); font-size: var(--text-small); line-height: 1.5; letter-spacing: 0; white-space: nowrap; opacity: var(--told, 0); translate: calc(68px - var(--pull, 0px)) 0; pointer-events: none; }
+.ask-at { position: absolute; right: 0; bottom: 9px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 1.5; letter-spacing: 0; white-space: nowrap; opacity: var(--told, 0); translate: calc(68px - var(--pull, 0px)) 0; pointer-events: none; }
 .ask-row[data-from="visitor"] > div > :is(.ask-bubble, .ask-state) { translate: calc(-1 * var(--pull, 0px)) 0; }
 .ask-at { transition: translate var(--move), opacity var(--move); }
 .ask-row[data-from="visitor"] > div > .ask-bubble { transition: translate var(--move); }
@@ -136,7 +136,7 @@
 .ask-dots[data-done] i { animation: none; }
 .ask-dots i:nth-child(2) { animation-delay: 200ms; }
 .ask-dots i:nth-child(3) { animation-delay: 400ms; }
-.ask-state { height: 0; opacity: 0; color: hsl(var(--foreground) / .56); font-size: var(--text-small); line-height: 1.4; letter-spacing: 0; transition: opacity 140ms linear, translate var(--move); }
+.ask-state { height: 0; opacity: 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 1.4; letter-spacing: 0; transition: opacity 140ms linear, translate var(--move); }
 .ask-state[data-shown] { height: auto; opacity: 1; }
 /* Its room is there from the start, and it says Delivered as the message lands. */
 .ask-state[data-shown][data-landing] { animation: ask-appear 160ms linear 300ms backwards; }

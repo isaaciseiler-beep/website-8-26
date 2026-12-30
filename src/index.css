@@ -2027,13 +2027,13 @@
     font-weight: 400;
     letter-spacing: 0;
     line-height: 1.1;
-    color: hsl(var(--foreground) / 0.5);
+    color: hsl(var(--foreground) / var(--quiet));
     background: transparent;
     transition: color var(--motion-fast) var(--motion-ease);
   }
 
   .pill-tab:hover {
-    color: hsl(var(--foreground) / 0.9);
+    color: hsl(var(--primary));
   }
 
   .pill-tab.is-active {
@@ -4773,9 +4773,10 @@ body::-webkit-scrollbar,
   body[data-site-sidebar-open] .home-pane .ask-box-form textarea { height: var(--bar-height) !important; }
 }
 
-@media (hover: none) { .sidebar-bar.sidebar-bar { --rest: 74%; } }
+.dark .sidebar-bar { --rest: 58%; }
+@media (hover: none) { .sidebar-bar.sidebar-bar { --rest: 84%; } .dark .sidebar-bar.sidebar-bar { --rest: 74%; } }
 /* Contact on the left, light and dark on the right. The outer icons sit as far from the sides as from the top and bottom. */
-.sidebar-bar { --rest: 58%; --icon: 20px; --between: 24px; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar-height); margin-top: 24px; padding: 0 calc((var(--bar-height) - var(--icon)) / 2); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.sidebar-bar { --rest: 74%; --icon: 20px; --between: 24px; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar-height); margin-top: 24px; padding: 0 calc((var(--bar-height) - var(--icon)) / 2); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
 .sidebar-bar-links { display: flex; gap: var(--between); }
 .sidebar-bar-links { margin-left: -1px; }
 .sidebar-bar :is(a, button) { position: relative; display: block; width: var(--icon); height: var(--icon); border-radius: 2px; color: color-mix(in srgb, hsl(var(--foreground)) var(--rest), hsl(var(--bar-fill))); transition: color var(--motion-base) var(--motion-ease); }
@@ -4790,7 +4791,7 @@ body::-webkit-scrollbar,
 ::view-transition-old(theme-disc) { display: none; }
 ::view-transition-new(theme-disc) { animation: none; opacity: 1; }
 .sidebar-bar :is(a, button):is(:hover, :focus-visible) { color: hsl(var(--primary)); }
-.sidebar-bar :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+.sidebar-bar :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .sidebar-bar svg { display: block; width: var(--icon); height: var(--icon); }
 @media (min-width: 768px) and (max-width: 960px) { .sidebar-bar { --between: 16px; } }
 /* A phone on its side: the same menu, closer together, so nothing falls off the foot. */
@@ -4828,7 +4829,7 @@ body::-webkit-scrollbar,
 .photo-track img { max-width: 100%; max-height: 100%; object-fit: contain; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); -webkit-user-drag: none; }
 .photo-track img[data-loaded] { opacity: 1; }
 .photo-preview-stage { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
-.photo-preview-image { grid-area:1 / 1; position:relative; max-width:90vw; max-height:85vh; object-fit:contain; pointer-events:auto; }
+.photo-preview-image { grid-area:1 / 1; position:relative; max-width:90vw; max-height:85dvh; object-fit:cover; pointer-events:auto; }
 .photo-preview-error { position:absolute; bottom:52px; color:white; font-size:13px; }
 
 /* Lightbox controls retain contrast over both pale skies and detailed shadows. */
@@ -4842,16 +4843,15 @@ body::-webkit-scrollbar,
 
 /* Shared navigation, recovery and literal search stay quiet and readable. */
 /* The page you are on is in full strength, and the others step back a little. */
-.sidebar-menu:has(.is-current) .sidebar-destination:not(.is-current, :hover, :focus-visible) { color: hsl(var(--foreground) / .56); }
-:root:not(.dark) .sidebar-menu:has(.is-current) .sidebar-destination:not(.is-current, :hover, :focus-visible) { color: hsl(var(--foreground) / .76); }
+.sidebar-menu:has(.is-current) .sidebar-destination:not(.is-current, :hover, :focus-visible) { color: hsl(var(--foreground) / var(--quiet)); }
 :root:not(.dark) .sidebar-destination.is-current { color: hsl(var(--primary)); }
 .sidebar-destination { display: inline-flex; align-items: center; text-decoration: none; }
 /* Results sit on the menu's own left edge, one size and one row height, with quiet names for each kind. The row Enter would open is lit, and pointing at another lights that one instead. */
-.site-search-result { display: flex; align-items: center; min-height: 40px; padding-block: 8px; color: hsl(var(--foreground) / .56); text-decoration: none; font-size: var(--text-base); line-height: 1.35; outline: none; transition: color var(--motion-fast) var(--motion-ease); }
+.site-search-result { display: flex; align-items: center; min-height: 40px; padding-block: 8px; color: hsl(var(--foreground) / var(--quiet)); text-decoration: none; font-size: var(--text-base); line-height: 1.35; outline: none; transition: color var(--motion-fast) var(--motion-ease); }
 .site-search-result:is([data-active], :focus-visible) { color: hsl(var(--primary)); }
 .site-search-result > span { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
 .site-search-result svg { display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; }
-.site-search-category { padding: 8px 0 4px; color: hsl(var(--foreground) / .56); font-size: var(--text-small); line-height: 20px; }
+.site-search-category { padding: 8px 0 4px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 20px; }
 .site-search-category:not(:first-child) { padding-top: 24px; }
 @media (pointer: coarse) { .site-search-result { min-height: 44px; } }
 /* One panel holds both. Typing swaps the menu for results in the same place. */
@@ -4860,14 +4860,14 @@ body::-webkit-scrollbar,
 .sidebar-search { position: absolute; top: calc(var(--row) - 22px); right: calc(max(24px, env(safe-area-inset-right)) - 14px); left: calc(max(24px, env(safe-area-inset-left)) + 68px); display: flex; justify-content: flex-end; height: 44px; color: hsl(var(--foreground)); font-size: var(--text-base); pointer-events: none; }
 .sidebar-search button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; outline: none; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 .sidebar-search svg { display: block; width: 16px; height: 16px; }
-.sidebar-search button:focus-visible svg { outline: 1px solid currentColor; outline-offset: 5px; border-radius: 2px; }
+.sidebar-search button:focus-visible svg { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
 .sidebar-search-icon { transition: opacity var(--motion-fast) var(--motion-ease); }
 @media (hover: hover) { .sidebar-search button:hover svg { opacity: .7; } }
 .sidebar-search[data-expanded] .sidebar-search-icon { visibility: hidden; opacity: 0; }
 .sidebar-search-field { position: absolute; inset: 0; display: flex; align-items: center; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
 .sidebar-search[data-expanded] .sidebar-search-field { opacity: 1; pointer-events: auto; }
 .sidebar-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; outline: none; }
-.sidebar-search input::placeholder { color: hsl(var(--foreground) / .56); opacity: 1; }
+.sidebar-search input::placeholder { color: hsl(var(--foreground) / var(--quiet)); opacity: 1; }
 .sidebar-stage { position: relative; display: flex; flex: 1; flex-direction: column; }
 /* One leaves before the other arrives, so the words never cross. */
 .sidebar-menu { display: flex; flex: 1; flex-direction: column; transition: opacity 260ms 140ms var(--motion-ease), visibility 0s; }
@@ -4883,18 +4883,18 @@ body::-webkit-scrollbar,
 main h1[tabindex="-1"]:focus { outline: none; }
 .photo-preview-close { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 10; display: grid; place-items: center; width: 44px; height: 44px; color: white; }
 .photo-preview-close:focus-visible { outline: 2px solid white; outline-offset: 2px; }
-.screen-loader-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; }
+
 
 img[data-image-state="error"] { visibility: hidden; }
 .photo-tile:has(img[data-image-state="error"])::before { content: 'Photograph unavailable'; position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; padding: 12px; font-size: 12px; color: hsl(var(--foreground)); pointer-events: none; }
 
 /* Nothing found: say so once, and offer a few real things to look for, set like results. */
 .site-search-state { padding-top: 8px; font-size: var(--text-base); line-height: 1.4; }
-.site-search-state p { padding-bottom: 12px; color: hsl(var(--foreground) / .56); }
+.site-search-state p { padding-bottom: 12px; color: hsl(var(--foreground) / var(--quiet)); }
 .site-search-state button { display: block; min-height: 40px; color: hsl(var(--foreground)); transition: opacity var(--motion-fast) var(--motion-ease); }
 .site-search-state:has(button:hover) button:not(:hover) { opacity: .56; }
-.site-search-state button:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
-.photo-preview-loading{position:relative;z-index:1;pointer-events:none;font-size:13px;line-height:1.5;color:white;text-align:center;padding:16px;}
+.site-search-state button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
 .photo-preview-error{max-width:calc(100vw - 48px);padding:8px 12px;border-radius:var(--site-corner-radius);background:hsl(var(--image-scrim)/.7);text-align:center;}
 
 /* Route announcements focus a landmark, not a full-page interactive control. */
@@ -4913,6 +4913,9 @@ img[data-image-state="error"] { visibility: hidden; }
 
 /* Where every page starts: one line, level with the top of the logo's capitals. A picture starts its edge there and words start their capitals there.
    On a phone the logo has its own bar, so the line is just under it. */
+/* The one quieter grey. Light mode's words start softer, so it takes more of them to stay readable. */
+:root { --quiet: .8; }
+.dark { --quiet: .56; }
 :root { --page-start: 24px; --page-side: calc(37% + 8px); }
 @media (min-width: 768px) { .site-header-xray { padding-top: calc(var(--page-start) - 3.8px); } }
 @media (max-width: 767px) { :root { --page-start: calc(72px + env(safe-area-inset-top)); --page-side: max(24px, env(safe-area-inset-left)); } }

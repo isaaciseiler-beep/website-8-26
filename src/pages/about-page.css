@@ -9,7 +9,7 @@
 .about-bio a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .about-page section { margin-top: clamp(48px, 4.6vw, 72px); }
 .about-page h2 { margin-bottom: 14px; font-weight: 400; }
-.about-page h2, .about-quiet { color: hsl(var(--foreground) / .56); }
+.about-page h2, .about-quiet { color: hsl(var(--foreground) / var(--quiet)); }
 .about-page ul { display: grid; gap: 14px; }
 .about-page li { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
 .about-page li > span + span { flex: none; }

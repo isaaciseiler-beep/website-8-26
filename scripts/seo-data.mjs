@@ -1,3 +1,4 @@
+import { WRITING_OPEN } from "../src/lib/writing.mjs";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from "../src/lib/siteIdentity.mjs";
 export { SITE_URL, SITE_NAME, SITE_DESCRIPTION };
 export const CONTACT_EMAIL = "isaaciseiler@gmail.com";
@@ -30,8 +31,9 @@ export const SAME_AS = [
   "https://github.com/isaaciseiler-beep",
 ];
 
+/** `hidden` pages keep their address but are left out of menus and sitemaps. */
 export const topLevelPages = [
-  { path: "/writing", navTitle: "Writing", title: "Writing | Isaac Seiler", description: "Essays by Isaac Seiler. Coming soon.", priority: "0.6", changefreq: "monthly", image: PREVIEW_IMAGE, keywords: ["Isaac Seiler writing", "essays"] },
+  { path: "/writing", ...(WRITING_OPEN ? {} : { hidden: true, robots: "noindex,follow" }), navTitle: "Writing", title: "Writing | Isaac Seiler", description: "Essays by Isaac Seiler. Coming soon.", priority: "0.6", changefreq: "monthly", image: PREVIEW_IMAGE, keywords: ["Isaac Seiler writing", "essays"] },
   {
     path: "/",
     navTitle: "Home",
