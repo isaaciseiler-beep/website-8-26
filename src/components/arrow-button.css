@@ -6,7 +6,7 @@
 .arrow-button-window svg { position: absolute; inset: 0; width: 16px; height: 16px; }
 .arrow-button-window svg:first-child { translate: -130% 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .arrow-button-window svg { transition: translate 420ms cubic-bezier(.6, 0, .15, 1); }
+  .arrow-button-window svg { transition: translate var(--move); }
   .arrow-button:is(:hover, :focus-visible) .arrow-button-window svg:first-child { translate: none; }
   .arrow-button:is(:hover, :focus-visible) .arrow-button-window svg:last-child { translate: 130% 0; }
 }

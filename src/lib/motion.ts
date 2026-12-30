@@ -11,7 +11,7 @@ export const MOTION_DURATION = {
   base: 0.34,
   reveal: 0.46,
   exploreReveal: 0.56,
-  panel: 0.34,
+  panel: 0.42,
   fold: 0.56,
   navigationClose: 0.56,
   swap: 0.32,

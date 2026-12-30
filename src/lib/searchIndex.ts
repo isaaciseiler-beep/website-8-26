@@ -147,13 +147,6 @@ const SEMANTIC_EXPANSIONS: Record<string, string[]> = {
   website: ["portfolio", "design", "brand", "web"],
 };
 
-const CATEGORY_INTENTS: Record<SearchCategory, string[]> = {
-  projects: ["project", "projects", "case study", "case studies", "built", "building", "made", "portfolio work"],
-  news: ["news", "article", "articles", "press", "featured", "coverage", "headline", "announcement"],
-  photos: ["photo", "photos", "picture", "pictures", "pics", "image", "images", "album", "albums", "map", "travel"],
-  inspiration: ["inspiration", "inspo", "influences", "references", "things", "moodboard", "taste"],
-};
-
 const projectMetadata: Record<string, { date: string; topics: string[]; tags: string[] }> = {
   "artificial-intelligence-in-state-government-index": {
     date: "2025",
@@ -193,7 +186,7 @@ const projectMetadata: Record<string, { date: string; topics: string[]; tags: st
   "boehringer-cares-foundation-rebrand-strategy-shift": {
     date: "2025",
     topics: ["rebrand implementation", "website rollout", "internal communications", "employee engagement"],
-    tags: ["Boehringer Cares", "rebrand", "visual identity", "cross-functional coordination", "newsletter", "volunteering", "open rate"],
+    tags: ["Boehringer Cares", "rebrand", "visual identity", "cross-functional coordination", "newsletter", "volunteering"],
   },
   "2022-institute-for-nonprofit-news-index-survey": {
     date: "2022",
@@ -317,7 +310,6 @@ const normalize = (value: string) =>
   value
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
     .toLowerCase()
     .replace(/&/g, " and ")
     .replace(/[^a-z0-9\s-]/g, " ")
@@ -325,175 +317,94 @@ const normalize = (value: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const stem = (word: string) => {
-  if (word.length <= 4) return word;
-  return word
-    .replace(/(ization|ational|fulness|iveness|ements)$/g, "")
-    .replace(/(ing|ers|ies|ied|ed|ly|es|s)$/g, "");
-};
-
-const tokenize = (value: string) =>
-  normalize(value)
-    .split(" ")
-    .map((word) => word.trim())
-    .filter((word) => word.length >= 2 && !STOP_WORDS.has(word))
-    .map(stem);
-
+const words = (value: string) => normalize(value).split(" ").filter(Boolean);
 const uniq = <T,>(values: T[]) => [...new Set(values)];
+const told = (value: string) => uniq(words(value).filter((word) => !STOP_WORDS.has(word)));
 
-const expandTerm = (term: string) => {
-  const direct = SEMANTIC_EXPANSIONS[term] ?? [];
-  return uniq([term, ...direct.flatMap(tokenize)]);
+/** One letter wrong, missing, or extra. */
+const slip = (a: string, b: string) => {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let at = 0;
+  while (at < a.length && a[at] === b[at]) at += 1;
+  return a.slice(at + 1) === b.slice(at + 1) || a.slice(at) === b.slice(at + 1) || a.slice(at + 1) === b.slice(at)
+    || a[at] === b[at + 1] && a[at + 1] === b[at] && a.slice(at + 2) === b.slice(at + 2);
 };
 
-const queryPhrases = (query: string) => {
-  const words = normalize(query)
-    .split(" ")
-    .map((word) => word.trim())
-    .filter((word) => word.length >= 2 && !STOP_WORDS.has(word));
+/** Every word a document can be found by, once, sorted by how much it says about it. */
+const INDEX = searchDocuments.map((doc) => ({
+  doc,
+  title: told(doc.title),
+  about: told([doc.subtitle, doc.date ?? "", ...doc.topics, ...doc.tags].join(" ")),
+  body: told([doc.description, ...doc.keywords].join(" ")),
+}));
+type Entry = (typeof INDEX)[number];
 
-  const phrases: string[] = [];
-  for (let size = 2; size <= 3; size += 1) {
-    for (let index = 0; index <= words.length - size; index += 1) {
-      phrases.push(words.slice(index, index + size).join(" "));
-    }
-  }
-
-  return uniq(phrases);
+/** How well one word fits, by the start of words. A title counts most, then what it is about, then its text. The shorter the word, the less it can match. */
+const fit = ({ title, about, body }: Entry, term: string) => {
+  const starts = (list: string[]) => list.some((word) => word.startsWith(term));
+  if (title.includes(term)) return 120;
+  if (title[0]?.startsWith(term)) return 110;
+  if (starts(title)) return 100;
+  if (term.length < 2) return 0;
+  if (about.includes(term)) return 55;
+  if (starts(about)) return 45;
+  if (term.length < 4) return 0;
+  return body.includes(term) ? 16 : starts(body) ? 12 : 0;
+};
+/** Words that mean nearly the same, for whole words only. */
+const kin = ({ title, about }: Entry, term: string) =>
+  (SEMANTIC_EXPANSIONS[term] ?? []).some((phrase) => words(phrase).every((word) => title.includes(word) || about.includes(word))) ? 16 : 0;
+/** One slip away from the start of a word, with the first letter right. */
+const near = ({ title, about }: Entry, term: string) => {
+  const almost = (word: string) => word[0] === term[0] && [-1, 0, 1].some((more) => word.length >= term.length + more && slip(term, word.slice(0, term.length + more)));
+  return term.length < 4 ? 0 : title.slice(0, 1).some(almost) ? 34 : title.some(almost) ? 30 : about.some(almost) ? 20 : 0;
 };
 
-const categoryIntentScore = (query: string, category: SearchCategory) => {
-  const normalizedQuery = normalize(query);
-  return CATEGORY_INTENTS[category].some((intent) => normalizedQuery.includes(intent)) ? 3 : 0;
+const KIND_WORDS: Record<string, SearchCategory> = { work: "projects", project: "projects", projects: "projects", news: "news", photo: "photos", photos: "photos", album: "photos", albums: "photos", inspiration: "inspiration" };
+
+export interface SearchAnswer { groups: SearchGroup[]; /** Nothing matched, so these are the closest things. */ close: boolean }
+
+/** Matches from the first letter. Weak matches drop out whenever there are strong ones. */
+export const findOnSite = (query: string, limitPerCategory = 5): SearchAnswer => {
+  const typed = words(query);
+  const useful = typed.filter((word) => !STOP_WORDS.has(word));
+  // Mid-word, "a" may be on its way to "Australia".
+  const terms = uniq(useful.length ? useful : typed.slice(-1));
+  if (!terms.length) return { groups: [], close: false };
+  const phrase = normalize(query);
+  const kind = typed.length === 1 ? KIND_WORDS[typed[0]] : undefined;
+
+  const rank = (score: (entry: Entry, term: string) => number) => {
+    const found = INDEX.flatMap((entry) => {
+      const { doc } = entry;
+      if (kind === doc.category) return [{ ...doc, score: 100, reason: CATEGORY_LABELS[doc.category] }];
+      const scores = terms.map((term) => score(entry, term));
+      const hits = scores.filter(Boolean).length;
+      // One or two words must both fit. A longer question only needs most of them.
+      if (!hits || hits < (terms.length < 3 ? terms.length : Math.ceil(terms.length * 0.6))) return [];
+      const total = scores.reduce((sum, value) => sum + value, 0) / terms.length;
+      const whole = terms.length > 1 && normalize(doc.title).includes(phrase) ? 60 : 0;
+      // Isaac's own work and photos come before things Isaac likes.
+      return [{ ...doc, score: (total + whole) * (doc.category === "inspiration" ? 0.85 : 1), reason: CATEGORY_LABELS[doc.category] }];
+    }).sort((a, b) => b.score - a.score);
+    const floor = (found[0]?.score ?? 0) * 0.35;
+    return found.filter((result) => result.score >= floor);
+  };
+  let results = rank((entry, term) => Math.max(fit(entry, term), kin(entry, term)));
+  const close = !results.length;
+  if (close) results = rank((entry, term) => Math.max(fit(entry, term), near(entry, term))).slice(0, 3);
+
+  // The kind with the best match comes first.
+  const order = uniq(results.map((result) => result.category));
+  const limit = phrase.length === 1 ? Math.min(3, limitPerCategory) : limitPerCategory;
+  return {
+    close: close && results.length > 0,
+    groups: order.map((category) => ({ category, label: CATEGORY_LABELS[category], results: results.filter((result) => result.category === category).slice(0, limit) })),
+  };
 };
 
-const levenshtein = (a: string, b: string) => {
-  if (Math.abs(a.length - b.length) > 2) return 3;
-  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i += 1) {
-    let previous = i;
-    for (let j = 1; j <= b.length; j += 1) {
-      const temp = row[j];
-      row[j] = a[i - 1] === b[j - 1] ? row[j - 1] : Math.min(row[j - 1], previous, row[j]) + 1;
-      previous = temp;
-    }
-    row[0] = i;
-  }
-  return row[b.length];
-};
-
-const fieldTokens = (doc: SearchDocument) => ({
-  title: tokenize(doc.title),
-  subtitle: tokenize(doc.subtitle),
-  description: tokenize(doc.description),
-  date: tokenize(doc.date ?? ""),
-  topics: tokenize(doc.topics.join(" ")),
-  tags: tokenize(doc.tags.join(" ")),
-  keywords: tokenize(doc.keywords.join(" ")),
-});
-
-const fieldText = (doc: SearchDocument) =>
-  normalize([doc.title, doc.subtitle, doc.description, doc.date, ...doc.topics, ...doc.tags, ...doc.keywords].filter(Boolean).join(" "));
-
-const scoreField = (terms: string[], tokens: string[], weight: number) => {
-  const tokenSet = new Set(tokens);
-  let score = 0;
-  let matched = false;
-
-  terms.forEach((term, index) => {
-    const semanticPenalty = index === 0 ? 1 : 0.64;
-    if (tokenSet.has(term)) {
-      score += weight * semanticPenalty;
-      matched = true;
-      return;
-    }
-
-    const prefixHit = term.length >= 3 && tokens.some((token) => token.startsWith(term) || term.startsWith(token));
-    if (prefixHit) {
-      score += weight * 0.48 * semanticPenalty;
-      matched = true;
-      return;
-    }
-
-    const fuzzyHit = term.length >= 5 && tokens.some((token) => token.length >= 5 && levenshtein(term, token) <= 1);
-    if (fuzzyHit) {
-      score += weight * 0.28 * semanticPenalty;
-      matched = true;
-    }
-  });
-
-  return { score, matched };
-};
-
-const explainMatch = (doc: SearchDocument, queryTerms: string[]) => {
-  const searchable = new Set(tokenize([doc.title, doc.subtitle, doc.description, ...doc.topics, ...doc.tags].join(" ")));
-  const direct = queryTerms.find((term) => searchable.has(term));
-  if (direct) return `Matched ${direct}`;
-  return doc.topics[0] ? `Related to ${doc.topics[0]}` : CATEGORY_LABELS[doc.category];
-};
-
-export const searchSite = (query: string, limitPerCategory = 5): SearchGroup[] => {
-  const queryTerms = uniq(tokenize(query));
-  if (!queryTerms.length) {
-    return SEARCH_CATEGORY_ORDER.map((category) => ({ category, label: CATEGORY_LABELS[category], results: [] }));
-  }
-
-  const normalizedQuery = normalize(query);
-  const phrases = queryPhrases(query);
-  const weightedFields: Array<[keyof ReturnType<typeof fieldTokens>, number]> = [
-    ["title", 9],
-    ["topics", 7],
-    ["tags", 6],
-    ["subtitle", 4],
-    ["date", 4],
-    ["description", 3],
-    ["keywords", 1.2],
-  ];
-
-  const scored = searchDocuments
-    .map((doc) => {
-      const fields = fieldTokens(doc);
-      let score = 0;
-      let matchedOriginalTerms = 0;
-
-      queryTerms.forEach((queryTerm) => {
-        const expandedTerms = expandTerm(queryTerm);
-        let matchedThisTerm = false;
-
-        weightedFields.forEach(([field, weight]) => {
-          const match = scoreField(expandedTerms, fields[field], weight);
-          score += match.score;
-          matchedThisTerm = matchedThisTerm || match.matched;
-        });
-
-        if (matchedThisTerm) matchedOriginalTerms += 1;
-      });
-
-      const text = fieldText(doc);
-      if (normalizedQuery.length > 2 && text.includes(normalizedQuery)) score += 8;
-      if (doc.title && normalize(doc.title).includes(normalizedQuery) && normalizedQuery.length > 2) score += 10;
-      phrases.forEach((phrase) => {
-        if (phrase.length > 4 && text.includes(phrase)) score += 5;
-        if (phrase.length > 4 && normalize(doc.title).includes(phrase)) score += 4;
-      });
-      if (score > 0) score += categoryIntentScore(query, doc.category);
-      if (matchedOriginalTerms > 0) {
-        score *= 1 + Math.min(matchedOriginalTerms / queryTerms.length, 1) * 0.14;
-      }
-      if (queryTerms.length > 1 && matchedOriginalTerms > 1) score *= 1.1;
-      if (matchedOriginalTerms === 0) score = 0;
-
-      return { ...doc, score, reason: explainMatch(doc, queryTerms) };
-    })
-    .filter((doc) => doc.score >= 4.5)
-    .sort((a, b) => b.score - a.score);
-
-  return SEARCH_CATEGORY_ORDER.map((category) => ({
-    category,
-    label: CATEGORY_LABELS[category],
-    results: scored.filter((result) => result.category === category).slice(0, limitPerCategory),
-  }));
-};
+export const searchSite = (query: string, limitPerCategory = 5) => findOnSite(query, limitPerCategory).groups;
 
 export const hasSearchResults = (groups: SearchGroup[]) => groups.some((group) => group.results.length > 0);
 

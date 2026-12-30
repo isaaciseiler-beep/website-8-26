@@ -1,17 +1,19 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp, Heart, Mic, Square, ThumbsUp, X } from "lucide-react";
+import { ArrowUp, Heart, Mic, Square, ThumbsUp, X } from "lucide-react";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { useTimesDrag } from "@/hooks/useTimesDrag";
-import { askSiteAssistant, type LinkPreview, MAX_CHAT_USER_MESSAGES, type Tapback } from "@/lib/chatClient";
+import { askSiteAssistant, type LinkPreview, MAX_CHAT_USER_MESSAGES, sendContactNote, type Tapback } from "@/lib/chatClient";
 import { flyIn, type Spot, throwConfetti } from "@/lib/chatMotion";
+import { answerNote, changeNote, mailNote, movesOn, NOTE_HINTS, type NoteDraft, startNote, STOPPED } from "@/lib/noteToIsaac";
 import { listen, type Sound, VoiceError, voiceSupported, type VoiceProblem } from "@/lib/voice";
-import ContactCard, { type Letter } from "@/components/ContactCard";
 import LinkCard from "@/components/LinkCard";
 import VoiceNote from "@/components/VoiceNote";
 import VoiceWave, { type Voice, type VoiceStage } from "@/components/VoiceWave";
 import "./ask-box.css";
 
+/** What can be tapped under the newest message. */
+type Choices = "offer" | "stop" | "review" | "change" | "failed";
 interface Message {
   id: number;
   from: "visitor" | "site";
@@ -19,8 +21,9 @@ interface Message {
   text?: string;
   /** A page to read next, sent as its own message. */
   card?: LinkPreview;
-  /** The reply holds the email form, or a button that brings it out. */
-  letter?: "form" | "offer";
+  choices?: Choices;
+  /** The note to Isaac, to look over before it goes. */
+  letter?: Pick<NoteDraft, "name" | "email" | "message">;
   /** Said out loud, so it can be played back. */
   sound?: Sound;
   /** The chat's reaction to it. */
@@ -29,47 +32,46 @@ interface Message {
   personal?: boolean;
   state?: "sent" | "delivered" | "read" | "failed";
   at: number;
-  readAt?: number;
   /** On its way out. */
   leaving?: boolean;
 }
-/** Where a message was written, so it can lift out of there. */
-interface Departure { id: number; from: Spot; grows?: boolean; fill?: string }
 
-/** The message lands, is read, then the dots appear, then the reply. Fast replies still take this long, so nothing flashes by. */
-const DELIVERED_AFTER = 450;
-const READ_AFTER = 950;
-const DOTS_AFTER = 1150;
-const REPLY_AFTER = 1900;
+/** The message lands, is delivered, then read, then the dots appear, then the reply. Fast replies still take this long, so nothing flashes by. */
+const DELIVERED_AFTER = 380;
+const READ_AFTER = 1250;
+const DOTS_AFTER = 1500;
+const REPLY_AFTER = 2150;
+/** Questions about a note need no thinking over. */
+const BRISK = .7;
 /** A longer reply takes a little longer to type. */
-const typing = (text: string) => REPLY_AFTER + Math.min(700, text.length * 7);
-const BREATH = 380;
-const nextTyping = (text: string) => 650 + Math.min(900, text.length * 9);
-const LINK_AFTER = 600;
+const typing = (text: string) => REPLY_AFTER + Math.min(500, text.length * 5);
+/** Long enough to have read the first text before the second arrives. */
+const breath = (text: string) => 700 + Math.min(700, text.length * 7);
+const LINK_AFTER = 700;
 const LEAVE = 240;
+/** How far to scroll before a fade is fully there. */
+const FADE_OVER = 32;
 const wait = (time: number) => new Promise(resolve => window.setTimeout(resolve, time));
 const hour = (time: number) => new Date(time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-const INVITE = "Write it here and it goes straight to Isaac.";
 const CONGRATS = /\bcongrat|\bmazel tov\b/i;
 
 /** The conversation outlives the page, so opening a card doesn't end it. It is gone when the tab is. */
-let kept: { thread: Message[]; count: number } = { thread: [], count: 0 };
-export const forgetConversation = () => { kept = { thread: [], count: 0 }; };
-const settled = (thread: Message[]) => thread.filter(message => !message.leaving && (message.from === "visitor" || message.text || message.card || message.letter))
+let kept: { thread: Message[]; count: number; draft: NoteDraft | null } = { thread: [], count: 0, draft: null };
+export const forgetConversation = () => { kept = { thread: [], count: 0, draft: null }; };
+const settled = (thread: Message[]) => thread.filter(message => !message.leaving && (message.from === "visitor" || message.text || message.card))
   .map((message, index, all) => message.from === "visitor" && !message.personal && all[index + 1]?.from !== "site" ? { ...message, state: "failed" as const } : message);
 
-/** What was said so far, one turn each. A reply sent as three texts is still one reply. */
+/** What was said so far, one turn each, ending with what still needs an answer. A reply sent as two texts is one reply, and so are two quick messages in a row. */
 const turnsOf = (thread: Message[]) => {
   const turns: Array<{ role: "user" | "assistant"; content: string }> = [];
-  for (const { from, text, personal } of thread) {
-    if (!text || personal) continue;
+  for (const { from, text, personal, state } of thread) {
+    if (!text || personal || state === "failed") continue;
+    const role = from === "visitor" ? "user" : "assistant";
     const last = turns[turns.length - 1];
-    if (from === "visitor") { if (last?.role === "user") turns.pop(); turns.push({ role: "user", content: text }); }
-    else if (last?.role === "assistant") last.content += ` ${text}`;
-    else if (last) turns.push({ role: "assistant", content: text });
+    if (last?.role === role) last.content += `${role === "user" ? "\n" : " "}${text}`;
+    else if (last || role === "user") turns.push({ role, content: text });
   }
-  if (turns[turns.length - 1]?.role === "user") turns.pop();
-  return turns.slice(-2 * (MAX_CHAT_USER_MESSAGES - 1));
+  return turns.slice(-(2 * MAX_CHAT_USER_MESSAGES - 1));
 };
 
 const VOICE_NOTES: Record<VoiceProblem, string> = {
@@ -85,62 +87,78 @@ const VOICE_NOTES: Record<VoiceProblem, string> = {
 const withAddresses = (text: string): ReactNode[] => text.split(/([\w.+-]+@[\w-]+\.[\w.-]*\w)/).map((part, index) => index % 2 ? <a key={index} href={`mailto:${part}`}>{part}</a> : part);
 
 const TAPBACKS: Record<Tapback, [label: string, mark: ReactNode]> = {
-  heart: ["The chat loved this", <Heart key="heart" size={15} fill="currentColor" strokeWidth={0} />],
-  like: ["The chat liked this", <ThumbsUp key="like" size={14} fill="currentColor" strokeWidth={0} />],
+  heart: ["The chat loved this", <Heart key="heart" size={12} fill="currentColor" strokeWidth={0} />],
+  like: ["The chat liked this", <ThumbsUp key="like" size={12} fill="currentColor" strokeWidth={0} />],
   haha: ["The chat laughed at this", <b key="haha">HA<br />HA</b>],
   wow: ["The chat was surprised by this", <b key="wow" data-big="">!!</b>],
 };
 
-/** One side of the conversation. The dots grow into the reply that replaces them, and a reply grows into the form. */
-function Bubble({ message, last, onWrite, departure, letter }: { message: Message; last: boolean; onWrite: () => void; departure?: Departure; letter?: ReactNode }) {
+/** What the visitor said, shaped like a text message in the box's own grey, with a tail on the last of a run. It is only ever as wide as its longest line. */
+function Said({ message, from, last }: { message: Message; from?: Spot; last: boolean }) {
   const reduced = useMotionPreference();
   const bubble = useRef<HTMLDivElement>(null);
-  const size = useRef<{ width: number; height: number } | null>(null);
-  const shown = useRef(message.text);
-  const { text, card, sound } = message;
-  const kind = message.letter;
-
-  // Keeps the size it had on screen, for whatever it turns into next.
-  useEffect(() => {
-    const element = bubble.current;
-    if (!element || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => { size.current = { width: element.offsetWidth, height: element.offsetHeight }; });
-    observer.observe(element);
+  const words = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const element = words.current;
+    if (!element) return;
+    let room = 0;
+    const hug = () => {
+      element.style.width = "";
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const lines = [...range.getClientRects?.() ?? []];
+      if (!lines.length) return;
+      const { paddingLeft, paddingRight } = getComputedStyle(element);
+      element.style.width = `${Math.ceil(Math.max(...lines.map(line => line.right)) - Math.min(...lines.map(line => line.left)) + parseFloat(paddingLeft) + parseFloat(paddingRight) + .5)}px`;
+    };
+    hug();
+    void document.fonts?.ready.then(hug);
+    const thread = element.closest(".ask-thread-scroll");
+    if (!thread || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => { if (Math.abs(entry.contentRect.width - room) > 1) { room = entry.contentRect.width; hug(); } });
+    observer.observe(thread);
     return () => observer.disconnect();
   }, []);
   useLayoutEffect(() => {
-    if (departure && !reduced && bubble.current) return flyIn(bubble.current, departure.from, departure);
+    if (from && !reduced && bubble.current) return flyIn(bubble.current, from);
     // A message leaves once, when it first appears.
   }, []);
+  return (
+    <div ref={bubble} className="ask-bubble" data-tail={last || undefined}>
+      {message.sound && <VoiceNote sound={message.sound} />}
+      <p ref={words} data-said={message.sound && ""}>{message.text}</p>
+      {message.tapback && <span className="ask-tapback" role="img" aria-label={TAPBACKS[message.tapback][0]}>{TAPBACKS[message.tapback][1]}</span>}
+    </div>
+  );
+}
+
+/** A reply is only words on the page. They fade in where the dots were, while the room for them opens. */
+function Reply({ message }: { message: Message }) {
+  const reduced = useMotionPreference();
+  const reply = useRef<HTMLDivElement>(null);
+  const height = useRef<number>();
+  const { text, card, letter } = message;
+  const [waited] = useState(!text && !card);
   useLayoutEffect(() => {
-    const element = bubble.current;
+    const element = reply.current;
     if (!element) return;
-    const before = size.current;
-    const { offsetWidth: width, offsetHeight: height } = element;
-    size.current = { width, height };
-    const same = shown.current === text;
-    shown.current = text;
-    if (!before || reduced || !element.animate || before.width === width && before.height === height) return;
-    const words = element.querySelector<HTMLElement>(".ask-words")!;
-    // The words keep their final lines while the bubble opens around them.
-    words.style.width = `${Math.ceil(parseFloat(getComputedStyle(element).width))}px`;
+    const before = height.current;
+    height.current = element.offsetHeight;
+    if (!text || before === undefined || reduced || !element.animate) return;
     element.dataset.growing = "";
-    const grow = element.animate([{ width: `${before.width}px`, height: `${before.height}px` }, { width: `${width}px`, height: `${height}px` }], { duration: 440, easing: kind || same ? "cubic-bezier(.3, .9, .3, 1)" : "cubic-bezier(.3, 1.12, .4, 1)" });
-    if (!same) words.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }], { duration: 440, easing: "ease-out" });
-    const rest = () => { words.style.width = ""; delete element.dataset.growing; };
+    const grow = element.animate([{ height: `${before}px` }, { height: `${height.current}px` }], { duration: 420, easing: "cubic-bezier(.2, .78, .22, 1)" });
+    element.querySelector(".ask-words")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "cubic-bezier(.45, 0, .2, 1)" });
+    const rest = () => { delete element.dataset.growing; };
     grow.onfinish = rest;
     return () => { grow.cancel(); rest(); };
-  }, [text, kind, reduced]);
-
+  }, [text, reduced]);
   return (
-    <div ref={bubble} className="ask-bubble" data-tail={last || undefined} data-kind={card ? "card" : kind === "form" ? "form" : undefined}>
-      <div className="ask-clip"><div className="ask-words">
-        {card ? <LinkCard card={card} />
-          : kind === "offer" ? <button type="button" className="ask-write" onClick={onWrite}>Write to Isaac <ArrowRight size={16} aria-hidden="true" /></button>
-          : text ? <>{sound && <VoiceNote sound={sound} />}<p data-said={sound && "" }>{message.from === "site" ? withAddresses(text) : text}</p>{letter}</>
-          : <span className="ask-dots" role="img" aria-label="Writing a reply"><i /><i /><i /></span>}
-      </div></div>
-      {message.tapback && <span className="ask-tapback" role="img" aria-label={TAPBACKS[message.tapback][0]}>{TAPBACKS[message.tapback][1]}</span>}
+    <div ref={reply} className="ask-reply">
+      {card ? <LinkCard card={card} /> : text && <div className="ask-words">
+        <p>{withAddresses(text)}</p>
+        {letter && <div className="ask-letter"><p>{letter.message}</p><p>{letter.name}, {letter.email}</p></div>}
+      </div>}
+      {waited && <span className="ask-dots" data-done={text && "" } {...(text ? { "aria-hidden": true } : { role: "img", "aria-label": "Writing a reply" })}><i /><i /><i /></span>}
     </div>
   );
 }
@@ -169,13 +187,13 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
   const [spoken, setSpoken] = useState(false);
   /** The question in the box is the site's own, untouched so far. */
   const [suggested, setSuggested] = useState(false);
-  const [above, setAbove] = useState(false);
-  const [below, setBelow] = useState(false);
+  /** A note to Isaac that is being written, one answer at a time. */
+  const [draft, setDraft] = useState<NoteDraft | null>(() => kept.draft);
   const sounding = useRef<Voice>({ level: 0, tone: [0, 0, 0] });
   const [note, setNote] = useState("");
   const [canSpeak] = useState(voiceSupported);
   const recording = useRef<ReturnType<typeof listen> | null>(null);
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   useKeyboardLift(field);
   const count = useRef(kept.count);
   const scroller = useRef<HTMLDivElement>(null);
@@ -183,14 +201,16 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
   const mounted = useRef(true);
   const latest = useRef(thread);
   latest.current = thread;
-  const departure = useRef<Departure>();
+  const writing = useRef(draft);
+  writing.current = draft;
+  /** Where the newest message was typed, so it can lift out of there. */
+  const departure = useRef<{ id: number; from: Spot }>();
   /** The last thing said out loud, until it is sent or changed. */
   const said = useRef<{ text: string; sound: Sound } | null>(null);
-  const letter = useRef<Letter>({ name: "", email: "", message: "", website: "" });
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; recording.current?.cancel(); kept = { thread: settled(latest.current), count: count.current }; };
+    return () => { mounted.current = false; recording.current?.cancel(); kept = { thread: settled(latest.current), count: count.current, draft: writing.current?.step === "sending" ? { ...writing.current, step: "review" } : writing.current }; };
   }, []);
 
   const change = (id: number, next: Partial<Message>) => setThread(messages => messages.map(message => message.id === id ? { ...message, ...next } : message));
@@ -202,88 +222,137 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
   };
   const toEnd = () => { if (scroller.current) scroller.current.scrollTop = 0; };
 
-  /** One form at a time, always in the newest reply. */
-  const bringLetter = (kind: "form" | "offer", into?: number) => {
-    const id = into ?? (count.current += 1);
-    setThread(messages => {
-      if (kind === "offer" && messages.some(message => message.letter === "form")) return messages;
-      const rest = messages.filter(message => message.id === id || message.letter !== "offer").map(message => message.letter && message.id !== id ? { ...message, letter: undefined } : message);
-      return into === undefined ? [...rest, { id, from: "site", letter: kind, at: Date.now() }] : rest.map(message => message.id === id ? { ...message, text: message.text ?? INVITE, letter: kind, personal: message.personal ?? !message.text } : message);
-    });
-    toEnd();
-  };
-  const letterSent = async (form: number, message: string, email: string, from: Spot) => {
-    const id = count.current += 1;
-    letter.current = { name: "", email: "", message: "", website: "" };
-    // The form's own words close up and leave as the visitor's message.
-    const page = scroller.current?.closest(".ask-thread");
-    departure.current = { id, from, grows: true, fill: page ? `hsl(${getComputedStyle(page).getPropertyValue("--theirs")})` : undefined };
-    setThread(messages => [...messages.map(entry => entry.id === form ? { ...entry, letter: undefined } : entry), { id, from: "visitor", text: message, state: "delivered", personal: true, at: Date.now() }]);
-    toEnd();
-    await wait(DOTS_AFTER);
-    if (!mounted.current) return;
+  /** The chat's own next line: the dots, then the words. */
+  const say = async (after: number, message: Omit<Message, "id" | "at" | "from">, meanwhile?: Promise<unknown>) => {
     const reply = add({ from: "site", personal: true });
-    await wait(REPLY_AFTER - DOTS_AFTER + 300);
-    if (mounted.current) change(reply, { text: `Sent. When Isaac writes back, it’ll come to ${email}.`, at: Date.now() });
+    await Promise.all([wait(after), meanwhile]);
+    if (mounted.current) change(reply, { ...message, at: Date.now() });
+  };
+  const choicesFor = (next: NoteDraft | null): Choices | undefined => !next ? undefined : next.step === "review" ? "review" : next.step === "change" ? "change" : "stop";
+  /** Shows a new line and moves the note along with it. Changing something puts it back in the box. */
+  const nextLine = async (next: NoteDraft | null, line: string, after = 620) => {
+    setBusy(true);
+    await say(after, { text: line, choices: choicesFor(next), letter: next?.step === "review" ? { name: next.name, email: next.email, message: next.message } : undefined });
+    if (!mounted.current) return;
+    setDraft(next);
+    if (next?.editing) setQuestion(next[next.step as "name" | "email" | "message"]);
+    setBusy(false);
+    if (window.matchMedia?.("(hover: hover)")?.matches) field.current?.focus({ preventScroll: true });
+  };
+  const mail = async (note: NoteDraft) => {
+    setBusy(true);
+    setDraft({ ...note, step: "sending" });
+    let sent = true;
+    const going = sendContactNote({ name: note.name, email: note.email, message: note.message, website: "", id: note.id, took: Date.now() - note.since }).catch(() => { sent = false; });
+    const reply = add({ from: "site", personal: true });
+    await Promise.all([going, wait(900)]);
+    if (!mounted.current) return;
+    change(reply, sent ? { text: `Sent. When Isaac writes back, it’ll come to ${note.email}.`, at: Date.now() } : { text: "That didn’t send, but your note is safe here.", choices: "failed", at: Date.now() });
+    setDraft(sent ? null : { ...note, step: "review" });
+    setBusy(false);
+  };
+  /** Tapping a choice does what typing it would, without a message of its own. */
+  const choose = (pick: "write" | "stop" | "send" | "edit" | "name" | "email" | "message") => {
+    if (busy) return;
+    toEnd();
+    const note = writing.current;
+    if (pick === "write") { const next = startNote(); void nextLine(next, "Happy to pass that on. What’s your name?"); return; }
+    if (!note) return;
+    if (pick === "stop") void nextLine(null, STOPPED);
+    else if (pick === "send") void mail(note);
+    else if (pick === "edit") void nextLine({ ...note, step: "change" }, "What should change?");
+    else { const { draft: next, say: line } = changeNote(note, pick); void nextLine(next, line); }
+  };
+  const answer = async (id: number, note: NoteDraft, text: string) => {
+    setBusy(true);
+    const { draft: next, say: line, send: go } = answerNote(note, text);
+    await wait(DELIVERED_AFTER * BRISK);
+    if (!mounted.current) return;
+    change(id, { state: "delivered" });
+    await wait((READ_AFTER - DELIVERED_AFTER) * BRISK);
+    if (!mounted.current) return;
+    change(id, { state: "read" });
+    await wait((DOTS_AFTER - READ_AFTER) * BRISK);
+    if (!mounted.current) return;
+    if (go) void mail(note); else void nextLine(next, line);
   };
 
-  const send = async (id: number, content: string, earlier: Message[]) => {
+  /** The reply being waited for. Saying something else in the meantime lets go of it, and the next one answers both. */
+  const run = useRef({ number: 0, reply: 0 });
+  /** A note's next question can't be skipped, so words sent too early wait for it. */
+  const early = useRef(false);
+  const send = async (id: number, said: Message[]) => {
+    const { number } = run.current = { number: run.current.number + 1, reply: count.current += 1 };
+    const { reply } = run.current;
+    const over = () => !mounted.current || run.current.number !== number;
     setBusy(true);
-    const reply = count.current += 1;
     const sent = Date.now();
+    const until = (time: number) => wait(time - (Date.now() - sent));
+    window.setTimeout(() => change(id, { state: "delivered" }), DELIVERED_AFTER);
     const timers = [
-      window.setTimeout(() => change(id, { state: "delivered" }), DELIVERED_AFTER),
-      window.setTimeout(() => change(id, { state: "read", readAt: Date.now() }), READ_AFTER),
-      window.setTimeout(() => setThread(messages => [...messages, { id: reply, from: "site", at: Date.now() }]), DOTS_AFTER),
+      window.setTimeout(() => change(id, { state: "read" }), READ_AFTER),
+      window.setTimeout(() => { if (!over()) setThread(messages => [...messages, { id: reply, from: "site", at: Date.now() }]); }, DOTS_AFTER),
     ];
     try {
       // Follow-ups make sense only with what came before, up to what the server accepts.
-      const result = await askSiteAssistant([...turnsOf(earlier), { role: "user", content }], undefined, { brief: true, about });
+      const result = await askSiteAssistant(turnsOf(said), undefined, { brief: true, about });
+      if (over()) return;
+      if (result.contact === "form") {
+        // They want to write to Isaac, so the reply is simply the first question.
+        await until(REPLY_AFTER);
+        if (over()) return;
+        change(reply, { text: "Happy to pass that on. What’s your name?", choices: "stop", personal: true, at: Date.now() });
+        setDraft(startNote());
+        setBusy(false);
+        return;
+      }
       const parts = (result.parts?.length ? result.parts : [result.message ?? ""]).map(part => part.replace(/\s+/g, " ").trim());
-      const justReacted = earlier.filter(message => message.from === "visitor").pop()?.tapback;
+      const justReacted = said.filter(message => message.from === "visitor").slice(-2, -1)[0]?.tapback;
       if (result.reaction && result.reaction !== justReacted) {
-        await wait(READ_AFTER + 120 - (Date.now() - sent));
-        if (!mounted.current) return;
+        await until(READ_AFTER + 120);
+        if (over()) return;
         change(id, { tapback: result.reaction });
       }
-      await wait(typing(parts[0]) - (Date.now() - sent));
-      if (!mounted.current) return;
+      await until(typing(parts[0]));
+      if (over()) return;
       change(reply, { text: parts[0], at: Date.now() });
       let newest = reply;
       for (const part of parts.slice(1)) {
-        await wait(BREATH);
-        if (!mounted.current) return;
-        newest = add({ from: "site" });
-        await wait(nextTyping(part));
-        if (!mounted.current) return;
-        change(newest, { text: part, at: Date.now() });
+        await wait(breath(parts[0]));
+        if (over()) return;
+        newest = add({ from: "site", text: part });
       }
       for (const card of result.previews?.slice(0, 2) ?? []) {
         await wait(LINK_AFTER);
-        if (!mounted.current) return;
-        add({ from: "site", card });
+        if (over()) return;
+        newest = add({ from: "site", card });
       }
-      if (result.contact) {
+      if (result.contact === "offer") {
         await wait(LINK_AFTER);
-        if (!mounted.current) return;
-        bringLetter(result.contact, result.contact === "form" ? newest : undefined);
+        if (over()) return;
+        change(newest, { choices: "offer" });
       }
     } catch {
-      await wait(DOTS_AFTER + 200 - (Date.now() - sent));
+      await until(DOTS_AFTER + 500);
+      if (over()) return;
       timers.forEach(window.clearTimeout);
-      if (!mounted.current) return;
-      change(reply, { leaving: true });
       change(id, { state: "failed" });
-      await wait(LEAVE);
-      if (!mounted.current) return;
-      setThread(messages => messages.filter(message => message.id !== reply));
+      await drop(reply);
+      if (over()) return;
     }
     setBusy(false);
+  };
+  /** Takes back a line that never got its words. */
+  const drop = async (id: number) => {
+    setThread(messages => messages.map(message => message.id === id && !message.text ? { ...message, leaving: true } : message));
+    await wait(LEAVE);
+    if (mounted.current) setThread(messages => messages.filter(message => message.id !== id || message.text));
   };
 
   const ask = (text: string) => {
     const content = text.trim();
-    if (!content || busy) return;
+    if (!content) return;
+    if (busy && draft) { early.current = true; return; }
     recording.current?.cancel();
     // Sent as spoken, it goes as a voice message. Edited, it is only text.
     const sound = said.current?.text === content ? said.current.sound : undefined;
@@ -294,24 +363,34 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     setFolded(false);
     const id = count.current += 1;
     const box = field.current?.getBoundingClientRect();
-    // The words leave from exactly where they were typed.
-    departure.current = box && { id, from: { left: box.left - 9, top: box.top, width: box.width, height: box.height - Math.max(0, (box.height - 39) / 2) } };
-    setThread([...thread, { id, from: "visitor", text: content, state: "sent", sound, at: Date.now() }]);
+    // The words leave from exactly where they were typed: the bubble's own margin starts that far to the left.
+    departure.current = box && { id, from: { left: box.left - 12, top: box.top, width: box.width, height: box.height } };
+    const note = draft && !movesOn(draft.step, content) ? draft : null;
+    if (draft && !note) setDraft(null);
+    if (busy) void drop(run.current.reply);
+    const next: Message[] = [...latest.current, { id, from: "visitor", text: content, state: "sent", sound, personal: note ? true : undefined, at: Date.now() }];
+    setThread(next);
     toEnd();
+    if (note) { void answer(id, note, content); return; }
     if (CONGRATS.test(content) && !reduced) window.setTimeout(throwConfetti, 520);
-    void send(id, content, thread);
+    void send(id, next);
   };
+  useEffect(() => {
+    if (busy || !early.current) return;
+    early.current = false;
+    ask(question);
+  }, [busy]);
   const retry = (message: Message) => {
     if (busy) return;
     // It goes again as the newest message, the way Messages does it.
-    const earlier = thread.filter(({ id }) => id !== message.id);
-    setThread([...earlier, { ...message, state: "sent", at: Date.now() }]);
-    void send(message.id, message.text!, earlier);
+    const next: Message[] = [...thread.filter(({ id }) => id !== message.id), { ...message, state: "sent", at: Date.now() }];
+    setThread(next);
+    void send(message.id, next);
   };
 
-  /** Clicking the empty box turns its prompt into the question behind it. Typed words are never touched. */
+  /** Before anything is said, clicking the empty box turns its prompt into the question behind it. Typed words are never touched. */
   const suggest = () => {
-    if (question || voice !== "off" || document.activeElement === field.current || thread.some(message => message.text === starter)) return;
+    if (question || voice !== "off" || document.activeElement === field.current || thread.length) return;
     setQuestion(starter);
     setSuggested(true);
     setSpoken(true);
@@ -322,17 +401,40 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     const input = field.current;
     if (suggested && input) requestAnimationFrame(() => input.select());
   }, [suggested]);
+  // The box grows with what is written, up to five lines, and closes again as it leaves.
+  useLayoutEffect(() => {
+    const input = field.current;
+    if (!input) return;
+    const fit = () => {
+      const before = input.offsetHeight;
+      input.style.transition = "none";
+      input.style.height = "";
+      const line = input.offsetHeight;
+      const tall = question ? Math.min(input.scrollHeight, line + 4 * 24) : line;
+      input.style.overflowY = input.scrollHeight > tall + 1 && question ? "auto" : "hidden";
+      input.style.height = `${before}px`;
+      void input.offsetHeight;
+      input.style.transition = "";
+      input.style.height = tall > line + 1 ? `${tall}px` : `${line}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [question]);
   const fieldKey = (event: KeyboardEvent) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); ask(question); return; }
     // Untouched, the whole question goes at once.
     if (suggested && (event.key === "Backspace" || event.key === "Escape")) { event.preventDefault(); event.stopPropagation(); clear(); }
   };
-  /** The fades show only where there is more to see. */
+  /** Each fade deepens with how much there is past its edge, so it comes and goes with the scroll instead of switching on. */
   const measure = () => {
     const element = scroller.current;
     if (!element) return;
-    const up = -element.scrollTop;
-    setBelow(up > 2);
-    setAbove(element.scrollHeight - element.clientHeight - up > 2);
+    const under = -element.scrollTop;
+    const over = element.scrollHeight - element.clientHeight - under;
+    element.style.setProperty("--fade-foot", `${1 - Math.min(1, Math.max(0, under) / FADE_OVER)}`);
+    element.style.setProperty("--fade-top", `${1 - Math.min(1, Math.max(0, over) / FADE_OVER)}`);
+    element.toggleAttribute("data-back", under > FADE_OVER);
   };
   useEffect(() => {
     const element = scroller.current;
@@ -374,21 +476,26 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
   };
 
   const lastSent = thread.filter(message => message.from === "visitor").pop()?.id;
+  const lastSaid = thread.reduce((last, message, index) => message.from === "visitor" && thread[index - 1]?.from !== "visitor" ? index : last, -1);
+  const last = thread[thread.length - 1];
+  // Once a conversation starts, the prompt stops changing with the page.
+  const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : thread.length ? "Ask anything" : prompt;
+  const step = draft?.step;
   const active = busy || voice !== "off" || Boolean(note) || Boolean(question) || thread.length > 0;
 
   return (
     <section className="ask-box" data-active={active || undefined} aria-label="Ask about Isaac">
       <div className="ask-box-card">
-        <form className="ask-box-form" data-voice={voice} data-mic={canSpeak || undefined} data-talking={thread.length > 0 || undefined} onSubmit={submit}>
+        <form className="ask-box-form" data-voice={voice} data-mic={canSpeak || undefined} data-talking={thread.length > 0 || undefined} data-busy={busy || undefined} onSubmit={submit}>
           {canSpeak && (
             <button type="button" className="ask-box-mic" data-voice={voice} disabled={voice === "writing"} onClick={() => void speak()}
               aria-label={voice === "off" ? "Ask out loud" : voice === "writing" ? "Writing down what you said" : "Stop listening"}>
               {voice === "listening" ? <Square className="ask-box-stop" size={12} aria-hidden="true" /> : <Mic size={18} strokeWidth={1.75} aria-hidden="true" />}
             </button>
           )}
-          <input
+          <textarea
             ref={field}
-            type="text"
+            rows={1}
             data-spoken={spoken || undefined}
             onAnimationEnd={() => setSpoken(false)}
             value={question}
@@ -397,15 +504,17 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
             onKeyDown={fieldKey}
             onFocus={() => setFolded(false)}
             onBlur={event => { if (suggested && !event.relatedTarget) clear(); }}
-            aria-label="Ask about Isaac’s work"
-            maxLength={500}
-            autoComplete="off"
+            aria-label={step && NOTE_HINTS[step] || "Ask about Isaac’s work"}
+            maxLength={step === "message" ? 4000 : 500}
+            autoComplete={step === "name" ? "name" : step === "email" ? "email" : "off"}
+            inputMode={step === "email" ? "email" : undefined}
+            autoCapitalize={step === "email" ? "none" : undefined}
             enterKeyHint="send"
           />
-          {!question && <span className="ask-box-prompt" aria-hidden="true"><span key={prompt}>{prompt}</span></span>}
+          {!question && <span className="ask-box-prompt" aria-hidden="true"><span key={hint}>{hint}</span></span>}
           {suggested && <button type="button" className="ask-box-clear" aria-label="Clear the question" onPointerDown={event => event.preventDefault()} onClick={() => { clear(); field.current?.focus({ preventScroll: true }); }}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button>}
           {canSpeak && <VoiceWave stage={voice} voice={sounding} />}
-          <button type="submit" disabled={busy || !question.trim()} aria-label="Send">
+          <button type="submit" disabled={!question.trim()} aria-label="Send">
             <ArrowUp size={18} aria-hidden="true" />
           </button>
         </form>
@@ -413,20 +522,29 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
       <p className="ask-box-note" role="alert">{note}</p>
       <span className="sr-only" role="status">{voice === "asking" ? "Allow the microphone." : voice === "listening" ? "Listening. Pause to finish." : voice === "writing" ? "Writing that down." : ""}</span>
       {thread.length > 0 && <div className="ask-thread" data-folded={folded || undefined}>
-        <div ref={scroller} className="ask-thread-scroll" data-above={above || undefined} data-below={below || undefined} onScroll={measure}>
+        <div ref={scroller} className="ask-thread-scroll" onScroll={measure}>
           <div role="log" aria-label="Conversation" aria-busy={busy}>
-            <p className="ask-time"><b>Today</b> {hour(thread[0].at)}</p>
             {thread.map((message, index) => {
-              const next = thread[index + 1];
-              const { state } = message;
+              const { state, choices } = message;
+              const open = choices && message === last && !busy;
               return (
-                <div key={message.id} className="ask-row" data-from={message.from} data-old={old.has(message.id) || undefined} data-tapped={message.tapback && "" } data-leaving={message.leaving || undefined} data-first={thread[index - 1]?.from !== message.from || undefined}>
+                <div key={message.id} className="ask-row" data-from={message.from} data-old={old.has(message.id) || undefined} data-past={index < lastSaid || undefined} data-tapped={message.tapback && "" } data-leaving={message.leaving || undefined} data-first={thread[index - 1]?.from !== message.from || undefined}>
                   <div>
                     <span className="sr-only">{message.from === "visitor" ? "You: " : ""}</span>
-                    <Bubble message={message} last={next?.from !== message.from} onWrite={() => bringLetter("form", message.id)} departure={departure.current?.id === message.id ? departure.current : undefined}
-                      letter={message.letter === "form" && <ContactCard draft={letter} onSent={(text, email, from) => void letterSent(message.id, text, email, from)} />} />
+                    {message.from === "visitor" ? <Said message={message} last={thread[index + 1]?.from !== "visitor"} from={departure.current?.id === message.id ? departure.current.from : undefined} /> : <Reply message={message} />}
+                    {choices && <div className="ask-choices" data-shown={open || undefined} {...(!open ? { inert: "" } : {})}><div>
+                      {choices === "offer" ? <button type="button" onClick={() => choose("write")}>Write to Isaac</button>
+                        : choices === "change" ? <><button type="button" onClick={() => choose("name")}>Name</button><button type="button" onClick={() => choose("email")}>Email</button><button type="button" onClick={() => choose("message")}>Message</button></>
+                        : choices === "stop" ? <button type="button" data-quiet="" onClick={() => choose("stop")}>Never mind</button>
+                        : <>
+                          <button type="button" onClick={() => choose("send")}>{choices === "failed" ? "Try again" : "Send"}</button>
+                          {choices === "failed" && draft ? <a href={mailNote(draft)}>Use your own email</a> : <button type="button" onClick={() => choose("edit")}>Edit</button>}
+                          <button type="button" data-quiet="" onClick={() => choose("stop")}>Never mind</button>
+                        </>}
+                    </div></div>}
                     {message.from === "visitor" && <div className="ask-state" data-shown={state === "failed" || (state === "delivered" || state === "read") && message.id === lastSent || undefined}>
-                      <div>{state === "failed" ? <><span>Not delivered</span> <button type="button" disabled={busy} onClick={() => retry(message)}>Try again</button></> : <span key={state}>{state === "read" && message.readAt ? <><b>Read</b> {hour(message.readAt)}</> : "Delivered"}</span>}</div>
+                      <div>{state === "failed" ? <p><span>Not delivered</span> <button type="button" disabled={busy} onClick={() => retry(message)}>Try again</button></p>
+                        : <p data-state={state}><span aria-hidden={state === "read" || undefined}>Delivered</span><span aria-hidden={state !== "read" || undefined}>Read</span></p>}</div>
                     </div>}
                     <time className="ask-at" aria-hidden="true">{hour(message.at)}</time>
                   </div>

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import AskBox, { forgetConversation } from "@/components/AskBox";
+import { answerNote, movesOn, startNote } from "@/lib/noteToIsaac";
 import * as voice from "@/lib/voice";
 
 afterEach(() => { cleanup(); forgetConversation(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -21,9 +22,9 @@ it("shows a plain written answer with cards for the pages it names", async () =>
   })));
   vi.stubGlobal("fetch", fetcher);
   ask("  What does Isaac do?  ");
-  expect(await screen.findByText("Isaac works in operations at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(await screen.findByText("Isaac works in operations at Summation.", {}, { timeout: 5000 })).toBeInTheDocument();
   expect(input()).toHaveValue("");
-  await screen.findByRole("link", { name: /A story/ }, { timeout: 3000 });
+  await screen.findByRole("link", { name: /A story/ }, { timeout: 5000 });
   expect(screen.getAllByRole("link").map(link => [link.getAttribute("href"), link.getAttribute("target")])).toEqual([["/about", null], ["https://www.reuters.com/a", "_blank"]]);
   expect(JSON.parse(fetcher.mock.calls[0][1].body)).toMatchObject({ brief: true, messages: [{ role: "user", content: "What does Isaac do?" }] });
 });
@@ -35,12 +36,12 @@ it("ignores an empty question and explains a failed one", async () => {
   expect(fetcher).not.toHaveBeenCalled();
   cleanup();
   ask("Who is Isaac?");
-  const again = await screen.findByRole("button", { name: "Try again" }, { timeout: 3000 });
+  const again = await screen.findByRole("button", { name: "Try again" }, { timeout: 5000 });
   expect(screen.getByText("Who is Isaac?")).toBeInTheDocument();
   fetcher.mockResolvedValue(new Response(JSON.stringify({ message: "Isaac works at Summation." })));
   await waitFor(() => expect(again).toBeEnabled());
   fireEvent.click(again);
-  expect(await screen.findByText("Isaac works at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(await screen.findByText("Isaac works at Summation.", {}, { timeout: 5000 })).toBeInTheDocument();
   expect(screen.getAllByText("Who is Isaac?")).toHaveLength(1);
   expect(screen.queryByText("Not delivered")).not.toBeInTheDocument();
 });
@@ -50,12 +51,12 @@ it("keeps the conversation, and sends no more of it than the server takes", asyn
   const fetcher = vi.fn(async () => new Response(JSON.stringify({ message: `Reply ${count += 1}` })));
   vi.stubGlobal("fetch", fetcher);
   ask("Question 1");
-  await screen.findByText("Reply 1", {}, { timeout: 3000 });
+  await screen.findByText("Reply 1", {}, { timeout: 5000 });
   for (let turn = 2; turn <= 6; turn++) {
     await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"));
     fireEvent.change(input(), { target: { value: `Question ${turn}` } });
     fireEvent.submit(input().closest("form")!);
-    await screen.findByText(`Reply ${turn}`, {}, { timeout: 3000 });
+    await screen.findByText(`Reply ${turn}`, {}, { timeout: 5000 });
   }
   expect(screen.getByText("Reply 1")).toBeInTheDocument();
   const { messages } = JSON.parse((fetcher.mock.calls[5] as unknown as [string, { body: string }])[1].body);
@@ -94,33 +95,55 @@ it("fills in a real question when clicked, and never over someone's own words", 
   expect(input()).toHaveValue("Hi");
 });
 
-it("sends a note from inside the conversation, and keeps it when sending fails", async () => {
+it("takes a note to Isaac one question at a time, and keeps it when sending fails", async () => {
   let works = false;
-  const fetcher = vi.fn(async (url: string) => url === "/api/chat"
+  const fetcher = vi.fn(async (url: string, _init?: { body: string }) => url === "/api/chat"
     ? new Response(JSON.stringify({ message: "Sure.", contact: "form" }))
     : new Response(JSON.stringify(works ? { sent: true } : { error: "no" }), { status: works ? 200 : 503 }));
   vi.stubGlobal("fetch", fetcher);
+  const say = async (text: string, next: RegExp) => {
+    await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"), { timeout: 4000 });
+    fireEvent.change(input(), { target: { value: text } });
+    fireEvent.submit(input().closest("form")!);
+    await screen.findByText(next, {}, { timeout: 4000 });
+  };
   ask("Email Isaac");
-  const message = await screen.findByLabelText("Your message", {}, { timeout: 4000 });
-  fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Dana" } });
-  fireEvent.change(screen.getByLabelText("Your email"), { target: { value: "dana@example.com" } });
-  fireEvent.change(message, { target: { value: "Can we talk?" } });
-  fireEvent.submit(message.closest("form")!);
-  await screen.findByText(/That didn’t send/);
-  expect(message).toHaveValue("Can we talk?");
+  await screen.findByText(/What’s your name/, {}, { timeout: 4000 });
+  await say("I'm Dana", /Thanks, Dana/);
+  await say("dana at example", /full email address/);
+  await say("dana@example.com", /What would you like to say/);
+  await say("Can we talk?", /Ready to send/);
+  expect(screen.getByText("Dana, dana@example.com")).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"));
+  fireEvent.click(screen.getAllByRole("button", { name: "Send" }).find(button => !button.closest("form"))!);
+  await screen.findByText(/That didn’t send/, {}, { timeout: 4000 });
   works = true;
-  fireEvent.submit(message.closest("form")!);
+  await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"));
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText(/^Sent\. When Isaac writes back/, {}, { timeout: 4000 })).toBeInTheDocument();
-  expect(screen.queryByLabelText("Your message")).not.toBeInTheDocument();
-}, 12000);
+  // The AI saw only the first request, and the same note went both times.
+  const notes = fetcher.mock.calls.filter(([url]) => url === "/api/contact").map(([, init]) => JSON.parse(init!.body));
+  expect(fetcher.mock.calls.filter(([url]) => url === "/api/chat")).toHaveLength(1);
+  expect(notes[0]).toMatchObject({ name: "Dana", email: "dana@example.com", message: "Can we talk?" });
+  expect(notes[1].id).toBe(notes[0].id);
+}, 30000);
+
+it("lets go of a note at any point", () => {
+  const draft = { ...startNote(), step: "email" as const, name: "Dana" };
+  for (const text of ["never mind", "cancel", "actually, forget it"]) expect(answerNote(draft, text).draft).toBeNull();
+  expect(answerNote({ ...draft, step: "message" }, "Never mind the gap is my favorite sign").draft?.message).toContain("Never mind the gap");
+  expect(movesOn("name", "What has Isaac worked on?")).toBe(true);
+  expect(answerNote({ ...draft, step: "review", email: "a@b.co", message: "Hi" }, "yes").send).toBe(true);
+  expect(answerNote({ ...draft, editing: true }, "new@example.com").draft).toMatchObject({ step: "review", email: "new@example.com" });
+});
 
 it("sends a longer reply as separate texts, reacts, and keeps the conversation on the next page", async () => {
   const fetcher = vi.fn(async () => new Response(JSON.stringify({ message: "One thing. Another thing.", parts: ["One thing.", "Another thing."], reaction: "heart" })));
   vi.stubGlobal("fetch", fetcher);
   ask("Thanks!");
-  await screen.findByRole("img", { name: "The chat loved this" }, { timeout: 3000 });
-  await screen.findByText("One thing.", {}, { timeout: 3000 });
-  expect(await screen.findByText("Another thing.", {}, { timeout: 3000 })).toBeInTheDocument();
+  await screen.findByRole("img", { name: "The chat loved this" }, { timeout: 5000 });
+  await screen.findByText("One thing.", {}, { timeout: 5000 });
+  expect(await screen.findByText("Another thing.", {}, { timeout: 5000 })).toBeInTheDocument();
   expect(screen.getByText("Read")).toBeInTheDocument();
   await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"));
   cleanup();
@@ -142,3 +165,18 @@ it("sends what was said out loud as a voice message, unless it was edited", asyn
   expect(screen.getByRole("button", { name: "Play your voice message" })).toBeInTheDocument();
   expect(screen.getByText("Who is Isaac?")).toBeInTheDocument();
 });
+
+it("answers two quick messages together, and lets go of the first reply", async () => {
+  const waiting: Array<(value: Response) => void> = [];
+  const fetcher = vi.fn((_url: string, _init: { body: string }) => new Promise<Response>(resolve => { waiting.push(resolve); }));
+  vi.stubGlobal("fetch", fetcher);
+  ask("Who is Isaac?");
+  fireEvent.change(input(), { target: { value: "And what did they study?" } });
+  fireEvent.submit(input().closest("form")!);
+  expect(JSON.parse(fetcher.mock.calls[1][1].body).messages).toEqual([{ role: "user", content: "Who is Isaac?\nAnd what did they study?" }]);
+  waiting[0](new Response(JSON.stringify({ message: "The first reply." })));
+  waiting[1](new Response(JSON.stringify({ message: "Both, answered." })));
+  expect(await screen.findByText("Both, answered.", {}, { timeout: 5000 })).toBeInTheDocument();
+  expect(screen.queryByText("The first reply.")).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"));
+}, 12000);

@@ -13,7 +13,7 @@ const artwork = (image: string) => image.startsWith("https://i.scdn.co/") ? imag
 /** TIDAL's album page once it is known, and a search for the album until then. */
 const tidalLink = ({ album, artist }: MusicAlbum) => `https://tidal.com/search?q=${encodeURIComponent(`${artist.split(",")[0]} ${album}`)}`;
 
-/** TIDAL's full logo, drawn from its own artwork. Its guidelines ask for this version, in white on black, beside anything of theirs. */
+/** TIDAL's symbol, drawn from its own artwork. */
 const TidalLogo = () => (
   <svg viewBox="0 0 150 100" aria-hidden="true" fill="currentColor">
     <path transform="translate(0 -1.94) scale(4.722)" d="M21.1775 5.70464L15.8834 10.9992L10.589 5.70464L15.8834 .411743ZM21.1775 16.2936L15.8834 21.5882L10.589 16.2936L15.8834 10.9993ZM10.5886 5.70506L5.29417 10.9997L0 5.70506L5.29417 .411743ZM31.7655 5.70506L26.4715 10.9997L21.1769 5.70506L26.4715 .411743Z" />
@@ -279,6 +279,7 @@ export default function Crate() {
             </a>;
           })}
         </div>
+        <a className="crate-tidal" href={current.url ?? tidalLink(release)} target="_blank" rel="noreferrer" aria-label={`Open ${release.album} on TIDAL`} onPointerDown={event => event.stopPropagation()}><TidalLogo /></a>
       </div>
       <div className="crate-foot">
         <Caption album={release} />
@@ -290,7 +291,6 @@ export default function Crate() {
               {active ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
             </button>
           )}
-          <a href={current.url ?? tidalLink(release)} target="_blank" rel="noreferrer" aria-label={`Open ${release.album} on TIDAL`}><TidalLogo /></a>
         </div>
       </div>
     </div>

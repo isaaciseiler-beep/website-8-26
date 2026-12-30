@@ -5,7 +5,6 @@ import ArrowButton, { ArrowLine } from "@/components/ArrowButton";
 import AskBox from "@/components/AskBox";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
-import { useLiftedHeader } from "@/hooks/useLiftedHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarState } from "@/lib/siteChrome";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
@@ -96,7 +95,6 @@ export default function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
   const { body, topic } = useTopicInView();
-  useLiftedHeader(body);
   const end = useEndHeight();
   const [pointed, setPointed] = useState<string | null>(null);
   const project = homeProjects.find(card => card.key === (pointed ?? topic));

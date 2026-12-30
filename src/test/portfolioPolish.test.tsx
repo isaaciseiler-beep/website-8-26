@@ -29,11 +29,14 @@ describe('portfolio navigation and recovery', () => {
     const search = screen.getByRole('button', { name: 'Search' });
     expect(search).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(search);
-    const input = screen.getByRole('textbox', { name: 'Search the site' });
+    const input = screen.getByRole('combobox', { name: 'Search the site' });
     fireEvent.change(input, { target: { value: 'Taiwan' } });
-    expect((await screen.findAllByRole('link', { name: 'Leading AI Literacy Efforts in Taiwan' }, { timeout: 5000 }))[0]).toHaveAttribute('href', '/projects/fulbright-focus-group-sponsored-by-openai');
+    expect((await screen.findAllByRole('option', { name: 'Leading AI Literacy Efforts in Taiwan' }, { timeout: 5000 }))[0]).toHaveAttribute('href', '/projects/fulbright-focus-group-sponsored-by-openai');
     const about = screen.getByRole('link', { name: 'About' });
     expect(about.closest('[inert]')).not.toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(input).toHaveValue('');
+    expect(search).toHaveAttribute('aria-expanded', 'true');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(search).toHaveAttribute('aria-expanded', 'false');
     expect(about.closest('[inert]')).toBeNull();

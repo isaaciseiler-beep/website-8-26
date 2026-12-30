@@ -3,12 +3,12 @@
 export const TAPBACKS = ["heart", "like", "haha", "wow"] as const;
 export type Tapback = typeof TAPBACKS[number];
 
-const PARTS = 3;
+const PARTS = 2;
 /** Shorter than this, a sentence travels with its neighbor. */
 const TOO_SHORT = 26;
 const ONE_TEXT = 72;
 
-/** A longer reply arrives as two or three texts, always broken between sentences. */
+/** A longer reply arrives as two texts, always broken between sentences. */
 export function splitReply(answer: string): string[] {
   const text = answer.trim();
   if (text.length <= ONE_TEXT) return [text];

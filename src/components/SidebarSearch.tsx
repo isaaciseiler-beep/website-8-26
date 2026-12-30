@@ -1,53 +1,78 @@
-import { type CSSProperties, type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import type { SearchGroup, SearchResult } from "@/lib/searchIndex";
+import { useMotionPreference } from "@/hooks/useMotionPreference";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
+import type { SearchAnswer, SearchGroup, SearchResult } from "@/lib/searchIndex";
 import { warmRoute } from "@/lib/routePreload";
 
 type SearchIndexModule = typeof import("@/lib/searchIndex");
 
-/** The first of the menu's lines to unfold. */
-const LEAF = { "--leaf": 0 } as CSSProperties;
-const NO_GROUPS: SearchGroup[] = [];
+const NONE: SearchAnswer = { groups: [], close: false };
+/** Real things to look for, when a search finds nothing. */
+const IDEAS = ["OpenAI", "Congress", "Taiwan", "Journalism"];
+/** A pause this long means the word is finished. Until then, no results is not worth saying. */
+const PAUSE = 500;
 let searchIndexPromise: Promise<SearchIndexModule> | null = null;
 const loadSearchIndex = () => {
   searchIndexPromise ??= import("@/lib/searchIndex").catch(error => { searchIndexPromise = null; throw error; });
   return searchIndexPromise;
 };
-
-const ResultRow = ({ result, state, onSelect }: { result: SearchResult; state?: object; onSelect: () => void }) => {
-  const warm = () => { if (!result.external) void warmRoute(result.href); };
-  return result.external
-    ? <a className="site-search-result" href={result.href} target="_blank" rel="noopener noreferrer" onClick={onSelect}>
-        <span>{result.title}</span><ArrowUpRight size={14} strokeWidth={1.5} aria-label="External link" />
-      </a>
-    : <Link className="site-search-result" to={result.href} state={state} onClick={onSelect} onPointerEnter={warm} onFocus={warm}><span>{result.title}</span></Link>;
-};
+const rowId = (id: string) => `search-${id}`;
+const countOf = (groups: SearchGroup[]) => groups.reduce((total, group) => total + group.results.length, 0);
 
 interface SearchResultsProps {
   groups: SearchGroup[];
   active: boolean;
   ready: boolean;
+  /** Nothing matched, so these are the closest things. */
+  close?: boolean;
+  /** The row Enter opens. */
+  chosen?: string;
   stateFor?: (result: SearchResult) => object | undefined;
   onSelect: () => void;
+  onChoose?: (id: string) => void;
+  onIdea?: (idea: string) => void;
 }
 
-export const SearchResults = ({ groups, active, ready, stateFor, onSelect }: SearchResultsProps) => {
-  const count = groups.reduce((total, group) => total + group.results.length, 0);
+export const SearchResults = ({ groups, active, ready, close, chosen, stateFor, onSelect, onChoose, onIdea }: SearchResultsProps) => {
+  const reduced = useMotionPreference();
+  const count = countOf(groups);
   const announcement = !active ? ""
     : !ready ? "Searching…"
-    : count ? `${count} ${count === 1 ? "result" : "results"} available.`
+    : count ? `${count} ${close ? "close " : ""}${count === 1 ? "result" : "results"} available.`
     : "No matches. Try a project, topic, or location.";
+  // Rows that stay glide to their new place, and new ones fade in.
+  const move = {
+    initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: reduced ? 0 : 0.1 } },
+    transition: { duration: reduced ? 0 : MOTION_DURATION.base, ease: MOTION_EASE },
+  };
 
   return <>
     <p className="sr-only" role="status" aria-atomic="true">{announcement}</p>
-    <div className="sidebar-results" role="region" aria-label="Search results" {...(!active ? { inert: "" } : {})}>
-      {!ready ? null : count ? groups.filter(group => group.results.length).map(group => (
-        <section key={group.category}>
-          <p className="site-search-category">{group.label}</p>
-          {group.results.map(result => <ResultRow key={result.id} result={result} state={stateFor?.(result)} onSelect={onSelect} />)}
-        </section>
-      )) : <div className="site-search-state"><p>No matches</p><p>Try a project, topic, or location.</p></div>}
+    <div className="sidebar-results" {...(!active ? { inert: "" } : {})}>
+      {ready && !count && <div className="site-search-state"><p>Nothing by that name. Try one of these.</p>
+        {IDEAS.map(idea => <button key={idea} type="button" onClick={() => onIdea?.(idea)}>{idea}</button>)}</div>}
+      <div id="site-search-results" role="listbox" aria-label="Search results">
+        <AnimatePresence initial={false} mode="popLayout">
+          {ready && groups.filter(group => group.results.length).flatMap(group => [
+            <motion.p key={group.category} layout={reduced ? false : "position"} {...move} role="presentation" className="site-search-category">{close ? `Closest in ${group.label.toLowerCase()}` : group.label}</motion.p>,
+            ...group.results.map(result => {
+              const warm = () => { if (!result.external) void warmRoute(result.href); };
+              const row = {
+                id: rowId(result.id), role: "option", "aria-selected": result.id === chosen, "data-active": result.id === chosen || undefined, className: "site-search-result", onClick: onSelect,
+                onPointerMove: () => { if (result.id !== chosen) onChoose?.(result.id); }, onPointerEnter: warm, onFocus: () => { warm(); onChoose?.(result.id); },
+              };
+              return <motion.div key={result.id} layout={reduced ? false : "position"} {...move} role="presentation">
+                {result.external
+                  ? <a {...row} href={result.href} target="_blank" rel="noopener noreferrer"><span>{result.title}<ArrowUpRight strokeWidth={1.5} aria-label="External link" /></span></a>
+                  : <Link {...row} to={result.href} state={stateFor?.(result)}><span>{result.title}</span></Link>}
+              </motion.div>;
+            }),
+          ])}
+        </AnimatePresence>
+      </div>
     </div>
   </>;
 };
@@ -73,8 +98,29 @@ export default function SidebarSearch({ query, onQueryChange, open, expanded, on
   // The last search stays drawn while its results fade out.
   const lastQuery = useRef("");
   if (searching) lastQuery.current = query;
-  const shown = searching ? query : lastQuery.current;
-  const groups = useMemo(() => index && shown ? index.searchSite(shown, 5) : NO_GROUPS, [index, shown]);
+  const typed = searching ? query : lastQuery.current;
+  const found = useMemo(() => index && typed ? index.findOnSite(typed, 5) : NONE, [index, typed]);
+  const empty = Boolean(index) && searching && !found.groups.length;
+
+  // Between letters the last results hold still. Only a finished word that finds nothing says so.
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    setPaused(false);
+    if (!empty || query.trim().length < 3) return;
+    const timer = window.setTimeout(() => setPaused(true), PAUSE);
+    return () => window.clearTimeout(timer);
+  }, [empty, query]);
+  const held = useRef(NONE);
+  if (found.groups.length) held.current = found;
+  else if (!searching && !typed) held.current = NONE;
+  const shown = empty && !paused ? held.current : found;
+  const waiting = !index || empty && !paused && !held.current.groups.length;
+
+  // The first result is the one Enter opens, until the arrows or the pointer choose another.
+  const rows = shown.groups.flatMap(group => group.results);
+  const [choice, setChoice] = useState<string>();
+  const chosen = rows.find(row => row.id === choice) ?? rows[0];
+  useEffect(() => setChoice(undefined), [query]);
 
   useEffect(() => {
     if (!open || index) return;
@@ -85,7 +131,9 @@ export default function SidebarSearch({ query, onQueryChange, open, expanded, on
 
   const stateFor = (result: SearchResult) => !result.href.startsWith("/projects/") ? undefined
     : pathname === "/work" ? { fromWork: true } : pathname === "/" ? { fromExplore: true } : undefined;
-  const clear = () => { onQueryChange(""); onExpand(false); };
+  const leave = () => { held.current = NONE; onQueryChange(""); onExpand(false); };
+  /** The cross clears the words first. With none left, it puts the search away. */
+  const clear = () => { if (!query) { leave(); return; } onQueryChange(""); input.current?.focus({ preventScroll: true }); };
   const button = useRef<HTMLButtonElement>(null);
   // The field takes the cursor as it opens, and hands it back to the icon as it folds.
   const wasExpanded = useRef(false);
@@ -95,29 +143,38 @@ export default function SidebarSearch({ query, onQueryChange, open, expanded, on
     wasExpanded.current = expanded;
   }, [expanded, open]);
 
-  const openFirst = (event: FormEvent) => {
+  const openChosen = (event: FormEvent) => {
     event.preventDefault();
-    const first = searching ? groups.find(group => group.results.length)?.results[0] : undefined;
-    if (!first) return;
-    clear();
-    if (first.external) window.open(first.href, "_blank", "noopener,noreferrer");
-    else navigate(first.href, { state: stateFor(first) });
+    if (!searching || empty || !chosen) return;
+    leave();
+    if (chosen.external) window.open(chosen.href, "_blank", "noopener,noreferrer");
+    else navigate(chosen.href, { state: stateFor(chosen) });
+  };
+  const step = (event: KeyboardEvent) => {
+    const by = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (!by || !searching || !rows.length) return;
+    event.preventDefault();
+    const next = rows[(rows.indexOf(chosen) + by + rows.length) % rows.length];
+    setChoice(next.id);
+    document.getElementById(rowId(next.id))?.scrollIntoView?.({ block: "nearest" });
   };
 
   return <>
-    <form className="sidebar-search menu-leaf" style={LEAF} role="search" data-expanded={expanded || undefined} onSubmit={openFirst}
+    <form className="sidebar-search" role="search" data-expanded={expanded || undefined} onSubmit={openChosen}
       onBlur={event => { if (!query && !event.currentTarget.contains(event.relatedTarget)) onExpand(false); }}>
       <button ref={button} type="button" className="sidebar-search-icon" aria-label="Search" aria-expanded={expanded} onClick={() => { if (expanded) input.current?.focus({ preventScroll: true }); else onExpand(true); }}>
         <span><Search viewBox="2 2 20 20" strokeWidth={2} aria-hidden="true" /></span>
       </button>
       <div className="sidebar-search-field" {...(!expanded ? { inert: "" } : {})}>
-        <input ref={input} value={query} onChange={event => onQueryChange(event.target.value)} placeholder="Search"
-          aria-label="Search the site" autoComplete="off" enterKeyHint="search" />
-        <button type="button" aria-label="Close search" onClick={clear}><X strokeWidth={1.5} aria-hidden="true" /></button>
+        <input ref={input} value={query} onChange={event => onQueryChange(event.target.value)} onKeyDown={step} placeholder="Search"
+          role="combobox" aria-expanded={searching && rows.length > 0} aria-controls="site-search-results" aria-autocomplete="list" aria-activedescendant={searching && chosen ? rowId(chosen.id) : undefined}
+          aria-label="Search the site" autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search" />
+        <button type="button" aria-label={query ? "Clear search" : "Close search"} onClick={clear}><X strokeWidth={1.5} aria-hidden="true" /></button>
       </div>
     </form>
     <div className={`sidebar-stage${searching ? " is-searching" : ""}`}>
-      <SearchResults groups={groups} active={searching} ready={Boolean(index)} stateFor={stateFor} onSelect={clear} />
+      <SearchResults groups={shown.groups} close={shown.close} active={searching} ready={!waiting} chosen={chosen?.id} stateFor={stateFor} onSelect={leave} onChoose={setChoice}
+        onIdea={idea => { onQueryChange(idea); input.current?.focus({ preventScroll: true }); }} />
       <div className="sidebar-menu" {...(searching ? { inert: "" } : {})}>{children}</div>
     </div>
   </>;

@@ -7,7 +7,7 @@ it("breaks a reply between sentences, never inside one", () => {
   expect(splitReply("Hey! What’s on your mind?")).toHaveLength(1);
   expect(splitReply("Before Summation, Isaac was a Fulbright Scholar in Taiwan. Earlier came Boehringer Ingelheim and the U.S. House.")).toEqual(["Before Summation, Isaac was a Fulbright Scholar in Taiwan.", "Earlier came Boehringer Ingelheim and the U.S. House."]);
   const long = "The first sentence is about this long. The second one is much the same length. A third one follows right after it. And a fourth finishes the thought.";
-  expect(splitReply(long).length).toBe(3);
+  expect(splitReply(long).length).toBe(2);
   expect(splitReply(long).join(" ")).toBe(long);
 });
 

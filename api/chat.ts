@@ -402,14 +402,14 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     draft.answer = sanitizeAnswerLinks(draft.answer, retrieved);
     let sources: Array<{ id: string; title: string; url?: string }> = brief && !draft.evidence_ids.length ? [] : sourcePayload(retrieved, draft.evidence_ids);
     if (brief && responseMode === "fallback") {
-      const published = buildBriefAnswer(latestMessage.content, intent, onScreen?.id, turn);
+      const published = buildBriefAnswer(latestMessage.content, intent, onScreen?.id, turn, messages.filter((message) => message.role === "assistant").map((message) => message.content).join(" "));
       draft.answer = published.answer;
       sources = published.source ? [published.source] : [];
     }
     if (brief) draft.answer = fitBrief(draft.answer);
-    // Asking to write brings out the form. A question only Isaac can answer offers it.
+    // Asking to write starts a note, one question at a time. A question only Isaac can answer offers it.
     const contact = !brief ? undefined : wantsToWrite(latestMessage.content) ? "form"
-      : intent === "availability" || isUnknown(draft.answer) || /\b(?:send|leave|drop|write) (?:Isaac |them |him )?(?:a |an )?(?:note|message|email)\b/i.test(draft.answer) ? "offer" : undefined;
+      : intent === "availability" || isUnknown(draft.answer) || /\b(?:send|leave|drop|write|pass on|pass along) (?:Isaac |them |him )?(?:a |an )?(?:note|message|email)\b/i.test(draft.answer) ? "offer" : undefined;
     const latencyMs = Date.now() - startedAt;
     console.info(JSON.stringify({
       event: "assistant.response",

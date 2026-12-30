@@ -12,7 +12,7 @@ const place = () => {
   return { scale, left: width - EDGE - (width - EDGE) * scale };
 };
 const at = ({ scale, left }: ReturnType<typeof place>, down = 0) => `translate(${left}px, ${down}px) scale(${scale})`;
-const TIMING = { duration: 560, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "both" as const };
+const TIMING = { duration: 420, easing: "cubic-bezier(.2, .78, .22, 1)", fill: "both" as const };
 
 const max = (height: number) => Math.max(0, height - window.innerHeight);
 

@@ -14,16 +14,16 @@ const albumCard = (album: typeof albums[number]): LinkPreview => ({ url: `/photo
 
 const PAGES = new Map<string, LinkPreview>([
   ...projects.map((project): [string, LinkPreview] => [`/projects/${project.id}`, { url: `/projects/${project.id}`, title: project.title, site: `Work · ${HOME}`, image: project.image }]),
-  ["/work", { url: "/work", title: "Work", site: HOME, image: projects.find(project => project.id === "congressional-office-setup-100-day-report")?.image }],
-  ["/photos", { url: "/photos", title: "Photos", site: HOME, image: coverFor(albums.find(album => album.folder === "NewZealand") ?? albums[0]) }],
+  ["/work", { url: "/work", title: "All projects", site: HOME, image: projects.find(project => project.id === "congressional-office-setup-100-day-report")?.image }],
+  ["/photos", { url: "/photos", title: "All photos", site: HOME, image: coverFor(albums.find(album => album.folder === "NewZealand") ?? albums[0]) }],
   ["/about", { url: "/about", title: "About Isaac Seiler", site: HOME, image: profilePhotoUrl }],
 ]);
 
 const ACCOUNTS: Array<[RegExp, LinkPreview]> = [
-  [/\blinked ?in\b/, { url: LINKEDIN_URL, title: "Isaac Seiler", site: "linkedin.com" }],
-  [/\bgit ?hub\b/, { url: GITHUB_URL, title: "isaaciseiler-beep", site: "github.com" }],
-  [/\bsubstack\b/, { url: SUBSTACK_URL, title: "Isaac Seiler", site: "substack.com" }],
-  [/\bgoodreads\b|\breading list\b|\bbooks?\b/, { url: "https://www.goodreads.com/user/show/205879141-isaac-seiler", title: "Isaac Seiler’s books", site: "goodreads.com" }],
+  [/\blinked ?in\b/, { url: LINKEDIN_URL, title: "Isaac on LinkedIn", site: "linkedin.com" }],
+  [/\bgit ?hub\b/, { url: GITHUB_URL, title: "Isaac on GitHub", site: "github.com" }],
+  [/\bsubstack\b/, { url: SUBSTACK_URL, title: "Isaac on Substack", site: "substack.com" }],
+  [/\bgoodreads\b|\breading list\b|\bbooks?\b/, { url: "https://www.goodreads.com/user/show/205879141-isaac-seiler", title: "Isaac’s books on Goodreads", site: "goodreads.com" }],
 ];
 
 /** "Reuters: Bipartisan bill targets…" is an article with its publisher in front. */

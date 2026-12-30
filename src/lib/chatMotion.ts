@@ -1,45 +1,30 @@
 /** The moments in the chat that move across more than one element. */
 
 export interface Spot { left: number; top: number; width: number; height: number }
-/** Past its mark by a hair, then back. */
-const SPRING = "cubic-bezier(.22, 1.22, .36, 1)";
-const GLIDE = "cubic-bezier(.3, .9, .3, 1)";
 
-/** Lifts a message out of where it was written and into the thread. A copy makes the trip, because the thread clips its edges. */
-export function flyIn(bubble: HTMLElement, from: Spot, { grows = false, fill }: { grows?: boolean; fill?: string } = {}) {
+/** Lifts a message out of the box and into the thread in one straight, unhurried line. The bubble is the box's own grey, so it is the box's words that seem to rise.
+ *  A copy makes the trip, because the thread clips its edges. */
+export function flyIn(bubble: HTMLElement, from: Spot) {
   const thread = bubble.closest<HTMLElement>(".ask-thread");
   const scroller = bubble.closest<HTMLElement>(".ask-thread-scroll");
   if (!thread || !scroller || !bubble.animate) return () => {};
   const frame = thread.getBoundingClientRect();
   const inside = scroller.getBoundingClientRect();
-  const style = getComputedStyle(scroller);
-  // Rounded up, so no line breaks sooner than it will at rest.
-  const width = Math.ceil(parseFloat(getComputedStyle(bubble).width)), height = bubble.offsetHeight;
+  const { offsetWidth: width, offsetHeight: height } = bubble;
   // Where it comes to rest: the newest row always ends at the foot of the thread.
-  const left = inside.right - parseFloat(style.paddingRight) - width - frame.left;
-  const bottom = inside.bottom - parseFloat(style.paddingBottom);
+  const { paddingRight, paddingBottom } = getComputedStyle(scroller);
+  const left = inside.right - parseFloat(paddingRight) - width - frame.left;
+  const bottom = inside.bottom - parseFloat(paddingBottom);
   const copy = bubble.cloneNode(true) as HTMLElement;
   copy.classList.add("ask-flying");
-  copy.removeAttribute("data-tail");
   copy.setAttribute("aria-hidden", "true");
   Object.assign(copy.style, { left: `${left}px`, bottom: `${frame.bottom - bottom}px`, width: `${width}px`, height: `${height}px` });
   thread.append(copy);
   bubble.style.visibility = "hidden";
-  const color = getComputedStyle(bubble).backgroundColor;
-  const time = grows ? 560 : 520;
   const across = from.left - frame.left - left;
-  const up = from.top + from.height - bottom;
-  copy.animate([{ translate: `${across}px 0` }, { translate: "0 0" }], { duration: time, easing: GLIDE });
-  const flight = copy.animate([{ transform: `translateY(${up}px)` }, { transform: "none" }], { duration: time, easing: SPRING });
-  copy.animate([{ backgroundColor: fill ?? "transparent" }, { backgroundColor: color, offset: grows ? .8 : .35 }, { backgroundColor: color }], { duration: time });
-  if (grows) {
-    copy.animate([{ width: `${from.width}px`, height: `${from.height}px` }, { width: `${width}px`, height: `${height}px` }], { duration: time, easing: GLIDE });
-    const words = copy.firstElementChild as HTMLElement;
-    words.style.width = `${width}px`;
-    words.animate([{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1, offset: .7 }, { opacity: 1 }], { duration: time });
-  }
-  const tail = window.setTimeout(() => { copy.dataset.tail = ""; }, time * .7);
-  const land = () => { window.clearTimeout(tail); bubble.style.visibility = ""; copy.remove(); };
+  const up = from.top + from.height / 2 - (bottom - height / 2);
+  const flight = copy.animate([{ transform: `translate(${across}px, ${up}px)` }, { transform: "none" }], { duration: 460, easing: "cubic-bezier(.3, .6, .2, 1)" });
+  const land = () => { bubble.style.visibility = ""; copy.remove(); };
   flight.onfinish = land;
   return land;
 }

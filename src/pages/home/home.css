@@ -2,7 +2,7 @@
    Two text sizes, one left edge, and one distance between parts. */
 .home { --home-edge: 24px; --home-pane: 37%; --home-side: calc(var(--home-pane) + 8px); --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-space: clamp(112px, 12vw, 200px);  min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: var(--text-base); }
 .home-page { position: relative; container: home / inline-size; }
-.home-body { view-timeline: --home-body block; position: relative; z-index: 1; background: hsl(var(--background)); }
+.home-body { position: relative; z-index: 1; background: hsl(var(--background)); }
 
 .home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--home-pane); pointer-events: none; }
 .home-pane-inner { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; padding: var(--home-top) var(--home-edge) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); }
@@ -48,8 +48,8 @@
 .home-credit svg { width: 14px; height: 14px; }
 .home-credit button:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 50%; }
 .home-credit[data-open] button { color: hsl(var(--foreground)); }
-.home-credit p { position: absolute; right: 100%; padding-right: 10px; color: hsl(var(--foreground) / .56); white-space: nowrap; visibility: hidden; opacity: 0; clip-path: inset(-8px 0 -8px 100%); transition: clip-path 420ms cubic-bezier(.3, .9, .3, 1), opacity 260ms var(--motion-ease), visibility 0s 420ms; }
-.home-credit[data-open] p { visibility: visible; opacity: 1; clip-path: inset(-8px 0 -8px 0); transition-delay: 0s; }
+.home-credit p { position: absolute; right: 100%; padding-right: 10px; color: hsl(var(--foreground) / .56); white-space: nowrap; visibility: hidden; opacity: 0; translate: 6px 0; transition: opacity var(--move), translate var(--move), visibility 0s var(--motion-panel); }
+.home-credit[data-open] p { visibility: visible; opacity: 1; translate: none; transition-delay: 0s; }
 .home-credit a { position: relative; transition: color var(--motion-fast) var(--motion-ease); }
 .home-credit a:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 /* The globe narrows toward its foot, so the button rests in the corner on the same line as the globe's lowest edge. */
@@ -57,6 +57,7 @@
 /* It starts where the page's column does and runs off the side of the window. At rest it shows two and a half covers. What is written under them stays in the column. */
 .home-crate { --bleed: max(var(--home-edge), env(safe-area-inset-right)); container-type: inline-size; min-width: 0; margin-right: calc(-1 * var(--bleed)); }
 .home-crate .crate-foot { padding-right: var(--bleed); }
+.home-crate .crate-tidal { right: var(--bleed); }
 .home-crate .crate { --sleeve: calc((100cqw - 6px) / 2.5); }
 
 /* It waits underneath the page. When it is taller than the window, its top shows first and the rest scrolls (useEndHeight).
@@ -72,14 +73,6 @@
 .home-resume-years { text-align: right; }
 .home-resume a:is(:hover, :focus-visible) :is(.home-resume-role, .home-resume-years) { color: hsl(var(--foreground)); }
 .home :is(.home-credit a, .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
-
-/* As the page lifts off the résumé, the logo goes with it (useLiftedHeader where the browser can't). The chat, or the menu in its place, stays. */
-@supports (animation-timeline: view()) {
-  body:has(.home-end) { timeline-scope: --home-body; }
-  body:has(.home-end) .site-header-xray, .home:has(.home-end)::after { animation: home-lift linear both !important; animation-timeline: --home-body !important; animation-range: exit 0% exit 100% !important; }
-  @media (max-width: 767px) { body:has(.site-sidebar-panel[data-shown]) .site-header-xray { animation: none !important; } }
-}
-@keyframes home-lift { to { translate: 0 -100vh; } }
 
 /* With less width, what each was goes under its name. */
 @container home (max-width: 1019px) {

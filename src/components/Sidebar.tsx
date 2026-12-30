@@ -2,7 +2,7 @@ import { useOverlayFocus } from "@/hooks/useOverlayFocus";
 import { useSiteChrome } from "@/lib/siteChrome";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { warmRoute } from "@/lib/routePreload";
-import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, ChevronRight, Mail } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
@@ -71,8 +71,8 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const foldSearch = () => { setQuery(""); setSearchOpen(false); };
-  // Escape steps back through the panel: it folds the search first, then closes.
-  useOverlayFocus(open, "sidebar", () => { if (searchOpen) foldSearch(); else (onClose ?? onToggle)(); });
+  // Escape steps back through the panel: it clears the search, folds it, then closes.
+  useOverlayFocus(open, "sidebar", () => { if (query) setQuery(""); else if (searchOpen) foldSearch(); else (onClose ?? onToggle)(); });
   const reduced = useMotionPreference();
   const navigate = useNavigate();
   const location = useLocation();
@@ -152,7 +152,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
   // A search stays readable until the menu has left.
   useEffect(() => {
     if (open) return;
-    const timer = window.setTimeout(foldSearch, MOTION_DURATION.swap * 1000);
+    const timer = window.setTimeout(foldSearch, MOTION_DURATION.panel * 1000);
     return () => window.clearTimeout(timer);
   }, [open]);
 
@@ -216,7 +216,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
           className="site-corner relative z-[60] flex h-5 w-5 items-center justify-center text-foreground transition-colors duration-200 hover:text-foreground/60"
           aria-label="Toggle menu"
           animate={{ rotate: open ? 180 : 0 }}
-          transition={{ duration: 0.3, ease: EASE_TEXT }}
+          transition={{ duration: reduced ? 0 : MOTION_DURATION.panel, ease: EASE_TEXT }}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
             <path d="m9 18 6-6-6-6" />
@@ -240,15 +240,15 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
           if (link?.getAttribute('href') === location.pathname) close.current();
         }}
       >
-        <SidebarSearch query={query} onQueryChange={setQuery} open={open} expanded={searchOpen} onExpand={setSearchOpen}>
+        <div className="menu-block"><SidebarSearch query={query} onQueryChange={setQuery} open={open} expanded={searchOpen} onExpand={setSearchOpen}>
         <div className="block flex-none">
               <div className="relative flex flex-col gap-0.5">
-                {sitemapItems.map((item, index) => {
+                {sitemapItems.map((item) => {
                   const active = isItemActive(item);
                   const hasChildren = Boolean(item.children?.length);
                   const expanded = Boolean(expandedItems[item.id]);
                   return (
-                    <div key={item.id} className="menu-leaf" data-back={index % 2 === 0 || undefined} style={{ "--leaf": index + 1 } as CSSProperties}>
+                    <div key={item.id}>
                       <motion.div
                         initial={false}
                         className="flex items-center gap-2"
@@ -319,8 +319,8 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
               </div>
             </div>
 
-        </SidebarSearch>
-        {/* The page slides the AI box away, and this takes its place: same size, same spot, same grey. */}
+        </SidebarSearch></div>
+        {/* It shares its place with the AI box: same size, same spot, same grey. */}
         <div className="sidebar-bar">
           <div className="sidebar-bar-links" role="group" aria-label="Contact links">
             <a href={CONTACT_MAILTO} aria-label="Email"><Mail strokeWidth={1.5} /></a>
