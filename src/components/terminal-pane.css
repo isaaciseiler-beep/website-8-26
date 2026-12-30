@@ -9,12 +9,15 @@
 .home-pane .ask-thread { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
 body[data-terminal-open] .home-pane .ask-thread { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
 
-/* The block itself is what is centered, with the same room kept above and below it for the line of words. */
-.terminal-block { --mark: 27px; position: relative; display: flex; flex-direction: column; justify-self: center; width: 66%; min-width: min(272px, 100%); max-height: 100%; padding-block: 36px; }
-.terminal-block header { position: absolute; inset: 0 0 auto; height: 24px; text-align: center; }
-.terminal-block header p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.terminal-block header p span { animation: ask-appear var(--motion-fast) var(--motion-ease) both; }
-.terminal-block header button { position: absolute; inset: 0; margin: auto; width: max-content; padding-inline: 8px; background: hsl(var(--background)); }
+/* The tiles are what is centered, with the same room kept above them as below, where the names go. */
+.terminal-block { --mark: 27px; --drop: 22px; position: relative; display: flex; flex-direction: column; justify-self: center; width: 66%; min-width: min(272px, 100%); max-height: 100%; padding-block: calc(var(--drop) + 16px); }
+/* The same line as the place names under the homepage's photo row. The names share one spot and turn into each other. */
+.terminal-block header { position: absolute; inset: auto 0 0; height: 16px; font-size: var(--text-base); line-height: 16px; white-space: nowrap; }
+.terminal-block header p { display: grid; }
+.terminal-block header p span { grid-area: 1 / 1; min-width: 0; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
+.terminal-block header p [data-on] { opacity: 1; }
+@starting-style { .terminal-block header p [data-on] { opacity: 0; } }
+.terminal-block header button { position: absolute; inset: 0 auto 0 0; padding-right: 8px; background: hsl(var(--background)); }
 .terminal-block header button:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .terminal-block header button:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -35,6 +38,7 @@ body[data-terminal-open] .home-pane .ask-thread { visibility: hidden; opacity: 0
   /* The backing stops at the foot of the screen. Any further and the page could scroll past its end. */
   .terminal { --foot: max(16px, env(safe-area-inset-bottom)); inset: auto 0 var(--bar-height); height: calc(var(--in-view, 100svh) - var(--bar-height) - max(16px, env(safe-area-inset-bottom)) - 48px - env(safe-area-inset-top)); }
   .terminal::before { content: ''; position: absolute; z-index: -1; inset: calc(-49px - env(safe-area-inset-top)) calc(-1 * var(--home-edge)) calc(-1 * var(--bar-height) - var(--foot)); background: hsl(var(--background)); pointer-events: auto; touch-action: none; transition: translate var(--move); }
+  .terminal-block { --drop: 10px; }
   .terminal:not([data-open])::before { pointer-events: none; translate: 0 -6px; }
 }
 @media (min-width: 560px) and (max-width: 767px) and (max-height: 480px) { .terminal { --foot: max(10px, env(safe-area-inset-bottom)); } }

@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { ChevronLeft, List } from 'lucide-react';
+import TerminalMark from '@/components/TerminalMark';
 import type { SetupReply } from '@/lib/siteSetup';
 
-/** The one thing to copy, and where to go next. The whole line is the button. */
+/** Whose icon stands for a reply's link. */
+const markFor = (label: string) => label.includes('Grok') ? 'grok' : label.includes('Claude') ? 'claude' : 'files';
+
+/** The one thing to copy, and where to go next. The whole line is the button, and it says so once it is copied. */
 export default function SetupLine({ setup, open, onBack }: { setup: SetupReply; /** The next steps close up once the conversation moves on. */ open: boolean; onBack?: () => void }) {
   const { copy, link } = setup;
   const [state, setState] = useState<'' | 'Copied' | 'Couldn’t copy'>('');
   useEffect(() => {
     if (!state) return;
-    const timer = window.setTimeout(() => setState(''), 1600);
+    const timer = window.setTimeout(() => setState(''), 1400);
     return () => window.clearTimeout(timer);
   }, [state]);
   const take = async () => {
@@ -18,15 +22,15 @@ export default function SetupLine({ setup, open, onBack }: { setup: SetupReply; 
   };
   return (
     <>
-      <button type="button" className="ask-copy" data-state={state === 'Copied' ? 'copied' : undefined} onClick={() => void take()}>
+      <button type="button" className="ask-copy" data-said={state ? '' : undefined} onClick={() => void take()}>
         <span className="sr-only">Copy </span><code>{copy}</code>
-        {state === 'Couldn’t copy' ? <span>{state}</span> : <span className="ask-copy-icon" aria-hidden="true"><Copy size={16} strokeWidth={1.75} /><Check size={16} strokeWidth={2} /></span>}
+        <span className="ask-copy-said" aria-hidden="true">{state || 'Copied'}</span>
       </button>
       <span className="sr-only" role="status">{state}</span>
-      <div className="ask-choices" data-shown={open || undefined} {...(open ? {} : { inert: '' })}><div>
-        {link && <a data-quiet="" href={link.href} {...(/^https?:/.test(link.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{link.label}</a>}
-        <a data-quiet="" href="/agents.md" target="_blank" rel="noopener noreferrer">Full details</a>
-        {onBack && <button type="button" data-quiet="" onClick={onBack}>Back</button>}
+      <div className="ask-choices ask-next" data-shown={open || undefined} {...(open ? {} : { inert: '' })}><div>
+        {onBack && <button type="button" aria-label="Back" onClick={onBack}><ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" /><span aria-hidden="true">Back</span></button>}
+        {link && <a aria-label={link.label} href={link.href} {...(/^https?:/.test(link.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><TerminalMark id={markFor(link.label)} /><span aria-hidden="true">{link.label}</span></a>}
+        <a aria-label="Full details" href="/agents.md" target="_blank" rel="noopener noreferrer"><List size={20} strokeWidth={1.75} aria-hidden="true" /><span aria-hidden="true">Full details</span></a>
       </div></div>
     </>
   );
