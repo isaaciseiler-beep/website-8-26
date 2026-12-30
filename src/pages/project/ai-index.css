@@ -20,17 +20,15 @@
 .index-chart :is(svg, .recharts-wrapper):focus { outline: none; }
 .index-tip { display: grid; gap: 2px; padding: 8px 12px; border-radius: 6px; background: hsl(var(--foreground)); color: hsl(var(--background)); font-size: var(--text-small); }
 .index-tip strong { font-weight: 500; }
-/* Recommendations, two or three to a line, each under its own hairline. */
+/* Recommendations, each under its own hairline. */
 .index-steps { display: grid; gap: 0 24px; }
 .index-steps > div { padding-block: 14px 24px; box-shadow: inset 0 1px 0 hsl(var(--foreground) / .14); }
-.index-steps dd { margin-top: 4px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 1.5; text-wrap: pretty; }
+.index-steps dd { margin-top: 4px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 1.5; text-wrap: pretty; max-width: var(--measure); }
 /* How many governments have each thing, drawn across the whole width. */
 .index-gaps { display: grid; gap: 22px; }
 .index-gaps > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 10px 16px; }
 .index-gaps .index-track { display: block; grid-column: 1 / -1; background: hsl(var(--foreground) / .14); }
 .index-gaps .index-track span { background: hsl(var(--foreground)); }
-@container project (min-width: 480px) { .index-steps { grid-template-columns: 1fr 1fr; } }
-@container project (min-width: 760px) { .index-steps { grid-template-columns: repeat(3, 1fr); } }
 @container project (max-width: 520px) { .index-filters input { flex-basis: 100%; } .index-filters .index-choice { flex: 1; } .index-filters select { width: 100%; } }
 @container home (max-width: 759px) {
   .index-row button { grid-template-columns: 1.8em minmax(0, 1fr) 3.2em; }

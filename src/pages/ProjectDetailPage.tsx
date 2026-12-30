@@ -53,10 +53,8 @@ export default function ProjectDetailPage() {
       {project.lead && <p className="project-lead">{project.lead}</p>}
       {project.sections.map(section => {
         const media = (top: boolean) => section.media?.filter(item => (item.placement === "top") === top).map((item, index) => <Media key={index} media={item} />);
-        // One paragraph alone sits beside its heading.
-        const layout = section.layout ?? (section.paragraphs?.length === 1 && !section.media && !section.pullQuote ? "aside" : undefined);
         return (
-          <ProjectSection key={section.heading} heading={section.heading} hideHeading={section.hideHeading} layout={layout}>
+          <ProjectSection key={section.heading} heading={section.heading} hideHeading={section.hideHeading} layout={section.layout}>
             {media(true)}
             {section.pullQuote && <blockquote><p>“{section.pullQuote}”</p>{section.quoteBy && <footer>{section.quoteBy}</footer>}</blockquote>}
             {section.paragraphs && <ProjectText paragraphs={section.paragraphs} open={section.open} questions={section.questions} />}

@@ -181,7 +181,7 @@ const projectMetadata: Record<string, { date: string; topics: string[]; tags: st
   "openai-product-testing-and-feedback": {
     date: "2025-present",
     topics: ["OpenAI", "ChatGPT Lab", "product testing", "go-to-market", "student experience"],
-    tags: ["100 Chats", "Study Mode", "Back to School", "ChatGPT Pulse", "ChatGPT Atlas", "Group Chats", "Hillary Bush", "early product feedback", "launch campaigns", "Instagram"],
+    tags: ["100 Chats", "Study Mode", "Back to School", "ChatGPT Pulse", "ChatGPT Atlas", "Group Chats", "early product feedback", "launch campaigns", "Instagram"],
   },
   "boehringer-cares-foundation-rebrand-strategy-shift": {
     date: "2025",

@@ -48,8 +48,8 @@ export interface ProjectSection {
   pullQuote?: string;
   /** Who said it. */
   quoteBy?: string;
-  /** How it is laid out: the picture on the left, on the right, or beside a post. Otherwise everything runs the full width. */
-  layout?: "split" | "flip" | "post";
+  /** Side by side only when each side has its own picture: a paragraph under each of two pictures, or a picture beside a post. Otherwise everything is one column. */
+  layout?: "pair" | "post";
   /** Its first paragraph is set larger. */
   open?: boolean;
   /** The last paragraph asks questions, and each gets its own line. */
@@ -194,7 +194,6 @@ export const projectItems: ProjectItem[] = [
     sections: [
       {
         heading: "From campaign to office",
-        layout: "split",
         paragraphs: [
           "During the 2022 race, I took over the campaign's digital strategy and operations, including its online presence, public content, and photography. After the election, I moved to Washington, D.C., as the office's first staff member.",
           "We started with no staff, no communications system, and no set way of working. I helped hire the first team, negotiate leases, plan the early strategy, and set goals for the first 100 days. In less than two months, we had staffed offices in Washington and West Michigan.",
@@ -288,7 +287,6 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "Recognition",
-        layout: "flip",
         paragraphs: [
           "My work was later recognized in the Congressional Record. The entry cites establishing the office, producing newsletters, securing media appearances, answering difficult questions, and helping people understand what the office was doing.",
         ],
@@ -508,7 +506,6 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "The conference",
-        layout: "split",
         paragraphs: [
           "After the program, I built a workshop on LLM fundamentals and alignment for an international education conference in Taiwan with more than 250 attendees.",
           "I focused on the questions that had come up most often: how language models work, and how educators can use them without handing over their own judgment. The examples came from people in the Lab.",
@@ -655,11 +652,12 @@ export const projectItems: ProjectItem[] = [
         hideHeading: true,
         paragraphs: [
           "In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.",
-          "That meant product diaries, feedback sessions, launch campaigns, and public stories. I also worked with Hillary Bush and other OpenAI leaders, bringing a student's view to conversations about products and how to launch them.",
+          "I kept product diaries, joined feedback sessions, and worked on launch campaigns. I also brought a student's view to OpenAI leaders as they decided how to launch products and talk about them.",
         ],
       },
       {
         heading: "100 Chats",
+        layout: "pair",
         paragraphs: [
           "The first big project asked what college students are using ChatGPT for. Together, the Lab collected 100 real examples of students learning, creating, researching, and getting unstuck.",
           "Mine came from places I was already using it: research, writing, policy, and the small technical problems that can derail a day. I helped turn the examples into a public book.",
@@ -738,7 +736,6 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "Atlas",
-        layout: "split",
         paragraphs: [
           "Atlas is OpenAI's browser, where the assistant understands the page you are on. I used early builds to research travel, translate pages from Mandarin, compare options, and turn what I found into an itinerary or a map.",
           "I kept coming back to the seam between browsing and chatting. I wanted the two to feel less like separate products, more control over the model doing the work, and recommendations that didn't look like ads.",
@@ -761,7 +758,6 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "Group Chats",
-        layout: "flip",
         paragraphs: [
           "The early idea was direct messages inside ChatGPT, and I couldn't say why I would use them. It got more interesting when several people and the assistant shared one room.",
           "I tested it as the person running the group. The assistant often said too little or sounded canned. I wanted people to be able to set how active it was, so it could help without taking over.",

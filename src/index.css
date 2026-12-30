@@ -4881,7 +4881,7 @@ body::-webkit-scrollbar,
 .sidebar-results { position: absolute; inset: 0; padding-top: 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; visibility: hidden; opacity: 0; transition: opacity 140ms linear, visibility 0s 140ms; }
 .sidebar-stage.is-searching .sidebar-menu { visibility: hidden; opacity: 0; transition: opacity 140ms linear, visibility 0s 140ms; }
 .sidebar-stage.is-searching .sidebar-results { visibility: visible; opacity: 1; transition: opacity 260ms 140ms var(--motion-ease), visibility 0s; }
-.site-notice { min-height: 100svh; padding: var(--page-start) max(24px, env(safe-area-inset-right)) 64px var(--page-side); }
+.site-notice { min-height: 100svh; padding: var(--page-start) max(24px, env(safe-area-inset-right)) var(--page-end) var(--page-side); }
 .site-notice > section { width: 100%; max-width: 520px; }
 .site-notice h1 { font-size: var(--text-title); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; }
 .site-notice p { margin-top: 20px; font-size: 16px; line-height: 1.6; }
@@ -4923,6 +4923,9 @@ img[data-image-state="error"] { visibility: hidden; }
 /* The one quieter grey. Light mode's words start softer, so it takes more of them to stay readable. */
 :root { --quiet: .8; }
 .dark { --quiet: .56; }
+/* Every page ends as far from the bottom of the window as the chat box sits. Where the box is a pill over the page, the page ends just above it.
+   One space sits above every section title. */
+:root { --page-end: max(24px, env(safe-area-inset-bottom)); --page-end-pill: calc(max(16px, env(safe-area-inset-bottom)) + var(--bar-height) + 56px); --section-space: clamp(40px, 3.4vw, 52px); }
 :root { --pane: 37%; --page-start: 24px; --page-side: calc(var(--pane) + 8px); }
 /* A folding phone held like a book: the chat and menu take the left half and the page the right, so nothing sits on the fold. */
 @media (min-width: 768px) and (horizontal-viewport-segments: 2) { :root { --pane: env(viewport-segment-width 0 0, 37%); --page-side: calc(env(viewport-segment-left 1 0, 37%) + 24px); } }

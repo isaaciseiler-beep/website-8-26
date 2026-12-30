@@ -137,7 +137,7 @@ function NextProject({ after }: { after: string }) {
   );
 }
 
-/** A section's text. It fills the page's width in two columns, or sits beside the heading when there is only one paragraph. */
+/** A section's text. One column, no wider than is comfortable to read. */
 export function ProjectText({ paragraphs, open, questions }: { paragraphs: string[]; open?: boolean; questions?: boolean }) {
   const [first, ...rest] = paragraphs;
   const last = questions ? rest.pop()! : "";
@@ -152,7 +152,7 @@ export function ProjectText({ paragraphs, open, questions }: { paragraphs: strin
   );
 }
 
-export function ProjectSection({ heading, hideHeading, layout, children }: { heading: string; hideHeading?: boolean; layout?: "aside" | "split" | "flip" | "post"; children: ReactNode }) {
+export function ProjectSection({ heading, hideHeading, layout, children }: { heading: string; hideHeading?: boolean; layout?: "pair" | "post"; children: ReactNode }) {
   const id = slugify(heading);
   return (
     <section id={id} className="project-section" data-layout={layout} aria-labelledby={`${id}-heading`} tabIndex={-1}>

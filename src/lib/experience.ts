@@ -84,7 +84,7 @@ export const experienceEntries: ExperienceEntry[] = [
     paragraphs: [
       "I was part of the first cohort of OpenAI's ChatGPT Lab, where I tested products before launch and shared structured feedback with product and go-to-market teams.",
       "I contributed to the 100 Chats book and tested Study Mode, Pulse, Atlas, and Group Chats, with my work appearing in public launch stories and student campaigns.",
-      "I also worked with Hillary Bush and other OpenAI leaders to bring a student and early-career perspective into product and go-to-market conversations.",
+      "I also worked with OpenAI leaders to bring a student and early-career perspective into product and go-to-market conversations.",
     ],
     focus: ["product feedback", "GTM insight", "AI education", "user behavior", "early testing"],
     projectIds: ["openai-product-testing-and-feedback"],

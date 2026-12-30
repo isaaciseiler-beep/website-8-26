@@ -197,7 +197,7 @@ const PhotosPage = () => {
       <motion.div
       >
         <motion.main
-          className="photos-start"
+          className="photos-start" data-places={!openAlbum || undefined}
           initial={false}
         >
           <div className="photo-route-content">
@@ -240,8 +240,6 @@ const PhotosPage = () => {
             )}
           </div>
 
-          {/* Room for the last row to clear the bar of places. */}
-          <div className="h-24" />
         </motion.main>
 
       </motion.div>
