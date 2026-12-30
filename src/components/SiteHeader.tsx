@@ -28,7 +28,7 @@ export const SiteHeaderSurface = ({ open, onToggle }: SiteHeaderProps) => {
         aria-label="Toggle menu"
         aria-expanded={open}
       >
-        <motion.span className="block" animate={{ rotate: open ? 180 : 0 }} transition={navigationMotion}><ChevronRight strokeWidth={1.65} /></motion.span>
+        <motion.span className="block" animate={{ rotate: open ? 180 : 0 }} transition={navigationMotion}><ChevronRight strokeWidth={2.1} /></motion.span>
       </button>
     </header>, document.body);
 };

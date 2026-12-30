@@ -39,7 +39,7 @@ export default function WorkRow({ project }: { project: WorkRowData }) {
         <div className="work-item-words">
           <h2 className="work-item-title">{project.title}</h2>
           <span className="work-item-space"> </span>
-          <span className="work-item-year">{project.year}<ChevronRight className="work-item-chevron" strokeWidth={1.65} aria-hidden="true" /></span>
+          <span className="work-item-year">{project.year}<ChevronRight className="work-item-chevron" strokeWidth={2.1} aria-hidden="true" /></span>
         </div>
         <span className="work-photo">
           <span className="work-photo-window">

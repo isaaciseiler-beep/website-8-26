@@ -148,8 +148,8 @@ export default function Session({ index, sample, paused, reduced }: { index: num
             {turn.answer ? <>
               <Answer text={turn.answer} still={reduced || old.has(turn.id)} />
               {turn.link && <p className="terminal-link" style={reduced || old.has(turn.id) ? { animation: 'none' } : { animationDelay: `${turn.answer.split(' ').length * WORD_MS}ms` }}>
-                {turn.link.url.startsWith('/') ? <Link to={turn.link.url}>{turn.link.title}<ChevronRight strokeWidth={1.65} aria-hidden="true" /></Link>
-                  : <a href={turn.link.url} {...(turn.link.url.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{turn.link.title}<ChevronRight strokeWidth={1.65} aria-hidden="true" /></a>}
+                {turn.link.url.startsWith('/') ? <Link to={turn.link.url}>{turn.link.title}<ChevronRight strokeWidth={2.1} aria-hidden="true" /></Link>
+                  : <a href={turn.link.url} {...(turn.link.url.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{turn.link.title}<ChevronRight strokeWidth={2.1} aria-hidden="true" /></a>}
               </p>}
             </> : <p className="terminal-answer"><span className="terminal-caret" role="img" aria-label="Writing an answer" /></p>}
           </div>

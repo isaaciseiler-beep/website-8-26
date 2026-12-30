@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUp, Heart, Mic, Square, ThumbsUp, X } from "lucide-react";
+import { ArrowUp, Heart, Mic, Square, ThumbsUp } from "lucide-react";
 import { useGlide } from "@/hooks/useGlide";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
@@ -10,9 +10,10 @@ import { answerNote, changeNote, mailNote, movesOn, NOTE_HINTS, type NoteDraft, 
 import { listen, type Sound, VoiceError, voiceSupported, type VoiceProblem } from "@/lib/voice";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TerminalContext } from "@/lib/siteChrome";
+import { isSiteOverlayOpen } from "@/lib/siteOverlay";
 import { setupAsked, type SetupReply, tileReply } from "@/lib/siteSetup";
-import Suggestions, { type SuggestionSet } from "@/components/Suggestions";
 import TerminalPane from "@/components/TerminalPane";
+import Suggestions, { type SuggestionSet } from "@/components/Suggestions";
 import SetupLine from "@/components/SetupLine";
 import { Paragraphs, Rows } from "@/components/AboutText";
 import { type Ready, readyFor } from "@/lib/aboutTalk";
@@ -73,7 +74,7 @@ const hour = (time: number) => new Date(time).toLocaleTimeString([], { hour: "nu
 const CONGRATS = /\bcongrat|\bmazel tov\b/i;
 
 /** The conversation outlives the page, so opening a card doesn't end it. It is gone when the tab is. */
-let kept: { thread: Message[]; count: number; draft: NoteDraft | null } = { thread: [], count: 0, draft: null };
+let kept: { thread: Message[]; count: number; draft: NoteDraft | null; folded?: boolean } = { thread: [], count: 0, draft: null };
 export const forgetConversation = () => { kept = { thread: [], count: 0, draft: null }; };
 /** What About opens with stays on About, unless the visitor has said something too. */
 const worthKeeping = (thread: Message[]) => thread.some(({ from, given }) => from === "visitor" && !given) ? thread : [];
@@ -192,8 +193,10 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const [thread, setThread] = useState<Message[]>(() => begin(talk));
   /** Messages from an earlier page are simply there. Only new ones arrive. */
   const [old] = useState(() => new Set(thread.map(message => message.id)));
-  /** On a phone the thread covers the page, so it can be put away. It starts that way on the next page. */
-  const [folded, setFolded] = useState(() => !talk && kept.thread.length > 0);
+  /** Put away, but not gone: the box brings it back. On a phone the thread covers the page, so there it starts that way on the next page. */
+  const [folded, setFolded] = useState(() => !talk && kept.thread.length > 0 && (kept.folded || window.innerWidth < 768));
+  const away = useRef(folded);
+  away.current = folded;
   const [busy, setBusy] = useState(false);
   /** The words just sent, on their way out of the box. */
   const [gone, setGone] = useState<{ id: number; text: string } | null>(null);
@@ -235,7 +238,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; recording.current?.cancel(); kept = { thread: settled(latest.current), count: count.current, draft: writing.current?.step === "sending" ? { ...writing.current, step: "review" } : writing.current }; };
+    return () => { mounted.current = false; recording.current?.cancel(); kept = { thread: settled(latest.current), count: count.current, draft: writing.current?.step === "sending" ? { ...writing.current, step: "review" } : writing.current, folded: away.current }; };
   }, []);
 
   const change = (id: number, next: Partial<Message>) => setThread(messages => messages.map(message => message.id === id ? { ...message, ...next } : message));
@@ -365,6 +368,34 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const terminal = useContext(TerminalContext);
   const mobile = useIsMobile();
   const [terminalUsed, setTerminalUsed] = useState(false);
+  /** Escape or a click anywhere empty in the pane puts the conversation away, as it does Terminal. On a phone it is a tap anywhere around it.
+      A pane that is only visiting has its own version (SiteChromeProvider), and on About the conversation is the page. */
+  const closable = thread.length > 0 && !folded && !talk && !terminal?.open && !terminal?.visiting;
+  useEffect(() => {
+    if (!closable) return;
+    let press = { x: 0, y: 0, selecting: false };
+    const down = ({ clientX: x, clientY: y }: PointerEvent) => { press = { x, y, selecting: Boolean(window.getSelection()?.toString()) }; };
+    const escape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && !isSiteOverlayOpen()) setFolded(true); };
+    const outside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      // Selecting words, or letting go of a selection, is not a click. Neither is pulling the times in.
+      if (press.selecting || window.getSelection()?.toString() || Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6 && event.detail) return;
+      if (mobile) {
+        if (target.closest(".ask-box > *, .site-header-xray, .site-sidebar-panel")) return;
+        // The tap that closes it does nothing else.
+        event.preventDefault();
+        event.stopPropagation();
+        setFolded(true);
+        return;
+      }
+      const area = field.current?.closest(".home-pane")?.getBoundingClientRect();
+      if (area && event.clientX <= area.right && !target.closest("a, button, input, textarea, nav, .ask-row > div > *, .ask-box-card, .ask-box-note")) setFolded(true);
+    };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("keydown", escape);
+    document.addEventListener("click", outside, mobile);
+    return () => { document.removeEventListener("pointerdown", down, true); document.removeEventListener("keydown", escape); document.removeEventListener("click", outside, mobile); };
+  }, [closable, mobile]);
   useEffect(() => { if (terminal?.open) setTerminalUsed(true); }, [terminal?.open]);
   /** A tile sends its question like any other, and the answer is already written. The same one twice in a row is not asked again, and an older copy moves down. */
   const pick = (id: string) => {
@@ -573,8 +604,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       </div>
       <p className="ask-box-note" role="alert">{note}</p>
       <span className="sr-only" role="status">{voice === "asking" ? "Allow the microphone." : voice === "listening" ? "Listening. Pause to finish." : voice === "writing" ? "Writing that down." : ""}</span>
-      {/* They give way to the conversation, which has questions of its own. On a phone they come back once it is put away. */}
-      {suggestions && <Suggestions sets={suggestions} away={Boolean(draft) || thread.length > 0 && !(mobile && folded)} onPick={ready => ask(ready.ask, ready)} />}
+      {/* They give way to the conversation, which has questions of its own. They come back once it is put away. */}
+      {suggestions && <Suggestions sets={suggestions} away={Boolean(draft) || thread.length > 0 && !folded} onPick={ready => ask(ready.ask, ready)} />}
       {offered.length > 0 && <div className="ask-ready" role="group" aria-label="Questions to ask" data-away={Boolean(draft) || undefined} {...(draft ? { inert: "" } : {})}>
         {offered.map(ready => <button key={ready.id} type="button" onClick={() => ask(ready.ask, ready)}>{ready.ask}</button>)}
       </div>}
@@ -613,7 +644,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
             })}
           </div>
         </div>
-        <button type="button" className="ask-fold" aria-label="Put the conversation away" onClick={() => { setFolded(true); if (terminal?.visiting) terminal.dismiss(); }}><X size={16} aria-hidden="true" /></button>
+        {/* For the keyboard and screen readers. It shows only while it has the focus. */}
+        {!talk && <button type="button" className="ask-fold" onClick={() => { setFolded(true); if (terminal?.visiting) terminal.dismiss(); else field.current?.focus({ preventScroll: true }); }}>Close the conversation</button>}
       </div>}
       {terminal && (terminal.open || terminalUsed) && <TerminalPane open={terminal.open} onClose={terminal.dismiss} onPick={pick} />}
     </section>
