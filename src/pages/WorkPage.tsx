@@ -3,6 +3,7 @@ import Sidebar from '@/components/Sidebar';
 import SiteHeader from '@/components/SiteHeader';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSidebarState } from '@/lib/siteChrome';
+import { WORK_SETS } from '@/lib/suggestions';
 import WorkRow from './work/WorkRow';
 import { workRows } from './work/workRows';
 import './home/home.css';
@@ -18,7 +19,7 @@ export default function WorkPage() {
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
       <div className="home-page">
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
-          <AskBox prompt="Ask about Isaac’s work" />
+          <AskBox suggestions={WORK_SETS} />
         </div></div>
         <main className="work-page" aria-label="Work">
           <h1 className="sr-only">Work</h1>

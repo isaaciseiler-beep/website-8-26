@@ -3,7 +3,7 @@ import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { PHOTO, startMosaic } from "@/lib/mosaic";
 import "./mosaic.css";
 
-/** The owner's portrait in tiles that open around the pointer. Without WebGL it is simply the photo. */
+/** The owner's portrait in small, equal squares that clear around the pointer. Without WebGL it is simply the photo. */
 export default function Mosaic({ alt }: { alt: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const still = useMotionPreference();

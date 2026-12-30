@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AskBox, { forgetConversation } from "@/components/AskBox";
 import { OPENING, READY, readyFor } from "@/lib/aboutTalk";
-import { cropFor, PHOTO, pyramid } from "@/lib/mosaic";
+import { averages, cropFor, gridFor, PHOTO } from "@/lib/mosaic";
 import { education, honors, roles } from "@/lib/resume";
 import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
 
@@ -29,7 +29,15 @@ describe("About as a conversation", () => {
     await settle();
     expect(screen.getByText("Institute for Nonprofit News")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Where have you worked?" })).toBeNull();
+    expect(before).toBe(3);
     expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(before);
+    expect(fetching).not.toHaveBeenCalled();
+  });
+
+  it("still offers three once everything has been asked", async () => {
+    render(talk());
+    for (let turn = 0; turn < READY.length + 2; turn++) { fireEvent.click(screen.getAllByRole("button", { name: /\?$/ })[0]); await settle(); }
+    expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(3);
     expect(fetching).not.toHaveBeenCalled();
   });
 
@@ -75,10 +83,16 @@ describe("the mosaic", () => {
     expect(x).toBeLessThanOrEqual(455); expect(x + w).toBeGreaterThanOrEqual(635);
     expect(y).toBeLessThanOrEqual(370); expect(y + h).toBeGreaterThanOrEqual(635);
   });
-  it("averages a flat picture to itself and finds nothing hidden in it", () => {
-    const flat = new Uint8ClampedArray(128 * 64 * 4).fill(90);
-    const levels = pyramid(flat, 128, 64);
-    expect(levels.at(-1)).toMatchObject({ width: 2, height: 1 });
-    expect([...levels.at(-1)!.data]).toEqual([90, 90, 90, 0, 90, 90, 90, 0]);
+  it.each([[1027, 1242], [860, 852], [342, 490], [2400, 1000]])("fills a frame of %s by %s with whole, equal squares", (width, height) => {
+    const { columns, rows } = gridFor(width, height);
+    expect(Number.isInteger(columns) && Number.isInteger(rows)).toBe(true);
+    expect(width / columns).toBeCloseTo(10, 0);
+    // Within a tenth of a pixel of square.
+    expect(Math.abs(width / columns - height / rows)).toBeLessThan(.15);
+  });
+  it("gives each square one color, averaged in light", () => {
+    // Two squares of 2 by 2 samples: one flat grey, one half black and half white.
+    const row = [90, 90, 0, 255].flatMap(value => [value, value, value, 255]);
+    expect([...averages(new Uint8ClampedArray([...row, ...row]), 2, 1, 2)]).toEqual([90, 90, 90, 255, 180, 180, 180, 255]);
   });
 });

@@ -53,7 +53,7 @@ export default function ProjectDetailPage() {
   if (!project) return <Navigate to="/work" replace />;
 
   return (
-    <ProjectLayout key={project.id} id={project.id} title={project.title} ask={project.ask} question={project.question} headings={project.sections.map(section => section.heading)}>
+    <ProjectLayout key={project.id} id={project.id} title={project.title} headings={project.sections.map(section => section.heading)}>
       <p className="project-summary">{closeLine(project.summary)}</p>
       <div className="project-hero"><ProjectPicture src={project.image} alt={project.imageAlt ?? project.title} eager /></div>
       {project.lead && <ProjectText paragraphs={[project.lead]} />}
