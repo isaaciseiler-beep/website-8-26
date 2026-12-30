@@ -957,3 +957,11 @@ console.log(`Generated SEO assets for ${topLevelPages.length} top-level routes a
 console.log(`Prioritized ${priorityImageObjects.length} image candidates for image search.`);
 
 writeGeneratedPublicFile("writing.md", writingIndexMarkdown);
+
+// The files this version starts from. An open tab compares them with its own (src/lib/siteVersion.ts).
+if (buildHasDist) {
+  const script = baseDistHtml.match(/<script type="module"[^>]*src="(\/assets\/[^"]+)"/)?.[1];
+  const style = baseDistHtml.match(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+)"/)?.[1];
+  if (!script || !style) throw new Error("The built page names no script or stylesheet, so open tabs could never learn of this version.");
+  fs.writeFileSync(path.join(distDir, "version.json"), JSON.stringify({ script, style }));
+}
