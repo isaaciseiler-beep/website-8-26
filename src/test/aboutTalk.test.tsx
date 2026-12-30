@@ -37,7 +37,7 @@ describe("About as a conversation", () => {
       (ready.rows ? ready.rows.map(({ name, full }) => full ?? name) : [ready.text]).forEach(words => expect(answer).toContain(words));
     }
     expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(3);
-    expect(fetching).not.toHaveBeenCalled();
+    expect(fetching.mock.calls.filter(([url]) => url !== "/api/contact")).toEqual([]);
   });
 
   it("gives the same answer when the question is typed", async () => {

@@ -60,5 +60,8 @@ export function answerNote(draft: NoteDraft, typed: string): NoteReply {
 export const changeNote = (draft: NoteDraft, field: "name" | "email" | "message"): NoteReply =>
   ({ draft: { ...draft, step: field, editing: true }, say: field === "name" ? "What name should it say?" : field === "email" ? "What’s the right email?" : "Go ahead, it’s back in the box." });
 
+/** Said instead of taking a note when the site has no way to send one. */
+export const BY_EMAIL = `Email is the best way to reach Isaac: ${CONTACT_EMAIL}`;
+export const OWN_MAIL = `mailto:${CONTACT_EMAIL}`;
 /** The way out when sending fails: the same note, in their own mail app. */
 export const mailNote = ({ name, message }: NoteDraft) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Hello from ${name}`)}&body=${encodeURIComponent(message)}`;

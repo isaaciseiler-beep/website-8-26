@@ -24,6 +24,18 @@ it("sends the note to Isaac, with replies going to the visitor", async () => {
   expect(options.headers["Idempotency-Key"]).toBe(note.id);
 });
 
+it("says up front whether notes can be sent, and nothing more", async () => {
+  const ready = async () => {
+    let text = "";
+    await contactHandler({ method: "GET", headers: {} } as unknown as ApiRequest, { setHeader: vi.fn(), end: (value: string) => { text = value; } } as unknown as ApiResponse);
+    return JSON.parse(text);
+  };
+  vi.stubEnv("RESEND_API_KEY", "");
+  expect(await ready()).toEqual({ ready: false });
+  vi.stubEnv("RESEND_API_KEY", "key");
+  expect(await ready()).toEqual({ ready: true });
+});
+
 it("never says sent when it wasn't", async () => {
   expect((await post(note)).status).toBe(503);
   vi.stubEnv("RESEND_API_KEY", "key");

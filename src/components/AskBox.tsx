@@ -4,9 +4,9 @@ import { useGlide } from "@/hooks/useGlide";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { useTimesDrag } from "@/hooks/useTimesDrag";
-import { askSiteAssistant, type LinkPreview, MAX_TEXTS, sendContactNote, type Tapback } from "@/lib/chatClient";
+import { askSiteAssistant, type LinkPreview, MAX_TEXTS, notesCanSend, sendContactNote, type Tapback } from "@/lib/chatClient";
 import { throwConfetti } from "@/lib/chatMotion";
-import { answerNote, CHANGE, mailNote, movesOn, NOTE_HINTS, type NoteDraft, startNote, STOPPED } from "@/lib/noteToIsaac";
+import { answerNote, BY_EMAIL, CHANGE, mailNote, movesOn, NOTE_HINTS, type NoteDraft, OWN_MAIL, startNote, STOPPED } from "@/lib/noteToIsaac";
 import { listen, type Sound, VoiceError, voiceSupported, type VoiceProblem } from "@/lib/voice";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TerminalContext } from "@/lib/siteChrome";
@@ -25,7 +25,7 @@ import VoiceWave, { type Voice, type VoiceStage } from "@/components/VoiceWave";
 import "./ask-box.css";
 
 /** What can be tapped under the newest message. */
-type Choices = "offer" | "review" | "failed";
+type Choices = "offer" | "mail" | "review" | "failed";
 interface Message {
   id: number;
   from: "visitor" | "site";
@@ -187,6 +187,8 @@ type Opening = "empty" | "sent" | "thinking" | "writing";
 /** When each part starts, and when all of it is there. The questions come in after that. */
 const OPENS: [Opening | null, number][] = [["sent", 300], ["thinking", 780], ["writing", 1400], [null, 3750]];
 const written = ({ text, paragraphs, rows, card, offer }: Ready) => ({ text, paragraphs, rows, card, choices: offer ? "offer" as const : undefined });
+/** A note where the site can send one, and otherwise the visitor's own mail app. */
+const wayToWrite = async (): Promise<Choices> => await notesCanSend() ? "offer" : "mail";
 /** The conversation so far, with About's opening at the end of it if it hasn't been said. */
 const begin = (talk: AskBoxProps["talk"]) => {
   const { opening } = talk ?? {};
@@ -369,8 +371,13 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       if (over()) return;
       if (result.contact === "form") {
         // They want to write to Isaac, so the reply is simply the first question.
-        await until(REPLY_AFTER);
+        const [way] = await Promise.all([wayToWrite(), until(REPLY_AFTER)]);
         if (over()) return;
+        if (way === "mail") {
+          change(reply, { text: BY_EMAIL, choices: way, at: Date.now() });
+          setBusy(false);
+          return;
+        }
         change(reply, { text: "Happy to pass that on. What’s your name?", personal: true, at: Date.now() });
         setDraft(startNote());
         setBusy(false);
@@ -383,11 +390,11 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
         if (over()) return;
         change(id, { tapback: result.reaction });
       }
-      await until(typing(parts[0]));
+      const [way] = await Promise.all([result.contact === "offer" ? wayToWrite() : undefined, until(typing(parts[0]))]);
       if (over()) return;
       // The link and the offer come with the last text, so there is one arrival and not three. The same link never shows twice, unless they ask for it.
       const card = result.previews?.find(({ url, asked }) => asked || !latest.current.some(message => message.card?.url === url));
-      const extras = { card, choices: result.contact === "offer" ? "offer" as const : undefined };
+      const extras = { card, choices: way };
       change(reply, { text: parts[0], at: Date.now(), ...(parts.length < 2 ? extras : {}) });
       for (const [index, part] of parts.slice(1).entries()) {
         await wait(breath(parts[index]));
@@ -506,9 +513,9 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       const next = shownFirst([...latest.current, { id: 0, from: "visitor", text: ready.ask, at: 0 }]).find(({ id }) => !shown.some(other => other.id === id));
       return shown.map(one => one.id !== ready.id ? one : next ?? one);
     });
-    await wait(reduced ? 0 : 280);
+    const [way] = await Promise.all([ready.offer ? wayToWrite() : undefined, wait(reduced ? 0 : 280)]);
     if (!mounted.current || run.current.number !== number) return;
-    add({ from: "site", ...written(ready) });
+    add({ from: "site", ...written(ready), choices: way });
     reveal();
   };
   /** Every question here with a written answer. */
@@ -682,6 +689,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
                     {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} opening={message.given && opening || undefined} onBack={terminal?.show} />}
                     {choices && <div className="ask-choices" data-shown={open || undefined} {...(!open ? { inert: "" } : {})}><div>
                       {choices === "offer" ? <button type="button" onClick={() => choose("write")}>Write to Isaac</button>
+                        : choices === "mail" ? <a href={OWN_MAIL}>Use your own email</a>
                         : <>
                           <button type="button" onClick={() => choose("send")}>{choices === "failed" ? "Try again" : "Send"}</button>
                           {choices === "failed" && draft ? <a href={mailNote(draft)}>Use your own email</a> : <button type="button" onClick={() => choose("edit")}>Edit</button>}

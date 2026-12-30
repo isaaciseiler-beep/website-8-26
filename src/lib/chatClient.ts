@@ -131,3 +131,17 @@ export const sendContactNote = async (note: ContactNote) => {
   const result = await response.json().catch(() => ({})) as { sent?: boolean };
   if (!response.ok || result.sent !== true) throw new Error("The message could not be sent.");
 };
+
+/** Whether the site can send a note. Only a clear no counts, and it is asked again next time unless the answer was yes. */
+let canSend = false;
+export const notesCanSend = async () => {
+  if (canSend) return true;
+  try {
+    const response = await fetch("/api/contact", { signal: AbortSignal.timeout(3000) });
+    const { ready } = await response.json() as { ready?: boolean };
+    canSend = ready === true;
+    return ready !== false;
+  } catch {
+    return true;
+  }
+};

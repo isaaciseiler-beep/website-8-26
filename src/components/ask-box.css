@@ -96,7 +96,7 @@
 
 /* What can be done next: few, and each in a bar of the box's own grey. They close up once the conversation moves on. */
 .ask-choices { height: 0; visibility: hidden; opacity: 0; transition: opacity 140ms linear, visibility 0s 140ms; }
-.ask-choices[data-shown] { height: auto; visibility: visible; opacity: 1; animation: ask-appear 340ms cubic-bezier(.4, 0, .4, 1) 130ms backwards; transition: none; }
+.ask-choices[data-shown] { height: auto; visibility: inherit; opacity: 1; animation: ask-appear 340ms cubic-bezier(.4, 0, .4, 1) 130ms backwards; transition: none; }
 .ask-choices > div { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
 .ask-choices :is(a, button), .ask-state button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); font-weight: 400; line-height: 24px; -webkit-tap-highlight-color: transparent; transition: background-color var(--motion-fast) var(--motion-ease); }
 @media (hover: hover) { .ask-choices :is(a, button):hover, .ask-state button:hover { background: hsl(var(--bar-fill-lit)); } }
@@ -162,9 +162,9 @@
 .ask-state:not([data-shown]) button { visibility: hidden; }
 .ask-state button { margin-left: 8px; }
 .ask-thread :is(a, button):focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; }
-/* Put away, it fades and leaves its room to the questions. */
-.ask-thread { transition: opacity var(--motion-fast) var(--motion-ease), visibility var(--motion-fast); }
-.ask-thread[data-folded] { visibility: hidden; opacity: 0; }
+/* It fades where it stands, so the questions coming back don't push it up. */
+.ask-box:has(> .ask-thread[data-folded]) { position: relative; }
+.home-pane .ask-thread[data-folded] { position: absolute; inset: auto 0 var(--bar-height); max-height: calc(100svh - 84px - var(--bar-height)); visibility: hidden; opacity: 0; transition: opacity var(--leave), visibility 0s var(--motion-panel); }
 /* Nothing to see until the keyboard reaches it. */
 .ask-thread .ask-fold { position: absolute; top: -28px; left: 0; opacity: 0; pointer-events: none; color: hsl(var(--foreground) / var(--quiet)); }
 .ask-thread .ask-fold:focus-visible { opacity: 1; }
@@ -193,8 +193,8 @@
 @media (min-width: 961px) and (max-width: 1160px) { .ask-box .ask-suggestions button { font-size: 14px; } }
 @media (min-width: 768px) and (max-width: 960px), (max-width: 374px) { .ask-box .ask-suggestions button { height: 42px; font-size: 14px; line-height: 17px; padding-right: 0; } }
 @media (min-width: 375px) and (max-width: 400px) { .ask-box .ask-suggestions button { font-size: 15px; } }
-/* A phone has room for one over the page, with the page faded out behind it so the words stay easy to read. */
-@container home (max-width: 759px) { .home-pane-inner:has(.ask-suggestions:not([data-away]))::before { background: linear-gradient(transparent, hsl(var(--background)) 58px); } .ask-suggestions { padding-bottom: 0; } .ask-suggestions button:nth-child(n+2) { display: none; } .home-pane .ask-suggestions[data-away] { height: 0; margin-top: -8px; } }
+/* A phone has room for one, over the page. */
+@container home (max-width: 759px) { .ask-suggestions { padding-bottom: 0; } .ask-suggestions button:nth-child(n+2) { display: none; } .home-pane .ask-suggestions[data-away] { height: 0; margin-top: -8px; } }
 @media (pointer: coarse) { .ask-box .ask-suggestions button { height: 44px; } }
 /* A written answer of several paragraphs, or a list as wide as the box: the name and what it was, on one line where both fit, and the years on the right edge. */
 .ask-words > p + p { margin-top: 1em; }
@@ -222,11 +222,12 @@
   .ask-box { gap: 8px; }
   .ask-box-note { margin: 0; padding: 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
   .ask-thread-scroll { max-height: calc(min(56svh, var(--in-view, 100svh) - 190px)); transition: max-height var(--motion-fast) var(--motion-ease); }
-  /* The shade behind the conversation is part of it, so the two fade together. Put away, it takes no room, and only the box's own shade is left. */
+  /* The shade behind the conversation is part of it, so the two fade together. Put away, it takes no room, and only the box's own strip is left. */
   .ask-thread { isolation: isolate; }
   .ask-thread::before { content: ''; position: absolute; inset: -56px calc(-1 * var(--home-edge)) calc(-1 * var(--bar-height) - 28px); z-index: -1; background: linear-gradient(transparent, hsl(var(--background)) 72px); pointer-events: none; }
-  .ask-thread[data-folded] { position: absolute; inset: auto 0 calc(var(--bar-height) + 8px); }
-  .home-pane-inner:has(.ask-thread)::before { inset: auto 0 0; height: calc(var(--bar-height) + 124px); }
+  .home-pane .ask-thread[data-folded] { bottom: calc(var(--bar-height) + 8px); }
+  .home-pane-inner:has(.ask-thread[data-folded]) { padding-top: 0; }
+  .home-pane-inner:has(.ask-thread:not([data-folded]))::before { inset: auto 0 0; height: calc(var(--bar-height) + 24px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

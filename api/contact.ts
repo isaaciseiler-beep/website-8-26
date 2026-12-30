@@ -14,8 +14,10 @@ const line = (value: unknown, limit: number) => typeof value === "string" ? valu
 
 /** Emails a visitor's note to Isaac. It answers "sent" only after the mail service has taken it. */
 export default async function handler(request: ApiRequest, response: ApiResponse) {
+  // The chat asks this before it takes a note, so nobody writes one that can't be sent.
+  if (request.method === "GET") return sendJson(response, 200, { ready: Boolean(process.env.RESEND_API_KEY?.trim()) });
   if (request.method !== "POST") {
-    response.setHeader("Allow", "POST");
+    response.setHeader("Allow", "GET, POST");
     return sendJson(response, 405, { error: "Use POST." });
   }
   if (!fromThisSite(request)) return sendJson(response, 403, { error: "Not allowed." });

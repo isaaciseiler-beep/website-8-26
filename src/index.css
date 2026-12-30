@@ -4936,7 +4936,7 @@ img[data-image-state="error"] { visibility: hidden; }
 /* The foot of a letter's tail ("g", "y"), measured on the font itself, below the middle of a line of capitals. As the bottom margin of a page's last line,
    it puts those tails on the page's bottom line, level with the foot of the chat box. */
 :root { --tail: .25em; --text-foot: calc((1cap - 1lh) / 2 + var(--tail)); }
-:root { --page-end: max(24px, env(safe-area-inset-bottom)); --page-end-pill: calc(max(16px, env(safe-area-inset-bottom)) + var(--bar-height) + 56px); --section-space: clamp(40px, 3.4vw, 52px); }
+:root { --page-end: max(24px, env(safe-area-inset-bottom)); --page-end-pill: calc(max(16px, env(safe-area-inset-bottom)) + var(--bar-height) + 68px); --section-space: clamp(40px, 3.4vw, 52px); }
 @media (max-width: 767px) { :root { --page-end: max(16px, env(safe-area-inset-bottom)); } }
 /* The pane is the chat box and the 24px on either side of it, so the content starts right where it ends. */
 :root { --pane: calc(35.15% + 2.4px); --page-start: 24px; --page-side: var(--pane); }

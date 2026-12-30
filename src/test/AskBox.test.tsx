@@ -100,10 +100,18 @@ it("sends a tapped suggestion and answers it without the AI, then gives way", as
   expect(fetcher).not.toHaveBeenCalled();
 });
 
+it("points to the visitor's own mail when the site can't send a note", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(url === "/api/chat" ? { message: "Sure.", contact: "form" } : { ready: false }))));
+  ask("Email Isaac");
+  expect(await screen.findByRole("link", { name: "Use your own email" }, { timeout: 5000 })).toHaveAttribute("href", "mailto:isaaciseiler@gmail.com");
+  expect(screen.queryByText(/What’s your name/)).toBeNull();
+});
+
 it("takes a note to Isaac one question at a time, and keeps it when sending fails", async () => {
   let works = false;
   const fetcher = vi.fn(async (url: string, _init?: { body: string }) => url === "/api/chat"
     ? new Response(JSON.stringify({ message: "Sure.", contact: "form" }))
+    : !_init?.body ? new Response(JSON.stringify({ ready: true }))
     : new Response(JSON.stringify(works ? { sent: true } : { error: "no" }), { status: works ? 200 : 503 }));
   vi.stubGlobal("fetch", fetcher);
   const say = async (text: string, next: RegExp) => {
@@ -127,7 +135,7 @@ it("takes a note to Isaac one question at a time, and keeps it when sending fail
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText(/^Sent\. When Isaac writes back/, {}, { timeout: 4000 })).toBeInTheDocument();
   // The AI saw only the first request, and the same note went both times.
-  const notes = fetcher.mock.calls.filter(([url]) => url === "/api/contact").map(([, init]) => JSON.parse(init!.body));
+  const notes = fetcher.mock.calls.filter(([url]) => url === "/api/contact").filter(([, init]) => init?.body).map(([, init]) => JSON.parse(init!.body));
   expect(fetcher.mock.calls.filter(([url]) => url === "/api/chat")).toHaveLength(1);
   expect(notes[0]).toMatchObject({ name: "Dana", email: "dana@example.com", message: "Can we talk?" });
   expect(notes[1].id).toBe(notes[0].id);
