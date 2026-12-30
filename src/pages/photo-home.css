@@ -5,18 +5,16 @@
   .photo-album-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* Continuous pairs follow the same photographic rhythm as Work. */
-.album-photo-grid { --album-ratio: 1.6; --album-track: 1.6fr; container: album-photos / inline-size; display: grid; gap: 3px; overflow: hidden; border-radius: var(--site-corner-radius); }
-.album-photo-row { display: grid; grid-template-columns: minmax(0, var(--album-track)) minmax(0, 1fr); gap: 3px; }
-.album-photo-row--reverse { grid-template-columns: minmax(0, 1fr) minmax(0, var(--album-track)); }
-.album-photo-tile { min-width: 0; aspect-ratio: var(--album-ratio); padding: 0; border: 0; border-radius: 0; background: hsl(var(--bar-fill)); cursor: pointer; }
-.album-photo-tile--square { aspect-ratio: 1; }
-.album-photo-row:has(> :only-child) { grid-template-columns: 1fr; }
-.album-photo-row > :only-child { aspect-ratio: 2 / 1; }
-@media (max-width: 700px) { .album-photo-grid { --album-ratio: 1.25; --album-track: 1.25fr; } }
-@container album-photos (max-width: 640px) {
-  .album-photo-row, .album-photo-row--reverse { grid-template-columns: minmax(0, 1fr); }
-  .album-photo-row > :only-child { aspect-ratio: var(--album-ratio); }
+/* One photograph at a time, 3:2 like the camera's own files. Each one fits the window with the same black above and below. */
+.album-photo-grid { display: grid; justify-items: center; gap: 120px; padding-top: 32px; }
+.album-photo-tile { width: min(100%, max(320px, 100svh - 176px) * 1.5); aspect-ratio: 3 / 2; padding: 0; border: 0; background: hsl(var(--bar-fill)); cursor: pointer; }
+/* Square, except the album's own outer corners: the top of the first photograph and the bottom of the last. */
+.album-photo-grid .photo-tile.album-photo-tile { border-radius: 0; }
+.album-photo-grid .photo-tile.album-photo-tile:first-child { border-top-left-radius: var(--site-corner-radius); border-top-right-radius: var(--site-corner-radius); }
+.album-photo-grid .photo-tile.album-photo-tile:last-child { border-bottom-left-radius: var(--site-corner-radius); border-bottom-right-radius: var(--site-corner-radius); }
+@media (max-width: 767px) {
+  .album-photo-grid { gap: 25svh; margin-inline: -24px; padding-top: 18svh; }
+  .album-photo-tile { width: 100%; }
 }
 .photo-tile { position: relative; overflow: hidden; isolation: isolate; background: hsl(var(--bar-fill)); }
 /* Until a photograph arrives its place is grey, and then it fades in. Every page loads this way. */
@@ -25,13 +23,16 @@
 .photo-tile:focus-visible { outline: 2px solid white; outline-offset: -5px; }
 .photo-tile:focus-visible::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 6px rgb(0 0 0 / .4); }
 .album-photo-tile img { width: 100%; height: var(--album-edge-trim-height, 100%); object-fit: cover; }
+/* A vertical photograph is shown whole, never cut to a horizontal one. */
+.album-photo-tile:has(img[data-tall]) { background: none; }
+.album-photo-tile img[data-tall] { object-fit: contain; }
 /* These two Washington State photographs need their bottom three source rows trimmed. */
 img:is(
   [src$="/washington-state/7BE8EA00-0432-4CE4-BD5D-43C00FC31ADC_1_105_c.jpeg"],
   [src$="/washington-state/C0499536-625B-47BE-B6D3-38CD853AEA17_1_105_c.jpeg"]
 ) {
   --album-edge-trim-height: calc(100% * 665 / 662);
-  --album-edge-trim-clip: inset(0 0 calc(100% * 3 / 665) 0 round var(--site-corner-radius));
+  --album-edge-trim-clip: inset(0 0 calc(100% * 3 / 665) 0);
 }
 .photo-preview-image { clip-path: var(--album-edge-trim-clip, none); }
 .photo-hover-label { position: absolute; inset: auto 0 0; padding: 16px; text-align: left; color: white; font-size: var(--text-base); font-weight: 400; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); z-index: 1; }
@@ -55,8 +56,6 @@ img:is(
 .photos-back:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 .photos-back[data-away] { opacity: 0; pointer-events: none; }
 .photo-album-gallery a.photo-tile { display: block; }
-
-.album-photo-grid .photo-tile.album-photo-tile { border-radius: 0; }
 
 /* The places, on the same grey bar as the menu's foot. The chosen one turns white. */
 .photo-location-ticker { position: fixed; z-index: 40; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; max-width: calc(100vw - 48px); overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }

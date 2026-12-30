@@ -33,7 +33,11 @@ const early = (typeof window === "undefined" ? [] : window.albumOrder ?? []).map
 const shuffledAlbums = early.length === albums.length ? early : shuffleArray(albums);
 
 /** A photograph that is already here shows at once, so it doesn't dip to grey while the last page fades. */
-const showIfLoaded = (image: HTMLImageElement | null) => { if (image?.complete && image.naturalWidth) image.dataset.loaded = ""; };
+const showIfLoaded = (image: HTMLImageElement | null) => {
+  if (!image?.complete || !image.naturalWidth) return;
+  image.dataset.loaded = "";
+  if (image.naturalHeight > image.naturalWidth) image.dataset.tall = "";
+};
 
 const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
   const [hovering, setHovering] = useState(false);
@@ -206,16 +210,10 @@ const PhotosPage = () => {
               >
                 <h1 className="sr-only">{currentAlbum.location}</h1>
                 <div className="album-photo-grid">
-                  {Array.from({ length: Math.ceil(currentAlbumPhotos.length / 2) }, (_, row) => <div className={`album-photo-row${row % 2 ? ' album-photo-row--reverse' : ''}`} key={row}>
-                    {currentAlbumPhotos.slice(row * 2, row * 2 + 2).map((photo, column) => {
-                      const index = row * 2 + column;
-                      return <button type="button" key={photo} data-photo={index}
-                        className={`photo-tile album-photo-tile${column === (row % 2 ? 0 : 1) ? ' album-photo-tile--square' : ''}`}
-                        aria-label={`Open ${currentAlbum.location} photograph ${index + 1}`} onClick={() => show(index)}>
-                        <img ref={showIfLoaded} src={sizedPhoto(photo, "tile")} onLoad={event => { event.currentTarget.dataset.loaded = ""; }} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding={index < 4 ? "sync" : "async"} fetchpriority={index < 2 ? "high" : "auto"}/>
-                      </button>;
-                    })}
-                  </div>)}
+                  {currentAlbumPhotos.map((photo, index) => <button type="button" key={photo} data-photo={index} className="photo-tile album-photo-tile"
+                    aria-label={`Open ${currentAlbum.location} photograph ${index + 1}`} onClick={() => show(index)}>
+                    <img ref={showIfLoaded} src={sizedPhoto(photo, "tile")} onLoad={event => showIfLoaded(event.currentTarget)} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 2 ? "eager" : "lazy"} decoding={index < 2 ? "sync" : "async"} fetchpriority={index < 2 ? "high" : "auto"}/>
+                  </button>)}
                 </div>
 
               </motion.div>

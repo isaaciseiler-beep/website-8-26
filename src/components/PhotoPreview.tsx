@@ -21,9 +21,11 @@ interface PhotoPreviewProps {
 
 const tileFor = (index: number) => document.querySelector<HTMLElement>(`[data-photo="${index}"]`);
 const tileImage = (index: number) => tileFor(index)?.querySelector("img") ?? null;
-/** As large as fits, in the photograph's own shape. The copy already on the page has that shape, so nothing resizes when the sharp one arrives. */
+/** Every photograph is 3:2, the shape the camera takes, so wider ones lose their ends. A vertical one keeps its own shape. */
+const shapeOf = (image: HTMLImageElement) => image.naturalWidth > image.naturalHeight ? 1.5 : image.naturalWidth / image.naturalHeight;
+/** As large as fits. The copy already on the page has the same shape, so nothing resizes when the sharp one arrives. */
 const fitted = (image: HTMLImageElement | null, touch: boolean) => image?.naturalWidth
-  ? { width: `min(${touch ? "100%" : "90vw"}, ${(touch ? 100 : 85) * image.naturalWidth / image.naturalHeight}dvh)`, aspectRatio: `${image.naturalWidth} / ${image.naturalHeight}` } : undefined;
+  ? { width: `min(${touch ? "100%" : "90vw"}, ${(touch ? 100 : 85) * shapeOf(image)}dvh)`, aspectRatio: `${shapeOf(image)}` } : undefined;
 
 /** The photograph on show stays until the next one is ready. The one that was clicked starts as the copy already on the page. */
 function DecodedPhoto({ src, index, reduced }: { src: string; index: number; reduced: boolean }) {
@@ -50,7 +52,7 @@ function DecodedPhoto({ src, index, reduced }: { src: string; index: number; red
   return <><div className="photo-preview-stage" aria-busy={!failed && displayed?.src !== src}>
     <AnimatePresence initial={false}>
       {displayed && <motion.img key={displayed.src} src={displayed.shown} style={displayed.style} alt="" data-motion-image="true" data-shown={displayed.src === src || undefined}
-        className="site-corner photo-preview-image" initial={{ opacity: reduced ? 1 : 0 }}
+        className="photo-preview-image" initial={{ opacity: reduced ? 1 : 0 }}
         animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : MOTION_DURATION.fast, ease: EASE }} />}
     </AnimatePresence>
