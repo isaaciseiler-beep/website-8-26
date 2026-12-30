@@ -1,64 +1,87 @@
-import { useEffect, useRef, useState } from 'react';
-import Sidebar from '@/components/Sidebar';
-import SiteHeader from '@/components/SiteHeader';
-import { useMotionPreference } from '@/hooks/useMotionPreference';
-import { commandsIn, sections, TERMINAL } from '@/lib/agentPages.mjs';
-import { useSidebarState } from '@/lib/siteChrome';
-import AgentRoll from './terminal/AgentRoll';
-import Command from './terminal/Command';
-import Session from './terminal/Session';
-import './home/home.css';
-import './terminal/terminal.css';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
+import CopyButton from '@/components/CopyButton';
+import { API_EXAMPLE, apps, endpoints, files, LIMITS, MCP_URL, mcpCommands, mcpLinks, mcpTools, TERMINAL } from '@/lib/agentPages.mjs';
+import AgentPage from './AgentPage';
+import AppLogo, { type AppMark } from './setup/AppLogo';
+import './setup/setup.css';
 
-const NAMES = sections.map(({ name }) => name);
+/** A browser never says that nothing answered a link. If the window still has focus after this long, nothing did. */
+const NO_ANSWER_MS = 1600;
+const onPhone = () => window.matchMedia?.('(hover: none) and (pointer: coarse)').matches ?? false;
+const web = (href: string) => href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 
-/** The page is the terminal: pick an agent, take its command, and try the thing it installs. The chat box steps aside, because this is one. */
+function Command({ text, label }: { text: string; label: string }) {
+  return <div className="setup-command"><code>{text}</code><CopyButton text={text} label={label} /></div>;
+}
+
+function Reference({ rows, inputs }: { rows: { name: string; input?: string; about: string }[]; inputs: string }) {
+  return (
+    <table className="setup-table">
+      <thead className="sr-only"><tr><th>Name</th><th>What it returns</th><th>{inputs}</th></tr></thead>
+      <tbody>{rows.map(({ name, input, about }) => <tr key={name}><th scope="row"><code>{name}</code></th><td>{about}</td><td><code>{input}</code></td></tr>)}</tbody>
+    </table>
+  );
+}
+
+/** The long lists stay folded, one quiet line each. */
+function More({ label, children }: { label: string; children: ReactNode }) {
+  return <details className="setup-more"><summary>{label}<ChevronRight strokeWidth={1.65} aria-hidden="true" /></summary>{children}</details>;
+}
+
+/** Pick an app and the question is already typed. Everything a developer needs is underneath, and all of it is real. */
 export default function TerminalPage() {
-  const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const reduced = useMotionPreference();
-  const [index, setIndex] = useState(0);
-  const stage = useRef<HTMLElement>(null);
-  const toggleSidebar = () => setSidebarOpen(open => !open);
-  const { command, note, link, sample } = sections[index];
-
-  // A phone's keyboard covers the foot of the page, so the terminal keeps to what is left above it.
-  useEffect(() => {
-    const view = window.visualViewport;
-    const element = stage.current;
-    if (!view || !element) return;
-    const follow = () => {
-      const open = element.contains(document.activeElement) && document.activeElement!.matches('textarea') && Math.abs(view.scale - 1) < .02 && document.documentElement.clientHeight - view.height > 120;
-      element.toggleAttribute('data-keyboard', open);
-      element.style.setProperty('--view', open ? `${Math.round(view.height)}px` : '');
-      element.style.setProperty('--view-top', open ? `${Math.round(view.offsetTop)}px` : '');
-    };
-    view.addEventListener('resize', follow);
-    view.addEventListener('scroll', follow);
-    return () => { view.removeEventListener('resize', follow); view.removeEventListener('scroll', follow); };
-  }, []);
+  const [phone] = useState(onPhone);
+  const [silent, setSilent] = useState('');
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const listen = (id: string) => {
+    window.clearTimeout(timer.current);
+    setSilent('');
+    timer.current = window.setTimeout(() => { if (document.hasFocus()) setSilent(id); }, NO_ANSWER_MS);
+  };
+  // A phone can't open a terminal, so its own apps come first there.
+  const shown = phone ? [...apps].sort((a, b) => Number(Boolean(a.desktop)) - Number(Boolean(b.desktop))) : apps;
 
   return (
-    <div className="home">
-      <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} activeSection="terminal" showToggle={false} />
-      <div className="home-page">
-        <main ref={stage} className="terminal">
-          <header className="terminal-head">
-            <h1 className="starts-page">{TERMINAL.label}</h1>
-            <p>Chat with this site from your own agent.</p>
-          </header>
-          <AgentRoll names={NAMES} stage={stage} paused={sidebarOpen} reduced={reduced} onTurn={setIndex} />
-          <div className="terminal-body">
-            <Command command={command} reduced={reduced} />
-            <p className="terminal-note" key={index}>{note}{link && <> <a href={link.href}>{link.label}</a></>}</p>
-            <Session index={index} sample={sample} paused={sidebarOpen} reduced={reduced} />
-          </div>
-          {/* The screen shows one command at a time. Screen readers and agents get all of them. */}
-          <section className="sr-only" aria-label="Every command">
-            {sections.map(section => <div key={section.name}><h2>{section.name}</h2><p>{section.note}</p>{commandsIn(section).map(({ label, command: line }) => <p key={line}>{label && `${label}: `}<code>{line}</code></p>)}</div>)}
-          </section>
-        </main>
-      </div>
-      <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
-    </div>
+    <AgentPage section="terminal">
+      <h1 className="starts-page">{TERMINAL.label}</h1>
+      <p className="agent-intro">Open your own AI with the first question already typed.</p>
+
+      <ul className="setup-apps">
+        {shown.map(({ id, mark, name, opens, href, command, desktop }) => (
+          <li key={id} id={id}>
+            <AppLogo mark={mark as AppMark} />
+            <div className="setup-app">
+              <h2>{name}</h2>
+              <p role="status">{silent === id ? 'Nothing opened? Use the command.' : phone && desktop ? 'On a computer' : opens}</p>
+            </div>
+            {!(phone && desktop) && <a className="setup-open" href={href} {...web(href)} onClick={desktop ? () => listen(id) : undefined} aria-label={`Open ${name}`}>Open<ChevronRight strokeWidth={1.65} aria-hidden="true" /></a>}
+            {command && !phone && <Command text={command} label={`the ${name} command`} />}
+          </li>
+        ))}
+      </ul>
+
+      <section id="mcp">
+        <h2>MCP</h2>
+        <Command text={MCP_URL} label="the server address" />
+        <p className="setup-note">Read-only, with no sign-in. Add it to {mcpLinks.map(({ name, href }, index) => <span key={name}>{index > 0 && (index === mcpLinks.length - 1 ? ', or ' : ', ')}<a href={href} {...web(href)}>{name}</a></span>)}.</p>
+        <More label="Commands for Claude Code and Codex">{mcpCommands.map(({ name, command }) => <Command key={name} text={command} label={`the ${name} command`} />)}</More>
+        <More label={`All ${mcpTools.length} tools`}><Reference rows={mcpTools} inputs="Inputs" /></More>
+      </section>
+
+      <section id="api">
+        <h2>API</h2>
+        <Command text={API_EXAMPLE.command} label="the request" />
+        <pre className="setup-response" aria-label="What it returns">{API_EXAMPLE.response}</pre>
+        <p className="setup-note">{LIMITS}</p>
+        <More label={`All ${endpoints.length} endpoints`}><Reference rows={endpoints} inputs="Parameters" /></More>
+      </section>
+
+      <section id="files">
+        <h2>Files</h2>
+        <table className="setup-table setup-files"><tbody>{files.map(({ name, about }) => <tr key={name}><th scope="row"><a href={name}><code>{name}</code></a></th><td>{about}</td></tr>)}</tbody></table>
+      </section>
+    </AgentPage>
   );
 }

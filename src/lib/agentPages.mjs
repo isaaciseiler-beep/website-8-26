@@ -1,3 +1,4 @@
+import { openApi } from "./openApi.mjs";
 import { SITE_URL } from "./siteIdentity.mjs";
 
 const HOST = new URL(SITE_URL).host;
@@ -56,46 +57,92 @@ export const skillIndex = (sha256) => ({
   skills: [{ name: SKILL_NAME, type: "skill-md", description: DESCRIPTION, url: SKILL_FILE, digest: `sha256:${sha256}` }],
 });
 
-const install = (agent) => `npx skills add ${SITE_URL} -g -a ${agent}`;
-const byHand = (folder) => `mkdir -p ${folder}/${SKILL_NAME} && curl -fsSL ${SITE_URL}${SKILL_FILE} -o ${folder}/${SKILL_NAME}/SKILL.md`;
+const FIRST_QUESTION = `Read ${SITE_URL}${PLAIN_TEXT.file} and answer from it. What does Isaac Seiler do?`;
+const asked = encodeURIComponent(FIRST_QUESTION);
+const install = (agent) => `npx -y skills add ${SITE_URL} -g -a ${agent} -y`;
 
-/** The Terminal page, in order. The page shows the first command. `more` is for pages without a screen, and `sample` is what plays under it: every answer has to be on the site. */
-export const sections = [
-  {
-    name: "Claude Code", command: install("claude-code"), note: "Adds one small skill.", link: { label: "Read it", href: SKILL_FILE },
-    more: [{ label: "Without Node", command: byHand("~/.claude/skills") }],
-    sample: { question: `/${SKILL_NAME} what did Isaac do in Taiwan?`, answer: "Isaac pitched and led one of the first Local ChatGPT Labs: six sessions for educators, built around work they already had to do. OpenAI’s education newsletter published nine of the use cases." },
-  },
-  {
-    name: "Codex", command: install("codex"), note: "The same skill, for Codex.", link: { label: "Read it", href: SKILL_FILE },
-    more: [{ label: "Without Node", command: byHand("~/.agents/skills") }],
-    sample: { question: `$${SKILL_NAME} which state was most ready for AI?`, answer: "Maryland, with a full 100. California and Arizona came next. That’s from Isaac’s benchmark of state governments, a snapshot from August 2025." },
-  },
-  {
-    name: "Other agents", command: `npx skills add ${SITE_URL}`, note: "Finds the ones you have.", link: { label: "Read it", href: SKILL_FILE }, more: [],
-    sample: { question: `/${SKILL_NAME} what does Isaac listen to?`, answer: "Cleo Sol, Kelela, Doja Cat, Lucky Daye, and a lot of Isaia Huron. The records are on the homepage." },
-  },
-  {
-    name: "MCP", command: `claude mcp add -s user -t http isaac ${SITE_URL}/mcp`, note: "Read-only. Works in any MCP app.",
-    more: [{ label: "Codex", command: `codex mcp add isaac --url ${SITE_URL}/mcp` }],
-    sample: { question: "what was Isaac’s thesis about?", answer: "Why local news is shrinking in Australia, and what AI and the big platforms have to do with it. It draws on 17 interviews." },
-  },
-  {
-    name: "API", command: `curl "${SITE_URL}/ask?q=What+does+Isaac+do"`, note: "No key.", link: { label: "Every endpoint", href: "/openapi.json" },
-    more: [{ label: "Projects and albums as JSON", command: `curl ${SITE_URL}/api/public/content` }],
-    sample: { answer: "Isaac works in operations at Summation, an AI company, and is based in Seattle." },
-  },
+/** One click each. The question is already typed, and the person sends it. `desktop` marks the ones a phone can't open.
+    Formats: code.claude.com/docs/en/deep-links and learn.chatgpt.com/docs/reference/commands. The last two are widely used but not documented. */
+export const apps = [
+  { id: "claude-code", mark: "claudeCode", name: "Claude Code", opens: "Opens in your terminal", href: `claude-cli://open?q=${asked}`, command: `${install("claude-code")} && claude "/${SKILL_NAME}"`, desktop: true },
+  { id: "codex", mark: "codex", name: "Codex", opens: "Opens in the desktop app", href: `codex://new?prompt=${asked}`, command: `${install("codex")} && codex '$${SKILL_NAME}'`, desktop: true },
+  { id: "claude", mark: "claude", name: "Claude", opens: "Opens a new chat", href: `https://claude.ai/new?q=${asked}` },
+  { id: "chatgpt", mark: "chatgpt", name: "ChatGPT", opens: "Opens a new chat", href: `https://chatgpt.com/?q=${asked}` },
 ];
-/** Every command in a section, with what sets each apart. */
-export const commandsIn = ({ command, more }) => [{ command }, ...more];
 
-export const terminalMarkdown = `${sections.map((section) => `## ${section.name}\n\n${section.note}\n\n${commandsIn(section).map(({ label, command }) => `${label ? `${label}:\n\n` : ""}\`\`\`sh\n${command}\n\`\`\``).join("\n\n")}`).join("\n\n")}
+export const MCP_URL = `${SITE_URL}/mcp`;
+/** Each opens the app's own form, filled in. Nothing is added until the person agrees there. */
+export const mcpLinks = [
+  { name: "Claude", href: `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Isaac%20Seiler&connectorUrl=${encodeURIComponent(MCP_URL)}` },
+  { name: "Cursor", href: `cursor://anysphere.cursor-deeplink/mcp/install?name=isaac&config=${encodeURIComponent(btoa(JSON.stringify({ url: MCP_URL })))}` },
+  { name: "VS Code", href: `https://vscode.dev/redirect/mcp/install?name=isaac&config=${encodeURIComponent(JSON.stringify({ type: "http", url: MCP_URL }))}` },
+];
+export const mcpCommands = [
+  { name: "Claude Code", command: `claude mcp add -s user -t http isaac ${MCP_URL}` },
+  { name: "Codex", command: `codex mcp add isaac --url ${MCP_URL}` },
+];
+/** Every tool the server has. A test holds this to the server itself. */
+export const mcpTools = [
+  { name: "read_site", input: "", about: "The whole site as Markdown" },
+  { name: "ask_site", input: "question", about: "A short answer from the site’s chat" },
+  { name: "search_content", input: "query, type?, limit?, cursor?", about: "Projects and albums that match" },
+  { name: "get_project", input: "id", about: "One project in full" },
+  { name: "get_profile", input: "", about: "Bio and contact links" },
+  { name: "list_albums", input: "limit?, cursor?", about: "Photo albums" },
+  { name: "get_album", input: "id, limit?, cursor?", about: "The photographs in one album" },
+  { name: "get_portfolio_catalog", input: "", about: "What an interactive view can show" },
+  { name: "create_portfolio_view", input: "modules", about: "An interactive view of the work" },
+  { name: "apply_portfolio_action", input: "view, action", about: "A change to that view" },
+];
+
+export const API_EXAMPLE = {
+  command: `curl "${SITE_URL}/ask?q=What+does+Isaac+do"`,
+  /** What it returned on December 30, 2026. */
+  response: `Isaac works in operations at Summation, an AI company, and has also worked in public policy, education, research, and journalism. Isaac is based in Seattle, WA.
+
+Isaac Seiler — Current Public Profile: ${SITE_URL}/about`,
+};
+/** Every address in the API description, so the two can't drift. */
+export const endpoints = Object.entries(openApi.paths).map(([path, { get }]) => ({
+  name: path, input: get.parameters.filter((parameter) => parameter.in === "query").map(({ name, required }) => required ? name : `${name}?`).join(", "), about: get.summary,
+}));
+export const LIMITS = "No key needed. Up to five questions a minute, 300 characters each.";
+export const files = [
+  { name: PLAIN_TEXT.file, about: "The whole site in one file" },
+  { name: SKILL_FILE, about: `The ${SKILL_NAME} skill` },
+  { name: "/openapi.json", about: "The API, described for machines" },
+  { name: "/llms.txt", about: "Where everything is" },
+];
+
+const table = (rows) => rows.map(({ name, input, about }) => `- \`${name}\`${input ? ` (${input})` : ""}: ${about}`).join("\n");
+const block = (command) => `\`\`\`sh\n${command}\n\`\`\``;
+export const terminalMarkdown = `${apps.filter(({ command }) => command).map(({ name, command }) => `## ${name}\n\nInstalls the ${SKILL_NAME} skill, then starts it.\n\n${block(command)}`).join("\n\n")}
+
+## Any other agent
+
+${block(`npx skills add ${SITE_URL}`)}
+
+Or save ${SITE_URL}${SKILL_FILE} where your agent keeps its skills.
+
+## MCP
+
+${MCP_URL} is read-only, uses Streamable HTTP, and needs no sign-in.
+
+${mcpCommands.map(({ name, command }) => `${name}:\n\n${block(command)}`).join("\n\n")}
+
+${table(mcpTools)}
+
+## API
+
+${LIMITS}
+
+${block(API_EXAMPLE.command)}
+
+${table(endpoints)}
 
 ## Files
 
-- [The whole site](${SITE_URL}${PLAIN_TEXT.file})
-- [The skill](${SITE_URL}${SKILL_FILE})
-- [API description](${SITE_URL}/openapi.json)
+${files.map(({ name, about }) => `- [${about}](${SITE_URL}${name})`).join("\n")}
 
 Every page also has its own Markdown version: add .md to its address, or ask for text/markdown.
 `;

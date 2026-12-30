@@ -1,0 +1,59 @@
+/* Terminal: one column of apps, then the reference. Everything sits on two edges, and every row ends in the same place.
+   The site turns every border clear, so the lines here are drawn as backgrounds. */
+.agent-page { --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --ink: hsl(var(--foreground) / .14); --rule: linear-gradient(var(--ink), var(--ink)) no-repeat; }
+.agent-page code, .setup-response { font-family: var(--mono); font-size: 13px; line-height: 20px; font-variant-ligatures: none; }
+
+.setup-apps { margin-top: clamp(32px, 3.4vw, 48px); background: var(--rule) bottom / 100% 1px; }
+.setup-apps li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding-block: 18px; background: var(--rule) top / 100% 1px; scroll-margin-top: 80px; }
+/* OpenAI allows its marks in plain black or white, so they skip the softer ink the text has. */
+.setup-logo { display: grid; place-items: center; width: 24px; height: 24px; color: #000; }
+.dark .setup-logo { color: #fff; }
+.setup-app h2 { font-weight: 400; line-height: 1.4; }
+.setup-app p, .setup-note { color: hsl(var(--foreground) / var(--quiet)); }
+.setup-app p { font-size: var(--text-small); line-height: 1.4; }
+.setup-open { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 10px 0 14px; border-radius: var(--site-corner-inner); background: hsl(var(--bar-fill)); line-height: 1; transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.setup-open svg { width: 16px; height: 16px; }
+.setup-open:is(:hover, :focus-visible) { background: hsl(var(--foreground)); color: hsl(var(--background)); }
+.setup-open:focus-visible { outline: 2px solid currentColor; outline-color: hsl(var(--foreground)); outline-offset: 3px; }
+.setup-apps .setup-command { grid-column: 2 / -1; margin-top: 10px; }
+
+/* A command is plain type on the page. Its copy button always lines up with the buttons above it. */
+.setup-command { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.setup-command code { min-width: 0; overflow-wrap: anywhere; }
+.setup-apps .setup-command code { color: hsl(var(--foreground) / var(--quiet)); }
+
+.agent-page section { margin-top: var(--section-space); scroll-margin-top: 40px; }
+.agent-page section > h2 { margin-bottom: 14px; color: hsl(var(--foreground) / var(--quiet)); font-weight: 400; }
+.setup-command + .setup-command { margin-top: 8px; }
+.setup-note { margin-block: 8px 12px; text-wrap: pretty; }
+.setup-note a, .setup-files a { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
+.setup-note a { color: hsl(var(--foreground)); }
+.agent-page :is(.setup-note, .setup-files) a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.setup-response { margin-block: 12px; padding-left: 16px; background: var(--rule) left / 1px 100%; color: hsl(var(--foreground) / var(--quiet)); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.setup-more { margin-top: 4px; }
+.setup-more summary { display: inline-flex; align-items: center; gap: 5px; padding-block: 6px; border-radius: 2px; color: hsl(var(--foreground) / var(--quiet)); cursor: pointer; list-style: none; transition: color var(--motion-fast) var(--motion-ease); }
+.setup-more summary::-webkit-details-marker { display: none; }
+.setup-more summary:is(:hover, :focus-visible), .setup-more[open] summary { color: hsl(var(--foreground)); }
+.setup-more summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.setup-more summary svg { width: 16px; height: 16px; transition: rotate var(--motion-fast) var(--motion-ease); }
+.setup-more[open] summary svg { rotate: 90deg; }
+.setup-more[open] { margin-bottom: 20px; }
+.setup-more .setup-command { margin-top: 8px; }
+
+.setup-table { width: 100%; margin-top: 8px; border-collapse: collapse; background: var(--rule) bottom / 100% 1px; table-layout: fixed; }
+.setup-table :is(th, td) { padding: 10px 24px 10px 0; background: var(--rule) top / 100% 1px; font-weight: 400; text-align: left; vertical-align: baseline; overflow-wrap: anywhere; }
+.setup-table :is(th, td):last-child { padding-right: 0; }
+.setup-table td { color: hsl(var(--foreground) / var(--quiet)); }
+.setup-table th { width: 32%; }
+.setup-table td:nth-child(3) { width: 34%; }
+.setup-files { margin-top: 0; }
+
+@container home (max-width: 1099px) {
+  /* Name and inputs share a line, and what it does goes under them. */
+  .setup-table, .setup-table tbody { display: block; }
+  .setup-table tr { display: flex; flex-wrap: wrap; column-gap: 12px; padding-block: 10px; background: var(--rule) top / 100% 1px; }
+  .setup-table :is(th, td) { width: auto !important; padding: 0; background: none; }
+  .setup-table td:nth-child(2) { order: 1; flex-basis: 100%; }
+  .setup-table td:empty, .setup-table td:has(code:empty) { display: none; }
+}
