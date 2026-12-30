@@ -138,6 +138,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
 
   useLayoutEffect(() => {
     setSiteOverlayOpen("sidebar", open);
+    if (!open) document.body.removeAttribute("data-menu-leaving");
     window.dispatchEvent(new CustomEvent("site-sidebar-state", { detail: { open } }));
     return () => {
       setSiteOverlayOpen("sidebar", false);
