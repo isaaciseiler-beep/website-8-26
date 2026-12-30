@@ -1,5 +1,4 @@
 import { type FocusEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { apps, details, TERMINAL } from '@/lib/agentPages.mjs';
 import { isSiteOverlayOpen } from '@/lib/siteOverlay';
@@ -38,11 +37,18 @@ export default function TerminalPane({ open, onClose, onPick }: { open: boolean;
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented && !isSiteOverlayOpen()) live.current.onClose();
     };
+    // Anywhere empty in the pane puts it away. On a phone, that is anywhere around it.
+    const outside = ({ clientX, target }: MouseEvent) => {
+      const area = pane?.closest('.home-pane')?.getBoundingClientRect();
+      if (area && clientX >= area.left && clientX <= area.right && !(target as Element).closest('a, button, input, textarea, nav, .terminal-block, .ask-box-card')) live.current.onClose();
+    };
     document.addEventListener('keydown', escape);
+    document.addEventListener('click', outside);
     return () => {
       window.clearTimeout(focus);
       window.clearTimeout(timer.current);
       document.removeEventListener('keydown', escape);
+      document.removeEventListener('click', outside);
       if (pane?.contains(document.activeElement)) document.querySelector<HTMLElement>('[data-overlay-trigger="sidebar"]')?.focus({ preventScroll: true });
     };
   }, [open]);
@@ -63,14 +69,15 @@ export default function TerminalPane({ open, onClose, onPick }: { open: boolean;
         <header>
           <h2 ref={title} tabIndex={-1} className="sr-only">{TERMINAL.label}</h2>
           <p aria-hidden="true"><span key={note || named}>{note || named}</span></p>
-          <button type="button" aria-label="Close Terminal" onClick={onClose}><X size={18} strokeWidth={1.75} aria-hidden="true" /></button>
+          {/* For the keyboard and screen readers. It shows only while it has the focus. */}
+          <button type="button" aria-label="Close Terminal" onClick={onClose}>Close</button>
         </header>
         <ul onPointerLeave={() => setNamed('')}>
-          {apps.map(({ id, name, does, label, href, desktop }) => (
+          {apps.map(({ id, name, does, href, desktop }) => (
             <li key={id}>
               {phone && desktop
                 ? <button type="button" aria-label={does} onClick={() => setNote(`${name} opens on a computer`)}><TerminalMark id={id} /></button>
-                : <a href={href} aria-label={does} {...point(label ?? name)} {...(href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: () => listen(name) })}><TerminalMark id={id} /></a>}
+                : <a href={href} aria-label={does} {...point(name)} {...(href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: () => listen(name) })}><TerminalMark id={id} /></a>}
             </li>
           ))}
           {details.map(({ id, name }) => <li key={id}><button type="button" aria-label={name} {...point(name)} onClick={() => onPick(id)}><TerminalMark id={id} /></button></li>)}

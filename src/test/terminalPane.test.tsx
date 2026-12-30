@@ -30,7 +30,7 @@ describe('Terminal in the pane', () => {
     expect(isOpen()).toBe(false);
   });
 
-  it('answers a tile as one chat message, without the AI, and never stacks copies', async () => {
+  it('sends the question of a tile and answers it without the AI, and never stacks copies', async () => {
     const fetcher = vi.fn();
     vi.stubGlobal('fetch', fetcher);
     page('/about');
@@ -40,11 +40,13 @@ describe('Terminal in the pane', () => {
       fireEvent.click(screen.getByRole('button', { name }));
       expect(isOpen()).toBe(false);
     };
-    for (const { name } of details) await tap(name);
-    await tap('MCP');
+    for (const { name, text } of details) { await tap(name); await screen.findByText(text, {}, { timeout: 5000 }); }
     const log = screen.getByRole('log');
-    for (const { text } of details) expect(within(log).getAllByText(text)).toHaveLength(1);
-    expect(log.querySelector('.ask-row:last-child')).toHaveTextContent('Connect your AI to this site');
+    // Files was last, so it isn't asked again. MCP was further up, so it moves down.
+    await tap('Files');
+    await tap('MCP');
+    await waitFor(() => expect(log.querySelector('.ask-row:last-child')).toHaveTextContent('Connect your AI to this site'), { timeout: 5000 });
+    for (const { ask, text } of details) for (const words of [ask, text]) expect(within(log).getAllByText(words)).toHaveLength(1);
     // The follow-up has one right answer, so it doesn't need the AI either.
     const field = screen.getByRole('textbox');
     fireEvent.change(field, { target: { value: 'how do I add it to Codex?' } });
@@ -56,11 +58,11 @@ describe('Terminal in the pane', () => {
     cleanup();
     forgetConversation();
     vi.unstubAllGlobals();
-  }, 15000);
+  }, 30000);
 
   it('opens from its own address, at the part the link names, and goes away on the next page', async () => {
     page('/agents#api');
-    expect(await screen.findByText('Ask this site from your own code. It needs no key.')).toBeInTheDocument();
+    expect(await screen.findByText('Is there an API?')).toBeInTheDocument();
     expect(isOpen()).toBe(false);
     cleanup();
     forgetConversation();
@@ -89,9 +91,10 @@ describe('Terminal in the pane', () => {
 it('answers setup questions only when they are about this site', () => {
   const mcp = tileReply('mcp');
   expect(setupAsked('How do I add it to Claude Code?', mcp)?.copy).toMatch(/^claude mcp add/);
-  expect(setupAsked('what about cursor', mcp)?.link?.href).toMatch(/^cursor:/);
+  expect(setupAsked('what about grok build', mcp)?.link?.href).toMatch(/^cursor:/);
   expect(setupAsked('How do I install it in Codex?', tileReply('other'))?.copy).toMatch(/skills add .* codex/);
   expect(setupAsked('how do I connect the MCP server to Claude?')?.link?.label).toBe('Add to Claude');
+  for (const { id, ask } of details) expect(setupAsked(ask)?.id).toBe(id);
   for (const question of ['How do I use Codex?', 'How does Isaac use Claude Code?', 'Does Isaac like Cursor?', 'What is an MCP server?']) expect(setupAsked(question)).toBeUndefined();
   expect(setupAsked('How does Isaac use Claude Code?', mcp)).toBeUndefined();
 });

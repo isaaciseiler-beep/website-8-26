@@ -1,6 +1,6 @@
 # Terminal
 
-Chat with Isaac Seiler's site from Claude, Codex, Cursor, or any agent, with a skill, an MCP server, or a read-only API.
+Chat with Isaac Seiler's site from Claude, Codex, Grok Build, or any agent, with a skill, an MCP server, or a read-only API.
 
 ## Claude Code
 

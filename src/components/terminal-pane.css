@@ -10,20 +10,19 @@
 body[data-terminal-open] .home-pane .ask-thread { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
 
 /* The block itself is what is centered, with the same room kept above and below it for the line of words. */
-.terminal-block { --mark: 36px; position: relative; display: flex; flex-direction: column; min-width: 0; max-height: 100%; padding-block: 36px; }
-.terminal-block header { position: absolute; inset: 0 0 auto; display: flex; align-items: center; height: 24px; }
-.terminal-block header p { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.terminal-block { --mark: 27px; position: relative; display: flex; flex-direction: column; justify-self: center; width: 66%; min-width: min(272px, 100%); max-height: 100%; padding-block: 36px; }
+.terminal-block header { position: absolute; inset: 0 0 auto; height: 24px; text-align: center; }
+.terminal-block header p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .terminal-block header p span { animation: ask-appear var(--motion-fast) var(--motion-ease) both; }
-.terminal-block header button { position: relative; display: grid; flex: none; place-items: center; width: 24px; height: 24px; margin-right: -3px; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
-.terminal-block header button::before { content: ''; position: absolute; inset: -10px; }
-.terminal-block header button:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
+.terminal-block header button { position: absolute; inset: 0; margin: auto; width: max-content; padding-inline: 8px; background: hsl(var(--background)); }
+.terminal-block header button:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.terminal-block header button:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; }
 
-/* Three apps over four shorter tiles, with the same outer edges, gap, corners and greys as the photo grid and the chat box.
+/* Three apps over four more ways in, all one height, with the same outer edges, gap, corners and greys as the photo grid and the chat box.
    The tile is the list item, because the site rounds every button. */
-.terminal-block ul { display: grid; flex: 0 1 171px; min-height: 0; grid-template: minmax(0, 100fr) minmax(0, 68fr) / repeat(12, minmax(0, 1fr)); gap: 3px; overflow: hidden; border-radius: var(--site-corner-radius); }
+.terminal-block ul { display: grid; flex: 0 1 139px; min-height: 0; grid-template: repeat(2, minmax(0, 1fr)) / repeat(12, minmax(0, 1fr)); gap: 3px; overflow: hidden; border-radius: var(--site-corner-radius); }
 .terminal-block li { grid-column: span 3; min-height: 0; background: hsl(var(--bar-fill)); transition: background-color var(--motion-fast) var(--motion-ease); }
 .terminal-block li:nth-child(-n + 3) { grid-column: span 4; }
-.terminal-block li:nth-child(n + 4) { --mark: 26px; }
 .terminal-block li :is(a, button) { display: grid; place-items: center; width: 100%; height: 100%; -webkit-tap-highlight-color: transparent; }
 .terminal-block li :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
 @media (hover: hover) { .terminal-block li:hover { background: hsl(var(--bar-fill-lit)); } }
