@@ -1,8 +1,9 @@
 import { readdirSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import vercel from "../../vercel.json";
-import { albumPhotos, albums, coverFor } from "@/lib/photoAlbums";
-import { sizedPhoto, photoStart, photoWidth } from "@/lib/photoSize";
+import { albumPhotos, albums, coverFor, photoUrl } from "@/lib/photoAlbums";
+import { photoReplacements } from "@/lib/photoReplacements";
+import { SMALL_WIDTHS, smallCopy, sizedPhoto, photoStart, photoWidth } from "@/lib/photoSize";
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
@@ -11,6 +12,7 @@ it("asks for a copy of every album photo that Vercel is set up to make", () => {
   for (const photo of albums.flatMap(albumPhotos)) {
     const url = new URL(sizedPhoto(photo, "tile"), "https://seiler.page");
     if (photo.endsWith("/image_8.jpg")) { expect(url.pathname).toBe("/photo-strip/27-l.jpg"); continue; }
+    if (smallCopy(photo)) { expect(SMALL_WIDTHS.map(width => `/small-photos/${smallCopy(photo)}-${width}.avif`)).toContain(url.pathname); continue; }
     expect(url.pathname).toBe("/_vercel/image");
     expect(url.searchParams.get("url")).toBe(photo);
     expect(hosts).toContain(new URL(photo).hostname);
@@ -38,7 +40,7 @@ it("asks for enough pixels to fill a cover, whose wide photo runs past both side
   for (const [screen, columns] of [[390, 2], [820, 2], [1100, 3], [1440, 3], [1600, 3]]) {
     vi.stubGlobal("innerWidth", screen);
     expect(width(full)).toBeGreaterThan((screen - 48) / columns * 2.25 * 2 * .85);
-    expect(width(small)).toBeLessThanOrEqual(1080);
+    expect(Number(/-(\d+)\.avif$/.exec(sizedPhoto(small, "cover"))![1])).toBeGreaterThanOrEqual(Math.min(2048, (screen - 48) / columns * 2.25 * 2 * .85));
   }
 });
 
@@ -57,14 +59,25 @@ it("opens every album on a photo that is in it", () => {
 });
 
 it("writes the first pictures into the page at the same address the page asks for", () => {
-  const src = "https://pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev/Taiwan/one.jpg";
-  for (const width of [390, 820, 1395, 1920]) {
+  const large = "https://pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev/Taiwan/one.jpg";
+  const small = "https://pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev/Taiwan/one_1_105_c.jpeg";
+  for (const src of [large, small]) for (const width of [390, 820, 1395, 1920]) {
     vi.stubGlobal("innerWidth", width);
     // The build writes these into the page as JSON, where a missing list turns into null.
-    const { address, share, most, widths } = photoStart(src, "cover")!;
+    const { address, share, most, widths, end = "" } = photoStart(src, "cover")!;
     const start = { address, ...JSON.parse(JSON.stringify({ share, most, widths: [widths][0] ?? null })) };
     // The build prints this function into the HTML, so it has to work on its own.
     const alone = new Function(`return (${photoWidth})`)() as typeof photoWidth;
-    expect(start.address + alone(start.share, width, window.devicePixelRatio, start.most, start.widths)).toBe(sizedPhoto(src, "cover"));
+    expect(start.address + alone(start.share, width, window.devicePixelRatio, start.most, start.widths) + end).toBe(sizedPhoto(src, "cover"));
   }
+});
+
+it("shows a bigger file wherever its small one was used, once it is listed", () => {
+  const [folder, id] = ["Taiwan", "084E90AE-5E4B-4982-BE65-5A9CEAA675A8"];
+  const bigger = "https://pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev/Taiwan/full/one.jpg";
+  photoReplacements[id] = bigger;
+  expect(photoUrl(folder, `${id}_1_105_c.jpeg`)).toBe(bigger);
+  expect(sizedPhoto(bigger, "tile")).toContain("/_vercel/image");
+  delete photoReplacements[id];
+  expect(photoUrl(folder, `${id}_1_105_c.jpeg`)).toContain("_1_105_c");
 });

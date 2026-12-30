@@ -21,14 +21,20 @@ export function photoWidth(share: Share, screen: number, density: number, most =
   return Math.min(most, widths.find(width => width >= needed * .85) ?? widths[widths.length - 1]);
 }
 
-/** The small exports from Apple Photos are 1086 pixels wide. One copy serves every larger size, so it is made once and reused. */
-const widest = (src: string) => /_1_105_c\.jpe?g$/i.test(src) ? 1080 : 2560;
+/** Some photos are stored only 1086 pixels wide, about half what a sharp screen needs. The build enlarges and lightly sharpens
+ * them (scripts/make-small-photo-copies.mjs), which looks crisper than letting the browser stretch them. */
+export const smallCopy = (src: string) => {
+  const id = STORED.test(src) && /\/([\w-]+)_1_105_c\.jpe?g$/i.exec(src)?.[1];
+  return id || (src.endsWith("/capcomms/0ch.jpeg") ? "congress-group" : null);
+};
+export const SMALL_WIDTHS = [1080, 2048];
 
 /** For the build, which writes the first pictures into the page. */
 export const photoStart = (src: string, place: PhotoPlace): Start | null =>
   // The site's own pictures have two copies beside them, made by scripts/make-picture-copies.mjs.
   OWN.test(src) ? { address: src.replace(/\.jpg$/, "-"), share: DRAWN[place], most: 1600, widths: [960, 1600], end: ".avif" }
-  : STORED.test(src) ? { address: `/_vercel/image?url=${encodeURIComponent(src)}&q=75&w=`, share: DRAWN[place], most: widest(src) } : null;
+  : smallCopy(src) ? { address: `/small-photos/${smallCopy(src)}-`, share: DRAWN[place], most: 2048, widths: SMALL_WIDTHS, end: ".avif" }
+  : STORED.test(src) ? { address: `/_vercel/image?url=${encodeURIComponent(src)}&q=75&w=`, share: DRAWN[place], most: 2560 } : null;
 
 /** Vercel can't resize a photo wider than 8192 pixels, and this one is 46 MB, so the site keeps its own copy. */
 const TOO_BIG: Record<string, string> = { "https://pub-41d52824b0bb4f44898c39e1c3c63cb8.r2.dev/photos/image_8.jpg": "/photo-strip/27-l.jpg" };
