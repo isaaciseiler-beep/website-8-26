@@ -38,8 +38,8 @@
 .home-crate { container-type: inline-size; min-width: 0; }
 .home-crate .crate { --sleeve: calc((100cqw - 6px) / 2.5); }
 
-/* The page ends here: the song's name stands on the same line as the foot of the box. The name has a 44px line, so the rest of it is taken off. */
-.home-music .home-column { --trim: calc((1cap - 44px) / 2); padding-bottom: calc(var(--page-end) + var(--trim)); }
+/* The page ends here: the tails of the song's name reach the foot of the box, and no title moves it. The name has a 44px line, so the rest of it is taken off. */
+.home-music .home-column { --trim: calc((1cap - 44px) / 2 + var(--tail)); padding-bottom: calc(var(--page-end) + var(--trim)); }
 
 @container home (max-width: 759px) {
   /* No room for a pane, so the box shrinks to a pill at the foot of the screen, and the page fades out behind it. */
