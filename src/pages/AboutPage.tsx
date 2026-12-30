@@ -43,13 +43,12 @@ export default function AboutPage() {
         <main className="about-page">
           <div className="about-bio">
             <h1 className="sr-only">About Isaac Seiler</h1>
-            <span className="about-photo pulse-frame"><img src={profilePhotoAt(1080)} srcSet={`${profilePhotoAt(640)} 640w, ${profilePhotoAt(1080)} 1080w`} sizes="(max-width: 767px) 92vw, 24vw"
+            <span className="about-photo pulse-frame"><img src={profilePhotoAt(1080)} srcSet={`${profilePhotoAt(640)} 640w, ${profilePhotoAt(1080)} 1080w`} sizes="(max-width: 767px) 92vw, 36vw"
               onError={event => { const image = event.currentTarget; if (image.srcset) { image.srcset = ""; image.src = profilePhotoUrl; } }} alt="Isaac Seiler on a street at night, smiling" width={3888} height={3888} decoding="async" draggable={false} /></span>
             <div>
-              {PROFILE_BIO.map(paragraph => {
-                const [before, after] = paragraph.split("Summation");
-                return <p key={paragraph}>{before}{after !== undefined && <><a href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">Summation</a>{after}</>}</p>;
-              })}
+              {PROFILE_BIO.map(paragraph => <p key={paragraph}>{paragraph.split(/(Summation|co-founder)/).map(part =>
+                part === "Summation" ? <a key={part} href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">{part}</a>
+                  : part === "co-founder" ? <span key={part} className="about-whole">{part}</span> : part)}</p>)}
             </div>
           </div>
           <Lines title="Experience" lines={roles} />

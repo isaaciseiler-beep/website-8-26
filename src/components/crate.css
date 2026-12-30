@@ -1,16 +1,15 @@
-/* One straight row of records, every one the same size, a hairline apart. The artwork is left alone: nothing is drawn on it. The left one is flush with the column, and the third is cut in half, so the row runs on.
-   Its right side stays square, because that is where it carries on. */
+/* One straight row of records, every one the same size, a hairline apart. The artwork is left alone: nothing is drawn on it. The frame is as wide as the project cards, with the same corners, and it cuts the third cover in half, so the row plainly runs on. */
 .crate { position: relative; width: 100%; overflow: hidden; touch-action: pan-y pinch-zoom; overscroll-behavior-x: contain; user-select: none; -webkit-user-select: none; cursor: grab; }
 .crate:active { cursor: grabbing; }
 /* The line below keeps the distance the other parts of the page keep. */
 .crate-view { position: relative; padding-bottom: calc(var(--home-gap, 24px) + 30px); }
-.crate-rig { position: relative; height: var(--sleeve); overflow: hidden; border-radius: var(--site-corner-radius) 0 0 var(--site-corner-radius); }
-.crate-sleeve { position: absolute; left: 0; top: 0; width: var(--sleeve); height: var(--sleeve); overflow: hidden; background: hsl(0 0% 13%); color: white; cursor: pointer; will-change: transform; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+.crate-rig { position: relative; height: var(--sleeve); overflow: hidden; border-radius: var(--site-corner-radius); }
+.crate-sleeve { position: absolute; left: 0; top: 0; width: var(--sleeve); height: var(--sleeve); overflow: hidden; background: hsl(var(--bar-fill)); color: white; cursor: pointer; will-change: transform; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
 .crate-cover { position: absolute; z-index: 1; inset: 0 0 auto; height: var(--sleeve); }
 .crate-sleeve img { display: block; width: 100%; height: var(--sleeve); object-fit: contain; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
 .crate-sleeve[data-loaded] img { opacity: 1; }
 /* A record TIDAL has no cover for gets a plain sleeve with its name. */
-.crate-title { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 7%; font-size: calc(var(--sleeve) * .085); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.crate-title { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 7%; background: hsl(0 0% 13%); font-size: calc(var(--sleeve) * .085); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .crate-title span + span { font-size: .5em; letter-spacing: 0; color: rgb(255 255 255 / .6); }
 .crate-sleeve:focus-visible { outline: 2px solid white; outline-offset: -6px; }
 /* Only the front record is named, on one line below it. The line stays put while the covers move. */
@@ -30,3 +29,5 @@
 .crate-ring circle { fill: none; stroke: currentColor; stroke-width: 2.4; }
 .crate-ring circle:first-child { opacity: .22; }
 @keyframes crate-in { from { opacity: 0; } }
+/* In a narrow row a name needs more than the cover's width, so the player moves to the end of the whole line. */
+@container (max-width: 640px) { .crate-caption { width: calc(100% - 44px); } .crate-sound { left: auto; right: -10px; } }

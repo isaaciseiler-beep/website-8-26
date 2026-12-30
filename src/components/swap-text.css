@@ -1,5 +1,3 @@
-/* All the names share one place, and only the current one is lit. The old one is most of the way out before the new one can be read, yet the line is never empty. */
+/* All the names share one place, and only the current one is lit. */
 .swap-text { display: grid; min-width: 0; pointer-events: none; }
-.swap-text > span { grid-area: 1 / 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transition: opacity 300ms cubic-bezier(.4, 0, .6, 1); }
-.swap-text > span[data-on] { opacity: 1; transition: opacity 380ms cubic-bezier(.4, 0, .4, 1) 40ms; }
-@media (prefers-reduced-motion: reduce) { .swap-text > span, .swap-text > span[data-on] { transition: none; } }
+.swap-text > span { grid-area: 1 / 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0; }

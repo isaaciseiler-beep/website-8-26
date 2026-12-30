@@ -35,7 +35,7 @@
 
 .home-photos { display: grid; gap: var(--home-gap); margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
 /* It starts where the page's column does and runs off the side of the window. At rest it shows two and a half records. */
-.home-crate { --bleed: max(var(--home-edge), env(safe-area-inset-right)); container-type: inline-size; min-width: 0; margin-right: calc(-1 * var(--bleed)); }
+.home-crate { container-type: inline-size; min-width: 0; }
 .home-crate .crate { --sleeve: calc((100cqw - 6px) / 2.5); }
 
 /* It waits underneath the page. When it is taller than the window, its top shows first and the rest scrolls (useEndHeight).
