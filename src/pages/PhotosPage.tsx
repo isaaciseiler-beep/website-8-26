@@ -243,7 +243,7 @@ const PhotosPage = () => {
                 <div className="album-photo-grid">
                   {currentAlbumPhotos.map((photo, index) => <button type="button" key={photo} data-photo={index} className="photo-tile album-photo-tile pulse-frame"
                     aria-label={`Open ${currentAlbum.location} photograph ${index + 1}`} onClick={() => show(index)}>
-                    <img ref={showIfLoaded} src={sizedPhoto(photo, "tile")} onLoad={event => showIfLoaded(event.currentTarget)} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 2 ? "eager" : "lazy"} decoding={index < 2 ? "sync" : "async"} fetchpriority={index < 2 ? "high" : "auto"}/>
+                    <img ref={showIfLoaded} src={sizedPhoto(photo, "tile")} onLoad={event => showIfLoaded(event.currentTarget)} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding={index < 4 ? "sync" : "async"} fetchpriority={index < 2 ? "high" : "auto"}/>
                   </button>)}
                 </div>
 
