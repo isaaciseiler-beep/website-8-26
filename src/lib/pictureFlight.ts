@@ -1,13 +1,11 @@
 import { MOTION_EASE_FOLD } from "@/lib/motion";
 
-/** A picture frame marked with `data-picture` flies to the frame with the same name on the next page. */
+/** A photograph grows from its place in a grid into the full-screen view, and shrinks back. */
 export type Box = { left: number; top: number; width: number; height: number };
 export type Framing = { frame: Box; radius: number; focus: [number, number]; };
-type Held = Framing & { name: string; src: string; natural: [number, number] };
+type Held = Framing & { src: string; natural: [number, number] };
 
 const DURATION = 640;
-const PROJECT = /^\/projects\/([^/]+)$/;
-const find = (name: string) => document.querySelector<HTMLElement>(`[data-picture="${CSS.escape(name)}"]`);
 const onScreen = ({ top, height }: Box) => top + height > 0 && top < innerHeight;
 
 function framing(element: HTMLElement): Framing {
@@ -27,28 +25,13 @@ export function placePicture({ frame, focus }: Framing, [width, height]: [number
 }
 
 /** Remembers a picture as it is on screen now. */
-export function holdElement(element: HTMLElement | null, name = ""): Held | null {
+export function holdElement(element: HTMLElement | null): Held | null {
   const images = element instanceof HTMLImageElement ? [element] : [...element?.querySelectorAll("img") ?? []];
   // An album cover stacks two photographs. The one on show is the one that leaves.
   const image = images.filter(each => each.style.opacity !== "0").pop() ?? images[0];
   if (!element || !image?.complete || !image.naturalWidth) return null;
   const held = framing(element);
-  return onScreen(held.frame) ? { ...held, name, src: image.currentSrc || image.src, natural: [image.naturalWidth, image.naturalHeight] } : null;
-}
-
-/** What two pages share: a project's main picture. */
-const shared = (path: string) => PROJECT.exec(path.split(/[?#]/)[0])?.[1];
-
-/** Remembers the picture shared by two pages, while the first is still on screen. */
-export function holdPicture(from: string, to: string): Held | null {
-  const name = shared(to) ?? shared(from);
-  return name ? holdElement(find(name), name) : null;
-}
-
-/** Flies a held picture to its place on the new page. Returns a way to end the flight early. */
-export function landPicture(held: Held): (() => void) | null {
-  const target = find(held.name);
-  return target && flyPicture(held, target);
+  return onScreen(held.frame) ? { ...held, src: image.currentSrc || image.src, natural: [image.naturalWidth, image.naturalHeight] } : null;
 }
 
 /** Flies a held picture onto an element. `over` keeps it above the full-screen view, fixed to the window. */

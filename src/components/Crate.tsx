@@ -13,13 +13,6 @@ const artwork = (image: string) => image.startsWith("https://i.scdn.co/") ? imag
 /** TIDAL's album page once it is known, and a search for the album until then. */
 const tidalLink = ({ album, artist }: MusicAlbum) => `https://tidal.com/search?q=${encodeURIComponent(`${artist.split(",")[0]} ${album}`)}`;
 
-/** TIDAL's symbol, drawn from its own artwork. */
-const TidalLogo = () => (
-  <svg viewBox="0 0 150 100" aria-hidden="true" fill="currentColor">
-    <path transform="translate(0 -1.94) scale(4.722)" d="M21.1775 5.70464L15.8834 10.9992L10.589 5.70464L15.8834 .411743ZM21.1775 16.2936L15.8834 21.5882L10.589 16.2936L15.8834 10.9993ZM10.5886 5.70506L5.29417 10.9997L0 5.70506L5.29417 .411743ZM31.7655 5.70506L26.4715 10.9997L21.1769 5.70506L26.4715 .411743Z" />
-  </svg>
-);
-
 /** A thin ring around the button that fills as the preview plays. */
 function Progress({ playing, record, read }: { playing: boolean; record: number; read: () => number }) {
   const ring = useRef<SVGCircleElement>(null);
@@ -37,11 +30,12 @@ function Progress({ playing, record, read }: { playing: boolean; record: number;
   return <svg className="crate-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" /><circle ref={ring} cx="20" cy="20" r="19" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} /></svg>;
 }
 
-/** An endless row of album covers, all one size. The one at the left edge is named inside its own pane, and half of the third shows there is more. It moves only when someone moves it, and plays a preview of the record they land on. */
+/** An endless row of album covers, all one size. The one at the left edge is named on one line below it, with the player at the end of that line, and half of the third shows there is more. It moves only when someone moves it, and plays a preview of the record they land on. */
 export default function Crate() {
   const reduced = useMotionPreference();
   const crate = useRef<HTMLDivElement>(null);
   const sleeves = useRef<(HTMLAnchorElement | null)[]>([]);
+  const names = useRef<(HTMLParagraphElement | null)[]>([]);
   /** Where the row is, how fast it goes, and the move it is on, if any. While a hand is on it, there is none: it is simply where the hand puts it. */
   const travel = useRef({ at: 0, speed: 0 });
   const glide = useRef<{ move: Glide; start: number } | null>(null);
@@ -112,11 +106,14 @@ export default function Crate() {
         if (!sleeve) return;
         const distance = crateDistance(index, at, COUNT);
         const pose = sleevePose(distance, width);
+        const name = names.current[index];
+        // A name travels under its record, and is there only near the front.
+        const shown = Math.max(0, 1 - Math.abs(distance) * 2.6);
+        if (name) { name.style.visibility = shown ? "visible" : "hidden"; name.style.opacity = shown.toFixed(3); }
         sleeve.style.visibility = pose.visible ? "visible" : "hidden";
         if (!pose.visible) return;
         sleeve.style.transform = `translate3d(${pose.x}px, 0, 0)`;
-        // A name travels with its record, and is there only near the front.
-        sleeve.style.setProperty("--named", Math.max(0, 1 - Math.abs(distance) * 2.6).toFixed(3));
+        if (name) name.style.transform = sleeve.style.transform;
       });
       if (glide.current) { if (touched.current) sound.current?.leave(record); schedule(); return; }
       if (held.current) { sound.current?.leave(record); return; }
@@ -265,11 +262,10 @@ export default function Crate() {
               <span className="crate-cover">{cover ? <img key={cover} src={cover} alt="" width={400} height={400} decoding="async" draggable={false} onLoad={event => { event.currentTarget.closest("a")!.dataset.loaded = ""; }}
                 onError={() => { if (source === "tidal") setCovers(known => ({ ...known, [index]: null })); }} />
                 : cover === null && <span className="crate-title" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>}</span>
-              <span className="crate-caption" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>
             </a>;
           })}
         </div>
-        <a className="crate-tidal" href={current.url ?? tidalLink(release)} target="_blank" rel="noreferrer" aria-label={`Open ${release.album} on TIDAL`} onPointerDown={event => event.stopPropagation()}><TidalLogo /></a>
+        {musicAlbums.map((album, index) => <p key={album.image} ref={node => { names.current[index] = node; }} className="crate-caption" aria-hidden="true">{album.album} <span>{album.artist}</span></p>)}
         {preview.ready && current.status !== "missing" && (
           <div className="crate-sound" onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
             <button type="button" onClick={() => sound.current?.toggle(named)} aria-label={active ? "Pause preview" : "Play preview"}>

@@ -6,11 +6,11 @@
 .ask-box-form { --side: 50px; --lead: 6px; position: relative; display: flex; align-items: flex-end; overflow: hidden; min-height: var(--bar-height); padding: 0 6px; border-radius: var(--site-corner-radius); }
 /* Never an outline. The blinking cursor shows where typing goes, and a button brightens. */
 .ask-box :is(textarea, button):is(:focus, :focus-visible) { outline: none; box-shadow: none; }
-.ask-box-form textarea { position: relative; flex: 1; min-width: 0; height: var(--bar-height); min-height: var(--bar-height); padding: calc((var(--bar-height) - 24px) / 2) 4px; line-height: 24px; resize: none; overflow: hidden; scrollbar-width: none; border: 0; background: transparent; color: hsl(var(--foreground)); font-family: inherit; font-size: var(--text-base); outline: none; -webkit-tap-highlight-color: transparent; }
-/* The prompt rests exactly where the words go, so nothing moves when the box is clicked. */
+.ask-box-form textarea { position: relative; flex: 1; min-width: 0; height: var(--bar-height); min-height: var(--bar-height); padding: calc((var(--bar-height) - 24px) / 2) 4px; line-height: 24px; resize: none; overflow: hidden; scrollbar-width: none; border: 0; border-radius: 0; background: transparent; color: hsl(var(--foreground)); font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; font-size: var(--text-base); outline: none; -webkit-tap-highlight-color: transparent; }
+/* The prompt rests where the words go, a hair after the cursor, so nothing moves when the box is clicked. */
 .ask-box-form[data-mic] { --lead: var(--side); }
 .ask-box-prompt { position: absolute; inset: 0 var(--side) 0 var(--lead); display: flex; align-items: center; color: hsl(var(--foreground)); font-size: var(--text-base); pointer-events: none; }
-.ask-box-prompt span { margin: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
+.ask-box-prompt span { margin: 0 4px 0 6px; font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 24px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
 /* A filled-in question is ready to be typed over, which a soft grey shows. */
 .ask-box-form textarea[data-suggested] { animation: ask-appear var(--motion-base) var(--motion-ease) both; }
 .ask-box-form textarea::selection { background: hsl(var(--foreground) / .14); color: inherit; }

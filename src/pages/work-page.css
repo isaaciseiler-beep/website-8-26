@@ -26,8 +26,6 @@
    window slides out from behind it, carrying the right corners. The picture inside moves the other way.
    Everything follows --open (0 to 1), one spring set in WorkRow, so none of it has a transition. */
 .work-photo { position: absolute; inset: 0 auto 0 0; width: var(--wide); overflow: hidden; border-radius: var(--photo-corners); }
-/* At rest the frame is the square itself, so a picture flying to or from it takes the right shape. */
-.work-photo[data-closed] { width: var(--square); }
 .work-photo-window, .work-photo-picture { position: absolute; inset: 0 auto 0 0; width: var(--wide); will-change: transform; }
 .work-photo-window { --shut: calc((var(--wide) - var(--square)) * (1 - var(--open))); overflow: hidden; border-radius: inherit; transform: translate3d(calc(var(--shut) * -1), 0, 0); }
 .work-photo-picture { background: hsl(var(--muted)); transform: translate3d(calc(var(--shut) * (1 - var(--focus))), 0, 0); }

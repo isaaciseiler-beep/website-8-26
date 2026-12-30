@@ -20,7 +20,7 @@ const SHOW_INTRO: boolean = false;
 function Card({ card, first, onPoint }: { card: HomeCard; first: boolean; onPoint: (key: string | null) => void }) {
   return (
     <article className="home-card" data-topic={card.key}>
-      <Link to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`} data-picture={card.key}
+      <Link to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`}
         onPointerEnter={event => { if (event.pointerType !== "touch") onPoint(card.key); }} onPointerLeave={() => onPoint(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible")) onPoint(card.key); }} onBlur={() => onPoint(null)}>
         <img src={sizedPhoto(card.image, "card")} onError={event => showStoredPhoto(event.currentTarget, card.image)} alt="" loading="eager" decoding="async" draggable={false} style={{ objectPosition: card.focus }} {...(first ? { fetchpriority: "high" } : {})} />
@@ -104,7 +104,7 @@ export default function HomePage() {
           <section className="home-work" aria-label="Work">
             <div className="home-column">
               <div className="home-cards">{homeProjects.map((card, index) => <Card key={card.key} card={card} first={index === 0} onPoint={setPointed} />)}</div>
-              <ArrowButton to="/work">All projects</ArrowButton>
+              <ArrowButton to="/work">Projects</ArrowButton>
             </div>
           </section>
 
@@ -113,8 +113,7 @@ export default function HomePage() {
           </section>}
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
             <h2 id="home-photos-title" className="home-heading">Photos</h2>
-            <PhotoRoll />
-            <ArrowButton to="/photos">All photos</ArrowButton>
+            <PhotoRoll><ArrowButton to="/photos">Photos</ArrowButton></PhotoRoll>
           </section>
 
           <section id="music" className="home-music" data-topic="music" aria-labelledby="home-music-title">

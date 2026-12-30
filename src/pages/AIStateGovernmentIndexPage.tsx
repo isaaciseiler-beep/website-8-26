@@ -93,7 +93,7 @@ export default function AIStateGovernmentIndexPage() {
   return (
     <ProjectLayout id={project.id} title={project.title} ask={project.ask} question={project.question} headings={HEADINGS}>
       <p className="project-summary">{project.summary}</p>
-      <div className="project-hero"><ProjectPicture src={project.image} alt="Pennsylvania Governor Josh Shapiro speaking at Carnegie Mellon University" picture={project.id} eager /></div>
+      <div className="project-hero"><ProjectPicture src={project.image} alt="Pennsylvania Governor Josh Shapiro speaking at Carnegie Mellon University" eager /></div>
 
       <ProjectSection heading={HEADINGS[0]}>
         <ProjectText paragraphs={overview.paragraphs!} />

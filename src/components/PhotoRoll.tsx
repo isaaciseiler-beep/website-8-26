@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { featuredPhotos } from "@/lib/photoAlbums";
@@ -15,13 +15,14 @@ const albumLink = ({ folder }: { folder: string }) => `/photos?album=${encodeURI
 /** Where it was left, so coming back from an album finds that photo open. */
 let rested: number | null = null;
 
-/** A roller of photos: one is open, the rest are slices. Pointing at a slice rolls it open, and a click opens its album. The photos themselves never stretch. Each is only uncovered. */
-export default function PhotoRoll() {
+/** A roller of photos: one is open, the rest are slices. Pointing at a slice rolls it open, and a click opens its album. The photos themselves never stretch. Each is only uncovered. Nothing is written on them: the open one is named on the line below, beside whatever link is passed in. */
+export default function PhotoRoll({ children }: { children?: ReactNode }) {
   const reduced = useMotionPreference();
   const navigate = useNavigate();
   const [start] = useState(() => rested ?? START);
   const frame = useRef<HTMLDivElement>(null);
   const slides = useRef<(HTMLAnchorElement | null)[]>([]);
+  const names = useRef<(HTMLSpanElement | null)[]>([]);
   const sizes = useRef<RollSizes>({ width: 0, count: PHOTOS.length, slim: 24, gap: GAP });
   const roll = useRef({ at: start, speed: 0, to: start });
   const running = useRef(0);
@@ -42,7 +43,9 @@ export default function PhotoRoll() {
       // Every photo keeps its full size and only its window moves, so nothing is laid out again.
       slide.style.transform = `translate3d(${(x - cut).toFixed(2)}px, 0, 0)`;
       slide.style.clipPath = `inset(0 ${cut.toFixed(2)}px)`;
-      slide.style.setProperty("--named", Math.max(0, (share - .6) / .4).toFixed(3));
+      // One name leaves before the next arrives, so the two are never read at once.
+      const name = names.current[index];
+      if (name) name.style.opacity = Math.max(0, (share - .5) * 2).toFixed(3);
     });
     setOpen(Math.round(roll.current.at));
   }, []);
@@ -172,7 +175,7 @@ export default function PhotoRoll() {
     slides.current[next]?.focus({ preventScroll: true });
   };
 
-  return (
+  return <>
     <div ref={frame} className="photo-roll" role="group" aria-label="Photo albums. Use the arrow keys to move through them." onKeyDown={key} onClickCapture={click} onDragStart={event => event.preventDefault()}
       onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift}>
       {PHOTOS.slice(0, count).map(({ folder, location, large, small, photo }, index) => (
@@ -185,9 +188,12 @@ export default function PhotoRoll() {
           }}>
           {near && <img src={failed.has(large) ? small : large} alt="" decoding="async" draggable={false} {...(index === start ? {} : { fetchpriority: "low" })}
             onLoad={event => { event.currentTarget.dataset.loaded = ""; }} onError={() => setFailed(known => new Set(known).add(large))} />}
-          <span className="photo-roll-name" aria-hidden="true">{location}</span>
         </Link>
       ))}
     </div>
-  );
+    <div className="photo-roll-line">
+      <p aria-hidden="true">{PHOTOS.slice(0, count).map(({ large, location }, index) => <span key={large} ref={node => { names.current[index] = node; }}>{location}</span>)}</p>
+      {children}
+    </div>
+  </>;
 }
