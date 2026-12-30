@@ -654,7 +654,6 @@ const renderHomepageFallback = () => `
       <p>${albums.length} albums: ${albums.map(({ location }) => escapeHtml(location)).join(", ")}. <a href="/photos">All albums</a></p>
       <h2>Music</h2>
       ${renderRecords()}
-      ${renderResume()}
       ${renderContact()}
     </main>`;
 

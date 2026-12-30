@@ -39,7 +39,7 @@ export const topLevelPages = [
     navTitle: "Home",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    sitelinkDescription: "Projects, a short bio, photographs, music, and a résumé.",
+    sitelinkDescription: "Projects, a short bio, photographs, and music.",
     priority: "1.0",
     changefreq: "weekly",
     image: PREVIEW_IMAGE,

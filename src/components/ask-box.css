@@ -2,15 +2,18 @@
    Its greys are solid, because the page scrolls underneath. */
 .ask-box { display: flex; flex-direction: column-reverse; width: 100%; min-height: 0; }
 .ask-box-card { position: relative; z-index: 1; flex: none; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-/* One quiet bar: the mic on the left, send on the right, the prompt in the middle. */
-.ask-box-form { --side: 50px; --lead: 6px; position: relative; display: flex; align-items: flex-end; overflow: hidden; min-height: var(--bar-height); padding: 0 6px; border-radius: var(--site-corner-radius); }
+/* One quiet bar: the words from the left, then send, then the mic at the far right. The words start where the menu's first icon does,
+   and the two icons sit as far apart as the menu's. --lead is the words' left edge and --side is the room the buttons take. */
+.ask-box-form { --side: 50px; --lead: calc((var(--bar-height) - 16px) / 2); position: relative; display: flex; align-items: flex-end; overflow: hidden; min-height: var(--bar-height); padding: 0 6px 0 0; border-radius: var(--site-corner-radius); }
 /* Never an outline. The blinking cursor shows where typing goes, and a button brightens. */
 .ask-box :is(textarea, button):is(:focus, :focus-visible) { outline: none; box-shadow: none; }
-.ask-box-form textarea { position: relative; flex: 1; min-width: 0; height: var(--bar-height); min-height: var(--bar-height); padding: calc((var(--bar-height) - 24px) / 2) 4px; line-height: 24px; resize: none; overflow: hidden; scrollbar-width: none; border: 0; border-radius: 0; background: transparent; color: hsl(var(--foreground)); font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; font-size: var(--text-base); outline: none; -webkit-tap-highlight-color: transparent; }
+.ask-box-form textarea { position: relative; flex: 1; min-width: 0; height: var(--bar-height); min-height: var(--bar-height); padding: calc((var(--bar-height) - 24px) / 2) 4px calc((var(--bar-height) - 24px) / 2) var(--lead); line-height: 24px; resize: none; overflow: hidden; scrollbar-width: none; border: 0; border-radius: 0; background: transparent; color: hsl(var(--foreground)); font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; font-size: var(--text-base); outline: none; -webkit-tap-highlight-color: transparent; }
 /* The prompt rests where the words go, a hair after the cursor, so nothing moves when the box is clicked. */
-.ask-box-form[data-mic] { --lead: var(--side); }
+.ask-box-form[data-mic] { --side: 94px; }
+/* A narrow pane sets them closer, as the menu does. */
+@media (min-width: 768px) and (max-width: 960px) { .ask-box-form[data-mic] { --side: 86px; } .ask-box-form .ask-box-mic { margin-left: -8px; } }
 .ask-box-prompt { position: absolute; inset: 0 var(--side) 0 var(--lead); display: flex; align-items: center; color: hsl(var(--foreground)); font-size: var(--text-base); pointer-events: none; }
-.ask-box-prompt span { margin: 0 4px 0 6px; font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 24px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
+.ask-box-prompt span { margin: 0 4px 0 2px; font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 24px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
 /* A filled-in question is ready to be typed over, which a soft grey shows. */
 .ask-box-form textarea[data-suggested] { animation: ask-appear var(--motion-base) var(--motion-ease) both; }
 .ask-box-form textarea::selection { background: hsl(var(--foreground) / .14); color: inherit; }
@@ -23,13 +26,13 @@
 .ask-box-form button:focus-visible { background: hsl(var(--foreground) / .12); }
 .ask-box-stop { fill: currentColor; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
 /* Sent words slip up and out while their bubble rises, and the prompt waits for them to go. */
-.ask-box-gone { position: absolute; inset: auto var(--side) 0 var(--lead); max-height: calc(var(--bar-height) + 96px); overflow: hidden; padding: calc((var(--bar-height) - 24px) / 2) 4px; color: hsl(var(--foreground)); font-size: var(--text-base); line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; animation: ask-gone 170ms cubic-bezier(.4, 0, 1, 1) both; }
+.ask-box-gone { position: absolute; inset: auto var(--side) 0 var(--lead); max-height: calc(var(--bar-height) + 96px); overflow: hidden; padding: calc((var(--bar-height) - 24px) / 2) 4px calc((var(--bar-height) - 24px) / 2) 0; color: hsl(var(--foreground)); font-size: var(--text-base); line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; animation: ask-gone 170ms cubic-bezier(.4, 0, 1, 1) both; }
 .ask-box-gone::before { content: attr(data-words); }
 @keyframes ask-gone { to { opacity: 0; transform: translateY(-10px); } }
 .ask-box-form[data-busy] .ask-box-prompt span { animation-delay: 200ms; }
 .ask-box-form[data-talking] .ask-box-prompt { color: hsl(var(--foreground) / var(--quiet)); }
-/* While it listens, the bar is the voice: strands drawn from the mic to the arrow. */
-.ask-box-wave { position: absolute; inset: 0 var(--side); width: calc(100% - 2 * var(--side)); height: 100%; opacity: 0; transition: opacity 320ms var(--motion-ease); pointer-events: none; }
+/* While it listens, the bar is the voice: strands drawn from where the words start to the arrow. */
+.ask-box-wave { position: absolute; inset: 0 var(--side) 0 var(--lead); width: calc(100% - var(--side) - var(--lead)); height: 100%; opacity: 0; transition: opacity 320ms var(--motion-ease); pointer-events: none; }
 .ask-box-wave[data-on] { opacity: 1; }
 .ask-box-form textarea, .ask-box-prompt { transition: opacity 180ms var(--motion-ease), height var(--motion-base) var(--motion-ease); }
 .ask-box-form:not([data-voice="off"]) :is(textarea, .ask-box-prompt) { opacity: 0; }
@@ -175,12 +178,9 @@
 @keyframes ask-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: .85; } }
 @keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
 
-@container home (max-width: 1160px) { .ask-box-form { --side: 48px; } }
-
 /* On a phone, the conversation covers the foot of the page until it is put away. */
 @container home (max-width: 759px) {
   .ask-box { gap: 8px; }
-  .ask-box-form { --side: 48px; }
   .ask-box-note { margin: 0; padding: 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
   .ask-thread[data-folded] { visibility: hidden; opacity: 0; }
   .ask-thread-scroll { max-height: calc(min(56svh, var(--in-view, 100svh) - 190px)); transition: max-height var(--motion-fast) var(--motion-ease); }
