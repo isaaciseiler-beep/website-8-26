@@ -12,6 +12,9 @@
 }
 
 @layer base {
+  /* A link whose address is off while the mouse rests on it (src/lib/quietLinks.ts). */
+  a[data-href] { cursor: pointer; }
+
   :root {
     --background: 0 0% 100%;
     --foreground: 88 24% 8%;
