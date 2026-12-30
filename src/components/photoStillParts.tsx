@@ -1,9 +1,20 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { PHOTOS } from "@/components/PhotoRoll";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
-import { fadeNames, openAt } from "@/lib/photoRoll";
+import { albumPhotos, albums, featuredPhotos } from "@/lib/photoAlbums";
+import { fadeNames, openAt } from "@/lib/photoFade";
 import { sizedPhoto } from "@/lib/photoSize";
 
+/** One photo from every place, in the order their names are listed.
+   The number is how far across the photo the frame sits, in percent. */
+const PICKS: [id: string, across: number][] = [["22", 0], ["26", 100], ["15", 20], ["31", 50], ["13", 40], ["11", 20], ["43", 0], ["33", 10], ["32", 40], ["28", 20], ["42", 10], ["british-columbia/1651174A", 75], ["03", 60], ["01", 50], ["Indonesia/EDAAD852", 50], ["38", 80], ["Japan/D988EE3F", 50], ["41", 30], ["02", 5]];
+/** Most have a copy made for the homepage. The rest come from their album, sized to fit. */
+export const PHOTOS = PICKS.flatMap(([id, across]) => {
+  const made = featuredPhotos.find(({ large }) => large.endsWith(`/${id}-l.jpg`));
+  if (made) return [{ ...made, across }];
+  const album = albums.find(({ folder }) => id.startsWith(`${folder}/`));
+  const photo = album && albumPhotos(album).find(src => src.includes(`/${id}`));
+  return album && photo ? [{ folder: album.folder, location: album.location, photo, small: photo, large: sizedPhoto(photo, "card"), across }] : [];
+});
 export const COUNT = PHOTOS.length;
 /** How long the pointer rests on a place before its photo comes, in milliseconds. A quick pass goes straight to the last one. */
 export const REST = 70;
@@ -32,13 +43,6 @@ export function useFade(to: number, rate: number, write: (shares: number[]) => v
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [rate, reduced, to, write]);
-}
-
-/** One place name that turns into the next where it stands. */
-export function FadingName({ index }: { index: number }) {
-  const names = useRef<(HTMLSpanElement | null)[]>([]);
-  useFade(index, 11, useCallback(shares => shares.forEach((share, at) => { const name = names.current[at]; if (name) name.style.opacity = share.toFixed(3); }), []));
-  return <p aria-hidden="true">{PHOTOS.map(({ folder, location }, at) => <span key={folder} ref={node => { names.current[at] = node; }}>{location}</span>)}</p>;
 }
 
 /** All the photos, one on top of the other and out of sight until drawn. They arrive a screen ahead, the open one first. `ready` says when one can be shown, so a photo never appears blank. */
