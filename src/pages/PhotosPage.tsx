@@ -1,5 +1,5 @@
 import { createPortal, flushSync } from "react-dom";
-import { keepLeaving } from "@/lib/pictureFlight";
+import { fadeOut } from "@/lib/projectFade";
 import { useSidebarState } from "@/lib/siteChrome";
 import { usePageVisible } from "@/hooks/useMotionPreference";
 import { motionReduced } from "@/hooks/useMotionPreference";
@@ -11,7 +11,7 @@ import "./photo-home.css";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import PhotoPreview from "@/components/PhotoPreview";
-import { preloadImage, isLowDataConnection } from "@/lib/imagePreload";
+import { preloadImage, preloadImages, isLowDataConnection } from "@/lib/imagePreload";
 import { albumOrder, prepareAlbum, shuffleArray } from "@/lib/albumOrder";
 import { albums, coverFor, type Album, type Continent } from "@/lib/photoAlbums";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
@@ -39,13 +39,22 @@ const showIfLoaded = (image: HTMLImageElement | null) => {
   if (image.naturalHeight > image.naturalWidth) image.dataset.tall = "";
 };
 
+const albumsIn = (region: string) => region === "All" ? shuffledAlbums : shuffledAlbums.filter(album => album.continent === region);
+/** Resolves when a region's first covers can be shown, or after a moment if they are slow. */
+const coversReady = (region: string) => isLowDataConnection() ? Promise.resolve() : Promise.race([
+  preloadImages(albumsIn(region).slice(0, 6).map(album => sizedPhoto(coverFor(album), "cover")), { decode: true, fetchPriority: "high" }),
+  new Promise(resolve => window.setTimeout(resolve, 400)),
+]);
+
 const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
   const [hovering, setHovering] = useState(false);
   const [flashIdx, setFlashIdx] = useState(-1);
   const [decodedSrcs, setDecodedSrcs] = useState<Set<string>>(() => new Set([coverFor(album)]));
   const [arrived, setArrived] = useState(false);
   const coverImage = useRef<HTMLImageElement>(null);
-  useLayoutEffect(() => { if (coverImage.current?.complete && coverImage.current.naturalWidth) setArrived(true); }, []);
+  /** A cover that is already here shows at once, so it doesn't fade a second time inside the page's own fade. */
+  const [atOnce, setAtOnce] = useState(false);
+  useLayoutEffect(() => { if (coverImage.current?.complete && coverImage.current.naturalWidth) { setArrived(true); setAtOnce(true); } }, []);
   const reduced = useReducedMotion();
   const visible = usePageVisible();
   const photos = useMemo(() => albumOrder(album), [album]);
@@ -106,7 +115,7 @@ const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
             className="absolute inset-0 w-full h-full object-cover"
             style={{
               opacity: arrived && (src === cover || src === activeImage) ? 1 : 0,
-              transition: reduced ? "none" : "opacity var(--motion-base) var(--motion-ease)",
+              transition: reduced || (atOnce && src === cover) ? "none" : "opacity var(--motion-base) var(--motion-ease)",
             }}
             loading={first ? "eager" : "lazy"}
             decoding="async"
@@ -138,7 +147,7 @@ const LocationTabs = ({ filter, onSelect }: { filter: string; onSelect: (locatio
         event.preventDefault();
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? continents.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + continents.length) % continents.length;
         onSelect(continents[next]); tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus({ preventScroll: true });
-      }} onClick={() => onSelect(location)} className={`pill-tab ${filter === location ? "is-active" : ""}`}>
+      }} onPointerEnter={() => void coversReady(location)} onClick={() => onSelect(location)} className={`pill-tab ${filter === location ? "is-active" : ""}`}>
       <span className="pill-tab-label">{location}</span>
     </button>)}
   </div>;
@@ -153,7 +162,9 @@ const PhotosPage = () => {
   const openAlbum = albums.find(album => album.folder === searchParams.get("album"))?.location ?? null;
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
 
-  const filtered = filter === "All" ? shuffledAlbums : shuffledAlbums.filter(album => album.continent === filter);
+  const filtered = albumsIn(filter);
+  const shownFilter = useRef(filter);
+  shownFilter.current = filter;
   const currentAlbum = openAlbum ? albums.find((a) => a.location === openAlbum) : null;
   const lead = location.state?.lead;
   const currentAlbumPhotos = useMemo(() => currentAlbum ? albumOrder(currentAlbum, lead) : [], [currentAlbum, lead]);
@@ -166,14 +177,34 @@ const PhotosPage = () => {
   const closePhoto = () => { if (closing.current || previewIdx === null) return; closing.current = true; navigate(-1); };
   const previewImages = currentAlbumPhotos;
 
-  const selectLocation = (location: string) => {
-    if (location === filter) return;
-    // The old photographs fade over the new ones, which are already in place at the top.
-    const leave = reduceMotion ? null : keepLeaving(document.getElementById("photo-gallery"));
-    flushSync(() => setFilter(location));
-    window.scrollTo({ top: 0, behavior: "instant" });
-    leave?.();
-    if (searchParams.has("album")) { const next = new URLSearchParams(searchParams); next.delete("album"); setSearchParams(next); }
+  /** The region that was asked for last. The bar shows it at once, and the photographs follow. */
+  const wanted = useRef(filter);
+  const [chosen, setChosen] = useState(filter);
+  const changing = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+
+  const selectLocation = async (next: string) => {
+    if (next === wanted.current) return;
+    wanted.current = next;
+    setChosen(next);
+    // A change on its way ends at the latest choice, so quick clicks never play one after another.
+    if (changing.current) return;
+    changing.current = true;
+    const gallery = document.getElementById("photo-gallery");
+    const still = reduceMotion || !gallery?.animate;
+    if (!still) await coversReady(next);
+    const fade = still || !mounted.current ? null : fadeOut(gallery);
+    await fade?.done;
+    if (fade && wanted.current !== next) await coversReady(wanted.current);
+    changing.current = false;
+    if (!mounted.current) return;
+    // Out of sight, the new photographs take their places from the top.
+    if (wanted.current !== shownFilter.current) {
+      flushSync(() => setFilter(wanted.current));
+      if (gallery?.isConnected) window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    fade?.back();
   };
 
   const goBack = () => {
@@ -253,7 +284,7 @@ const PhotosPage = () => {
           exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : MOTION_DURATION.base, ease: MOTION_EASE } }}
           transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.reveal, ease: MOTION_EASE }}
         >
-          <LocationTabs filter={filter} onSelect={selectLocation}/>
+          <LocationTabs filter={chosen} onSelect={selectLocation}/>
         </motion.div>}
       </AnimatePresence>, document.body)}
 

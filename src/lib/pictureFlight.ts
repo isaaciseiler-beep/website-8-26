@@ -69,32 +69,3 @@ export function flyPicture(held: Held, target: HTMLElement, { duration = DURATIO
   flight.onfinish = end;
   return () => { over = true; target.style.visibility = ""; layer.remove(); };
 }
-
-/** Keeps a copy of what is on screen and fades it out over whatever replaces it. Take it before the change, and call the result after. */
-export function keepLeaving(element: HTMLElement | null): (() => void) | null {
-  if (!element?.animate) return null;
-  const { left, top, width } = element.getBoundingClientRect();
-  const copy = element.cloneNode(true) as HTMLElement;
-  copy.removeAttribute("id");
-  copy.style.margin = "0";
-  const [from, to] = [[...element.querySelectorAll<HTMLElement>(".photo-tile")], [...copy.querySelectorAll<HTMLElement>(".photo-tile")]];
-  // Only the photographs in view are worth copying. The rest keep their places, empty.
-  from.forEach((tile, index) => {
-    if (!onScreen(tile.getBoundingClientRect())) to[index].replaceChildren();
-  });
-  copy.querySelectorAll("[tabindex], a, button").forEach(each => each.setAttribute("tabindex", "-1"));
-  const layer = document.createElement("div");
-  layer.className = "picture-flight";
-  layer.setAttribute("aria-hidden", "true");
-  layer.setAttribute("inert", "");
-  layer.style.cssText = "position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:30";
-  const place = document.createElement("div");
-  place.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px`;
-  place.append(copy);
-  layer.append(place);
-  return () => {
-    document.body.append(layer);
-    const fade = layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "cubic-bezier(.45, 0, .2, 1)", fill: "forwards" });
-    fade.onfinish = fade.oncancel = () => layer.remove();
-  };
-}
