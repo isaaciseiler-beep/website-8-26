@@ -8,7 +8,7 @@ import './home/home.css';
 import './agent-pages.css';
 
 /** The shell that Plain text and Terminal share: the AI pane on the left, the page beside it. */
-export default function AgentPage({ section, children }: { section: string; children: ReactNode }) {
+export default function AgentPage({ section, pane, children }: { section: string; pane?: ReactNode; children: ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
   const toggleSidebar = () => setSidebarOpen(open => !open);
@@ -17,6 +17,7 @@ export default function AgentPage({ section, children }: { section: string; chil
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} activeSection={section} showToggle={false} />
       <div className="home-page">
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
+          {pane}
           <AskBox prompt="Ask about Isaac" question="Who is Isaac?" />
         </div></div>
         <main className="agent-page">{children}</main>

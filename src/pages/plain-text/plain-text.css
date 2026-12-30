@@ -1,0 +1,76 @@
+/* The file and the designed site share one 24px row, so a passage can change type without moving anything. */
+.file { --row: 24px; position: relative; max-width: 47rem; margin-top: clamp(32px, 3.4vw, 48px); color: hsl(var(--foreground) / var(--quiet)); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: var(--row); }
+.file-block { position: relative; }
+.file-raw, .file-blank { white-space: pre-wrap; overflow-wrap: anywhere; }
+.file-raw { transition: color 260ms ease 330ms; }
+/* The site turns selecting off. A file has to allow it. */
+.home .file :is(.file-raw, .file-raw *, .file-blank) { user-select: text; -webkit-user-select: text; }
+.file-raw a { color: inherit; }
+.file-raw a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 2px; }
+.file ::selection { background: hsl(var(--foreground) / .2); }
+/* With room for it, a line with a link stays one line, and the address gives way. */
+@container home (min-width: 760px) {
+  .file-block[data-linked]:is([data-kind="item"], [data-kind="meta"]) .file-raw { display: flex; white-space: pre; }
+  .file-block[data-linked]:is([data-kind="item"], [data-kind="meta"]) .file-raw > a { display: flex; min-width: 0; }
+  .file-block[data-linked]:is([data-kind="item"], [data-kind="meta"]) .file-raw > span { flex: none; }
+  .file-block[data-linked]:is([data-kind="item"], [data-kind="meta"]) .file-url { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* The words themselves travel. Only the marks fade. */
+.home .file :is(.file-set, .file-set *) { user-select: none; -webkit-user-select: none; }
+.file-set { position: absolute; top: 0; left: 0; width: 100%; color: hsl(var(--foreground)); font-family: 'Satoshi', sans-serif; font-size: var(--text-base); line-height: var(--row); pointer-events: none; user-select: none; }
+.file-word { display: inline-block; transform: var(--from); transform-origin: 0 50%; opacity: 0; }
+/* Before its first turn a word is put in place without moving. */
+.file-block[data-played] :is(.file-word, .file-rule) { transition: transform 520ms cubic-bezier(.45, 0, .2, 1), opacity 180ms linear 340ms; }
+.file-block[data-set] .file-word { transform: none; opacity: 1; transition: transform 640ms cubic-bezier(.3, 0, .15, 1) var(--wait, 0ms), opacity 160ms linear; }
+.file-block[data-set] .file-raw { color: transparent; transition: color 160ms linear; }
+.file-block[data-set] .file-raw a { pointer-events: none; }
+.file-block[data-set] .file-set a { pointer-events: auto; }
+.file-set a { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color var(--motion-base) var(--motion-ease); }
+.file-set a > .file-word { text-decoration: inherit; }
+.file-block[data-set] .file-set a { box-shadow: 0 1px 0 hsl(var(--foreground) / .35); transition: box-shadow var(--motion-base) var(--motion-ease) 420ms; }
+.file-block[data-set] .file-set a:hover { box-shadow: 0 1px 0 hsl(var(--foreground)); transition-delay: 0ms; }
+.file-block[data-set][data-focused] .file-raw a:focus-visible { outline-color: transparent; }
+.file-block[data-set][data-focused="0"] .file-set a[data-link="0"], .file-block[data-set][data-focused="1"] .file-set a[data-link="1"], .file-block[data-set][data-focused="2"] .file-set a[data-link="2"] { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; border-radius: 2px; }
+
+[data-kind="title"] .file-set { top: -5px; font-size: var(--text-title); line-height: 34px; letter-spacing: -.02em; }
+[data-kind="heading"] .file-set { top: -2px; font-size: var(--text-lead); line-height: 28px; letter-spacing: -.02em; }
+[data-kind="year"] .file-set { color: hsl(var(--foreground) / var(--quiet)); }
+[data-kind="quote"] .file-set { display: grid; gap: 8px; font-size: var(--text-lead); line-height: 26px; letter-spacing: -.02em; }
+[data-kind="quote"] .file-set small { color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 18px; letter-spacing: 0; }
+[data-kind="stat"] .file-set { display: flex; justify-content: space-between; gap: 24px; max-width: 30rem; font-variant-numeric: tabular-nums; }
+[data-kind="stat"] .file-set > :first-child { color: hsl(var(--foreground) / var(--quiet)); }
+:is([data-kind="row"], [data-kind="rowhead"]) .file-set { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 4rem 7.5rem; max-width: 34rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:is([data-kind="row"], [data-kind="rowhead"]) .file-set > :nth-child(n + 3) { text-align: right; }
+[data-kind="rowhead"] .file-set, [data-kind="row"] .file-set > :first-child { color: hsl(var(--foreground) / var(--quiet)); }
+.file-rule { position: absolute; top: 11px; left: 0; width: 100%; height: 1px; background: hsl(var(--foreground) / .2); transform: scaleX(0); transform-origin: 0 50%; opacity: 0; }
+[data-kind="rowline"] .file-rule { max-width: 34rem; }
+.file-block[data-set] .file-rule { transform: none; opacity: 1; transition: transform 640ms cubic-bezier(.3, 0, .15, 1), opacity 160ms linear; }
+
+/* The left side, between the logo and the chat. An answer takes the room instead. */
+.file-pane { position: absolute; inset: var(--home-top) var(--home-edge) calc(max(var(--home-edge), env(safe-area-inset-bottom)) + var(--bar-height) + 32px) max(var(--home-edge), env(safe-area-inset-left)); display: grid; transition: opacity var(--motion-base) var(--motion-ease); }
+.home-pane-inner:has(.ask-thread) .file-pane { opacity: 0; pointer-events: none; }
+.file-picture { position: relative; min-height: 0; opacity: 0; transition: opacity 420ms var(--motion-ease); }
+.file-picture[data-open] { opacity: 1; }
+.file-picture img { position: absolute; inset: 0; width: 100%; max-height: 100%; margin: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--site-corner-radius); animation: file-in 520ms var(--motion-ease) both; }
+.file-picture img[data-square] { aspect-ratio: 1; width: min(100%, 24rem); }
+@keyframes file-in { from { opacity: 0; } }
+.file-overview { width: 100%; height: 100%; min-height: 0; color: hsl(var(--foreground)); cursor: pointer; pointer-events: auto; }
+
+/* Only for choosing between the takes. */
+.file-takes { position: fixed; right: 24px; bottom: 24px; z-index: 30; display: flex; gap: 2px; padding: 4px; border-radius: 10px; background: hsl(var(--background)); box-shadow: 0 0 0 1px hsl(var(--foreground) / .16); font-size: var(--text-small); }
+.file-takes button { padding: 6px 12px; border-radius: 6px; color: hsl(var(--foreground) / var(--quiet)); }
+.file-takes button[aria-pressed="true"] { background: hsl(var(--foreground) / .1); color: hsl(var(--foreground)); }
+.file-takes button:focus-visible { outline: 2px solid currentColor; }
+
+@container home (max-width: 759px) {
+  .file-pane { display: none; }
+  .file-overview { display: block; height: 62svh; margin-top: 32px; }
+  .file-takes { inset: calc(12px + env(safe-area-inset-top)) 16px auto auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .file-word, .file-block[data-played] .file-word, .file-block[data-set] .file-word { transform: none; transition: opacity 160ms linear; }
+  .file-rule, .file-block[data-played] .file-rule, .file-block[data-set] .file-rule { transform: none; transition: opacity 160ms linear; }
+  .file-raw, .file-block[data-set] .file-raw { transition: color 160ms linear; }
+  .file-picture img { animation: none; }
+}
