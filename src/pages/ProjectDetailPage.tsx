@@ -32,10 +32,13 @@ function Media({ media }: { media: ProjectMedia }) {
   const { resolvedTheme } = useTheme();
   if (media.type === "x-post" && media.href) return <Post href={media.href} title={media.title ?? "Post on X"} theme={resolvedTheme} />;
   if (media.type === "video" && media.href) return (
-    <a className="project-video pulse-frame" href={media.href} target="_blank" rel="noopener noreferrer">
-      {media.poster && <img src={media.poster} alt="" loading="lazy" decoding="async" />}
-      <span>{media.title}<Play aria-hidden="true" fill="currentColor" strokeWidth={0} /></span>
-    </a>
+    <figure className="project-picture">
+      <a className="project-video pulse-frame" href={media.href} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${media.title}`}>
+        {media.poster && <img src={media.poster} alt="" loading="lazy" decoding="async" />}
+        <span><Play aria-hidden="true" fill="currentColor" strokeWidth={0} /></span>
+      </a>
+      <figcaption>{media.title}</figcaption>
+    </figure>
   );
   if (media.images?.length) return <div className="project-pair" data-shape={media.layout}>{media.images.map(({ src, alt }) => <ProjectPicture key={src} src={src} alt={alt} />)}</div>;
   if (media.src) return <ProjectPicture src={media.src} alt={media.alt ?? ""} natural={media.natural} credit={media.caption} />;
