@@ -492,12 +492,6 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     <section className="ask-box" data-active={active || undefined} aria-label="Ask about Isaac">
       <div className="ask-box-card">
         <form className="ask-box-form" data-voice={voice} data-mic={canSpeak || undefined} data-talking={thread.length > 0 || undefined} data-busy={busy || undefined} onSubmit={submit}>
-          {canSpeak && (
-            <button type="button" className="ask-box-mic" data-voice={voice} disabled={voice === "writing"} onClick={() => void speak()}
-              aria-label={voice === "off" ? "Ask out loud" : voice === "writing" ? "Writing down what you said" : "Stop listening"}>
-              {voice === "listening" ? <Square className="ask-box-stop" size={12} aria-hidden="true" /> : <Mic size={18} strokeWidth={1.75} aria-hidden="true" />}
-            </button>
-          )}
           <textarea
             ref={field}
             rows={1}
@@ -524,6 +518,12 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
           <button type="submit" disabled={!question.trim()} aria-label="Send">
             <ArrowUp size={18} aria-hidden="true" />
           </button>
+          {canSpeak && (
+            <button type="button" className="ask-box-mic" data-voice={voice} disabled={voice === "writing"} onClick={() => void speak()}
+              aria-label={voice === "off" ? "Ask out loud" : voice === "writing" ? "Writing down what you said" : "Stop listening"}>
+              {voice === "listening" ? <Square className="ask-box-stop" size={12} aria-hidden="true" /> : <Mic size={18} strokeWidth={1.75} aria-hidden="true" />}
+            </button>
+          )}
         </form>
       </div>
       <p className="ask-box-note" role="alert">{note}</p>

@@ -1,5 +1,4 @@
 import { HOME_INTRO } from "@/lib/siteIdentity.mjs";
-import { roles } from "@/lib/resume";
 import { projectItems } from "@/lib/siteContent";
 
 export { education, honors, roles, type Line } from "@/lib/resume";
@@ -19,7 +18,3 @@ export const homeProjects: HomeCard[] = HOME_PROJECTS.flatMap(({ id, focus }) =>
 });
 
 export const intro = HOME_INTRO;
-
-/** The homepage shows these. The full list is on About. */
-const HOME_ROLES = ["Summation", "OpenAI", "The Fulbright Program", "Council of State Governments", "U.S. House of Representatives"];
-export const homeRoles = roles.filter(role => HOME_ROLES.includes(role.name));

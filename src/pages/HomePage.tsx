@@ -1,4 +1,4 @@
-import { type FocusEvent, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyPart } from "@/lib/lazyPart";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import ArrowButton, { ArrowLine } from "@/components/ArrowButton";
@@ -9,7 +9,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarState } from "@/lib/siteChrome";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
-import { intro, homeProjects, homeRoles, type HomeCard, type Line } from "./home/homeContent";
+import { intro, homeProjects, type HomeCard } from "./home/homeContent";
 import "./home/home.css";
 
 const Crate = lazyPart(() => import("@/components/Crate"));
@@ -46,45 +46,12 @@ function useTopicInView() {
   return { body, topic };
 }
 
-/** One part of the résumé. Rows with a project open it. */
-function Lines({ title, lines }: { title: string; lines: Line[] }) {
-  return (
-    <section className="home-end-part">
-      <h3>{title}</h3>
-      <ul className="home-resume" aria-label={title}>
-        {lines.map(({ name, detail, years, href }) => {
-          const row = <><span>{name}</span><span className="home-resume-role">{detail}</span><span className="home-resume-years">{years}</span></>;
-          return <li key={name}>{href ? <Link to={href} state={{ fromExplore: true }}>{row}</Link> : <div>{row}</div>}</li>;
-        })}
-      </ul>
-    </section>
-  );
-}
-
-/** Tells the résumé its own height, so one taller than the window can wait with its top in view (home.css). */
-function useEndHeight() {
-  const end = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const element = end.current!;
-    const observer = new ResizeObserver(() => element.style.setProperty("--end-height", `${element.offsetHeight}px`));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return end;
-}
-
-/** The résumé waits underneath the page. Tabbing into it lifts the page off first. */
-const uncover = (event: FocusEvent) => {
-  if (event.target.matches(":focus-visible")) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
-};
-
 export default function HomePage() {
   const location = useLocation();
   const [params] = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
   const { body, topic } = useTopicInView();
-  const end = useEndHeight();
   const [pointed, setPointed] = useState<string | null>(null);
   const project = homeProjects.find(card => card.key === (pointed ?? topic));
   const toggleSidebar = () => setSidebarOpen(open => !open);
@@ -97,7 +64,7 @@ export default function HomePage() {
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
       <main className="home-page">
         <h1 className="sr-only">Isaac Seiler</h1>
-        {/* The question box keeps its place beside everything, down to the last line of the résumé. */}
+        {/* The question box keeps its place beside everything, down to the last line of the music. */}
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
           <AskBox about={project?.key} prompt={project && `Ask about ${project.ask}`} question={project?.question} />
         </div></div>
@@ -124,12 +91,6 @@ export default function HomePage() {
             </div>
           </section>
         </div>
-
-        <footer ref={end} className="home-end" aria-label="Résumé" onFocus={uncover}>
-          <h2 className="sr-only">Résumé</h2>
-          <Lines title="Experience" lines={homeRoles} />
-          <div className="home-end-more"><ArrowButton to="/about">Full résumé</ArrowButton></div>
-        </footer>
       </main>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
     </div>

@@ -4,7 +4,7 @@ const OUT_MS = 160;
 const IN_MS = 320;
 const IN_EASE = "cubic-bezier(.3, 0, .3, 1)";
 /** Everything but the chat box, which is in the same place on most pages and so never blinks. */
-const CONTENT = ".home-body, .home-end, main:not(.home-page), .project-side, .project-bar";
+const CONTENT = ".home-body, main:not(.home-page), .project-side, .project-bar";
 
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 
@@ -24,13 +24,10 @@ export const paneChanges = (from: string, to: string) => hasPane(from) !== hasPa
 /** Where nothing shows beside the page, the menu has to be gone before it arrives. */
 export const coversMenu = (path: string) => /^\/photos\/?$/.test(path);
 
-/** The résumé waits underneath the homepage. While it is covered it must not show through the page fading above it. */
-const covered = (element: Element) => element.matches(".home-end") && (element.previousElementSibling?.getBoundingClientRect().bottom ?? 0) >= innerHeight;
-
 function fade(scene: HTMLElement, pane: boolean, [from, to]: [number, number], duration: number, easing: string) {
   const parts = [...scene.querySelectorAll<HTMLElement>(pane ? `${CONTENT}, .home-pane` : CONTENT)];
   const running = parts.filter(element => element.animate && !parts.some(other => other !== element && other.contains(element)))
-    .map(element => element.animate(covered(element) ? [{ opacity: 0 }, { opacity: 0 }] : [{ opacity: from }, { opacity: to }], { duration, easing, fill: to ? "none" : "forwards" }));
+    .map(element => element.animate([{ opacity: from }, { opacity: to }], { duration, easing, fill: to ? "none" : "forwards" }));
   return () => running.forEach(animation => animation.cancel());
 }
 

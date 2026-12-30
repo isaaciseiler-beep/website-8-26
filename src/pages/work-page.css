@@ -1,61 +1,45 @@
 /* The AI pane on the left, as everywhere, and one row per project in the room beside it. Nothing else.
-   The first photo starts on the page's top line, and the last one ends level with the chat box. */
-.work-page { min-height: 100svh; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; }
+   The list settles at the foot of the page and ends level with the chat box, so both sides share the open space above. */
+.work-page { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; }
 .work-list {
-  /* The photos' corners. Set this to 999px for round ends. */
+  /* The corners at the photo column's top and bottom, and the free corners of an open photo. */
   --photo-corners: var(--site-corner-radius);
-  --rows: 6;
-  --between: 20px;
-  /* As tall as lets every project fit in the window. */
-  --square: clamp(96px, (100svh - var(--page-start) - var(--page-end) - var(--between) * (var(--rows) - 1)) / var(--rows), min(180px, 11cqi));
-  --wide: calc(var(--square) * 2.1);
-  --gap: 24px;
-  --year: 38px;
-  display: flex; flex-direction: column; justify-content: space-between; min-height: calc(100svh - var(--page-start) - var(--page-end)); margin: 0; padding: 0; list-style: none;
+  --square: clamp(72px, 9svh, 104px);
+  --wide: calc(var(--square) * 2.6);
+  --gap: 32px;
+  margin: 0; padding: 0; list-style: none;
 }
-/* Rows touch, so the pointer never crosses a dead zone between them. */
-.work-item { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--wide) + var(--gap) + var(--year)); column-gap: var(--gap); align-items: center; padding-block: calc(var(--between) / 2); color: inherit; text-decoration: none; }
+/* Photos sit 3px apart. The rows themselves touch, so the pointer never crosses a dead zone between them. */
+.work-item { display: grid; grid-template-columns: minmax(0, 1fr) var(--wide); column-gap: var(--gap); align-items: center; padding-block: 1.5px; color: inherit; text-decoration: none; }
 .work-list > :first-child .work-item { padding-top: 0; }
 .work-list > :last-child .work-item { padding-bottom: 0; }
 .work-item:focus-visible { outline: none; }
 .work-item:focus-visible .work-item-title { outline: 2px solid currentColor; outline-offset: 6px; border-radius: var(--site-corner-inner); }
-.work-item-title { justify-self: start; font-size: var(--text-lead); font-weight: 400; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
-.work-item-stage { position: relative; height: var(--square); }
 
-/* The photo widens with transforms only. The outer frame holds the left corners still while an identical
-   window slides out from behind it, carrying the right corners. The picture inside moves the other way.
-   Everything follows --open (0 to 1), one spring set in WorkRow, so none of it has a transition. */
-.work-photo { position: absolute; inset: 0 auto 0 0; width: var(--wide); overflow: hidden; border-radius: var(--photo-corners); }
-.work-photo-window, .work-photo-picture { position: absolute; inset: 0 auto 0 0; width: var(--wide); will-change: transform; }
-.work-photo-window { --shut: calc((var(--wide) - var(--square)) * (1 - var(--open))); overflow: hidden; border-radius: inherit; transform: translate3d(calc(var(--shut) * -1), 0, 0); }
-.work-photo-picture { background: hsl(var(--muted)); transform: translate3d(calc(var(--shut) * (1 - var(--focus))), 0, 0); }
+/* The year runs on from the title, so with a long title it wraps like one more word. */
+.work-item-words { margin: 0; padding-right: 20px; font-size: var(--text-lead); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+.work-item-title { display: inline; font-size: inherit; font-weight: 400; }
+.work-item-space { word-spacing: .4em; }
+.work-item-year { position: relative; font-size: var(--text-base); letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums; color: hsl(var(--foreground) / var(--quiet)); }
+.work-item-chevron { position: absolute; top: calc(50% - 7px); left: calc(100% + 5px); width: 14px; height: 14px; opacity: clamp(0, var(--open) * 2 - .6, 1); color: hsl(var(--foreground)); transform: translate3d(calc((1 - var(--open)) * -6px), 0, 0); }
+
+/* The photos join into one column on the page's right edge. Each opens to the left, with transforms only: the outer frame
+   holds the right corners still while an identical window slides out from behind it, carrying the left corners. The picture
+   inside moves the other way. Everything follows --open (0 to 1), one spring set in WorkRow, so none of it has a transition. */
+.work-list li { --top: 0px; --end: 0px; }
+.work-list li:first-child { --top: var(--photo-corners); }
+.work-list li:last-child { --end: var(--photo-corners); }
+.work-photo { position: relative; justify-self: end; display: block; width: var(--wide); height: var(--square); overflow: hidden; border-radius: 0 var(--top) var(--end) 0; }
+.work-photo-window, .work-photo-picture { position: absolute; inset: 0 0 0 auto; width: var(--wide); will-change: transform; }
+.work-photo-window { --free: calc(var(--photo-corners) * min(1, var(--open) * 2)); --shut: calc((var(--wide) - var(--square)) * (1 - var(--open))); overflow: hidden; border-radius: max(var(--top), var(--free)) 0 0 max(var(--end), var(--free)); transform: translate3d(var(--shut), 0, 0); }
+.work-photo-picture { background: hsl(var(--muted)); transform: translate3d(calc(var(--shut) * var(--focus) * -1), 0, 0); }
 .work-photo img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 
-/* The year has gone before the chevron beside the logo takes its place. */
-.work-item-year { position: absolute; top: 50%; right: 0; translate: 0 -50%; font-size: var(--text-base); line-height: 1; font-variant-numeric: tabular-nums; color: hsl(var(--foreground) / var(--quiet)); opacity: clamp(0, 1 - var(--open) * 2.5, 1); }
-.work-item-chevron { position: absolute; top: calc(50% - 8px); right: -5px; width: 16px; height: 16px; opacity: clamp(0, (var(--open) - .5) * 2.5, 1); transform: translate3d(calc((1 - var(--open)) * -16px), 0, 0); }
-
-/* Touch keeps the square and the year, so the row only needs room for those. */
-@media (hover: none) { .work-item { grid-template-columns: minmax(0, 1fr) calc(var(--square) + var(--gap) + var(--year)); } }
-@container home (max-width: 1019px) { .work-list { --gap: 18px; } }
+@container home (max-width: 1019px) { .work-list { --gap: 20px; } }
+@container home (max-width: 879px) { .work-list { --wide: calc(var(--square) * 2.2); } .work-item-words { font-size: var(--text-base); } .work-item-year { font-size: 14px; } }
 @container home (max-width: 759px) {
-  .work-page { margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
-  .work-list { --square: 88px; --between: 24px; --gap: 16px; min-height: 0; }
+  .work-page { justify-content: flex-start; margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
+  .work-list { --square: 84px; --gap: 16px; }
 }
-
-/* The page as it opens. The rules above alone draw the earlier, taller list, kept at /work?view=tall. Rows are as tall as the chat box and settle beside it, so both sides share the open space above.
-   The photos join into one column, rounded only at its top and bottom. A photo's free corners round as it stretches. */
-.has-column { display: flex; flex-direction: column; justify-content: flex-end; }
-.has-column .work-list { --square: var(--bar-height); --wide: calc(var(--square) * 3); --between: 3px; --gap: 32px; display: grid; grid-template-columns: fit-content(calc(100% - var(--wide) - var(--year) - var(--gap) * 2)) minmax(0, 1fr); column-gap: var(--gap); min-height: 0; }
-.has-column :is(li, .work-item) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
-.has-column li { --top: 0px; --end: 0px; }
-.has-column li:first-child { --top: var(--photo-corners); }
-.has-column li:last-child { --end: var(--photo-corners); }
-.has-column .work-photo { border-radius: var(--top) 0 0 var(--end); }
-.has-column .work-photo-window { --free: calc(var(--photo-corners) * min(1, var(--open) * 2)); border-radius: 0 max(var(--top), var(--free)) max(var(--end), var(--free)) 0; }
-@container home (max-width: 1019px) { .has-column .work-list { --gap: 20px; } .has-column .work-item-title { font-size: var(--text-base); } }
-@container home (max-width: 759px) {
-  .has-column { justify-content: flex-start; }
-  .has-column .work-list { --square: 80px; --gap: 16px; grid-template-columns: minmax(0, 1fr) calc(var(--square) + var(--gap) + var(--year)); }
-}
-@media (hover: none) { .has-column .work-list { grid-template-columns: minmax(0, 1fr) calc(var(--square) + var(--gap) + var(--year)); } }
+/* Photos don't open by touch, so the words can have that room. The picture keeps its size, and only the square shows. */
+@media (hover: none) { .work-item { grid-template-columns: minmax(0, 1fr) var(--square); } .work-item-words { padding-right: 0; } }

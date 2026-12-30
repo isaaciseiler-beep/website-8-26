@@ -73,8 +73,8 @@ try {
       await page.locator('.work-list').waitFor();
       await contained(`${width}x${height}-work`);
       const crowded = await page.locator('.work-item').evaluateAll(rows => rows.filter(row => {
-        const title = row.querySelector('.work-item-title').getBoundingClientRect();
-        const stage = row.querySelector('.work-item-year').getBoundingClientRect();
+        const title = row.querySelector('.work-item-words').getBoundingClientRect();
+        const stage = row.querySelector('.work-photo').getBoundingClientRect();
         return title.right > stage.left || row.scrollWidth > row.clientWidth;
       }).map(row => row.textContent));
       assert.deepEqual(crowded, [], `Crowded Work rows at ${width}`);
