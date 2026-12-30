@@ -1,9 +1,20 @@
 /** One row of photos that always fills its frame. One is open and the rest are slices. When another opens, it takes its room straight from the open one, and nothing between them opens on the way. */
 
-export interface RollSizes { width: number; count: number; slim: number; gap: number }
+/** `shown` is how many fit in the frame at once. On a phone that is fewer than there are, and the row drifts along as it moves. */
+export interface RollSizes { width: number; count: number; shown: number; slim: number; gap: number }
+
+/** Slices take a third of the frame. With room for every photo they share it out, and otherwise as many show as can still be made out. */
+export function rollSizes(width: number, count: number): RollSizes {
+  const gap = 2, room = width / 3;
+  if (width >= 640) return { width, count, shown: count, gap, slim: Math.min(24, room / (count - 1) - gap) };
+  return { width, count, gap, slim: 13, shown: Math.min(count, 1 + Math.floor(room / (13 + gap))) };
+}
 
 /** The width of the open photo: whatever the slim ones leave. */
-export const openWidth = ({ width, count, slim, gap }: RollSizes) => Math.max(slim, width - (count - 1) * (slim + gap));
+export const openWidth = ({ width, shown, slim, gap }: RollSizes) => Math.max(slim, width - (shown - 1) * (slim + gap));
+
+/** How far the row has drifted to the left: not at all at the first photo, and all the way at the last. */
+export const driftOf = (open: number[], { count, shown, slim, gap }: RollSizes) => open.reduce((sum, share, index) => sum + share * index, 0) / Math.max(1, count - 1) * (count - shown) * (slim + gap);
 
 /** Where a photo lies when it is open. It never leaves this place: closed, it shows whichever of its own edges is there. */
 export const homeOf = (index: number, { slim, gap }: RollSizes) => index * (slim + gap);
@@ -34,7 +45,9 @@ export function ease(value: number, speed: number, target: number, seconds: numb
 
 /** The photo at x while the row rests on `open`, or null between two. That photo still covers x once it opens, so a still pointer never picks a second one. */
 export function photoAt(x: number, open: number, sizes: RollSizes) {
-  const index = layoutRoll(openAt(open, sizes.count), sizes).findIndex(slot => x >= slot.x && x <= slot.x + slot.width);
+  const shares = openAt(open, sizes.count);
+  const at = x + driftOf(shares, sizes);
+  const index = layoutRoll(shares, sizes).findIndex(slot => at >= slot.x && at <= slot.x + slot.width);
   return index < 0 ? null : index;
 }
 
