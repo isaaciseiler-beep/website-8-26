@@ -674,7 +674,7 @@ const renderProjectFallback = (project) => `
         <h1>${escapeHtml(project.title)}</h1>
         <p>${escapeHtml(project.seoDescription)}</p>
         <p>By Isaac Seiler, ${projectYear(project.year)}</p>
-        <img src="${escapeHtml(htmlImageSrc(project.seoImage.url))}" alt="${escapeHtml(project.seoImage.alt)}" width="${project.seoImage.width}" height="${project.seoImage.height}" loading="eager" decoding="async" fetchpriority="high" />
+        <img src="${escapeHtml(htmlImageSrc(project.seoImage.url))}" alt="${escapeHtml(project.seoImage.alt)}" width="${project.seoImage.width}" height="${project.seoImage.height}" loading="lazy" decoding="async" />
         ${project.lead ? `<p>${escapeHtml(project.lead)}</p>` : ""}
         ${(project.sections ?? [])
           .map(
