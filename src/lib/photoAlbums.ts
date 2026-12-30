@@ -299,7 +299,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Vietnam",
-    cover: "B56A8C5D-C368-4D5F-9242-B96ADF984C6D_1_201_a.jpeg",
+    cover: "4ABE8E8C-0966-4ED6-BD8D-464389569B77_1_105_c.jpeg",
     location: "Vietnam",
     continent: "Asia",
     includeHdr: true,
