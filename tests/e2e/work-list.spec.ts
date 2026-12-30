@@ -11,7 +11,7 @@ test('a project’s photo stretches on hover, opens its page, and keeps its plac
   await row.hover();
   await expect(row.locator('.work-item-chevron')).toHaveCSS('opacity', '1');
   await expect(row.locator('.work-item-year')).toHaveCSS('opacity', '0');
-  expect(await right()).toBeGreaterThan(closed + 100);
+  expect(await right()).toBeGreaterThan(closed + 60);
   await page.mouse.move(300, 300);
   await expect.poll(right).toBe(closed);
   await row.focus();
@@ -21,14 +21,14 @@ test('a project’s photo stretches on hover, opens its page, and keeps its plac
   await page.goBack();
   // Keyboard focus returns to the row, so it stays open until focus moves on.
   await expect(row).toBeFocused();
-  await expect.poll(right).toBeGreaterThan(closed + 100);
+  await expect.poll(right).toBeGreaterThan(closed + 60);
   await page.keyboard.press('Tab');
   await expect.poll(right).toBe(closed);
 });
 
-test('the list ends level with the chat box', async ({ page }) => {
+test('the taller list ends level with the chat box', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/work');
+  await page.goto('/work?view=tall');
   const bottom = (selector: string) => page.locator(selector).last().evaluate(element => element.getBoundingClientRect().bottom);
   await page.locator('.work-photo').last().waitFor();
   expect(Math.abs(await bottom('.work-photo') - await bottom('.ask-box-form'))).toBeLessThan(1.5);
@@ -68,7 +68,7 @@ test('projects open and close with a fade, and nothing flies between the pages',
 
 test('in the joined column, only the outer corners and an open photo are round', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/work?view=column');
+  await page.goto('/work');
   const corners = (index: number) => page.locator('.work-photo-window').nth(index).evaluate(element => {
     const style = getComputedStyle(element);
     return [style.borderTopRightRadius, style.borderBottomRightRadius].map(parseFloat);

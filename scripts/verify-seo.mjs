@@ -5,7 +5,7 @@ import path from "node:path";
 import { SITE_URL, topLevelPages, projectPriorityOrder } from "./seo-data.mjs";
 
 const read = (file) => fs.readFileSync(path.join("dist", file), "utf8");
-const routes = [...topLevelPages.map(page => page.path), ...projectPriorityOrder.map(id => `/projects/${id}`), "/agents", "/site"];
+const routes = [...topLevelPages.map(page => page.path), ...projectPriorityOrder.map(id => `/projects/${id}`), "/agents"];
 for (const route of routes) {
   const html = read(route === "/" ? "index.html" : `${route.slice(1)}/index.html`);
   const canonical = new URL(route, SITE_URL).href;
@@ -44,7 +44,7 @@ assert.equal(JSON.parse(read(".well-known/agent-skills/index.json")).skills[0].d
 assert.ok(JSON.parse(read("openapi.json")).paths["/ask"], "API description");
 for (const route of routes) {
   const html = read(route === "/" ? "index.html" : `${route.slice(1)}/index.html`);
-  for (const pointer of ['title="The whole site in one file" href="/site.md"', '<a href="/site"', '<a href="/agents"']) assert.ok(html.includes(pointer), `${pointer} on ${route}`);
+  for (const pointer of ['title="The whole site in one file" href="/site.md"', '<a href="/site.md"', '<a href="/agents"']) assert.ok(html.includes(pointer), `${pointer} on ${route}`);
 }
 for (const file of ["sitemap.xml", "image-sitemap.xml", "feed.xml", "robots.txt", "llms.txt"]) {
   assert.ok(!read(file).includes("isaacseiler.xyz"), `Retired domain in ${file}`);

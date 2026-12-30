@@ -5,15 +5,17 @@
   .photo-album-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* One photograph at a time, 3:2 like the camera's own files. Each one fits the window with the same black above and below. */
-.album-photo-grid { display: grid; justify-items: center; gap: 120px; padding-top: 32px; }
-.album-photo-tile { width: min(100%, max(320px, 100svh - 176px) * 1.5); aspect-ratio: 3 / 2; padding: 0; border: 0; background: hsl(var(--bar-fill)); cursor: pointer; }
+/* An album is one strip of photographs, 3:2 like the camera's own files, down the middle of the page. A photograph has one
+   width: what fits beside the menu with 32px on either side. Opening the menu only slides the strip over (usePushedPage).
+   In a low window it is narrower, so that a whole photograph still shows. */
+.album-photo-grid { display: grid; justify-items: center; gap: 3px; margin-inline: -24px; }
+.album-photo-tile { width: min(100% - var(--pane) - 40px, max(280px, 100svh - 120px) * 1.5); aspect-ratio: 3 / 2; padding: 0; border: 0; background: hsl(var(--bar-fill)); cursor: pointer; }
 /* Square, except the album's own outer corners: the top of the first photograph and the bottom of the last. */
 .album-photo-grid .photo-tile.album-photo-tile { border-radius: 0; }
 .album-photo-grid .photo-tile.album-photo-tile:first-child { border-top-left-radius: var(--site-corner-radius); border-top-right-radius: var(--site-corner-radius); }
 .album-photo-grid .photo-tile.album-photo-tile:last-child { border-bottom-left-radius: var(--site-corner-radius); border-bottom-right-radius: var(--site-corner-radius); }
 @media (max-width: 767px) {
-  .album-photo-grid { gap: 25svh; margin-inline: -24px; padding-top: 18svh; }
+  .album-photo-grid { margin-inline: 0; }
   .album-photo-tile { width: 100%; }
 }
 .photo-tile { position: relative; overflow: hidden; isolation: isolate; background: hsl(var(--bar-fill)); }
@@ -59,7 +61,7 @@ img:is(
 .photo-album-gallery a.photo-tile { display: block; }
 
 /* The places, on the same grey bar as the menu's foot. The chosen one turns white. */
-.photo-location-ticker { position: fixed; z-index: 40; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; max-width: calc(100vw - 48px); overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.photo-location-ticker { position: fixed; z-index: 40; bottom: var(--page-end); left: 50%; translate: -50% 0; max-width: calc(100vw - 48px); overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
 .photo-location-ticker .work-library-tabs { gap: 0; margin: 0; padding-inline: 8px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .photo-location-ticker .work-library-tabs::-webkit-scrollbar { display: none; }
 .photo-location-ticker .pill-tab { flex: none; min-height: var(--bar-height); padding: 0 14px; font-weight: 400; white-space: nowrap; }
@@ -69,7 +71,7 @@ img:is(
 .photo-location-ticker .pill-tab.is-active, .photo-location-ticker .pill-tab.is-active:hover { color: hsl(var(--primary)); }
 .photo-location-ticker .pill-tab:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; }
 @media (max-width: 767px) {
-  .photo-location-ticker { bottom: max(16px, env(safe-area-inset-bottom)); width: calc(100vw - 48px); }
+  .photo-location-ticker { width: calc(100vw - 48px); }
   .photo-location-ticker .work-library-tabs { justify-content: space-between; width: 100%; }
   .photo-location-ticker .pill-tab { padding: 0 5px; }
 }

@@ -49,7 +49,7 @@
 .home-resume :is(a, div) { padding-block: var(--row); white-space: nowrap; }
 .home-resume-role, .home-resume-years { padding-left: 24px; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
 .home-resume-years { text-align: right; }
-.home-end-more { grid-column: 1 / -1; }
+.home-end-more { grid-column: 1 / -1; margin-bottom: calc((1cap - 1em) / 2); }
 .home-resume a:is(:hover, :focus-visible) :is(.home-resume-role, .home-resume-years) { color: hsl(var(--foreground)); }
 .home .home-resume a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 

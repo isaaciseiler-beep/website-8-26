@@ -36,7 +36,7 @@ describe("asking for a page", () => {
     ["do you have a cv", "/about"],
     ["link to the music", "/#music"],
     ["go to the homepage", "/"],
-    ["show me the plain text page", "/site"],
+    ["show me the plain text page", "/site.md"],
     ["link to the terminal page", "/agents"],
     ["whats the link to this site", "/"],
     ["show me the openai project", AI_LAB],
@@ -85,4 +85,8 @@ describe("what the chat always knows", () => {
     projectItems.filter(({ id }) => hiddenProjectIds.has(id)).forEach(({ title }) => expect(SITE_NOTES).not.toContain(title));
     expect(SITE_NOTES).not.toMatch(/youngest|Hillary/i);
   });
+});
+
+it.each(["What are Isaac's interests?", "Is Isaac into local AI models?", "what do they think about model alignment"])("knows what interests Isaac: %s", question => {
+  expect(buildBriefAnswer(question, "general").answer).toContain("interface design, local AI models and model alignment");
 });

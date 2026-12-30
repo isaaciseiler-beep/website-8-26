@@ -1,19 +1,19 @@
 # Isaac Seiler
 
 Canonical: https://seiler.page/
-Updated: 2026-12-29
+Updated: 2026-12-30
 
-Isaac Seiler is a generalist who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office. Isaac is based in Seattle, WA.
+Isaac Seiler is a generalist who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office. Isaac is most interested in interface design, local AI models and model alignment. Isaac is based in Seattle, WA.
 
 ## In Isaac's words
-
-I help people make sense of AI, and put it to work.
 
 Today I work in operations at Summation, an AI company led by a co-founder of Opendoor and backed by Benchmark and Kleiner Perkins.
 
 Before that, I provided feedback to OpenAI on features ahead of launch and spent a year in Taiwan as a Fulbright Scholar. I also built digital programs for political campaigns and was the founding staffer of a congressional office.
 
-I’m based in Seattle, WA.
+I’m most interested in interface design, local AI models and model alignment.
+
+Based in Seattle, WA
 
 ## Experience
 

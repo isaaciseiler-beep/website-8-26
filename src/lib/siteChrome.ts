@@ -10,6 +10,9 @@ type ChromeRegistry = {
 export const SiteChromeContext = createContext<ChromeRegistry | null>(null);
 export const SidebarStateContext = createContext<[boolean, Dispatch<SetStateAction<boolean>>] | null>(null);
 
+/** Whether Terminal is showing in the AI pane. Null where nothing provides it. */
+export const TerminalContext = createContext<{ open: boolean; show: () => void; close: () => void } | null>(null);
+
 export function useSidebarState() {
   const shared = useContext(SidebarStateContext);
   const local = useState(false);

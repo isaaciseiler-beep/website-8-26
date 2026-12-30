@@ -1,4 +1,4 @@
-import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
+import { HOME_INTRO } from "@/lib/siteIdentity.mjs";
 import { roles } from "@/lib/resume";
 import { projectItems } from "@/lib/siteContent";
 
@@ -18,7 +18,7 @@ export const homeProjects: HomeCard[] = HOME_PROJECTS.flatMap(({ id, focus }) =>
   return project ? [{ key: id, title: project.title, year: project.year.slice(0, 4), ask: project.ask ?? "this project", question: project.question, image: project.image, href: `/projects/${id}`, focus }] : [];
 });
 
-export const bio: string[] = PROFILE_BIO;
+export const intro = HOME_INTRO;
 
 /** The homepage shows these. The full list is on About. */
 const HOME_ROLES = ["Summation", "OpenAI", "The Fulbright Program", "Council of State Governments", "U.S. House of Representatives"];

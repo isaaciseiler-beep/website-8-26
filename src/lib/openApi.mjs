@@ -15,14 +15,14 @@ export const openApi = {
   servers: [{ url: SITE_URL }],
   paths: {
     "/ask": { get: {
-      operationId: "askSite", summary: "A short answer about Isaac from the site's own chat",
+      operationId: "askSite", summary: "A short answer from the site’s chat",
       description: "Each question stands alone; nothing is remembered between calls.",
       parameters: [query("q", "The question.", { type: "string", maxLength: 300 }, true)],
       responses: { 200: text("The answer, then any links"), 400: text("No question, or one that is too long"), 429: text("Too many questions. Wait a minute, or read /site.md") },
     } },
     "/api/public/profile": get("getProfile", "Bio and contact links"),
     "/api/public/content": get("listContent", "Projects and photo albums", [kind, ...paging]),
-    "/api/public/search": get("searchContent", "Projects and albums that match some words", [query("q", "Words to look for.", { type: "string", maxLength: 500 }, true), kind, ...paging]),
+    "/api/public/search": get("searchContent", "Projects and albums that match", [query("q", "Words to look for.", { type: "string", maxLength: 500 }, true), kind, ...paging]),
     "/api/public/content/{id}": get("getContent", "One project or album in full", [inPath("id", "An id from the list or search.")], "Unknown id"),
     "/api/public/albums": get("listAlbums", "Photo albums", paging),
     "/api/public/albums/{id}": get("getAlbum", "The photographs in one album", [inPath("id", "An id from the album list."), ...paging], "Unknown album"),

@@ -8,7 +8,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarState } from "@/lib/siteChrome";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
-import { bio, homeProjects, homeRoles, type HomeCard, type Line } from "./home/homeContent";
+import { intro, homeProjects, homeRoles, type HomeCard, type Line } from "./home/homeContent";
 import "./home/home.css";
 
 const Crate = lazy(() => import("@/components/Crate"));
@@ -109,7 +109,7 @@ export default function HomePage() {
           </section>
 
           {SHOW_INTRO && <section className="home-about" aria-label="About" data-topic="about">
-            <div className="home-column"><p className="home-intro"><ArrowLine to="/about">{bio[0]}</ArrowLine></p></div>
+            <div className="home-column"><p className="home-intro"><ArrowLine to="/about">{intro}</ArrowLine></p></div>
           </section>}
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
             <h2 id="home-photos-title" className="home-heading">Photos</h2>

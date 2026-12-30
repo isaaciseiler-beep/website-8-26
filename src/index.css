@@ -4769,9 +4769,9 @@ body::-webkit-scrollbar,
 @media (min-width: 768px) {
   .site-sidebar-panel { width: var(--pane); padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); background: transparent !important; }
   body:has(.home-pane) .sidebar-bar { background: transparent; }
-  .home-pane :is(.project-side, .ask-thread, .ask-box-form, .ask-box-note) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
-  body[data-site-sidebar-open] .home-pane :is(.project-side, .ask-thread, .ask-box-form, .ask-box-note) { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
-  body[data-site-sidebar-open] .home-pane .ask-thread { translate: 0 6px; }
+  .home-pane :is(.project-side, .ask-thread, .ask-box-form, .ask-box-note, .terminal) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
+  body[data-site-sidebar-open] .home-pane :is(.project-side, .ask-thread, .ask-box-form, .ask-box-note, .terminal), body[data-terminal-open] .home-pane .project-side { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
+  body[data-site-sidebar-open] .home-pane :is(.ask-thread, .terminal) { translate: 0 6px; }
   body[data-site-sidebar-open] .home-pane .ask-box-form textarea { height: var(--bar-height) !important; }
 }
 
@@ -4783,14 +4783,11 @@ body::-webkit-scrollbar,
 .sidebar-bar :is(a, button) { position: relative; display: block; flex: none; height: var(--icon); border-radius: 2px; color: color-mix(in srgb, hsl(var(--foreground)) var(--rest), hsl(var(--bar-fill))); transition: color var(--motion-base) var(--motion-ease); }
 .sidebar-bar :is(a, button)::before { content: ''; position: absolute; inset: -12px calc(var(--between) / -2); }
 /* A switch the height of the icons, with no outline. The dot's leading edge sets off first and the other follows, so it stretches as it glides.
-   On dark it is a dark dot in a lighter track, on light a white one. It changes color quickly at mid-slide, so it is never lost against the track. */
-.sidebar-bar .sidebar-bar-theme { --track: 0 0% 34%; --dot: 0 0% 7%; --lead: 420ms cubic-bezier(.3, 0, .1, 1); --trail: 420ms cubic-bezier(.3, 0, .1, 1) 130ms; width: 30px; border-radius: 8px; background: hsl(var(--track)); transition: background-color var(--turn); }
-.sidebar-bar .sidebar-bar-theme[data-theme="light"] { --track: 0 0% 72%; --dot: 0 0% 100%; }
-.sidebar-bar-theme span { position: absolute; inset: 2px 16px 2px 2px; border-radius: 6px; background: hsl(var(--dot)); transition: left var(--trail), right var(--lead), background-color 130ms linear 130ms; }
+   Its track is the icons' own color, hover included, and the dot is the bar's, so it reads as a hole cut through. */
+.sidebar-bar .sidebar-bar-theme { --lead: 420ms cubic-bezier(.3, 0, .1, 1); --trail: 420ms cubic-bezier(.3, 0, .1, 1) 130ms; width: 30px; border-radius: 8px; background: currentColor; }
+.sidebar-bar-theme span { position: absolute; inset: 2px 16px 2px 2px; border-radius: 6px; background: hsl(var(--bar-fill)); transition: left var(--trail), right var(--lead), background-color var(--motion-base) var(--motion-ease); }
 .sidebar-bar-theme[data-theme="light"] span { left: 16px; right: 2px; }
-.sidebar-bar-theme[data-theme="dark"] span { transition: left var(--lead), right var(--trail), background-color 130ms linear 130ms; }
-.sidebar-bar .sidebar-bar-theme:is(:hover, :focus-visible) { --track: 0 0% 46%; }
-.sidebar-bar .sidebar-bar-theme[data-theme="light"]:is(:hover, :focus-visible) { --track: 0 0% 52%; }
+.sidebar-bar-theme[data-theme="dark"] span { transition: left var(--lead), right var(--trail), background-color var(--motion-base) var(--motion-ease); }
 /* Pressed, the dot leans toward the other side. */
 .sidebar-bar-theme[data-theme="dark"]:active span { right: 13px; }
 .sidebar-bar-theme[data-theme="light"]:active span { left: 13px; }
@@ -4934,6 +4931,7 @@ img[data-image-state="error"] { visibility: hidden; }
 /* Every page ends as far from the bottom of the window as the chat box sits. Where the box is a pill over the page, the page ends just above it.
    One space sits above every section title. */
 :root { --page-end: max(24px, env(safe-area-inset-bottom)); --page-end-pill: calc(max(16px, env(safe-area-inset-bottom)) + var(--bar-height) + 56px); --section-space: clamp(40px, 3.4vw, 52px); }
+@media (max-width: 767px) { :root { --page-end: max(16px, env(safe-area-inset-bottom)); } }
 :root { --pane: 37%; --page-start: 24px; --page-side: calc(var(--pane) + 8px); }
 /* A folding phone held like a book: the chat and menu take the left half and the page the right, so nothing sits on the fold. */
 @media (min-width: 768px) and (horizontal-viewport-segments: 2) { :root { --pane: env(viewport-segment-width 0 0, 37%); --page-side: calc(env(viewport-segment-left 1 0, 37%) + 24px); } }

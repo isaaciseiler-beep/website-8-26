@@ -1,17 +1,17 @@
+import { openApi } from "./openApi.mjs";
 import { SITE_URL } from "./siteIdentity.mjs";
 
 const HOST = new URL(SITE_URL).host;
 
-/** The two menu items for people who bring their own AI. `about` is what screen readers and agents get instead of the short label. */
+/** The two menu items for people who bring their own AI. Plain Text is the file itself. Terminal opens in the pane, and its address opens the homepage with it showing. `about` is what screen readers and agents get instead of the short label. */
 export const PLAIN_TEXT = {
-  path: "/site", label: "Plain Text", about: "Plain Text: the whole site as one Markdown file", file: "/site.md",
-  title: "Plain Text | Isaac Seiler",
+  label: "Plain Text", about: "Plain Text: the whole site as one Markdown file", file: "/site.md",
   description: "Isaac Seiler's whole site in one Markdown file, ready to copy or hand to an AI.",
 };
 export const TERMINAL = {
   path: "/agents", label: "Terminal", about: "Terminal: skills, MCP server, and API for AI agents",
   title: "Terminal | Isaac Seiler",
-  description: "Chat with Isaac Seiler's site from Claude Code, Codex, or any agent, with a skill, an MCP server, or a read-only API.",
+  description: "Chat with Isaac Seiler's site from Claude, Codex, Cursor, or any agent, with a skill, an MCP server, or a read-only API.",
 };
 
 export const SKILL_NAME = "ask-isaac";
@@ -56,24 +56,118 @@ export const skillIndex = (sha256) => ({
   skills: [{ name: SKILL_NAME, type: "skill-md", description: DESCRIPTION, url: SKILL_FILE, digest: `sha256:${sha256}` }],
 });
 
-const install = (folder) => `mkdir -p ${folder}/${SKILL_NAME} && curl -fsSL ${SITE_URL}${SKILL_FILE} -o ${folder}/${SKILL_NAME}/SKILL.md`;
+const FIRST_QUESTION = `Read ${SITE_URL}${PLAIN_TEXT.file} and answer from it. What does Isaac Seiler do?`;
+const asked = encodeURIComponent(FIRST_QUESTION);
+const install = (agent) => `npx -y skills add ${SITE_URL} -g -a ${agent} -y`;
 
-/** The Terminal page, in order. */
-export const sections = [
-  { name: "Claude Code", commands: [install("~/.claude/skills"), `/${SKILL_NAME} what did Isaac do in Taiwan?`], note: "Add the skill once, then ask." },
-  { name: "Codex", commands: [install("~/.agents/skills"), `$${SKILL_NAME} what did Isaac do in Taiwan?`], note: "The same skill, in the folder Codex reads." },
-  { name: "Other agents", commands: [`npx skills add ${SITE_URL}`], note: "Finds the agents on your computer and adds the skill to the ones you pick." },
-  { name: "MCP", commands: [`claude mcp add --scope user --transport http isaac ${SITE_URL}/mcp`, `codex mcp add isaac --url ${SITE_URL}/mcp`], note: "Read-only, with no sign-in. In other apps, add the address on its own." },
-  { name: "API", commands: [`curl "${SITE_URL}/ask?q=What+did+Isaac+do+in+Taiwan"`, `curl ${SITE_URL}/api/public/content`], note: "Ask a question, or get the projects and albums as JSON. There’s no key." },
+export const MCP_URL = `${SITE_URL}/mcp`;
+/** Claude's own form for adding a server, filled in (claude.com/docs/connectors/building/directory-vs-custom). */
+export const CLAUDE_CONNECTOR = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Isaac%20Seiler&connectorUrl=${encodeURIComponent(MCP_URL)}`;
+/** Cursor's own form for the same thing (docs.grok.com/build/agents-window/mcp/install-links). */
+export const CURSOR_CONNECTOR = `cursor://anysphere.cursor-deeplink/mcp/install?name=isaac&config=${encodeURIComponent(btoa(JSON.stringify({ url: MCP_URL })))}`;
+
+/** One click each. The question is already typed, and the person sends it. `desktop` marks the ones a phone can't open.
+    Formats: learn.chatgpt.com/docs/reference/commands for Codex, docs.grok.com/build/agents-window/reference/deeplinks for Cursor,
+    which is now called Grok Build and kept its links. The link for Claude is widely used but not documented. */
+export const apps = [
+  { id: "claude", name: "Claude", does: "Ask in Claude", href: `https://claude.ai/new?q=${asked}` },
+  { id: "codex", name: "Codex", does: "Ask in Codex", href: `codex://new?prompt=${asked}`, desktop: true },
+  { id: "cursor", name: "Cursor", label: "Cursor, now Grok Build", does: "Ask in Cursor, now Grok Build", href: `cursor://anysphere.cursor-deeplink/prompt?text=${asked}`, desktop: true },
+];
+/** Each installs the skill, then starts it. */
+export const skillCommands = [
+  { id: "claude-code", name: "Claude Code", command: `${install("claude-code")} && claude "/${SKILL_NAME}"` },
+  { id: "codex", name: "Codex", command: `${install("codex")} && codex '$${SKILL_NAME}'` },
+];
+export const ANY_AGENT = `npx skills add ${SITE_URL}`;
+
+export const mcpCommands = [
+  { id: "claude-code", name: "Claude Code", command: `claude mcp add -s user -t http isaac ${MCP_URL}` },
+  { id: "codex", name: "Codex", command: `codex mcp add isaac --url ${MCP_URL}` },
+];
+/** Every tool the server has. A test holds this to the server itself. */
+export const mcpTools = [
+  { name: "read_site", input: "", about: "The whole site as Markdown" },
+  { name: "ask_site", input: "question", about: "A short answer from the site’s chat" },
+  { name: "search_content", input: "query, type?, limit?, cursor?", about: "Projects and albums that match" },
+  { name: "get_project", input: "id", about: "One project in full" },
+  { name: "get_profile", input: "", about: "Bio and contact links" },
+  { name: "list_albums", input: "limit?, cursor?", about: "Photo albums" },
+  { name: "get_album", input: "id, limit?, cursor?", about: "The photographs in one album" },
+  { name: "get_portfolio_catalog", input: "", about: "What an interactive view can show" },
+  { name: "create_portfolio_view", input: "modules", about: "An interactive view of the work" },
+  { name: "apply_portfolio_action", input: "view, action", about: "A change to that view" },
 ];
 
-export const terminalMarkdown = `${sections.map(({ name, commands, note }) => `## ${name}\n\n${note}\n\n\`\`\`\n${commands.join("\n")}\n\`\`\``).join("\n\n")}
+export const API_EXAMPLE = {
+  command: `curl "${SITE_URL}/ask?q=What+does+Isaac+do"`,
+  /** What it returned on December 30, 2026. */
+  response: `Isaac works in operations at Summation, an AI company, and has also worked in public policy, education, research, and journalism. Isaac is based in Seattle, WA.
+
+Isaac Seiler — Current Public Profile: ${SITE_URL}/about`,
+};
+/** Every address in the API description, so the two can't drift. */
+export const endpoints = Object.entries(openApi.paths).map(([path, { get }]) => ({
+  name: path, input: get.parameters.filter((parameter) => parameter.in === "query").map(({ name, required }) => required ? name : `${name}?`).join(", "), about: get.summary,
+}));
+export const LIMITS = "Up to five questions a minute, 300 characters each.";
+export const files = [
+  { name: PLAIN_TEXT.file, about: "The whole site in one file" },
+  { name: SKILL_FILE, about: `The ${SKILL_NAME} skill` },
+  { name: "/openapi.json", about: "The API, described for machines" },
+  { name: "/llms.txt", about: "Where everything is" },
+];
+
+/** These are answered in the chat, in fixed words, with one thing to copy. `ask` is what the tile stands for if the conversation goes on. */
+export const details = [
+  { id: "other", name: "Other agents", ask: "How do I use this site from my own agent?", text: "Paste this in a terminal, and your agent can answer questions about Isaac.", copy: ANY_AGENT },
+  { id: "mcp", name: "MCP", ask: "How do I use the MCP server?", text: "Connect your AI to this site. It’s read-only, with no sign-in.", copy: MCP_URL, link: { label: "Add to Claude", href: CLAUDE_CONNECTOR } },
+  { id: "api", name: "API", ask: "How do I use the API?", text: "Ask this site from your own code. It needs no key.", copy: API_EXAMPLE.command },
+  { id: "files", name: "Files", ask: "What files are there for machines?", text: "This is the whole site in one file, ready for any AI.", copy: `${SITE_URL}${PLAIN_TEXT.file}`, link: { label: "Open it", href: PLAIN_TEXT.file } },
+];
+
+/** What the chat knows about setup, so it can answer a follow-up with the right line. */
+export const SETUP_NOTES = [
+  `Skill for Claude Code: ${skillCommands[0].command}`,
+  `Skill for Codex: ${skillCommands[1].command}`,
+  `Skill for any other agent: ${ANY_AGENT}`,
+  `MCP server, read-only, Streamable HTTP, no sign-in: ${MCP_URL}`,
+  ...mcpCommands.map(({ name, command }) => `Add the MCP server to ${name}: ${command}`),
+  "Add the MCP server to Claude: the MCP tile in Terminal has an Add to Claude link. In Cursor, now called Grok Build, add that address in its MCP settings",
+  `API, read-only, no key: ${API_EXAMPLE.command}. ${LIMITS}`,
+  `The whole site in one file: ${SITE_URL}${PLAIN_TEXT.file}`,
+  `Everything else about setup: ${SITE_URL}/agents.md`,
+].join("\n");
+
+const table = (rows) => rows.map(({ name, input, about }) => `- \`${name}\`${input ? ` (${input})` : ""}: ${about}`).join("\n");
+const block = (command) => `\`\`\`sh\n${command}\n\`\`\``;
+export const terminalMarkdown = `${skillCommands.map(({ name, command }) => `## ${name}\n\nInstalls the ${SKILL_NAME} skill, then starts it.\n\n${block(command)}`).join("\n\n")}
+
+## Any other agent
+
+${block(ANY_AGENT)}
+
+Or save ${SITE_URL}${SKILL_FILE} where your agent keeps its skills.
+
+## MCP
+
+${MCP_URL} is read-only, uses Streamable HTTP, and needs no sign-in.
+
+${mcpCommands.map(({ name, command }) => `${name}:\n\n${block(command)}`).join("\n\n")}
+
+${table(mcpTools)}
+
+## API
+
+No key needed. ${LIMITS}
+
+${block(API_EXAMPLE.command)}
+
+${table(endpoints)}
 
 ## Files
 
-- [The whole site](${SITE_URL}${PLAIN_TEXT.file})
-- [The skill](${SITE_URL}${SKILL_FILE})
-- [API description](${SITE_URL}/openapi.json)
+${files.map(({ name, about }) => `- [${about}](${SITE_URL}${name})`).join("\n")}
 
 Every page also has its own Markdown version: add .md to its address, or ask for text/markdown.
 `;
@@ -84,7 +178,7 @@ export const WHOLE_SITE_LINE = `\nThe whole site in one file: ${SITE_URL}${PLAIN
 /** One file out of many: every heading steps down so each page sits under the title. */
 export const wholeSite = (pages) => `# Isaac Seiler: the whole site
 
-Canonical: ${SITE_URL}${PLAIN_TEXT.path}
+Canonical: ${SITE_URL}${PLAIN_TEXT.file}
 
 To use this site from an agent, with a skill, MCP, or the API: ${SITE_URL}/agents.md
 

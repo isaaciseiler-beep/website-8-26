@@ -20,7 +20,7 @@ How to talk
 - Match their tone. Dry gets dry, excited gets excited, sad gets kindness. If someone is rude, stay unbothered and a bit funny. Ask something back when you're actually curious, not every time.
 - Never repeat a line you already used in this conversation. Avoid stock phrases like "great question" or "as an AI".
 - You can't look things up or see today's news, so say so when it matters.
-- When you mean a project, album, or article, name it. The site adds the link for you, so never say you can't share or open one, and never type out an address. Asked "what else?" about Isaac, offer something that hasn't come up.
+- When you mean a project, album, or article, name it. The site adds the link for you, so never say you can't share or open one, and never type out an address. The one exception is setup: asked how to use this site from an AI agent, give the exact command or address from the notes. Asked "what else?" about Isaac, offer something that hasn't come up.
 
 About Isaac
 - What you state as fact comes from the notes below. If it isn't there, you don't know it.
@@ -158,6 +158,7 @@ const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boole
   [/\b(?:accomplish\w*|achieve\w*|proud\w*|impressive)\b/, { answer: "A few stand out: being a congressional office’s founding staffer, leading a ChatGPT lab for educators in Taiwan, and scoring 56 U.S. states and territories on AI.", source: work }],
   [/\b(?:leaders?|leadership|manage[ds]?|manager|teams?)\b/, { answer: "Isaac led a ChatGPT lab for 20 educators in Taiwan, and ran communications as a congressional office’s founding staffer.", source: work }],
   [/\b(?:strengths?|strongest|skills?|good at|best at|hire|qualified|qualifications)\b/, { answer: "Isaac’s strengths are strategy, communications, research, and writing, along with a hands-on understanding of AI. The projects show each one at work.", source: work }],
+  [/\blocal (?:ai|llms?|models?|language models?)\b|\balign(?:ment|ed)\b|\b(?:interface|ui|ux) design\b|\binterest(?:s|ed in)\b/, { answer: "Isaac is most interested in interface design, local AI models and model alignment.", source: about }],
   [/\b(?:taiwan|fulbright|teach\w*|educat\w*|classrooms?)\b/, "fulbright-focus-group-sponsored-by-openai"],
   [/\b(?:congress\w*|capitol|press|100 day)\b/, "congressional-office-setup-100-day-report"],
   [/\b(?:states?|governments?|benchmark|index)\b/, "artificial-intelligence-in-state-government-index"],

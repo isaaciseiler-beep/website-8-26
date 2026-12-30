@@ -12,8 +12,8 @@ import './work-page.css';
 export default function WorkPage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
-  // For review at /work?view=column.
-  const column = useSearchParams()[0].get('view') === 'column';
+  // The earlier, taller list stays at /work?view=tall until the owner picks one.
+  const column = useSearchParams()[0].get('view') !== 'tall';
   const toggleSidebar = () => setSidebarOpen(open => !open);
 
   return (

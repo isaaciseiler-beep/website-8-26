@@ -4,6 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createPortfolioMcpServer, PORTFOLIO_APP_URI } from '../../api/mcp';
 import { readPortableView } from '@/lib/portfolioView';
+import { mcpTools } from '@/lib/agentPages.mjs';
 import { TAIWAN_ID } from '@/lib/genui';
 
 describe('portfolio MCP protocol', () => {
@@ -26,6 +27,11 @@ describe('portfolio MCP protocol', () => {
     expect(asked.isError).toBe(false);
     expect(asked.content[0]).toMatchObject({ text: expect.stringContaining('Taiwan') });
     expect((await client.listResources()).resources.map(resource => resource.uri)).toContain(PORTFOLIO_APP_URI);
+  });
+  it('matches the tools the Terminal page lists', async () => {
+    const { tools } = await client.listTools();
+    const real = tools.map(({ name, inputSchema }) => `${name}(${Object.keys(inputSchema.properties ?? {}).map(input => inputSchema.required?.includes(input) ? input : `${input}?`).join(', ')})`);
+    expect(mcpTools.map(({ name, input }) => `${name}(${input})`).sort()).toEqual(real.sort());
   });
   it('roundtrips a typed view and returns actionable protocol errors', async () => {
     const result = await call({ name: 'create_portfolio_view', arguments: { modules: [{ kind: 'story', projectIds: [TAIWAN_ID], focus: 'process' }] } });
