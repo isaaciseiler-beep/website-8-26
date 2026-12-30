@@ -2,9 +2,9 @@ import { useOverlayFocus } from "@/hooks/useOverlayFocus";
 import { useSiteChrome } from "@/lib/siteChrome";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { warmRoute } from "@/lib/routePreload";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, ChevronRight, Mail } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "@/components/ThemeProvider";
 import { WRITING_OPEN } from "@/lib/writing.mjs";
@@ -17,21 +17,32 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
 const EASE = MOTION_EASE_ENTER;
 const EASE_TEXT = MOTION_EASE;
 
-/** A half-filled disc. It turns over as the theme does. */
+const IRIS = Array.from({ length: 6 }, (_, i) => [12 + 6.4 * Math.cos(i * Math.PI / 3), 12 + 6.4 * Math.sin(i * Math.PI / 3)]);
+const BLADES = IRIS.map(([x, y], i) => { const [nx, ny] = IRIS[(i + 1) % 6]; return `M${x} ${y}L${x + (x - nx) * 9} ${y + (y - ny) * 9}`; }).join("");
+
+/** A camera iris. It opens for light and closes for dark. */
 const ThemeSwitch = () => {
   const { theme, setTheme } = useTheme();
   const other = theme === "dark" ? "light" : "dark";
   return (
     <button type="button" className="sidebar-bar-theme" data-theme={theme === "dark" ? "dark" : "light"} onClick={() => setTheme(other)} aria-label={`Switch to ${other} mode`}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+        <mask id="theme-iris">
+          <rect width="24" height="24" fill="#fff" />
+          <g><path d={`M${IRIS.map(point => point.join(" ")).join("L")}Z`} /><path d={BLADES} stroke="#000" strokeWidth="1.1" vectorEffect="non-scaling-stroke" /></g>
+        </mask>
+        <circle cx="12" cy="12" r="9.75" fill="currentColor" mask="url(#theme-iris)" />
       </svg>
     </button>
   );
 };
 
-/** The five icons at the foot are one set: the same box, the same line, the same grey. */
-const Line = ({ children }: { children: ReactNode }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
+/** The icons at the foot are one set: solid shapes, the same height, the same grey. */
+const Mark = ({ d, box = "0 0 24 24", bolder }: { d: string; box?: string; bolder?: number }) => <svg viewBox={box} fill="currentColor" stroke={bolder ? "currentColor" : undefined} strokeWidth={bolder} aria-hidden="true"><path d={d} /></svg>;
+const MAIL = "M3.4 4h17.2A2.4 2.4 0 0 1 23 6.3l-11 6.3L1 6.3A2.4 2.4 0 0 1 3.4 4zM1 8.5l10.5 6a1 1 0 0 0 1 0l10.5-6v9.1a2.4 2.4 0 0 1-2.4 2.4H3.4A2.4 2.4 0 0 1 1 17.6z";
+const GOODREADS = "M11.43 23.995c-3.608-.208-6.274-2.077-6.448-5.078.695.007 1.375-.013 2.07-.006.224 1.342 1.065 2.43 2.683 3.026 1.583.496 3.737.46 5.082-.174 1.351-.636 2.145-1.822 2.503-3.577.212-1.042.236-1.734.231-2.92l-.005-1.631h-.059c-1.245 2.564-3.315 3.53-5.59 3.475-5.74-.054-7.68-4.534-7.528-8.606.01-5.241 3.22-8.537 7.557-8.495 2.354-.14 4.605 1.362 5.554 3.37l.059.002.002-2.918 2.099.004-.002 15.717c-.193 7.04-4.376 7.89-8.209 7.811zm6.1-15.633c-.096-3.26-1.601-6.62-5.503-6.645-3.954-.017-5.625 3.592-5.604 6.85-.013 3.439 1.643 6.305 4.703 6.762 4.532.591 6.551-3.411 6.404-6.967z";
+const LINKEDIN = "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z";
+const GITHUB = "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12";
 
 interface SitemapItem {
   id: string;
@@ -49,16 +60,9 @@ export const sitemapItems: SitemapItem[] = [
 ];
 
 const socialLinks = [
-  { id: "goodreads", label: "Goodreads", href: "https://www.goodreads.com/user/show/205879141-isaac-seiler", icon: <BookOpen strokeWidth={1.5} /> },
-  {
-    id: "linkedin", label: "LinkedIn", href: LINKEDIN_URL,
-    icon: <Line><rect x="3" y="3" width="18" height="18" rx="2.5" /><path d="M7.5 10.75v5.75M7.5 7.5v.01M11.25 16.5v-5.75M11.25 13.25a2.6 2.6 0 0 1 5.25 0v3.25" /></Line>,
-  },
-  {
-    id: "github", label: "GitHub", href: GITHUB_URL,
-    icon: <Line><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" /><path d="M9 18c-4.51 2-5-2-7-2" /></Line>,
-  },
-
+  { id: "goodreads", label: "Goodreads", href: "https://www.goodreads.com/user/show/205879141-isaac-seiler", icon: <Mark d={GOODREADS} box="-.4 -.4 24.8 24.8" bolder={0.7} /> },
+  { id: "linkedin", label: "LinkedIn", href: LINKEDIN_URL, icon: <Mark d={LINKEDIN} box="2.2 1.6 19.6 19.6" /> },
+  { id: "github", label: "GitHub", href: GITHUB_URL, icon: <Mark d={GITHUB} /> },
 ];
 
 export interface SidebarProps {
@@ -325,7 +329,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
         {/* It shares its place with the AI box: same size, same spot, same grey. */}
         <div className="sidebar-bar">
           <div className="sidebar-bar-links" role="group" aria-label="Contact links">
-            <a href={CONTACT_MAILTO} aria-label="Email"><Mail strokeWidth={1.5} /></a>
+            <a href={CONTACT_MAILTO} aria-label="Email"><Mark d={MAIL} /></a>
             {socialLinks.map(link => <a key={link.id} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>{link.icon}</a>)}
           </div>
           <ThemeSwitch />

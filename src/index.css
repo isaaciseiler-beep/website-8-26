@@ -4780,11 +4780,11 @@ body::-webkit-scrollbar,
 .sidebar-bar-links { margin-left: -1px; }
 .sidebar-bar :is(a, button) { position: relative; display: block; width: var(--icon); height: var(--icon); border-radius: 2px; color: color-mix(in srgb, hsl(var(--foreground)) var(--rest), hsl(var(--bar-fill))); transition: color var(--motion-base) var(--motion-ease); }
 .sidebar-bar :is(a, button)::before { content: ''; position: absolute; inset: -12px calc(var(--between) / -2); }
-/* One disc, half filled. It makes a slow half turn while the page's colours ease across with it. */
+/* A camera iris. It turns as it opens for light and closes for dark, while the page's colours ease across with it. */
 .sidebar-bar-theme { margin-right: -2px; }
-.sidebar-bar-theme svg { transition: rotate var(--turn); }
-.sidebar-bar-theme[data-theme="light"] svg { rotate: 180deg; }
-/* During the change it is drawn apart from the page, so only the page fades and the disc turns once, whole. */
+.sidebar-bar-theme g { transform: rotate(-50deg) scale(.24); transform-origin: 12px 12px; transition: transform var(--turn); }
+.sidebar-bar-theme[data-theme="light"] g { transform: none; }
+/* During the change it is drawn apart from the page, so only the page fades and the iris moves once, whole. */
 .site-sidebar-panel[data-shown] .sidebar-bar-theme { view-transition-name: theme-disc; }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(theme-disc) { display: none; }
@@ -4815,7 +4815,7 @@ body::-webkit-scrollbar,
   }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms !important; animation-timing-function: linear !important; }
   .sidebar-stage { translate: none !important; }
-  .sidebar-bar-theme svg { transition: none !important; }
+  .sidebar-bar-theme g { transition: none !important; }
   .site-sidebar-panel.site-sidebar-panel { transition: opacity 160ms linear, visibility 0s 160ms !important; }
   .site-sidebar-panel.site-sidebar-panel[data-shown] { transition: opacity 160ms linear !important; }
 }

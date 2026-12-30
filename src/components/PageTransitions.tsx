@@ -43,9 +43,9 @@ export default function PageTransitions({ children }: { children: (location: Loc
     animation.current?.cancel();
     flight.current = held && landPicture(held);
     // Behind a flying picture the rest of the page starts from nothing.
-    // Two albums' worth of photographs cross over each other, so only the title has to arrive.
-    const arriving = left ? scene.current.querySelector<HTMLElement>('.album-photo-header, .photo-page-title') : scene.current;
-    animation.current = arriving && arriving.animate([{ opacity: flight.current || left ? 0 : 0.72 }, { opacity: 1 }], {
+    // Between Photos and an album, one set of photographs simply fades over the other.
+    if (left) return;
+    animation.current = scene.current.animate([{ opacity: flight.current ? 0 : 0.72 }, { opacity: 1 }], {
       duration: MOTION_DURATION.panel * 1000,
       easing: `cubic-bezier(${MOTION_EASE_NAVIGATION.join(',')})`,
     });
@@ -70,11 +70,12 @@ export default function PageTransitions({ children }: { children: (location: Loc
     }
     const restoring = navigationType === 'POP' || requested.state?.restoreWork === true || requested.state?.restoreGallery === true;
     let cancelled = false;
-    void warmRoute(requested.pathname).then(() => {
+    const album = requested.pathname === '/photos' ? new URLSearchParams(requested.search).get('album') : null;
+    void Promise.all([warmRoute(requested.pathname), album && import('@/lib/albumOrder').then(({ albumReady }) => albumReady(album, requested.state?.lead)).catch(() => {})]).then(() => {
       if (cancelled || ticket !== serial.current) return;
       saveNavigationPosition(current.current.location);
       picture.current = fullMenu || motionReduced() ? null : holdPicture(address(current.current.location), address(requested));
-      leaving.current = albumChanged && !fullMenu && !motionReduced() ? keepLeaving(document.querySelector<HTMLElement>('.album-photo-grid, .photo-album-gallery'), picture.current?.name) : null;
+      leaving.current = albumChanged && !fullMenu && !motionReduced() ? keepLeaving(document.querySelector<HTMLElement>('.album-photo-grid, .photo-album-gallery')) : null;
       const next: Frame = { location: requested, restoring, arrival: ticket };
       // Suspense retains the outgoing page until the destination commits. No
       // viewport snapshot can freeze the sidebar or cover its closing motion.

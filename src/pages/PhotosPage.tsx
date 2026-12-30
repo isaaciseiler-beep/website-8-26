@@ -4,16 +4,16 @@ import { useSidebarState } from "@/lib/siteChrome";
 import { usePageVisible } from "@/hooks/useMotionPreference";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { useMotionPreference as useReducedMotion } from "@/hooks/useMotionPreference";
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import BackArrow from "@/components/BackArrow";
 import { Link, useSearchParams, useLocation, useNavigate } from "react-router-dom";
 import "./photo-home.css";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import PhotoPreview from "@/components/PhotoPreview";
-import { preloadImage, preloadImages, isLowDataConnection } from "@/lib/imagePreload";
-import { albums, albumPhotos, coverFor, type Album, type Continent } from "@/lib/photoAlbums";
+import { preloadImage, isLowDataConnection } from "@/lib/imagePreload";
+import { albumOrder, prepareAlbum, shuffleArray } from "@/lib/albumOrder";
+import { albums, coverFor, type Album, type Continent } from "@/lib/photoAlbums";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import { HEADER_SCROLL_OFFSET } from "@/lib/scroll";
 import { shouldRestoreInitialScrollFor } from "@/lib/navigationScroll";
@@ -27,30 +27,24 @@ const GALLERY_SCROLL_OFFSET = HEADER_SCROLL_OFFSET + 12;
 const EASE = MOTION_EASE_ENTER;
 const EASE_TEXT = MOTION_EASE;
 
-const shuffleArray = <T,>(arr: T[]) => {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-};
-
 // One order per document load; filtering and opening an album never reshuffle it.
 // The page may have picked it already, to start the first covers early (generate-project-preview-pages).
 const early = (typeof window === "undefined" ? [] : window.albumOrder ?? []).map(folder => albums.find(album => album.folder === folder)).filter((album): album is Album => Boolean(album));
 const shuffledAlbums = early.length === albums.length ? early : shuffleArray(albums);
-// The cover comes first, because opening an album grows it into that place.
-const shuffledPhotos = new Map(albums.map(album => [album.folder, [coverFor(album), ...shuffleArray(albumPhotos(album).filter(photo => photo !== coverFor(album)))]]));
+
+/** A photograph that is already here shows at once, so it doesn't dip to grey while the last page fades. */
+const showIfLoaded = (image: HTMLImageElement | null) => { if (image?.complete && image.naturalWidth) image.dataset.loaded = ""; };
 
 const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
   const [hovering, setHovering] = useState(false);
   const [flashIdx, setFlashIdx] = useState(-1);
   const [decodedSrcs, setDecodedSrcs] = useState<Set<string>>(() => new Set([coverFor(album)]));
   const [arrived, setArrived] = useState(false);
+  const coverImage = useRef<HTMLImageElement>(null);
+  useLayoutEffect(() => { if (coverImage.current?.complete && coverImage.current.naturalWidth) setArrived(true); }, []);
   const reduced = useReducedMotion();
   const visible = usePageVisible();
-  const photos = useMemo(() => shuffledPhotos.get(album.folder) ?? [], [album.folder]);
+  const photos = useMemo(() => albumOrder(album), [album]);
   const readyHoverPhotos = photos.filter((src) => src !== coverFor(album) && decodedSrcs.has(src));
   const photoCount = readyHoverPhotos.length;
 
@@ -81,27 +75,25 @@ const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
   const cover = coverFor(album);
   const uniqueSrcs = [...new Set([cover, ...readyHoverPhotos])];
   const activeImage = !reduced && visible && hovering && flashIdx >= 0 ? readyHoverPhotos[flashIdx] ?? cover : cover;
-  const prepareAlbum = () => {
-    if (!isLowDataConnection()) void preloadImages(photos.slice(0, 2).map(src => sizedPhoto(src, "cover")), { decode: true, fetchPriority: "low" });
-  };
+  const prepare = () => void prepareAlbum(album);
 
   return (
     <Link
       to={`/photos?album=${encodeURIComponent(album.folder)}`}
       state={{ fromGallery: true }}
       aria-label={`Open ${album.location} album`}
-      data-picture={`album:${album.folder}`}
       className="photo-tile"
-      onPointerEnter={event => { if (event.pointerType !== "touch") { setHovering(true); prepareAlbum(); } }}
-      onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setHovering(true); prepareAlbum(); }}
+      onPointerEnter={event => { if (event.pointerType !== "touch") { setHovering(true); prepare(); } }}
+      onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setHovering(true); prepare(); }}
       onBlur={() => setHovering(false)}
       onPointerLeave={() => setHovering(false)}
-      onTouchStart={prepareAlbum}
+      onTouchStart={prepare}
     >
       <div className="aspect-[2/3] overflow-hidden relative">
         {uniqueSrcs.map((src) => (
           <img
             key={src}
+            ref={src === cover ? coverImage : undefined}
             src={sizedPhoto(src, "cover")}
             onError={event => showStoredPhoto(event.currentTarget, src)}
             onLoad={src === cover ? () => setArrived(true) : undefined}
@@ -159,12 +151,8 @@ const PhotosPage = () => {
 
   const filtered = filter === "All" ? shuffledAlbums : shuffledAlbums.filter(album => album.continent === filter);
   const currentAlbum = openAlbum ? albums.find((a) => a.location === openAlbum) : null;
-  // The photo that was clicked on Home comes first, so it grows into its place here.
   const lead = location.state?.lead;
-  const currentAlbumPhotos = useMemo(() => {
-    const photos = currentAlbum ? shuffledPhotos.get(currentAlbum.folder) ?? [] : [];
-    return photos.includes(lead) ? [lead as string, ...photos.filter(photo => photo !== lead)] : photos;
-  }, [currentAlbum, lead]);
+  const currentAlbumPhotos = useMemo(() => currentAlbum ? albumOrder(currentAlbum, lead) : [], [currentAlbum, lead]);
   // A full-screen photo is a step in the browser's history, so Back puts it away and stays in the album.
   const shown = currentAlbumPhotos.indexOf(location.state?.photograph);
   const previewIdx = shown < 0 ? null : shown;
@@ -182,6 +170,11 @@ const PhotosPage = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
     leave?.();
     if (searchParams.has("album")) { const next = new URLSearchParams(searchParams); next.delete("album"); setSearchParams(next); }
+  };
+
+  const goBack = () => {
+    if (!openAlbum) { if (window.history.state?.idx > 0) navigate(-1); else navigate("/"); return; }
+    if (location.state?.fromGallery) navigate(-1); else setSearchParams({}, { state: { restoreGallery: true } });
   };
 
   const handleSidebarToggle = () => {
@@ -211,22 +204,15 @@ const PhotosPage = () => {
                 transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.fast, ease: EASE }}
                 className="photos-shell"
               >
-                <header className="album-photo-header starts-page">
-                  <BackArrow
-                    onClick={() => { if (location.state?.fromGallery) navigate(-1); else setSearchParams({}, { state: { restoreGallery: true } }); }}
-                    label="All photos"
-                  />
-                  <h1 className="album-photo-title">{currentAlbum.location}</h1>
-                </header>
-
+                <h1 className="sr-only">{currentAlbum.location}</h1>
                 <div className="album-photo-grid">
                   {Array.from({ length: Math.ceil(currentAlbumPhotos.length / 2) }, (_, row) => <div className={`album-photo-row${row % 2 ? ' album-photo-row--reverse' : ''}`} key={row}>
                     {currentAlbumPhotos.slice(row * 2, row * 2 + 2).map((photo, column) => {
                       const index = row * 2 + column;
-                      return <button type="button" key={photo} data-photo={index} data-picture={index ? undefined : `album:${currentAlbum.folder}`}
+                      return <button type="button" key={photo} data-photo={index}
                         className={`photo-tile album-photo-tile${column === (row % 2 ? 0 : 1) ? ' album-photo-tile--square' : ''}`}
                         aria-label={`Open ${currentAlbum.location} photograph ${index + 1}`} onClick={() => show(index)}>
-                        <img src={sizedPhoto(photo, "tile")} onLoad={event => { event.currentTarget.dataset.loaded = ""; }} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding="async" fetchpriority={index < 2 ? "high" : "auto"}/>
+                        <img ref={showIfLoaded} src={sizedPhoto(photo, "tile")} onLoad={event => { event.currentTarget.dataset.loaded = ""; }} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding={index < 4 ? "sync" : "async"} fetchpriority={index < 2 ? "high" : "auto"}/>
                       </button>;
                     })}
                   </div>)}
@@ -241,7 +227,7 @@ const PhotosPage = () => {
                 transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.fast, ease: EASE }}
                 className="photos-shell photo-overview-shell"
               >
-                <h1 className="photo-page-title starts-page">Photos</h1>
+                <h1 className="sr-only">Photos</h1>
                 <div id="photo-gallery" className="site-corner photo-album-gallery">
                   {filtered.map((album, i) => (
                     <motion.div
@@ -274,6 +260,8 @@ const PhotosPage = () => {
           <LocationTabs filter={filter} onSelect={selectLocation}/>
         </motion.div>}
       </AnimatePresence>, document.body)}
+
+      {createPortal(<button type="button" className="photos-back" data-away={sidebarOpen || undefined} onClick={goBack}>Back</button>, document.body)}
 
       <PhotoPreview
         images={previewImages}

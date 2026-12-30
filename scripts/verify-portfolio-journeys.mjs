@@ -20,7 +20,7 @@ try{
   await expect(project.locator('.work-item-arrow')).toHaveCSS('opacity','1');
   await project.press('Enter');await page.waitForURL('**'+href);await contained();record('menu → Work → keyboard project opening');
   await page.goto(base+'/photos',{waitUntil:'domcontentloaded'});
-  const album=page.getByRole('button',{name:/^Open .* album$/}).first();await album.scrollIntoViewIfNeeded();await album.click();await page.getByRole('button',{name:'All photos',exact:true}).waitFor();
+  const album=page.getByRole('button',{name:/^Open .* album$/}).first();await album.scrollIntoViewIfNeeded();await album.click();await page.getByRole('button',{name:'Back',exact:true}).waitFor();
   const photo=page.getByRole('button',{name:/^Open .* photograph 1$/});await photo.click();
   const modal=page.getByRole('dialog');
   if(await modal.count()){
@@ -32,7 +32,7 @@ try{
     results.push({theme,width,name:'photo viewer has modal semantics and named controls',ok:false,detail:'No accessible dialog exposed by the live viewer.'});
     await page.keyboard.press('ArrowRight');await page.keyboard.press('Escape');await expect(photo).toBeVisible();record('legacy album viewer opens and keyboard Escape closes');
   }
-  await page.getByRole('button',{name:'All photos',exact:true}).click();await input.waitFor();await contained();
+  await page.getByRole('button',{name:'Back',exact:true}).click();await input.waitFor();await contained();
   await input.fill('What did Isaac learn in Taiwan?');await input.press('Escape');await input.press('Enter');await page.waitForFunction(()=>!document.querySelector('button[aria-label="Explore"][aria-busy="true"]'));
   await page.getByRole('button',{name:'Process',exact:true}).click();await page.getByRole('button',{name:'Outcomes',exact:true}).click();
   await page.getByRole('button',{name:'Back',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Process',exact:true}).getAttribute('aria-pressed'),'true');
