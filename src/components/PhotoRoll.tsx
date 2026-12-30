@@ -2,7 +2,7 @@ import { type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEv
 import { Link, useNavigate } from "react-router-dom";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { albumPhotos, albums, featuredPhotos } from "@/lib/photoAlbums";
-import { driftOf, ease, homeOf, layoutRoll, openAt, openWidth, photoAt, rollRest, rollSizes, type RollSizes } from "@/lib/photoRoll";
+import { driftOf, glide, homeOf, layoutRoll, letGo, nameAt, openAt, openWidth, photoAt, rollRest, rollSizes, type RollMotion, type RollSizes } from "@/lib/photoRoll";
 import { sizedPhoto } from "@/lib/photoSize";
 import "./photo-roll.css";
 
@@ -18,23 +18,20 @@ export const PHOTOS = PICKS.flatMap(([id, across]) => {
   return album && photo ? [{ folder: album.folder, location: album.location, photo, small: photo, large: sizedPhoto(photo, "card"), across }] : [];
 });
 const START = 2;
-/** How long the pointer stays on a slice before it opens, in milliseconds. Passing over one on the way elsewhere takes less. */
-const PAUSE = 90;
 const albumLink = ({ folder }: { folder: string }) => `/photos?album=${encodeURIComponent(folder)}`;
 /** Where it was left, so coming back from an album finds that photo open. */
 let rested: number | null = null;
 
-/** A row of photos: one is open, the rest are slices. Resting on a slice opens it, and a click opens its album. Every photo is pinned to the page and only its edges slide, so a picture never moves or stretches. Nothing is written on them: the open one is named on the line below, beside whatever link is passed in. */
+/** A row of photos: one is open, the rest are slices. Where the pointer is across the row picks the photo, and a click opens its album. One number says where the row is, and it eases to where it should be. Every photo is pinned to the page and only its edges slide, so a picture never moves or stretches. Nothing is written on them: the open one is named on the line below, beside whatever link is passed in. */
 export default function PhotoRoll({ children }: { children?: ReactNode }) {
   const reduced = useMotionPreference();
   const navigate = useNavigate();
   const [start] = useState(() => rested ?? START);
   const frame = useRef<HTMLDivElement>(null);
   const slides = useRef<(HTMLAnchorElement | null)[]>([]);
-  const names = useRef<(HTMLSpanElement | null)[]>([]);
   const sizes = useRef<RollSizes>(rollSizes(0, PHOTOS.length));
-  /** How open each photo is, how fast that changes, and the one that is opening. */
-  const roll = useRef({ open: openAt(start, PHOTOS.length), speed: PHOTOS.map(() => 0), to: start });
+  /** Where the row is, and the photo it is going to. */
+  const roll = useRef<RollMotion & { to: number }>({ at: start, speed: 0, open: openAt(start, PHOTOS.length), to: start });
   const running = useRef(0);
   const drag = useRef<{ id: number; x: number; from: number; at: number; time: number; last: number; speed: number; now: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
@@ -43,26 +40,25 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
   const [reached, setReached] = useState(PHOTOS.length);
   const [near, setNear] = useState(rested !== null);
   const [open, setOpen] = useState(start);
+  const [named, setNamed] = useState(start);
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
 
   const draw = useCallback(() => {
     if (!sizes.current.width) return;
     const full = openWidth(sizes.current);
     const { open: shares } = roll.current;
+    setNamed(shown => nameAt(shown, shares));
     track.current!.style.transform = `translate3d(${-driftOf(shares, sizes.current).toFixed(2)}px, 0, 0)`;
     layoutRoll(shares, sizes.current).forEach(({ x, width }, index) => {
       const slide = slides.current[index];
       if (!slide) return;
       const left = x - homeOf(index, sizes.current);
       slide.style.clipPath = `inset(0 ${Math.max(0, full - left - width).toFixed(2)}px 0 ${Math.max(0, left).toFixed(2)}px)`;
-      // One name leaves before the next arrives, so the two are never read at once.
-      const name = names.current[index];
-      if (name) name.style.opacity = Math.max(0, (shares[index] - .5) * 2).toFixed(3);
     });
   }, []);
   /** Puts the row somewhere at once. */
   const place = useCallback((position: number) => {
-    roll.current = { open: openAt(position, PHOTOS.length), speed: PHOTOS.map(() => 0), to: position };
+    roll.current = { at: position, speed: 0, open: openAt(position, PHOTOS.length), to: position };
     draw();
   }, [draw]);
   const go = useCallback((to: number) => {
@@ -76,17 +72,12 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
     const step = (now: number) => {
       const seconds = Math.min(.034, Math.max(0, now - last) / 1000);
       last = now;
-      const { open, speed, to } = roll.current;
-      let moving = false;
-      open.forEach((share, index) => {
-        const target = index === to ? 1 : 0;
-        const at = ease(share, speed[index], target, seconds);
-        open[index] = at.value;
-        speed[index] = at.speed;
-        if (Math.abs(at.value - target) > .0004 || Math.abs(at.speed) > .004) moving = true;
-      });
-      if (moving) { draw(); running.current = requestAnimationFrame(step); }
-      else { running.current = 0; place(to); }
+      const { to } = roll.current;
+      const next = glide(roll.current, to, seconds);
+      if (Math.abs(next.speed) < .004 && next.open[to] > .9996) { running.current = 0; place(to); return; }
+      roll.current = { ...next, to };
+      draw();
+      running.current = requestAnimationFrame(step);
     };
     running.current = requestAnimationFrame(step);
   }, [draw, place, reduced]);
@@ -125,28 +116,18 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
     window.addEventListener("pointermove", watch, { capture: true, passive: true });
     return () => window.removeEventListener("pointermove", watch, { capture: true });
   }, []);
-  const waiting = useRef<{ index: number; timer: number } | null>(null);
-  const forget = () => { clearTimeout(waiting.current?.timer); waiting.current = null; };
-  useEffect(() => forget, []);
-  /** The photo that is pointed at, judged by where the row will rest and not by what is passing underneath. */
   const pointed = (event: PointerEvent) => photoAt(event.clientX - frame.current!.getBoundingClientRect().left, Math.round(roll.current.to), sizes.current);
-  /** Opens a slice once the pointer has rested on it. */
-  const consider = (event: PointerEvent) => {
-    const index = pointed(event);
-    if (index === null || index === waiting.current?.index) return;
-    forget();
-    if (index !== roll.current.to) waiting.current = { index, timer: window.setTimeout(() => { waiting.current = null; go(index); }, PAUSE) };
-  };
+  const point = (event: PointerEvent) => { const index = pointed(event); if (index !== roll.current.to) go(index); };
   const mouse = useRef(false);
   const press = (event: PointerEvent) => {
     suppressClick.current = false;
     mouse.current = event.pointerType === "mouse";
-    if (mouse.current) { if (event.button === 0) { forget(); const index = pointed(event); if (index !== null && index !== roll.current.to) go(index); } return; }
+    if (mouse.current) { if (event.button === 0) point(event); return; }
     if (!event.isPrimary) return;
     drag.current = { id: event.pointerId, x: event.clientX, from: Math.round(roll.current.to), at: Math.round(roll.current.to), time: event.timeStamp, last: event.clientX, speed: 0, now: roll.current.to, moved: false };
   };
   const move = (event: PointerEvent) => {
-    if (event.pointerType === "mouse") { if (!still.current) consider(event); return; }
+    if (event.pointerType === "mouse") { if (!still.current) point(event); return; }
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
     if (!current.moved) {
@@ -154,7 +135,7 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
       current.moved = suppressClick.current = true;
       current.x = event.clientX;
       // Caught between two neighbors, it goes on from there.
-      current.at = roll.current.open.reduce((at, share, index) => Math.abs(index - roll.current.to) < 2 ? at + share * (index - roll.current.to) : at, roll.current.to);
+      current.at = roll.current.at;
       frame.current!.setPointerCapture?.(event.pointerId);
       stop();
     }
@@ -176,10 +157,7 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
     if (!current.moved) return;
     const speed = event.type === "pointerup" && event.timeStamp - current.time < 90 ? current.speed : 0;
     const to = rollRest(current.now, speed, current.from, sizes.current.count);
-    // The two photos under the finger keep the speed it had.
-    const other = Math.floor(current.now) === to ? to + 1 : to - 1;
-    const pace = Math.max(0, Math.min(6, speed * Math.sign(to - current.now)));
-    if (current.now !== to && other >= 0 && other < sizes.current.count) { roll.current.speed[to] = pace; roll.current.speed[other] = -pace; }
+    roll.current = { ...letGo(current.now, speed, to, sizes.current.count), to };
     go(to);
   };
   const click = (event: MouseEvent) => {
@@ -210,7 +188,7 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
 
   return <>
     <div ref={frame} className="photo-roll" role="group" aria-label="Photo albums. Use the arrow keys to move through them." onKeyDown={key} onClickCapture={click} onDragStart={event => event.preventDefault()}
-      onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift} onPointerLeave={forget}>
+      onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift}>
       <div ref={track} className="photo-roll-track">{PHOTOS.map(({ folder, location, large, small, photo, across }, index) => (
         <Link key={large} className="pulse-frame" ref={node => { slides.current[index] = node; }} to={albumLink({ folder })} state={{ lead: photo }} style={{ "--index": index } as CSSProperties} draggable={false} aria-label={`${location} photos`} tabIndex={index === open ? 0 : -1}
           onClick={event => {
@@ -225,7 +203,7 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
       ))}</div>
     </div>
     <div className="photo-roll-line">
-      <p aria-hidden="true">{PHOTOS.map(({ large, location }, index) => <span key={large} ref={node => { names.current[index] = node; }}>{location}</span>)}</p>
+      <p aria-hidden="true">{PHOTOS.map(({ large, location }, index) => <span key={large} data-shown={index === named || undefined}>{location}</span>)}</p>
       {children}
     </div>
   </>;
