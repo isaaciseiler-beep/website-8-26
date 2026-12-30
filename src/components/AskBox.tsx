@@ -65,6 +65,8 @@ const CONGRATS = /\bcongrat|\bmazel tov\b/i;
 
 /** The conversation outlives the page, so opening a card doesn't end it. It is gone when the tab is. */
 let kept: { thread: Message[]; count: number; draft: NoteDraft | null } = { thread: [], count: 0, draft: null };
+/** A full page load would lose what has been said or typed. */
+export const chatInUse = () => kept.thread.length > 0 || Boolean(kept.draft) || Boolean(document.querySelector(".ask-box[data-active]"));
 export const forgetConversation = () => { kept = { thread: [], count: 0, draft: null }; };
 const settled = (thread: Message[]) => thread.filter(message => !message.leaving && (message.from === "visitor" || message.text))
   .map((message, index, all) => message.from === "visitor" && !message.personal && all[index + 1]?.from !== "site" ? { ...message, state: "failed" as const } : message);

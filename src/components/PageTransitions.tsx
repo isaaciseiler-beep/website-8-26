@@ -5,6 +5,8 @@ import { saveNavigationPosition } from '@/lib/navigationScroll';
 import { RouteNavigationContext } from '@/lib/routeNavigation';
 import { warmRoute } from '@/lib/routePreload';
 import { usePushedPage } from '@/hooks/usePushedPage';
+import { takeVersion, watchVersion } from '@/lib/siteVersion';
+import { chatInUse } from './AskBox';
 import { TerminalContext, useSidebarState } from '@/lib/siteChrome';
 import ScrollManager from './ScrollManager';
 import { coversMenu, fadeAway, fadeIn, paneChanges } from '@/lib/projectFade';
@@ -59,6 +61,12 @@ export default function PageTransitions({ children }: { children: (location: Loc
       setFrame(value => ({ ...value, location: requested, arrival: fullMenu ? ticket : value.arrival }));
       return;
     }
+    // A newer version is out, so this page change is an ordinary full load of it. Going back is left alone, and so is a conversation.
+    if (navigationType !== 'POP' && !chatInUse() && takeVersion()) {
+      saveNavigationPosition(previous);
+      window.location.reload();
+      return;
+    }
     const restoring = navigationType === 'POP' || requested.state?.restoreWork === true || requested.state?.restoreGallery === true;
     let cancelled = false;
     const album = requested.pathname === '/photos' ? new URLSearchParams(requested.search).get('album') : null;
@@ -83,6 +91,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
     return () => { cancelled = true; };
   }, [requested, navigationType]);
 
+  useEffect(() => import.meta.env.PROD ? watchVersion() : undefined, []);
   useEffect(() => () => { serial.current++; stopFade.current?.(); document.body.removeAttribute('data-menu-leaving'); }, []);
 
   return <RouteNavigationContext.Provider value={{ key: frame.location.key, restoring: frame.restoring }}>
