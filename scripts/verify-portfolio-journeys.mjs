@@ -16,7 +16,8 @@ try{
   const contained=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.goto(base,{waitUntil:'domcontentloaded'});const input=page.getByRole('textbox',{name:'Explore',exact:true});await input.waitFor();
   await page.getByRole('button',{name:'Toggle menu',exact:true}).click();await page.getByRole('button',{name:'Work',exact:true}).click();await page.waitForURL('**/work');await contained();
-  const project=page.locator('.roll-row').first();const href=await project.getAttribute('href');await project.focus();
+  const project=page.locator('.work-item').first();const href=await project.getAttribute('href');await project.focus();
+  await expect(project.locator('.work-item-chevron')).toHaveCSS('opacity','1');
   await project.press('Enter');await page.waitForURL('**'+href);await contained();record('menu → Work → keyboard project opening');
   await page.goto(base+'/photos',{waitUntil:'domcontentloaded'});
   const album=page.getByRole('button',{name:/^Open .* album$/}).first();await album.scrollIntoViewIfNeeded();await album.click();await page.getByRole('button',{name:'Back',exact:true}).waitFor();

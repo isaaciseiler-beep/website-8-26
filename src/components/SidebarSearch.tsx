@@ -1,6 +1,6 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Search, X } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
@@ -160,10 +160,11 @@ export default function SidebarSearch({ query, onQueryChange, open, expanded, on
   };
 
   return <>
-    <form className="sidebar-search" role="search" data-expanded={expanded || undefined} onSubmit={openChosen}
+    <form className="sidebar-search sidebar-main-nav-item" role="search" data-expanded={expanded || undefined} onSubmit={openChosen}
       onBlur={event => { if (!query && !event.currentTarget.contains(event.relatedTarget)) onExpand(false); }}>
-      <button ref={button} type="button" className="sidebar-search-icon" aria-label="Search" aria-expanded={expanded} onClick={() => { if (expanded) input.current?.focus({ preventScroll: true }); else onExpand(true); }}>
-        <Search viewBox="2 2 20 20" strokeWidth={1.75} aria-hidden="true" />
+      <button ref={button} type="button" className="sidebar-search-icon sidebar-main-nav-item sidebar-destination py-1.5 text-foreground" aria-label="Search" aria-expanded={expanded} onClick={() => { if (expanded) input.current?.focus({ preventScroll: true }); else onExpand(true); }}>
+        {/* Cropped to its own edges, so its height is the drawing's height. One path, so the grey does not double where the handle meets the ring. */}
+        <span><svg viewBox="1.8 1.8 20.4 20.4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" aria-hidden="true"><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0M21 21l-4.34-4.34" /></svg></span>
       </button>
       <div className="sidebar-search-field" {...(!expanded ? { inert: "" } : {})}>
         <input ref={input} value={query} onChange={event => onQueryChange(event.target.value)} onKeyDown={step} placeholder="Search"

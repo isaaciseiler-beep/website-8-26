@@ -74,11 +74,11 @@ for (const theme of ['light', 'dark']) for (const width of [320, 1440]) for (con
     await page.getByRole('button', { name: 'Toggle menu', exact: true }).click();
     await page.getByRole('link', { name: 'Work', exact: true }).click();
     await page.waitForURL('**/work');
-    await expect(page.locator('.work-list, .roll')).toBeVisible();
+    await expect(page.locator('.work-list')).toBeVisible();
     // Enter keyboard modality: programmatic focus after a mouse click is not :focus-visible.
     await page.keyboard.press('Tab');
-    await page.locator('.work-item, .roll-row').first().focus();
-    await expect(page.locator('.work-item, .roll-row').first()).toBeFocused();
+    await page.locator('.work-item').first().focus();
+    await expect(page.locator('.work-item').first()).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   });
