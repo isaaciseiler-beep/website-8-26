@@ -3,10 +3,11 @@ import { motionReduced, useMotionPreference as useReducedMotion } from "@/hooks/
 import { type CSSProperties, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, usePresence } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { preloadImage } from "@/lib/imagePreload";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import { MOTION_DURATION, MOTION_EASE_ENTER } from "@/lib/motion";
+import CornerClose from "@/components/CornerClose";
 import { createFlight } from "@/lib/pictureFlight";
 
 const EASE = MOTION_EASE_ENTER;
@@ -228,9 +229,7 @@ const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPrevie
             : <DecodedPhoto src={images[currentIndex]} index={currentIndex} reduced={reduceMotion} />}
 
           <div data-photo-controls className="absolute inset-0 z-10 pointer-events-none [&>*]:pointer-events-auto">
-          <button aria-label="Close photograph" onClick={onClose} className="photo-preview-close">
-            <X className="w-4 h-4" />
-          </button>
+          <CornerClose aria-label="Close photograph" onClick={onClose} className="absolute" />
 
           {/* Progress bar */}
           <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 w-24 h-[2px] bg-white/10 overflow-hidden rounded-full">
