@@ -30,5 +30,7 @@ it("keeps the site's own covers when TIDAL is off", async () => {
   render(<Crate />);
   await waitFor(() => expect(images().length).toBe(25));
   expect(images().some(src => src.includes("tidal"))).toBe(false);
-  expect(document.querySelector(".crate-sound")).toBeNull();
+  // Nothing to play, but still the way to the album.
+  expect(document.querySelector(".crate-sound button")).toBeNull();
+  expect(document.querySelector(".crate-sound a")).toHaveAttribute("href", expect.stringMatching(/^https:\/\/tidal\.com\//));
 });

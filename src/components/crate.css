@@ -1,26 +1,42 @@
-/* One straight row of covers, every one the same size, a hairline apart. Three fill the width exactly. */
-.crate { --foot: 116px; position: relative; width: 100%; overflow: hidden; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; cursor: grab; }
+/* One straight row of covers, every one the same size, a hairline apart. The left one is flush with the column, and the third is cut in half, so the row runs on.
+   Its right side stays square, because that is where it carries on. */
+.crate { position: relative; width: 100%; overflow: hidden; touch-action: pan-y pinch-zoom; overscroll-behavior-x: contain; user-select: none; -webkit-user-select: none; cursor: grab; }
 .crate:active { cursor: grabbing; }
-.crate-view { position: relative; height: var(--sleeve); overflow: hidden; border-radius: var(--site-corner-radius); }
-.crate-rig { position: absolute; left: 50%; top: 0; }
-.crate-sleeve { position: absolute; left: calc(var(--sleeve) / -2); top: 0; width: var(--sleeve); height: var(--sleeve); background: hsl(var(--muted)); cursor: pointer; will-change: transform; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+.crate-view { position: relative; height: var(--sleeve); overflow: hidden; border-radius: var(--site-corner-radius) 0 0 var(--site-corner-radius); }
+.crate-rig { position: absolute; left: 0; top: 0; }
+.crate-sleeve { position: absolute; left: 0; top: 0; width: var(--sleeve); height: var(--sleeve); background: hsl(var(--muted)); cursor: pointer; will-change: transform; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
 .crate-sleeve img { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
 .crate-sleeve img[data-loaded] { opacity: 1; }
 /* A record TIDAL has no cover for gets a plain sleeve with its name. */
 .crate-title { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 7%; font-size: calc(var(--sleeve) * .085); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .crate-title span + span { font-size: .5em; letter-spacing: 0; color: hsl(var(--foreground) / .6); }
 .crate-sleeve:focus-visible { outline: 2px solid white; outline-offset: -6px; }
-.crate-foot { height: var(--foot); padding: 16px 16px 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-.crate-caption { max-width: 100%; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; text-align: center; }
+.crate-foot { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-top: 18px; pointer-events: none; }
+.crate-caption { flex: 1; min-width: 0; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; }
+.crate-caption { position: relative; }
+.crate-caption-out { position: absolute; inset: 0; animation: crate-out 170ms linear both; }
+.crate-caption > [data-arriving] { animation: crate-in 200ms linear both; }
 .crate-caption p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .crate-caption p + p { color: hsl(var(--foreground) / .56); }
 
-/* Play, and where the song comes from. TIDAL asks for its mark and a link beside anything it plays. */
-.crate-sound { display: flex; align-items: center; gap: 6px; margin-top: 6px; pointer-events: auto; color: hsl(var(--foreground)); font-size: 14px; white-space: nowrap; cursor: default; }
-.crate-sound :is(a, button) { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-inline: 12px; transition: color var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
-@media (hover: hover) { .crate-sound :is(a, button:not(:disabled)):hover { opacity: .7; } }
-.crate-sound :is(a, button:not(:disabled)):active { opacity: .5; }
-.crate-sound :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: -4px; border-radius: 6px; }
-.crate-sound button:disabled { opacity: .35; }
-.crate-sound button svg { width: 16px; height: 16px; fill: currentColor; stroke-width: 1.5; }
-.crate-sound a svg { width: 18px; }
+/* Play, with how far along it is, and where the song comes from. The logo keeps the space around it that TIDAL asks for. */
+.crate-sound { display: flex; flex: none; align-items: center; gap: 30px; color: hsl(var(--foreground)); cursor: default; }
+.crate-sound > * { pointer-events: auto; }
+.crate-sound :is(a, button) { position: relative; display: grid; place-items: center; height: 44px; transition: opacity var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) { .crate-sound :is(a, button):hover { opacity: .7; } }
+.crate-sound :is(a, button):active { opacity: .5; }
+.crate-sound :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: 3px; border-radius: 6px; }
+.crate-sound button { width: 44px; animation: crate-in 400ms var(--motion-ease) both; }
+.crate-sound button > svg:not(.crate-ring) { width: 15px; height: 15px; fill: currentColor; stroke-width: 0; }
+.crate-sound .lucide-play { translate: 1px 0; }
+.crate-ring { position: absolute; inset: 2px; width: 40px; height: 40px; overflow: visible; rotate: -90deg; }
+.crate-ring circle { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.crate-ring circle:first-child { opacity: .22; }
+.crate-sound a svg { width: auto; height: 15px; }
+@keyframes crate-out { to { opacity: 0; } }
+@keyframes crate-in { from { opacity: 0; } }
+@container (max-width: 480px) {
+  .crate-foot { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .crate-caption { flex: none; max-width: 100%; }
+  .crate-sound button { margin-left: -2px; }
+}

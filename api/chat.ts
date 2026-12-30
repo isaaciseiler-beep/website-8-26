@@ -13,6 +13,8 @@ import {
   type NormalizedPageContext,
 } from "../server/assistant.js";
 import { buildBriefAnswer, chatInstructions, fitBrief, isUnknown, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
+import { asTapback, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
+import { linkPreviews } from "../server/link-previews.js";
 import { visitorLimit } from "../server/visitor-limit.js";
 import {
   getAssistantGuidance,
@@ -126,16 +128,23 @@ Intent-specific guidance: ${getIntentGuidance(intent)}
 ${guidance ? `Selected public-site guidance:\n${guidance}\n\n` : ""}Evidence:
 ${evidence}`;
 
-const askMistral = async (apiKey: string, model: string, instructions: string, messages: ChatMessage[], temperature: number) => {
+/** In the chat, the AI can also react to what the visitor said. */
+const CHAT_ANSWER_SCHEMA = {
+  ...ASSISTANT_ANSWER_SCHEMA,
+  properties: { ...ASSISTANT_ANSWER_SCHEMA.properties, reaction: { type: "string", enum: ["none", ...TAPBACKS] } },
+  required: [...ASSISTANT_ANSWER_SCHEMA.required, "reaction"],
+};
+
+const askMistral = async (apiKey: string, model: string, instructions: string, messages: ChatMessage[], brief: boolean) => {
   const response = await fetch(MISTRAL_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       model,
       messages: [{ role: "system", content: instructions }, ...messages],
-      ...(/small|medium/.test(model) ? { reasoning_effort: "none", temperature } : { reasoning_effort: "low" }),
+      ...(/small|medium/.test(model) ? { reasoning_effort: "none", temperature: brief ? 0.7 : 0.2 } : { reasoning_effort: "low" }),
       max_tokens: 1600,
-      response_format: { type: "json_schema", json_schema: { name: "portfolio_answer", strict: true, schema: ASSISTANT_ANSWER_SCHEMA } },
+      response_format: { type: "json_schema", json_schema: { name: "portfolio_answer", strict: true, schema: brief ? CHAT_ANSWER_SCHEMA : ASSISTANT_ANSWER_SCHEMA } },
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
@@ -345,7 +354,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const greeting = brief && apiKey ? null : smallTalk(latestMessage.content, turn);
     if (greeting) {
       sendJson(response, 200, {
-        message: greeting, confidence: "high", intent: "general", sources: [], suggestedQuestions: [],
+        message: greeting, ...(brief ? { parts: splitReply(greeting), reaction: tapbackFor(latestMessage.content) } : {}), confidence: "high", intent: "general", sources: [], suggestedQuestions: [],
         requestId, model: "retrieval-only", mode: "fallback", verified: false, latencyMs: Date.now() - startedAt, pageAware: false,
       });
       return;
@@ -369,14 +378,17 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     let draft = buildFallbackDraft(intent, retrieved, pageContext, latestMessage.content);
     let responseMode: "reasoning" | "fallback" = "fallback";
     let usage: MistralUsage | undefined;
+    let reaction = brief ? tapbackFor(latestMessage.content) : undefined;
 
     if (apiKey) {
       try {
-        const payload = await askMistral(apiKey, model, brief ? chatInstructions(evidence, onScreen?.title) : buildInstructions(intent, evidence, guidance), messages.slice(-10), brief ? 0.7 : 0.2);
+        const payload = await askMistral(apiKey, model, brief ? chatInstructions(evidence, onScreen?.title) : buildInstructions(intent, evidence, guidance), messages.slice(-10), brief);
         usage = payload.usage;
-        const written = normalizeAssistantDraft(parseStructuredOutput(payload), validEvidenceIds);
+        const output = parseStructuredOutput(payload);
+        const written = normalizeAssistantDraft(output, validEvidenceIds);
         if (!written) throw new Error("Mistral returned no usable answer");
         draft = written;
+        reaction ??= asTapback((output as { reaction?: unknown }).reaction);
         responseMode = "reasoning";
       } catch (error) {
         console.warn(JSON.stringify({
@@ -415,6 +427,11 @@ export default async function handler(request: ApiRequest, response: ApiResponse
 
     sendJson(response, 200, {
       message: draft.answer,
+      ...(brief ? {
+        parts: splitReply(draft.answer),
+        reaction,
+        previews: contact === "form" ? [] : linkPreviews(latestMessage.content, draft.answer, sources.map((source) => source.url)),
+      } : {}),
       confidence: draft.confidence,
       intent,
       sources: contact === "form" ? [] : sources,

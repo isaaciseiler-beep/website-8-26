@@ -4750,46 +4750,61 @@ body::-webkit-scrollbar,
    The pane keeps its conversation underneath. Pages without a pane move over and shrink to fit beside it (usePushedPage). On a phone it covers the screen. */
 .site-sidebar-panel {
   width: 100%;
-  padding: calc(80px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  padding: calc(52px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   visibility: hidden;
-  transition: opacity 200ms ease-in-out 120ms, visibility 0s 320ms;
+  transition: opacity 180ms ease-in-out 190ms, visibility 0s 380ms;
 }
 .site-sidebar-panel:not([data-shown]), .site-sidebar-panel:is([data-handoff="fade"], [data-handoff="park"]) { opacity: 0; }
 .site-sidebar-panel[data-shown] { visibility: visible; transition: opacity 140ms ease-in-out; }
-/* In turn, never overlapping: what was there fades first, then the other arrives. The grey bar at the foot holds through both. */
-.site-sidebar-panel > :not(.sidebar-bar), .sidebar-bar > * { opacity: 0; transition: opacity 130ms ease-in-out; }
-.site-sidebar-panel[data-shown] > :not(.sidebar-bar), .site-sidebar-panel[data-shown] .sidebar-bar > * { opacity: 1; transition: opacity 190ms ease-in-out 130ms; }
+/* The menu is folded like a map behind the logo. It drops open line by line, each leaf hinged on the one above, and folds back up from the foot.
+   These are transitions, so changing your mind halfway simply turns it around. The grey bar at the foot holds still while its icons tip in. */
+.site-sidebar-panel { --settle: cubic-bezier(.3, 1.3, .45, 1); }
+@supports (transition-timing-function: linear(0, 1)) { .site-sidebar-panel { --settle: linear(0, .11 7%, .38 16%, .7 27%, .92 37%, 1.03 46%, 1.05 53%, 1.035 62%, 1.008 74%, .997 85%, 1); } }
+.menu-leaf { --hinge: 1; --lines: 5; transform-origin: 0 0; opacity: 0; transform: perspective(640px) translateY(-62%) rotateX(calc(var(--hinge) * -84deg)); transition: transform 230ms cubic-bezier(.5, 0, .75, .4), opacity 110ms linear; transition-delay: calc((var(--lines) - 1 - var(--leaf)) * 24ms), calc((var(--lines) - 1 - var(--leaf)) * 24ms + 110ms); }
+.menu-leaf[data-back] { --hinge: -1; transform-origin: 0 100%; }
+.site-sidebar-panel[data-shown] .menu-leaf { opacity: 1; transform: perspective(640px); transition: transform 440ms var(--settle), opacity 140ms linear; transition-delay: calc(var(--leaf) * 34ms + 20ms); }
+.sidebar-bar :is(a, button) > svg { opacity: 0; transform: perspective(200px) rotateX(-80deg) translateY(6px); transition: opacity 110ms linear, transform 160ms ease-in; }
+.site-sidebar-panel[data-shown] .sidebar-bar :is(a, button) > svg { opacity: 1; transform: perspective(200px); transition: opacity 160ms linear, transform 420ms var(--settle); transition-delay: calc(var(--icon-at, 0) * 32ms + 110ms); }
+.sidebar-bar-links > :nth-child(2) { --icon-at: 1; } .sidebar-bar-links > :nth-child(3) { --icon-at: 2; } .sidebar-bar-links > :nth-child(4) { --icon-at: 3; }
+.sidebar-bar-theme { --icon-at: 4; }
 @media (min-width: 768px) {
   .site-sidebar-panel { width: 37%; padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
   /* Without a pane to take over, the page itself moves aside, so the menu clears out of its way at once. */
   body:not(:has(.home-pane)) .site-sidebar-panel { background: transparent !important; }
-  body:not(:has(.home-pane)) .site-sidebar-panel[data-shown] { transition: opacity 180ms ease-in-out 150ms; }
-  body:not(:has(.home-pane)) .site-sidebar-panel:not([data-shown]) { transition: opacity 110ms ease-out, visibility 0s 110ms; }
+  body:not(:has(.home-pane)) .site-sidebar-panel[data-shown] { transition: opacity 120ms ease-in-out 90ms; }
+  body:not(:has(.home-pane)) .site-sidebar-panel:not([data-shown]) { transition: opacity 120ms ease-out 90ms, visibility 0s 210ms; }
 }
 
 /* Contact on the left, light and dark on the right. The outer icons sit as far from the sides as from the top and bottom. */
 .sidebar-bar { --icon: 20px; --between: 24px; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar-height); margin-top: 24px; padding: 0 calc((var(--bar-height) - var(--icon)) / 2); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-.sidebar-bar-links, .sidebar-bar-theme { display: flex; gap: var(--between); }
-/* These two drawings stop short of their own box, so they are nudged out to the line. */
+.sidebar-bar-links { display: flex; gap: var(--between); }
+/* This drawing stops short of its own box, so it is nudged out to the line. */
 .sidebar-bar-links { margin-left: -1px; }
-.sidebar-bar-theme { margin-right: -2px; }
 .sidebar-bar :is(a, button) { position: relative; display: block; width: var(--icon); height: var(--icon); border-radius: 2px; color: hsl(var(--foreground) / .7); transition: color var(--motion-base) var(--motion-ease); }
 .sidebar-bar :is(a, button)::before { content: ''; position: absolute; inset: -12px calc(var(--between) / -2); }
-.sidebar-bar-theme button { color: hsl(var(--foreground) / .45); }
-.sidebar-bar :is(a, button):is(:hover, :focus-visible), .sidebar-bar button[aria-checked="true"] { color: hsl(var(--primary)); }
+/* One icon, always the other theme. The moon's shadow slides off and leaves the sun, whose rays come out. */
+.sidebar-bar-theme circle, .sidebar-bar-theme g { transform-origin: 12px 12px; transition: transform 460ms cubic-bezier(.3, 1.25, .45, 1); }
+.sidebar-bar-theme mask circle { transition-timing-function: var(--motion-ease); transform: translate(13px, -11px); }
+.sidebar-bar-theme .theme-disc { transform: scale(.5); }
+.sidebar-bar-theme[data-icon="moon"] mask circle { transform: none; }
+.sidebar-bar-theme[data-icon="moon"] .theme-disc { transform: none; }
+.sidebar-bar-theme[data-icon="moon"] .theme-moon { transform: translate(1.6px, -.8px); }
+.sidebar-bar-theme[data-icon="moon"] .theme-rays { transform: rotate(-60deg) scale(.3); opacity: 0; }
+.sidebar-bar-theme .theme-rays { transition: transform 460ms cubic-bezier(.3, 1.25, .45, 1), opacity 160ms linear; }
+.sidebar-bar .sidebar-bar-theme, .sidebar-bar :is(a, button):is(:hover, :focus-visible) { color: hsl(var(--primary)); }
 .sidebar-bar :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
 .sidebar-bar svg { display: block; width: var(--icon); height: var(--icon); }
 @media (min-width: 768px) and (max-width: 960px) { .sidebar-bar { --between: 16px; } }
 /* A phone on its side: the same menu, closer together, so nothing falls off the foot. */
 @media (min-width: 640px) and (max-height: 480px) {
-  .site-sidebar-panel { padding-top: 56px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-  .site-sidebar-panel .sidebar-search { margin-bottom: 0; }
+  .site-sidebar-panel { padding-top: 46px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
   .site-sidebar-panel .sidebar-bar { margin-top: 8px; }
 }
 @media (pointer: coarse), (max-width: 767px) {
   .site-header-xray { padding-top: calc(6px + env(safe-area-inset-top)); }
   .site-home-link { min-height: 44px; }
   .site-nav-toggle-xray { width: 44px; height: 44px; }
+  .site-sidebar-panel { --menu-line: 44px; }
   .site-sidebar-panel .sidebar-main-nav-item { min-height: 44px; }
   .site-sidebar-panel button.sidebar-main-nav-item { min-width: 44px; }
 }
@@ -4801,6 +4816,10 @@ body::-webkit-scrollbar,
     scroll-behavior: auto !important;
   }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  /* No folding: the menu just fades. */
+  .site-sidebar-panel .menu-leaf, .site-sidebar-panel .sidebar-bar :is(a, button) > svg { opacity: 1; transform: none; }
+  .site-sidebar-panel.site-sidebar-panel { transition: opacity 160ms linear, visibility 0s 160ms !important; }
+  .site-sidebar-panel.site-sidebar-panel[data-shown] { transition: opacity 160ms linear !important; }
 }
 
 /* On a touch screen the photographs sit side by side and follow the finger. Down puts them away. */
@@ -4831,16 +4850,21 @@ body::-webkit-scrollbar,
 .site-search-result:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: var(--site-corner-radius); }
 .site-search-category { margin-bottom: 4px; font-size: 12px; font-weight: 500; line-height: 1.4; }
 /* One panel holds both. Typing swaps the menu for results in the same place. */
-/* At rest, only the glass, in line with the words below. It never moves: the field simply appears beside it, on the bare page. */
-.sidebar-search { position: relative; flex: none; height: 48px; margin-bottom: 12px; }
-.sidebar-search svg { width: 20px; height: 20px; }
-.sidebar-search button { display: grid; flex: none; place-items: center; width: 48px; height: 48px; color: hsl(var(--foreground) / .56); outline: none; transition: color var(--motion-base) var(--motion-ease); }
-.sidebar-search button:is(:hover, :focus-visible), .sidebar-search[data-expanded] .sidebar-search-icon { color: hsl(var(--primary)); }
-.sidebar-search-icon { position: absolute; z-index: 1; left: -14px; }
-.sidebar-search-field { position: absolute; inset: 0 -14px 0 0; display: flex; padding-left: 32px; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+/* The search is the first line of the menu. Its glass stands on the words' baseline, exactly as tall as their capitals, and never moves:
+   the field simply appears beside it, set like the lines below. */
+.sidebar-search { --cap: .7em; position: relative; flex: none; margin-bottom: 2px; color: hsl(var(--foreground)); font-size: var(--sidebar-nav-font-size); line-height: 1.1; letter-spacing: -.03em; }
+@supports (height: 1cap) { .sidebar-search { --cap: 1cap; } }
+.sidebar-search button { outline: none; -webkit-tap-highlight-color: transparent; }
+.sidebar-search-icon { position: relative; z-index: 1; display: flex; align-items: center; width: 44px; min-height: var(--menu-line, 0); padding-block: 6px; font: inherit; }
+.sidebar-search-icon svg { display: inline-block; width: var(--cap); height: var(--cap); margin-left: .035em; vertical-align: baseline; }
+.sidebar-search-icon::before { content: ''; position: absolute; inset: 0 0 0 -14px; }
+.sidebar-search-icon:focus-visible svg { outline: 1px solid currentColor; outline-offset: 5px; border-radius: 2px; }
+.sidebar-search-field { position: absolute; inset: 0 -12px 0 0; display: flex; align-items: center; padding-left: calc(var(--cap) + .42em); opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
 .sidebar-search[data-expanded] .sidebar-search-field { opacity: 1; }
-.sidebar-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; color: inherit; font-size: 16px; outline: none; }
-.sidebar-search input::placeholder { color: hsl(var(--foreground) / .56); opacity: 1; }
+.sidebar-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; letter-spacing: inherit; outline: none; }
+.sidebar-search input::placeholder { color: hsl(var(--foreground) / .45); opacity: 1; }
+.sidebar-search-field button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; }
+.sidebar-search-field button svg { width: 20px; height: 20px; }
 .sidebar-stage { position: relative; display: flex; flex: 1; flex-direction: column; }
 .sidebar-menu { display: flex; flex: 1; flex-direction: column; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-reveal) var(--motion-ease-enter); }
 .sidebar-results { position: absolute; inset: 0; padding-top: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; opacity: 0; translate: 0 14px; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-reveal) var(--motion-ease-enter); }

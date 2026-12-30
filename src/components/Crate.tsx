@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
-import { crateDistance, crateRecord, crateRest, crateTravel, GAP, sleevePose } from "@/lib/crateMotion";
+import { crateDistance, crateRecord, crateRest, createWheelReader, GAP, type Glide, glideAt, sleevePose, startGlide } from "@/lib/crateMotion";
 import { musicAlbums, type MusicAlbum } from "@/lib/musicAlbums";
 import { createRecordSound, type SoundState } from "@/lib/recordSound";
 import "./crate.css";
@@ -13,19 +13,60 @@ const artwork = (image: string) => image.startsWith("https://i.scdn.co/") ? imag
 /** TIDAL's album page once it is known, and a search for the album until then. */
 const tidalLink = ({ album, artist }: MusicAlbum) => `https://tidal.com/search?q=${encodeURIComponent(`${artist.split(",")[0]} ${album}`)}`;
 
-/** An endless row of album covers, all one size. The one in the middle is named below. It moves only when someone moves it, and plays a preview of the record they land on. */
+/** TIDAL's full logo, drawn from its own artwork. Its guidelines ask for this version, in white on black, beside anything of theirs. */
+const TidalLogo = () => (
+  <svg viewBox="0 0 758 100" aria-hidden="true" fill="currentColor">
+    <path transform="translate(0 -1.94) scale(4.722)" d="M21.1775 5.70464L15.8834 10.9992L10.589 5.70464L15.8834 .411743ZM21.1775 16.2936L15.8834 21.5882L10.589 16.2936L15.8834 10.9993ZM10.5886 5.70506L5.29417 10.9997L0 5.70506L5.29417 .411743ZM31.7655 5.70506L26.4715 10.9997L21.1769 5.70506L26.4715 .411743Z" />
+    <path fillRule="evenodd" transform="translate(-151.8 -66.5) scale(2.72)" d="M156.789 60.3781H149.624V35.3993H140.367V29.3612H166.045V35.3993H156.789V60.3781ZM194.671 60.3781H187.475V29.3612H194.68V60.3781ZM321.767 54.2605H334.222V60.3781H314.562V29.3612H321.767V54.2605ZM218.644 29.3612H230.308C238.918 29.3612 247.48 33.8421 247.48 44.7822C247.48 55.0947 239.088 60.3701 230.736 60.3701H218.644V29.3612ZM225.639 54.3002H230.106C236.115 54.3002 240.122 50.6138 240.122 44.7425C240.122 39.1652 236.075 35.3993 230.275 35.3993H225.639V54.3002ZM287.455 60.3781H295.37L282.382 29.3612H274.951L261.833 60.3781H269.539L271.865 54.2605H285.161L287.455 60.3781ZM273.788 48.7467L278.537 36.6149L283.246 48.7467H273.788Z" />
+  </svg>
+);
+
+/** A thin ring around the button that fills as the preview plays. */
+function Progress({ playing, record, read }: { playing: boolean; record: number; read: () => number }) {
+  const ring = useRef<SVGCircleElement>(null);
+  const latest = useRef(read);
+  latest.current = read;
+  useEffect(() => {
+    let frame = 0;
+    const draw = () => {
+      if (ring.current) ring.current.style.strokeDashoffset = String(1 - latest.current());
+      if (playing) frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(frame);
+  }, [playing, record]);
+  return <svg className="crate-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" /><circle ref={ring} cx="20" cy="20" r="19" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} /></svg>;
+}
+
+/** One name gives way to the next, both on screen for a moment, so there is never a blank. */
+function Caption({ album }: { album: MusicAlbum }) {
+  const [shown, setShown] = useState<{ now: MusicAlbum; before?: MusicAlbum }>({ now: album });
+  if (shown.now !== album) setShown({ now: album, before: shown.now });
+  const words = ({ album: title, artist }: MusicAlbum) => <><p>{title}</p><p>{artist}</p></>;
+  return (
+    <div className="crate-caption">
+      {shown.before && <div key={`out ${shown.before.image}`} className="crate-caption-out" aria-hidden="true" onAnimationEnd={() => setShown({ now: album })}>{words(shown.before)}</div>}
+      <div key={shown.now.image} data-arriving={shown.before && "" }>{words(shown.now)}</div>
+    </div>
+  );
+}
+
+/** An endless row of album covers, all one size. The one at the left edge is named below, and half of the third shows there is more. It moves only when someone moves it, and plays a preview of the record they land on. */
 export default function Crate() {
   const reduced = useMotionPreference();
   const crate = useRef<HTMLDivElement>(null);
-  const caption = useRef<HTMLDivElement>(null);
   const sleeves = useRef<(HTMLAnchorElement | null)[]>([]);
+  /** Where the row is, how fast it goes, and the move it is on, if any. While a hand is on it, there is none: it is simply where the hand puts it. */
   const travel = useRef({ at: 0, speed: 0 });
-  const wheeling = useRef(false);
+  const glide = useRef<{ move: Glide; start: number } | null>(null);
+  const held = useRef(false);
   const target = useRef(0);
   const wake = useRef(() => {});
-  const drag = useRef<{ id: number; from: number; start: number; at: number; time: number; moved: boolean } | null>(null);
+  const drag = useRef<{ id: number; from: number; start: number; at: number; time: number; speed: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const [front, setFront] = useState(0);
+  /** The record the caption and the player speak of. It changes once, as the row arrives. */
+  const [named, setNamed] = useState(0);
   const touched = useRef(false);
   const sound = useRef<ReturnType<typeof createRecordSound> | null>(null);
   const [preview, setPreview] = useState<SoundState>({ ready: false, record: 0, status: "idle" });
@@ -35,37 +76,52 @@ export default function Crate() {
   const [covers, setCovers] = useState<Record<number, string | null>>({});
   const asked = useRef(new Set<number>());
 
-  const flipTo = useCallback((stop: number) => { if (Math.round(stop) !== target.current) touched.current = true; target.current = Math.round(stop); wake.current(); }, []);
-  /** Flips to a record the short way round. */
-  const flipToRecord = (index: number) => {
-    flipTo(Math.round(target.current) + crateDistance(index, Math.round(target.current), COUNT));
-  };
-  const nudge = useCallback((amount: number) => {
-    touched.current = true;
-    target.current += amount;
+  /** Goes to a cover in one move, from wherever the row is and at the speed it has. */
+  const flipTo = useCallback((stop: number) => {
+    const to = Math.round(stop);
+    held.current = false;
+    if (to !== target.current || travel.current.at !== to) touched.current = true;
+    target.current = to;
+    glide.current = travel.current.at === to ? null : { move: startGlide(travel.current.at, to, travel.current.speed), start: 0 };
     wake.current();
   }, []);
-  /** Lets go of the row. It runs on at the speed it had, then finds the nearest record. */
-  const settle = useCallback((thrown: boolean, from = target.current) => {
-    const moved = target.current - from;
-    const rest = crateRest(target.current, thrown ? travel.current.speed : 0);
-    // A quarter of the way over counts as meaning it.
-    flipTo(rest === Math.round(from) && Math.abs(moved) > 0.25 ? rest + Math.sign(moved) : rest);
+  /** Flips to a record the short way round. */
+  const flipToRecord = (index: number) => {
+    flipTo(target.current + crateDistance(index, target.current, COUNT));
+  };
+  /** The row under a hand moves exactly as far as the hand does. */
+  const nudge = useCallback((pixels: number) => {
+    touched.current = true;
+    held.current = true;
+    glide.current = null;
+    travel.current = { at: travel.current.at + pixels / ((sleeves.current[0]?.offsetWidth || 400) + GAP), speed: 0 };
+    wake.current();
+  }, []);
+  /** Lets go of the row, at a speed in pixels a millisecond. */
+  const settle = useCallback((speed: number, from: number) => {
+    const pace = speed * 1000 / ((sleeves.current[0]?.offsetWidth || 400) + GAP);
+    travel.current.speed = pace;
+    flipTo(crateRest(travel.current.at, pace, from));
   }, [flipTo]);
   useEffect(() => {
     const element = crate.current;
     if (!element) return;
     let frame = 0;
-    let previous = 0;
     let width = 0;
     const draw = (time: number) => {
       frame = 0;
-      const seconds = previous ? Math.min(time - previous, 40) / 1000 : 0.016;
-      previous = time;
-      travel.current = reduced ? { at: target.current, speed: 0 } : crateTravel(travel.current, target.current, seconds, Boolean(drag.current?.moved) || wheeling.current);
+      const moving = glide.current;
+      if (moving) {
+        moving.start ||= time - 8;
+        const next = glideAt(moving.move, reduced ? Infinity : (time - moving.start) / 1000);
+        travel.current = { at: next.at, speed: next.speed };
+        if (next.done) glide.current = null;
+      }
       const { at } = travel.current;
-      const nearest = Math.round(at);
-      setFront(crateRecord(at, COUNT));
+      const record = crateRecord(at, COUNT);
+      setFront(record);
+      // On a long throw the caption waits for the cover it ends on, instead of naming every one it passes.
+      if (!glide.current || Math.abs(target.current - at) < 0.5) setNamed(record);
       sleeves.current.forEach((sleeve, index) => {
         if (!sleeve) return;
         const distance = crateDistance(index, at, COUNT);
@@ -74,11 +130,9 @@ export default function Crate() {
         if (!pose.visible) return;
         sleeve.style.transform = `translate3d(${pose.x}px, 0, 0)`;
       });
-      if (caption.current) caption.current.style.opacity = String(Math.max(0, 1 - Math.max(0, Math.abs(at - nearest) - 0.06) / 0.3));
-      const record = crateRecord(at, COUNT);
-      if (at !== target.current || wheeling.current) { if (touched.current && at !== target.current) sound.current?.leave(record); schedule(); return; }
-      previous = 0;
-      if (touched.current && !drag.current) { touched.current = false; sound.current?.land(record); }
+      if (glide.current) { if (touched.current) sound.current?.leave(record); schedule(); return; }
+      if (held.current) { sound.current?.leave(record); return; }
+      if (touched.current) { touched.current = false; sound.current?.land(record); }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
     wake.current = schedule;
@@ -136,15 +190,21 @@ export default function Crate() {
     const element = crate.current;
     if (!element) return;
     let release: ReturnType<typeof setTimeout> | undefined;
+    let from = 0;
+    const reader = createWheelReader();
     const wheel = (event: WheelEvent) => {
-      // Up and down belongs to the page.
-      if (event.ctrlKey || event.metaKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      if (event.ctrlKey || event.metaKey) return;
+      const scale = event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? 400 : 1;
+      const move = reader.read(event.deltaX * scale, event.deltaY * scale, event.timeStamp);
+      // Up and down belongs to the page, for the whole swipe. So does sideways to the row, and the page holds still.
+      if (move.kind === "page") return;
       event.preventDefault();
-      const delta = event.deltaX * (event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? 400 : 1);
-      nudge(Math.max(-240, Math.min(240, delta)) / ((sleeves.current[0]?.offsetWidth || 400) + GAP));
-      wheeling.current = true;
+      if (move.kind === "hold") return;
+      if (move.kind === "begin") from = Math.abs(target.current - travel.current.at) < 1 ? target.current : travel.current.at;
+      nudge(move.by);
       clearTimeout(release);
-      release = setTimeout(() => { wheeling.current = false; settle(false); }, 110);
+      if (move.kind === "release") settle(move.speed, from);
+      else release = setTimeout(() => settle(reader.rest(), from), 90);
     };
     element.addEventListener("wheel", wheel, { passive: false });
     return () => { element.removeEventListener("wheel", wheel); clearTimeout(release); };
@@ -154,7 +214,7 @@ export default function Crate() {
     suppressClick.current = false;
     if (!event.isPrimary || event.pointerType === "mouse" && event.button !== 0) return;
     const at = event.clientX;
-    drag.current = { id: event.pointerId, from: target.current, start: at, at, time: event.timeStamp, moved: false };
+    drag.current = { id: event.pointerId, from: target.current, start: at, at, time: event.timeStamp, speed: 0, moved: false };
   };
   const moveDrag = (event: PointerEvent<HTMLElement>) => {
     const current = drag.current;
@@ -168,15 +228,18 @@ export default function Crate() {
       event.currentTarget.setPointerCapture?.(event.pointerId);
     }
     const distance = current.at - at;
+    const speed = distance / Math.max(4, Math.min(60, event.timeStamp - current.time));
+    current.speed = current.speed ? current.speed * 0.5 + speed * 0.5 : speed;
     current.at = at;
     current.time = event.timeStamp;
-    nudge(distance / ((sleeves.current[0]?.offsetWidth || 400) + GAP));
+    nudge(distance);
   };
   const endDrag = (event: PointerEvent<HTMLElement>) => {
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
     drag.current = null;
-    settle(current.moved && event.type === "pointerup" && event.timeStamp - current.time < 90, current.from);
+    // A press that never moved leaves the row alone.
+    if (current.moved) settle(event.type === "pointerup" && event.timeStamp - current.time < 80 ? current.speed : 0, current.from);
   };
   // Letting go of a drag must not open or pick a record.
   const guardClick = (event: MouseEvent<HTMLElement>) => {
@@ -187,7 +250,7 @@ export default function Crate() {
   };
   const handleKey = (event: KeyboardEvent<HTMLElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const from = Math.round(target.current);
+    const from = target.current;
     const next = event.key === "ArrowRight" || event.key === "ArrowDown" ? from + 1
       : event.key === "ArrowLeft" || event.key === "ArrowUp" ? from - 1
         : null;
@@ -197,8 +260,8 @@ export default function Crate() {
     if (next !== null) flipTo(next); else flipToRecord(record!);
   };
 
-  const release = musicAlbums[front];
-  const current = preview.record === front ? preview : { ...preview, status: "idle" as const, url: undefined };
+  const release = musicAlbums[named];
+  const current = preview.record === named ? preview : { ...preview, status: "idle" as const, url: undefined };
   const active = current.status === "playing" || current.status === "loading";
   return (
     <div ref={crate} className="crate" role="group" aria-label="Records. Use the arrow keys to flip through them."
@@ -208,7 +271,7 @@ export default function Crate() {
         <div className="crate-rig">
           {musicAlbums.map((album, index) => {
             const cover = source === "own" ? artwork(album.image) : covers[index];
-            return <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === front && current.url || tidalLink(album)} target="_blank" rel="noreferrer"
+            return <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === named && current.url || tidalLink(album)} target="_blank" rel="noreferrer"
               tabIndex={index === front ? 0 : -1} aria-hidden={index !== front || undefined} aria-label={`${album.album} by ${album.artist}, on TIDAL`}
               onClick={event => { if (index === front) return; event.preventDefault(); flipToRecord(index); }}>
               {cover ? <img key={cover} src={cover} alt="" width={400} height={400} decoding="async" draggable={false} onLoad={event => { event.currentTarget.dataset.loaded = ""; }}
@@ -219,22 +282,17 @@ export default function Crate() {
         </div>
       </div>
       <div className="crate-foot">
-        <div ref={caption} className="crate-caption">
-          <p>{release.album}</p>
-          <p>{release.artist}</p>
-        </div>
+        <Caption album={release} />
         <span className="sr-only" aria-live="polite">{release.album} by {release.artist}</span>
-      {preview.ready && (
         <div className="crate-sound" onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
-          <button type="button" disabled={current.status === "missing"} onClick={() => sound.current?.toggle(front)} aria-label={active ? "Pause preview" : current.status === "missing" ? "No preview for this record" : "Play preview"}>
-            {active ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-          </button>
-          <a href={current.url ?? tidalLink(release)} target="_blank" rel="noreferrer" aria-label={`Listen to ${release.album} on TIDAL`}>
-            <svg viewBox="0 3.9 24 16.2" aria-hidden="true"><path fill="currentColor" d="M12.012 3.992L8.008 7.996 4.004 3.992 0 7.996 4.004 12l4.004-4.004L12.012 12l-4.004 4.004 4.004 4.004 4.004-4.004L12.012 12l4.004-4.004-4.004-4.004zM16.042 7.996l3.979-3.979L24 7.996l-3.979 3.979z" /></svg>
-            {current.status === "missing" ? "No preview on TIDAL" : "TIDAL"}
-          </a>
+          {preview.ready && current.status !== "missing" && (
+            <button type="button" onClick={() => sound.current?.toggle(named)} aria-label={active ? "Pause preview" : "Play preview"}>
+              <Progress playing={current.status === "playing"} record={named} read={() => sound.current?.progress(named) ?? 0} />
+              {active ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+            </button>
+          )}
+          <a href={current.url ?? tidalLink(release)} target="_blank" rel="noreferrer" aria-label={`Listen to ${release.album} on TIDAL`}><TidalLogo /></a>
         </div>
-      )}
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import SiteHeader from '@/components/SiteHeader';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSidebarState } from '@/lib/siteChrome';
 import { PROFILE_BIO } from '@/lib/siteIdentity.mjs';
+import { profilePhotoAt, profilePhotoUrl } from '@/lib/tileImages';
 import { education, honors, roles, type Line } from './home/homeContent';
 import './home/home.css';
 import './about-page.css';
@@ -44,7 +45,14 @@ export default function AboutPage() {
         <main className="about-page">
           <h1>About</h1>
           <div className="about-bio">
-            {PROFILE_BIO.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            <img src={profilePhotoAt(1080)} srcSet={`${profilePhotoAt(640)} 640w, ${profilePhotoAt(1080)} 1080w`} sizes="(max-width: 767px) 92vw, 24vw"
+              onError={event => { const image = event.currentTarget; if (image.srcset) { image.srcset = ""; image.src = profilePhotoUrl; } }} alt="Isaac Seiler on a street at night, smiling" width={3888} height={3888} decoding="async" draggable={false} />
+            <div>
+              {PROFILE_BIO.map(paragraph => {
+                const [before, after] = paragraph.split("Summation");
+                return <p key={paragraph}>{before}{after !== undefined && <><a href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">Summation</a>{after}</>}</p>;
+              })}
+            </div>
           </div>
           <Lines title="Experience" lines={roles} />
           <Lines title="Education" lines={education} />

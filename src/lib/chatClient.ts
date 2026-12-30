@@ -29,8 +29,17 @@ export interface ChatPageContext {
   links: Array<{ label: string; href: string }>;
 }
 
+/** A link shown as a card, built from what the site already knows about it. */
+export interface LinkPreview { url: string; title: string; site: string; image?: string }
+export type Tapback = "heart" | "like" | "haha" | "wow";
+
 export interface ChatApiResponse {
   message?: string;
+  /** The same reply as the texts it arrives in. */
+  parts?: string[];
+  /** The chat's reaction to what the visitor said. */
+  reaction?: Tapback;
+  previews?: LinkPreview[];
   error?: string;
   sources?: ChatSource[];
   confidence?: "high" | "medium" | "low";

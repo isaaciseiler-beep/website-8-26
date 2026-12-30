@@ -1,6 +1,6 @@
 import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
-import ArrowButton from "@/components/ArrowButton";
+import ArrowButton, { ArrowLine } from "@/components/ArrowButton";
 import AskBox from "@/components/AskBox";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
@@ -8,7 +8,6 @@ import { useLiftedHeader } from "@/hooks/useLiftedHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarState } from "@/lib/siteChrome";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
-import { profilePhotoAt, profilePhotoUrl } from "@/lib/tileImages";
 import { bio, education, homeProjects, honors, roles, type HomeCard, type Line } from "./home/homeContent";
 import "./home/home.css";
 
@@ -96,32 +95,20 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className="home-about" aria-labelledby="home-about-title" data-topic="about">
-            <div className="home-column">
-              <h2 id="home-about-title" className="home-heading">About</h2>
-              <div className="home-bio">
-                <img src={profilePhotoAt(1080)} srcSet={`${profilePhotoAt(640)} 640w, ${profilePhotoAt(1080)} 1080w`} sizes="(max-width: 767px) 92vw, 24vw"
-                  onError={event => { const image = event.currentTarget; if (image.srcset) { image.srcset = ""; image.src = profilePhotoUrl; } }} alt="Isaac Seiler on a street at night, smiling" width={3888} height={3888} loading="lazy" decoding="async" draggable={false} />
-                <div className="home-bio-text">
-                {bio.map(paragraph => {
-                  const [before, after] = paragraph.split("Summation");
-                  return <p key={paragraph}>{before}{after !== undefined && <><a href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">Summation</a>{after}</>}</p>;
-                })}
-                </div>
-              </div>
-            </div>
+          <section className="home-about" aria-label="About" data-topic="about">
+            <div className="home-column"><p className="home-intro"><ArrowLine to="/about">{bio[0]}</ArrowLine></p></div>
           </section>
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
             <h2 id="home-photos-title" className="home-heading">Photos</h2>
             <div className="home-globe"><Suspense fallback={null}><PhotoGlobe whole /></Suspense></div>
             <div className="home-photos-foot">
-              <ArrowButton to="/photos" plain>Photos</ArrowButton>
+              <ArrowButton to="/photos">Photos</ArrowButton>
               {/* The ocean picture's license asks for its authors, the license, and that it was changed. */}
               <p className="home-credit">Globe: <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA</a>, Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p>
             </div>
           </section>
 
-          <section className="home-music" data-topic="music" aria-labelledby="home-music-title">
+          <section id="music" className="home-music" data-topic="music" aria-labelledby="home-music-title">
             <div className="home-column">
               <h2 id="home-music-title" className="home-heading">Music</h2>
               <div className="home-crate"><Suspense fallback={null}><Crate /></Suspense></div>

@@ -11,6 +11,8 @@ export type SoundState = {
   url?: string;
 };
 
+const PREVIEW_SECONDS = 30;
+
 async function getJson<T>(url: string): Promise<T | null> {
   try {
     const response = await fetch(url);
@@ -28,6 +30,8 @@ export function createRecordSound(onChange: (state: SoundState) => void) {
   let loading: Promise<TidalPlayer | null> | null = null;
   let session: Session | null = null;
   let quiet = false;
+  /** Paused partway, so pressing play carries on. */
+  let held: number | null = null;
   let request = 0;
   const tracks = new Map<number, RecordTrack | null>();
   const lookups = new Map<number, Promise<RecordTrack | null>>();
@@ -37,7 +41,7 @@ export function createRecordSound(onChange: (state: SoundState) => void) {
     if (!session || session.expires < Date.now() + 60_000) session = await getJson<Session>("/api/tidal");
     return session;
   };
-  const ended = () => { if (state.status === "playing") set({ status: "idle" }); };
+  const ended = () => { held = null; if (state.status === "playing") set({ status: "idle" }); };
 
   // The player is large, so it is fetched only once someone moves the stack or presses play.
   const loadPlayer = () => loading ??= (async () => {
@@ -72,6 +76,12 @@ export function createRecordSound(onChange: (state: SoundState) => void) {
 
   const play = async (record: number) => {
     const current = ++request;
+    if (held === record && player) {
+      held = null;
+      try { await player.play(); if (current !== request) return player.pause(); return set({ record, status: "playing" }); } catch { /* It starts over below. */ }
+      if (current !== request) return;
+    }
+    held = null;
     player?.pause();
     set({ record, status: "loading", url: tracks.get(record)?.url });
     try {
@@ -92,8 +102,9 @@ export function createRecordSound(onChange: (state: SoundState) => void) {
       if (current === request) set({ status: "idle" });
     }
   };
-  const stop = () => {
+  const stop = (hold = false) => {
     request++;
+    held = hold && state.status === "playing" ? state.record : null;
     player?.pause();
     if (state.status === "playing" || state.status === "loading") set({ status: "idle" });
   };
@@ -113,10 +124,16 @@ export function createRecordSound(onChange: (state: SoundState) => void) {
     leave(record: number) { if (record !== state.record) stop(); },
     /** The button. */
     toggle(record: number) {
-      if (state.status === "playing" || state.status === "loading") { quiet = true; stop(); }
+      if (state.status === "playing" || state.status === "loading") { quiet = true; stop(true); }
       else { quiet = false; void play(record); }
     },
-    stop,
+    /** How far through the preview it is, from 0 to 1. Previews are never longer than 30 seconds. */
+    progress(record: number) {
+      if (!player || record !== state.record || state.status !== "playing" && held !== record) return 0;
+      const length = Math.min(player.getPlaybackContext()?.actualDuration || PREVIEW_SECONDS, PREVIEW_SECONDS);
+      return Math.max(0, Math.min(1, player.getAssetPosition() / length));
+    },
+    stop: () => stop(),
     dispose() {
       stop();
       player?.events.removeEventListener("ended", ended);

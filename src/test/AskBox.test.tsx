@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
-import AskBox from "@/components/AskBox";
+import AskBox, { forgetConversation } from "@/components/AskBox";
 import * as voice from "@/lib/voice";
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); forgetConversation(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 const input = () => screen.getByRole("textbox");
 const ask = (text: string) => {
@@ -14,17 +14,17 @@ const ask = (text: string) => {
   fireEvent.submit(input.closest("form")!);
 };
 
-it("shows a plain written answer with one internal link", async () => {
+it("shows a plain written answer with cards for the pages it names", async () => {
   const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
     message: "Isaac works in operations at Summation.",
-    sources: [{ id: "x", title: "Out", source: "", url: "https://example.com" }, { id: "bio", title: "About", source: "", url: "/about" }],
+    previews: [{ url: "/about", title: "About Isaac Seiler", site: "seiler.page" }, { url: "https://www.reuters.com/a", title: "A story", site: "Reuters" }],
   })));
   vi.stubGlobal("fetch", fetcher);
   ask("  What does Isaac do?  ");
   expect(await screen.findByText("Isaac works in operations at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
   expect(input()).toHaveValue("");
-  await screen.findByRole("link", {}, { timeout: 2000 });
-  expect(screen.getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(["/about"]);
+  await screen.findByRole("link", { name: /A story/ }, { timeout: 3000 });
+  expect(screen.getAllByRole("link").map(link => [link.getAttribute("href"), link.getAttribute("target")])).toEqual([["/about", null], ["https://www.reuters.com/a", "_blank"]]);
   expect(JSON.parse(fetcher.mock.calls[0][1].body)).toMatchObject({ brief: true, messages: [{ role: "user", content: "What does Isaac do?" }] });
 });
 
@@ -113,3 +113,32 @@ it("sends a note from inside the conversation, and keeps it when sending fails",
   expect(await screen.findByText(/^Sent\. When Isaac writes back/, {}, { timeout: 4000 })).toBeInTheDocument();
   expect(screen.queryByLabelText("Your message")).not.toBeInTheDocument();
 }, 12000);
+
+it("sends a longer reply as separate texts, reacts, and keeps the conversation on the next page", async () => {
+  const fetcher = vi.fn(async () => new Response(JSON.stringify({ message: "One thing. Another thing.", parts: ["One thing.", "Another thing."], reaction: "heart" })));
+  vi.stubGlobal("fetch", fetcher);
+  ask("Thanks!");
+  await screen.findByRole("img", { name: "The chat loved this" }, { timeout: 3000 });
+  await screen.findByText("One thing.", {}, { timeout: 3000 });
+  expect(await screen.findByText("Another thing.", {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(screen.getByText("Read")).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"));
+  cleanup();
+  ask("And then?");
+  expect(screen.getByText("One thing.")).toBeInTheDocument();
+  const { messages } = JSON.parse((fetcher.mock.calls[1] as unknown as [string, { body: string }])[1].body);
+  expect(messages.map((message: { content: string }) => message.content)).toEqual(["Thanks!", "One thing. Another thing.", "And then?"]);
+}, 12000);
+
+it("sends what was said out loud as a voice message, unless it was edited", async () => {
+  const sound = { url: "blob:x", seconds: 2, peaks: [.2, 1, .4] };
+  vi.spyOn(voice, "listen").mockReturnValue({ stop: vi.fn(), cancel: vi.fn(), text: Promise.resolve("Who is Isaac?"), sound: () => sound });
+  vi.spyOn(voice, "voiceSupported").mockReturnValue(true);
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ message: "Hi." }))));
+  render(<MemoryRouter><AskBox /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "Ask out loud" }));
+  await waitFor(() => expect(input()).toHaveValue("Who is Isaac?"));
+  fireEvent.submit(input().closest("form")!);
+  expect(screen.getByRole("button", { name: "Play your voice message" })).toBeInTheDocument();
+  expect(screen.getByText("Who is Isaac?")).toBeInTheDocument();
+});

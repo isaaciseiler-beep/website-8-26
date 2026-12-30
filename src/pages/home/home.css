@@ -28,12 +28,10 @@
 .home-card a:is(:hover, :focus-visible) .home-card-caption { opacity: 1; }
 @media (hover: none) { .home-card-caption { opacity: 1; } }
 
-.home-bio { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: clamp(20px, 2.6vw, 44px); }
-.home-bio img { width: 100%; height: auto; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
-/* Lifted by the space above its first line, so the letters meet the top of the photo. */
-.home-bio-text { display: grid; gap: 1em; max-width: 32em; margin-top: -.35em; font-size: 17px; line-height: 1.55; letter-spacing: -.01em; text-wrap: pretty; }
-.home-bio a { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: .18em; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
-.home-bio a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+/* One line that opens the About page, in the largest type here. It breaks after the comma, or evenly when there is less room. */
+.home-about { container-type: inline-size; }
+.home-intro { font-size: clamp(32px, 3.75cqw, 84px); line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
+@container home (min-width: 880px) { .home-intro .arrow-line-clause { display: block; white-space: nowrap; } }
 
 /* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height.
    Its place name rises into the space above, so that space is taken back. */
@@ -48,9 +46,9 @@
 .home-credit a:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 /* The globe narrows toward its foot, so the button rests in the corner on the same line as the globe's lowest edge. */
 @container photos (min-width: 640px) { .home-photos-foot { height: 0; margin-top: 0; } }
-/* As wide as a project card. At rest, three covers fill it edge to edge. */
+/* As wide as a project card. At rest it shows two and a half covers. */
 .home-crate { container-type: inline-size; min-width: 0; }
-.home-crate .crate { --sleeve: calc((100cqw - 6px) / 3); }
+.home-crate .crate { --sleeve: calc((100cqw - 6px) / 2.5); }
 
 /* A plain table: one text size and one set of columns shared by every row. The left stays open. */
 .home-end { --row: clamp(4px, .75svh, 9px); position: sticky; bottom: 0; z-index: 0; display: grid; grid-template-columns: minmax(110px, calc(var(--home-pane) - .37 * var(--home-edge))) minmax(max-content, 5fr) minmax(max-content, 6fr) max-content; align-content: end; --between: clamp(24px, 4.4svh, 44px); row-gap: var(--between); min-height: 100svh; padding: 72px max(var(--home-edge), env(safe-area-inset-right)) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
@@ -66,7 +64,7 @@
 .home-resume-role, .home-resume-years { padding-left: 24px; color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
 .home-resume-years { text-align: right; font-variant-numeric: tabular-nums; }
 .home-resume a:is(:hover, :focus-visible) :is(.home-resume-role, .home-resume-years) { color: hsl(var(--foreground)); }
-.home :is(.home-bio a, .home-credit a, .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.home :is(.home-credit a, .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 
 /* As the page lifts off the résumé, the logo goes with it, and so does the menu when it is open beside the page (useLiftedHeader where the browser can't). */
 @supports (animation-timeline: view()) {
@@ -81,8 +79,6 @@
 
 @container home (max-width: 759px) {
   /* No room for a pane, so the box shrinks to a pill at the foot of the screen, and the page fades out behind it. */
-  .home-bio { grid-template-columns: 1fr; gap: 24px; }
-  .home-bio-text { margin-top: 0; }
   .home-pane { display: flex; align-items: flex-end; width: 100%; }
   .home-pane-inner { bottom: 0; top: auto; width: 100%; height: auto; padding: 0 var(--home-edge) max(16px, env(safe-area-inset-bottom)); }
   /* The phone's keyboard lies over the page, so the box rides up on top of it (useKeyboardLift). */
@@ -98,10 +94,9 @@
   .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: var(--home-large); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
   .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
   .home-globe { margin-top: 0; }
-  /* On a phone the row runs to both edges of the screen. */
-  .home-crate { margin-inline: calc(-1 * var(--home-edge)); }
-  .home-crate .crate { --sleeve: 64cqw; }
-  .home-crate .crate-view { border-radius: 0; }
+  /* On a phone the row runs off the right side of the screen, one and a half covers across. */
+  .home-crate { margin-right: calc(-1 * max(var(--home-edge), env(safe-area-inset-right))); }
+  .home-crate .crate { --sleeve: calc((100cqw - 3px) / 1.5); }
   .home-end { --row: 8px; grid-template-columns: minmax(0, 1fr) max-content; --between: 44px; min-height: 0; padding-block: 80px max(40px, env(safe-area-inset-bottom)); }
   .home-end-part h3, .home-resume { grid-column: 1 / -1; }
   .home-resume-role { grid-area: 2 / 1; padding-left: 0; }

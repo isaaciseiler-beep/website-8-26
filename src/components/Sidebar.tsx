@@ -2,11 +2,11 @@ import { useOverlayFocus } from "@/hooks/useOverlayFocus";
 import { useSiteChrome } from "@/lib/siteChrome";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { warmRoute } from "@/lib/routePreload";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, ChevronRight, Mail, Moon, Sun } from "lucide-react";
+import { BookOpen, ChevronRight, Mail } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { useTheme, type Theme } from "@/components/ThemeProvider";
+import { useTheme } from "@/components/ThemeProvider";
 import SidebarSearch from "@/components/SidebarSearch";
 import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 import { scrollToPageSection } from "@/lib/scroll";
@@ -16,47 +16,20 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
 const EASE = MOTION_EASE_ENTER;
 const EASE_TEXT = MOTION_EASE;
 
-const themeOptions = [
-  { value: "light" as const, label: "Light", icon: Sun },
-  { value: "dark" as const, label: "Dark", icon: Moon },
-];
-
+/** Shows the theme it switches to: a sun in the dark, a moon in the light. */
 const ThemeSwitch = () => {
   const { theme, setTheme } = useTheme();
-
+  const other = theme === "dark" ? "light" : "dark";
   return (
-    <div
-      className="sidebar-bar-theme"
-      role="radiogroup"
-      aria-label="Appearance"
-    >
-      {themeOptions.map((opt) => {
-        const active = theme === opt.value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            role="radio"
-            onClick={() => setTheme(opt.value as Theme)}
-            aria-label={opt.label}
-            aria-checked={active}
-            tabIndex={active ? 0 : -1}
-            onKeyDown={event => {
-              if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
-              event.preventDefault();
-              const next = event.key === 'Home' ? 'light' : event.key === 'End' ? 'dark' : opt.value === 'light' ? 'dark' : 'light';
-              setTheme(next);
-              event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[aria-label="${next === 'light' ? 'Light' : 'Dark'}"]`)?.focus();
-            }}
-          >
-            <opt.icon strokeWidth={1.5} />
-          </button>
-        );
-      })}
-    </div>
+    <button type="button" className="sidebar-bar-theme" data-icon={other === "dark" ? "moon" : "sun"} onClick={() => setTheme(other)} aria-label={`Switch to ${other} mode`}>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <mask id="theme-shadow"><rect width="24" height="24" fill="white" /><circle cx="15.5" cy="9" r="8.9" fill="black" /></mask>
+        <g className="theme-moon"><circle className="theme-disc" cx="12" cy="12" r="10" mask="url(#theme-shadow)" /></g>
+        <g className="theme-rays" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M4.6 19.4L6 18M18 6l1.4-1.4" /></g>
+      </svg>
+    </button>
   );
 };
-
 
 interface SitemapItem {
   id: string;
@@ -270,12 +243,12 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
         <SidebarSearch query={query} onQueryChange={setQuery} open={open} expanded={searchOpen} onExpand={setSearchOpen}>
         <div className="block flex-none">
               <div className="relative flex flex-col gap-0.5">
-                {sitemapItems.map((item) => {
+                {sitemapItems.map((item, index) => {
                   const active = isItemActive(item);
                   const hasChildren = Boolean(item.children?.length);
                   const expanded = Boolean(expandedItems[item.id]);
                   return (
-                    <div key={item.id}>
+                    <div key={item.id} className="menu-leaf" data-back={index % 2 === 0 || undefined} style={{ "--leaf": index + 1 } as CSSProperties}>
                       <motion.div
                         initial={false}
                         className="flex items-center gap-2"

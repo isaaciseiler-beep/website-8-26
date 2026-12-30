@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { SearchGroup, SearchResult } from "@/lib/searchIndex";
@@ -6,6 +6,8 @@ import { warmRoute } from "@/lib/routePreload";
 
 type SearchIndexModule = typeof import("@/lib/searchIndex");
 
+/** The first of the menu's lines to unfold. */
+const LEAF = { "--leaf": 0 } as CSSProperties;
 const NO_GROUPS: SearchGroup[] = [];
 let searchIndexPromise: Promise<SearchIndexModule> | null = null;
 const loadSearchIndex = () => {
@@ -103,13 +105,13 @@ export default function SidebarSearch({ query, onQueryChange, open, expanded, on
   };
 
   return <>
-    <form className="sidebar-search" role="search" data-expanded={expanded || undefined} onSubmit={openFirst}
+    <form className="sidebar-search menu-leaf" style={LEAF} role="search" data-expanded={expanded || undefined} onSubmit={openFirst}
       onBlur={event => { if (!query && !event.currentTarget.contains(event.relatedTarget)) onExpand(false); }}>
       <button ref={button} type="button" className="sidebar-search-icon" aria-label="Search" aria-expanded={expanded} onClick={() => { if (expanded) input.current?.focus({ preventScroll: true }); else onExpand(true); }}>
-        <Search strokeWidth={1.5} aria-hidden="true" />
+        <span><Search viewBox="2 2 20 20" strokeWidth={2} aria-hidden="true" /></span>
       </button>
       <div className="sidebar-search-field" {...(!expanded ? { inert: "" } : {})}>
-        <input ref={input} value={query} onChange={event => onQueryChange(event.target.value)} placeholder="Search the site"
+        <input ref={input} value={query} onChange={event => onQueryChange(event.target.value)} placeholder="Search"
           aria-label="Search the site" autoComplete="off" enterKeyHint="search" />
         <button type="button" aria-label="Close search" onClick={clear}><X strokeWidth={1.5} aria-hidden="true" /></button>
       </div>

@@ -2,12 +2,16 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./arrow-button.css";
 
-/** A small grey button in the AI box's own style. Point at it and the arrow leaves as its twin arrives. */
-export default function ArrowButton({ to, plain, children }: { to: string; /** Only the words and the arrow, no grey behind them. */ plain?: boolean; children: string }) {
-  return (
-    <Link className={`arrow-button${plain ? " arrow-button--plain" : ""}`} to={to}>
-      {children}
-      <span className="arrow-button-window" aria-hidden="true"><ArrowRight strokeWidth={1.75} /><ArrowRight strokeWidth={1.75} /></span>
-    </Link>
-  );
+const Arrows = () => <span className="arrow-button-window" aria-hidden="true"><ArrowRight strokeWidth={1.75} /><ArrowRight strokeWidth={1.75} /></span>;
+
+/** Words and an arrow. Point at it and the arrow leaves as its twin arrives. */
+export default function ArrowButton({ to, children }: { to: string; children: string }) {
+  return <Link className="arrow-button" to={to}>{children}<Arrows /></Link>;
+}
+
+/** The same link as a whole sentence, set large. With room, each clause gets its own line. The arrow stays with the last word. */
+export function ArrowLine({ to, children }: { to: string; children: string }) {
+  const at = children.lastIndexOf(" ") + 1;
+  const clause = children.indexOf(", ") + 2;
+  return <Link className="arrow-button arrow-line" to={to}><span className="arrow-line-clause">{children.slice(0, clause)}</span>{children.slice(clause, at)}<span className="arrow-line-end">{children.slice(at)}<Arrows /></span></Link>;
 }

@@ -3,7 +3,7 @@
 const STORED = /^https:\/\/pub-(?:9c24f6ce599b4e09bac5241fc8f8beb0|5f3b061447bb446f9d4529f2affeb05d|41d52824b0bb4f44898c39e1c3c63cb8|5c0f4d5b9b8b4bd6869b22a9a8099b3e|d64d861253704466b2766bacee500351)\.r2\.dev\/.+\.(?:jpe?g|png|webp)$/i;
 
 /** How wide the picture itself is drawn, as a share of the window. A wide photo in a tall frame is drawn wider than its frame. */
-const DRAWN = { cover: { phone: 1.1, wide: .5 }, tile: { phone: 1.1, wide: .75 }, card: { phone: 1, wide: .65 }, full: { phone: 1.5, wide: 1 } };
+const DRAWN = { cover: { phone: 1.1, wide: .5 }, tile: { phone: 1.1, wide: .75 }, card: { phone: 1, wide: .65 }, full: { phone: 1.5, wide: 1 }, note: { phone: .8, wide: .22 } };
 
 export type PhotoPlace = keyof typeof DRAWN;
 

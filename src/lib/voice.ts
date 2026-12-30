@@ -1,4 +1,4 @@
-/** Records one spoken question and returns it as text. Nothing is kept: the audio lives in this tab until it is sent. */
+/** Records one spoken question and returns it as text. The audio is never stored: it stays in this tab, so the visitor can play it back. */
 
 const RATE = 16_000;
 const MAX_SECONDS = 30;
@@ -41,12 +41,28 @@ export function toWav(samples: Float32Array) {
   return view.buffer;
 }
 
+/** A recording to play back. It stays in this tab's memory and goes when the tab does. */
+export interface Sound { url: string; seconds: number; peaks: number[] }
+
+/** How loud each slice is, next to the loudest one. */
+export function soundPeaks(samples: Float32Array, count = 30) {
+  const slice = Math.max(1, Math.floor(samples.length / count));
+  const levels = Array.from({ length: count }, (_, index) => {
+    const part = samples.subarray(index * slice, (index + 1) * slice);
+    return Math.sqrt(part.reduce((sum, value) => sum + value * value, 0) / (part.length || 1));
+  });
+  const loudest = Math.max(...levels, 0.001);
+  return levels.map(level => Math.round(level / loudest * 100) / 100);
+}
+
 interface Listening {
   /** Ends the recording and writes it out. */
   stop: () => void;
   /** Ends it and throws it away. */
   cancel: () => void;
   text: Promise<string>;
+  /** The recording behind the words, once they have arrived. */
+  sound?: () => Sound | null;
 }
 
 interface ListenOptions {
@@ -62,6 +78,7 @@ export function listen({ onStart, onLevel, onWriting }: ListenOptions = {}): Lis
   const abort = new AbortController();
   let finish = () => { abort.abort(); };
   const context = new AudioContext();
+  let kept: { samples: Float32Array; wav: ArrayBuffer; seconds: number } | null = null;
 
   const record = async () => {
     void context.resume();
@@ -120,7 +137,10 @@ export function listen({ onStart, onLevel, onWriting }: ListenOptions = {}): Lis
       // Decoding into a 16 kHz context resamples on the way.
       const audio = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(recording);
       if (audio.duration < 0.4) throw new VoiceError("quiet");
-      return toWav(audio.getChannelData(0));
+      const samples = audio.getChannelData(0);
+      const wav = toWav(samples);
+      kept = { samples, wav, seconds: Math.min(audio.duration, MAX_SECONDS) };
+      return wav;
     } finally {
       window.clearInterval(timer);
       stream.getTracks().forEach(track => track.stop());
@@ -143,5 +163,5 @@ export function listen({ onStart, onLevel, onWriting }: ListenOptions = {}): Lis
     }
   })();
 
-  return { stop: () => finish(), cancel: () => abort.abort(), text };
+  return { stop: () => finish(), cancel: () => abort.abort(), text, sound: () => kept && { url: URL.createObjectURL(new Blob([kept.wav], { type: "audio/wav" })), seconds: kept.seconds, peaks: soundPeaks(kept.samples) } };
 }

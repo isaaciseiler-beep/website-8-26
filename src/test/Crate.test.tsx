@@ -5,21 +5,25 @@ import { musicAlbums } from "@/lib/musicAlbums";
 
 let frames: FrameRequestCallback[] = [];
 let clock = 0;
+/** When the next event happens. Events in a test would otherwise land in the same instant, like an impossibly fast hand. */
+let now = 0;
+const later = <T extends Event>(event: T, gap = 90) => { Object.defineProperty(event, "timeStamp", { value: now += gap }); return event; };
 /** Runs animation frames until the stack comes to rest. */
 const rest = () => act(() => { for (let count = 0; frames.length && count < 600; count++) frames.shift()!(clock += 16); });
 const nameOf = (index: number) => `${musicAlbums[index].album} by ${musicAlbums[index].artist}, on TIDAL`;
 /** Only the front sleeve is offered to screen readers and the Tab key. */
 const inFront = (index: number) => {
-  const links = screen.getAllByRole("link");
+  const links = screen.getAllByRole("link").filter(link => link.classList.contains("crate-sleeve"));
   expect(links).toHaveLength(1);
   expect(links[0]).toHaveAccessibleName(nameOf(index));
   expect(links[0]).toHaveAttribute("href", expect.stringMatching(/^https:\/\/tidal\.com\//));
 };
+const sleeve = () => screen.getAllByRole("link").find(link => link.classList.contains("crate-sleeve"))!;
 const crate = () => screen.getByRole("group", { name: /Records/ });
 const pointer = (type: string, x: number, y: number, pointerType = "mouse") => {
   const event = new Event(type, { bubbles: true, cancelable: true });
   Object.assign(event, { pointerId: 7, pointerType, button: 0, isPrimary: true, clientX: x, clientY: y });
-  fireEvent(crate(), event);
+  fireEvent(crate(), later(event));
 };
 
 describe("Record stack", () => {
@@ -39,11 +43,11 @@ describe("Record stack", () => {
   it("flips from the keyboard, loops past either end, and keeps focus on the front record", () => {
     render(<Crate />);
     rest(); inFront(0);
-    screen.getByRole("link").focus();
+    sleeve().focus();
     fireEvent.keyDown(crate(), { key: "ArrowLeft" }); rest(); inFront(musicAlbums.length - 1);
     fireEvent.keyDown(crate(), { key: "ArrowRight" }); rest(); inFront(0);
     fireEvent.keyDown(crate(), { key: "ArrowRight" }); rest(); inFront(1);
-    expect(screen.getByRole("link")).toHaveFocus();
+    expect(sleeve()).toHaveFocus();
     fireEvent.keyDown(crate(), { key: "End" }); rest(); inFront(musicAlbums.length - 1);
     fireEvent.keyDown(crate(), { key: "Home" }); rest(); inFront(0);
   });
@@ -55,10 +59,19 @@ describe("Record stack", () => {
     inFront(0);
   });
 
+  it("names the record at the left edge, and is never without a name", () => {
+    const { container } = render(<Crate />);
+    rest();
+    const names = () => [...container.querySelectorAll(".crate-caption > div:not([aria-hidden])")].map(node => node.textContent);
+    fireEvent.click(container.querySelectorAll("a.crate-sleeve")[1]);
+    for (let count = 0; frames.length && count < 200; count++) { act(() => { frames.shift()!(clock += 16); }); expect(names()).toHaveLength(1); }
+    expect(names()[0]).toBe(musicAlbums[1].album + musicAlbums[1].artist);
+  });
+
   it("brings a record behind to the front, and opens only the front one", () => {
     const { container } = render(<Crate />);
     rest();
-    const sleeves = container.querySelectorAll("a");
+    const sleeves = container.querySelectorAll("a.crate-sleeve");
     expect(fireEvent.click(sleeves[3])).toBe(false);
     rest(); inFront(3);
     expect(fireEvent.click(sleeves[3])).toBe(true);
@@ -71,7 +84,7 @@ describe("Record stack", () => {
     pointer("pointermove", 300, 100);
     pointer("pointermove", 180, 100);
     pointer("pointerup", 180, 100);
-    expect(fireEvent.click(screen.getByRole("link"), { detail: 1 })).toBe(false);
+    expect(fireEvent.click(sleeve(), { detail: 1 })).toBe(false);
     rest(); inFront(1);
   });
 
@@ -87,7 +100,7 @@ describe("Record stack", () => {
     pointer("pointerdown", 200, 100, "touch");
     pointer("pointermove", 150, 100, "touch");
     // The touched sleeve gives up its own capture as the stack takes over.
-    fireEvent(screen.getByRole("link"), new MouseEvent("lostpointercapture", { bubbles: true }));
+    fireEvent(sleeve(), new MouseEvent("lostpointercapture", { bubbles: true }));
     pointer("pointermove", 60, 100, "touch");
     pointer("pointerup", 60, 100, "touch");
     rest(); inFront(1);
@@ -96,7 +109,7 @@ describe("Record stack", () => {
   it("follows a sideways scroll, and leaves pinch zoom alone", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     render(<Crate />);
-    for (let count = 0; count < 3; count++) expect(fireEvent.wheel(crate(), { deltaX: 120 })).toBe(false);
+    for (let count = 0; count < 3; count++) expect(crate().dispatchEvent(later(new WheelEvent("wheel", { deltaX: 60, bubbles: true, cancelable: true }), 40))).toBe(false);
     act(() => { vi.advanceTimersByTime(200); });
     rest(); inFront(1);
     const zoom = new WheelEvent("wheel", { deltaX: 100, bubbles: true, cancelable: true });
