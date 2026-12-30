@@ -1,6 +1,6 @@
 /* The file and the designed site share one 24px row, so a passage can change type without moving anything. */
 .file { --row: 24px; position: relative; max-width: 47rem; margin-top: clamp(32px, 3.4vw, 48px); color: hsl(var(--foreground) / var(--quiet)); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: var(--row); }
-.file-block { position: relative; }
+.file-block { position: relative; outline: none; }
 .file-raw, .file-blank { white-space: pre-wrap; overflow-wrap: anywhere; }
 .file-raw { transition: color 260ms ease 330ms; }
 /* The site turns selecting off. A file has to allow it. */
@@ -8,12 +8,16 @@
 .file-raw a { color: inherit; }
 .file-raw a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; border-radius: 2px; }
 .file ::selection { background: hsl(var(--foreground) / .2); }
-/* With room for it, a line with a link stays one line, and the address gives way. */
+/* With room for it, a line with a link stays one line, and the address gives way. A page's own address can always be cut short. */
 @container home (min-width: 760px) {
-  .file-block[data-linked]:is([data-kind="item"], [data-kind="meta"]) .file-raw { display: flex; white-space: pre; }
-  .file-block[data-linked]:is([data-kind="item"], [data-kind="meta"]) .file-raw > a { display: flex; min-width: 0; }
-  .file-block[data-linked]:is([data-kind="item"], [data-kind="meta"]) .file-raw > span { flex: none; }
-  .file-block[data-linked]:is([data-kind="item"], [data-kind="meta"]) .file-url { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .file-block[data-linked][data-kind="meta"] .file-raw, .file-block[data-linked][data-kind="meta"] .file-raw > a { display: flex; min-width: 0; white-space: pre; }
+  .file-block[data-linked][data-kind="meta"] .file-raw > span { flex: none; }
+  .file-block[data-linked][data-kind="meta"] .file-url { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+@container home (min-width: 1180px) {
+  .file-block[data-linked][data-kind="item"] .file-raw, .file-block[data-linked][data-kind="item"] .file-raw > a { display: flex; min-width: 0; white-space: pre; }
+  .file-block[data-linked][data-kind="item"] :is(.file-raw > span, .file-raw > a > span:not(.file-url)) { flex: none; }
+  .file-block[data-linked][data-kind="item"] .file-url { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* The words themselves travel. Only the marks fade. */
@@ -76,7 +80,9 @@
 .file-views button:is(:hover, [aria-pressed="true"]) { color: hsl(var(--foreground)); }
 .file-views button[aria-pressed="true"]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 1px; background: hsl(var(--foreground)); }
 .file-views button:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; border-radius: 4px; }
-.file-size { margin-left: auto; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+.file-size { margin-left: auto; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.file-bar > .agent-action { white-space: nowrap; }
+@container home (max-width: 1019px) { .file-size { visibility: hidden; width: 0; } }
 
 /* Each heading copies what it covers. */
 .file-copy { position: absolute; top: 0; right: 0; font-family: 'Satoshi', sans-serif; line-height: var(--row); opacity: 0; user-select: none; transition: opacity var(--motion-fast) var(--motion-ease); }
@@ -87,7 +93,7 @@
   .file[data-way="document"] :is([data-kind="title"], [data-kind="heading"]) :is(.file-raw, .file-set) { padding-right: 56px; }
 }
 
-.file-outline { min-height: 0; overflow-y: auto; scrollbar-width: none; pointer-events: auto; font-size: var(--text-base); line-height: 1.4; }
+.file-outline { position: relative; min-height: 0; overflow-y: auto; scrollbar-width: none; pointer-events: auto; font-size: var(--text-base); line-height: 1.4; }
 .file-outline ol { list-style: none; }
 .file-outline a { display: block; padding-block: 4px; overflow: hidden; color: hsl(var(--foreground) / var(--quiet)); white-space: nowrap; text-overflow: ellipsis; transition: color var(--motion-fast) var(--motion-ease); }
 .file-outline a:is(:hover, :focus-visible, [aria-current]) { color: hsl(var(--foreground)); }

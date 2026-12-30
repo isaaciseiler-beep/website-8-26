@@ -109,7 +109,7 @@ export const FileBlock = memo(function FileBlock({ block, index, on, width, trav
   }, [drawn, on, travels]);
 
   return (
-    <div ref={root} id={entry?.id} className="file-block" data-kind={block.kind} data-linked={block.links.length > 0 || undefined} data-index={index} data-set={(travels ? set : on) || undefined} data-played={played || undefined} data-focused={focused}
+    <div ref={root} id={entry?.id} tabIndex={entry ? -1 : undefined} className="file-block" data-kind={block.kind} data-linked={block.links.length > 0 || undefined} data-index={index} data-set={(travels ? set : on) || undefined} data-played={played || undefined} data-focused={focused}
       onFocus={event => setFocused((event.target as HTMLElement).dataset.link)} onBlur={() => setFocused(undefined)}>
       <Raw block={block} />
       {block.blanks > 0 && <div className="file-blank">{'\n'.repeat(block.blanks)}</div>}

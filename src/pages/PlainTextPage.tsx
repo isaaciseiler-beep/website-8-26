@@ -44,6 +44,7 @@ export default function PlainTextPage() {
     if (contents.current) contents.current.open = false;
     history.replaceState(history.state, '', `#${entry.id}`);
     show(entry.id, true);
+    document.getElementById(entry.id)?.focus({ preventScroll: true });
   };
   const size = text && `${Math.round(new Blob([text]).size / 1000)} KB, about ${(Math.round(text.length / 400) * 100).toLocaleString('en-US')} tokens`;
   const actions = <>
