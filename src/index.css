@@ -4935,8 +4935,6 @@ img[data-image-state="error"] { visibility: hidden; }
 :root { --pane: 37%; --page-start: 24px; --page-side: calc(var(--pane) + 8px); }
 /* A folding phone held like a book: the chat and menu take the left half and the page the right, so nothing sits on the fold. */
 @media (min-width: 768px) and (horizontal-viewport-segments: 2) { :root { --pane: env(viewport-segment-width 0 0, 37%); --page-side: calc(env(viewport-segment-left 1 0, 37%) + 24px); } }
-/* How one name turns into the next in the same place, under the albums and the photos. */
-:root { --name-out: opacity 300ms cubic-bezier(.4, 0, .6, 1); --name-in: opacity 380ms cubic-bezier(.4, 0, .4, 1) 40ms; }
 /* The logo's own line, which the menu's search shares. */
 :root { --row: calc(30.2px + env(safe-area-inset-top)); }
 @media (max-width: 767px) { :root { --row: calc(28px + env(safe-area-inset-top)); } }
