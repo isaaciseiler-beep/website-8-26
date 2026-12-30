@@ -70,11 +70,11 @@ try {
       await page.getByRole('heading', { name: 'AI literacy in Taiwan', exact: true }).waitFor();
       await contained(`${width}x${height}-taiwan`);
       await page.goto(base + '/work');
-      await page.locator('.work-list').waitFor();
+      await page.locator('.roll').waitFor();
       await contained(`${width}x${height}-work`);
-      const crowded = await page.locator('.work-item').evaluateAll(rows => rows.filter(row => {
-        const title = row.querySelector('.work-item-title').getBoundingClientRect();
-        const stage = row.querySelector('.work-item-year').getBoundingClientRect();
+      const crowded = await page.locator('.roll-row').evaluateAll(rows => rows.filter(row => {
+        const title = row.querySelector('h2').getBoundingClientRect();
+        const stage = row.querySelector('.roll-year').getBoundingClientRect();
         return title.right > stage.left || row.scrollWidth > row.clientWidth;
       }).map(row => row.textContent));
       assert.deepEqual(crowded, [], `Crowded Work rows at ${width}`);

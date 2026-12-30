@@ -1,5 +1,5 @@
 /* The AI pane on the left, as everywhere, and one line per project in the room beside it. Nothing else. */
-.work-page { min-height: 100svh; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
+.work-page { min-height: 100svh; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--home-edge) 0; }
 .work-list { margin: 0; padding: 0; font-size: var(--text-base); line-height: 1.35; list-style: none; }
 /* Rows touch, so the pointer never crosses a dead zone between them. */
 .work-item { display: flex; align-items: center; gap: 14px; min-height: 58px; padding-block: 12px; color: inherit; font-size: var(--text-base); line-height: 1.35; text-decoration: none; transition: opacity var(--motion-base) var(--motion-ease); }

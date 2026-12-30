@@ -1,0 +1,41 @@
+/* Every row is laid out on the window's center line. WorkRoll turns it from there. */
+html.roll-open { scrollbar-width: none; overscroll-behavior-y: none; }
+html.roll-open::-webkit-scrollbar { display: none; }
+.work-page.has-roll { padding-block: 0; }
+.roll { --photo: min(50%, 84svh); --gap: 24px; --year: 38px; --rim: 24px; --dim: .78; position: relative; }
+.dark .roll { --dim: .62; }
+.roll-stage { position: sticky; top: 0; height: 100svh; overflow: clip; overflow-clip-margin: 8px; }
+.roll ul { margin: 0; padding: 0; list-style: none; }
+.roll a { color: inherit; text-decoration: none; }
+.roll-row { position: absolute; inset: calc(50% - 44px) 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--gap); height: 88px; opacity: calc(var(--dim) * var(--facing, 0) + (1 - var(--dim)) * var(--near, 0)); will-change: transform, opacity; }
+.roll-row h2 { flex: 0 1 auto; max-width: calc(100% - var(--photo) - var(--year) - var(--gap) * 2); font-size: var(--text-lead); font-weight: 400; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+/* Every other project's photo, seen edge on: a line exactly as wide as the open one. */
+.roll-line { position: absolute; top: 50%; right: calc(var(--year) + var(--gap)); width: var(--photo); height: 1px; background: hsl(var(--foreground) / .36); }
+.roll-year { flex: none; width: var(--year); font-size: var(--text-base); line-height: 1; font-variant-numeric: tabular-nums; text-align: right; }
+.roll-row:focus-visible { outline: none; }
+.roll-row:focus-visible h2 { outline: 2px solid currentColor; outline-offset: 6px; border-radius: var(--site-corner-inner); }
+
+.roll-photo { position: absolute; top: 50%; right: calc(var(--year) + var(--gap)); width: var(--photo); aspect-ratio: 16 / 9; translate: 0 -50%; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); isolation: isolate; }
+.roll-layer, .roll-picture { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; will-change: transform; }
+/* Only the frame is rounded, so two photos meet on a straight edge as one follows the other. */
+.roll-stage:not([data-still]) :is(.roll-layer, .roll-picture) { border-radius: 0; }
+.roll-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Pointing at the centered project turns its year into the chevron beside the logo. */
+.roll-chevron { position: absolute; top: calc(50% - 7px); right: -5px; width: 14px; height: 14px; opacity: 0; transform: translateX(-8px); transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-base) var(--motion-ease); pointer-events: none; }
+.roll-year { transition: opacity var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) {
+  .roll-stage[data-still]:has(.roll-photo:hover, li[data-current] a:hover) .roll-chevron { opacity: 1; transform: none; }
+  .roll-stage[data-still]:has(.roll-photo:hover, li[data-current] a:hover) li[data-current] .roll-year { opacity: 0; }
+}
+
+@container home (max-width: 1019px) { .roll { --photo: min(46%, 84svh); --gap: 18px; } }
+/* On a phone the photo is a square, which leaves the titles room. */
+@container home (max-width: 600px) {
+  .roll { --photo: 108px; --gap: 14px; }
+  .roll-row h2 { font-size: var(--text-base); }
+  .roll-photo { aspect-ratio: 1; }
+}
+/* The roll's rim meets the foot of the question box, or stops above it where the box lies across the page. */
+@container home (max-width: 759px) { .roll { --rim: 88px; } }
+@media (max-height: 480px) { .has-roll .roll { --rim: 66px; } }
