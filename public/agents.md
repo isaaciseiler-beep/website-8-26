@@ -1,6 +1,6 @@
 # Terminal
 
-Chat with Isaac Seiler's site from Claude Code, Codex, or any agent, with a skill, an MCP server, or a read-only API.
+Chat with Isaac Seiler's site from Claude, Codex, Gemini, Grok Build, or any agent, with a skill, an MCP server, or a read-only API.
 
 ## Claude Code
 
@@ -16,6 +16,14 @@ Installs the ask-isaac skill, then starts it.
 
 ```sh
 npx -y skills add https://seiler.page -g -a codex -y && codex '$ask-isaac'
+```
+
+## Grok Build
+
+Installs the ask-isaac skill, then starts it.
+
+```sh
+npx -y skills add https://seiler.page -g -a grok -y && grok "Use the ask-isaac skill"
 ```
 
 ## Any other agent

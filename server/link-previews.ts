@@ -112,8 +112,8 @@ const placeIn = (text: string): { card: LinkPreview; name: string } | undefined 
   if (named) return { card: { url: named[2], title: named[1], site: host(named[2]), image: PICTURES.get(named[2]) }, name: named[1] };
   const article = articleAsked(text);
   if (article) return { card: article, name: `the ${article.site} story` };
-  if (/\bplain ?text\b/.test(text)) return { card: { url: "/site", title: "The whole site as plain text", site: HOME }, name: "the Plain Text page" };
-  if (/\bterminal\b|\bagents? page\b/.test(text)) return { card: { url: "/agents", title: "Use this site from a terminal", site: HOME }, name: "the Terminal page" };
+  if (/\bplain ?text\b/.test(text)) return { card: { url: "/site.md", title: "The whole site as plain text", site: HOME }, name: "the Plain Text file" };
+  if (/\bterminal\b|\bagents? page\b/.test(text)) return { card: { url: "/agents", title: "Use this site from a terminal", site: HOME }, name: "Terminal" };
   const known = projects.find(({ title }) => names(text, title))?.id ?? projectNames.find(([pattern]) => pattern.test(text))?.[1];
   const page = known && project(known);
   if (page) return { card: page, name: page.title };

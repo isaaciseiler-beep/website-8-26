@@ -53,8 +53,6 @@ const ChatOrb = lazyWithRetry(() => import("@/components/ChatOrb"), "chat-orb");
 const PhotosPage = lazyWithRetry(() => import("./pages/PhotosPage.tsx"), "photos");
 const WorkPage = lazyWithRetry(() => import("./pages/WorkPage.tsx"), "work");
 const AboutPage = lazyWithRetry(() => import("./pages/AboutPage.tsx"), "about");
-const PlainTextPage = lazyWithRetry(() => import("./pages/PlainTextPage.tsx"), "plain-text");
-const TerminalPage = lazyWithRetry(() => import("./pages/TerminalPage.tsx"), "terminal");
 const WritingPage = lazyWithRetry(() => import("./pages/WritingPage.tsx"), "writing");
 const ProjectDetailPage = lazyWithRetry(() => import("./pages/ProjectDetailPage.tsx"), "project-detail");
 const AIStateGovernmentIndexPage = lazyWithRetry(() => import("./pages/AIStateGovernmentIndexPage.tsx"), "ai-state-government-index");
@@ -139,8 +137,8 @@ const AnimatedRoutes = () => {
         <Routes location={presented}>
           <Route path="/" element={<Home />} />
           <Route path="/classic" element={<Index />} />
-          <Route path="/site" element={<PlainTextPage />} />
-          <Route path="/agents" element={<TerminalPage />} />
+          {/* The homepage, with Terminal open in its pane (SiteChromeProvider). */}
+          <Route path="/agents" element={<Home />} />
           <Route path="/projects/adaptive-portfolio" element={<CanvasDocuments kind="build" />} />
           <Route path="/photos" element={<PhotosPage />} />
           <Route path="/photos/locations" element={<Navigate to={{ pathname: "/photos", search: location.search }} replace />} />

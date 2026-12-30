@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, lazy, type ReactNode, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUp, Heart, Mic, Square, ThumbsUp, X } from "lucide-react";
 import { useGlide } from "@/hooks/useGlide";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
@@ -8,10 +8,14 @@ import { askSiteAssistant, type LinkPreview, MAX_TEXTS, sendContactNote, type Ta
 import { throwConfetti } from "@/lib/chatMotion";
 import { answerNote, changeNote, mailNote, movesOn, NOTE_HINTS, type NoteDraft, startNote, STOPPED } from "@/lib/noteToIsaac";
 import { listen, type Sound, VoiceError, voiceSupported, type VoiceProblem } from "@/lib/voice";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { TerminalContext } from "@/lib/siteChrome";
 import LinkCard from "@/components/LinkCard";
 import VoiceNote from "@/components/VoiceNote";
 import VoiceWave, { type Voice, type VoiceStage } from "@/components/VoiceWave";
 import "./ask-box.css";
+
+const TerminalPane = lazy(() => import("@/components/TerminalPane"));
 
 /** What can be tapped under the newest message. */
 type Choices = "offer" | "stop" | "review" | "change" | "failed";
@@ -327,9 +331,15 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     if (mounted.current) setThread(messages => messages.filter(message => message.id !== id || message.text));
   };
 
+  // Terminal and the conversation share the space above the box, so talking puts Terminal away.
+  const terminal = useContext(TerminalContext);
+  const mobile = useIsMobile();
+  const [terminalUsed, setTerminalUsed] = useState(false);
+  useEffect(() => { if (terminal?.open) setTerminalUsed(true); }, [terminal?.open]);
   const ask = (text: string) => {
     const content = text.trim();
     if (!content) return;
+    terminal?.close();
     if (busy && draft) { early.current = true; return; }
     recording.current?.cancel();
     // Sent as spoken, it goes as a voice message. Edited, it is only text.
@@ -460,7 +470,7 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
             onChange={event => { setQuestion(event.target.value); setSuggested(false); setNote(""); }}
             onPointerDown={suggest}
             onKeyDown={fieldKey}
-            onFocus={() => setFolded(false)}
+            onFocus={() => { setFolded(false); if (mobile || thread.length) terminal?.close(); }}
             onBlur={event => { if (suggested && !event.relatedTarget) clear(); }}
             aria-label={step && NOTE_HINTS[step] || "Ask about Isaac’s work"}
             maxLength={step === "message" ? 4000 : 500}
@@ -517,6 +527,7 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
         </div>
         <button type="button" className="ask-fold" aria-label="Put the conversation away" onClick={() => setFolded(true)}><X size={16} aria-hidden="true" /></button>
       </div>}
+      {terminal && (terminal.open || terminalUsed) && <Suspense fallback={null}><TerminalPane open={terminal.open} onClose={terminal.close} /></Suspense>}
     </section>
   );
 }

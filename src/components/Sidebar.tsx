@@ -51,7 +51,7 @@ export const sitemapItems: SitemapItem[] = [
   { id: "projects", label: "Work", href: "/work" },
   ...(WRITING_OPEN ? [{ id: "writing", label: "Writing", href: "/writing" }] : []),
   { id: "photos", label: "Photos", href: "/photos" },
-  { id: "plain-text", label: PLAIN_TEXT.label, description: PLAIN_TEXT.about, href: PLAIN_TEXT.path },
+  { id: "plain-text", label: PLAIN_TEXT.label, description: PLAIN_TEXT.about, href: PLAIN_TEXT.file },
   { id: "terminal", label: TERMINAL.label, description: TERMINAL.about, href: TERMINAL.path },
 ];
 
@@ -257,6 +257,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
                       >
                         {item.href ? <Link
                           to={item.href}
+                          reloadDocument={item.href === PLAIN_TEXT.file}
                           onPointerEnter={() => warmRoute(item.href!)}
                           onFocus={() => warmRoute(item.href!)}
                           aria-label={item.description}

@@ -1,6 +1,6 @@
 # Isaac Seiler: the whole site
 
-Canonical: https://seiler.page/site
+Canonical: https://seiler.page/site.md
 
 To use this site from an agent, with a skill, MCP, or the API: https://seiler.page/agents.md
 
