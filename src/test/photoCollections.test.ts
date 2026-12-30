@@ -10,7 +10,8 @@ describe('North American photo collections', () => {
     expect(album.continent).toBe('North America');
     expect(albumPhotos(album)).toHaveLength(4);
     expect(albumPhotos(album).some(url => url.includes('_201_a.jpeg'))).toBe(true);
-    expect(coverFor(album)).not.toContain('_201_a');
+    // The only full-size photo in the album. Vercel's copy of it is an ordinary one, without HDR.
+    expect(coverFor(album)).toContain('_201_a');
     const pin = photoMapEntries.find(p => p.albumFolder === album.folder)!;
     expect(pin.coordinates[0]).toBeCloseTo(-122.96, 1);
     expect(pin.coordinates[1]).toBeCloseTo(50.12, 1);
