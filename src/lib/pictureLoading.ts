@@ -1,6 +1,3 @@
-const PERIOD = 3600;
-/** The band leans 14 degrees, so a frame lower down the page meets it a little later. */
-const LEAN = Math.tan(14 * Math.PI / 180);
 const seen = new WeakSet<HTMLElement>();
 
 /** ?slow on a preview or local address holds every picture back, to look at the loading state. ?slow=hold never lets go. */
@@ -11,34 +8,44 @@ const slowed = new WeakSet<HTMLElement>();
 const shownEmpty = new WeakSet<HTMLElement>();
 const frameOf = (image: HTMLImageElement) => {
   const frame = image.parentElement;
-  // An album cover's later pictures play over the first one, and never load on a panel.
+  // An album cover's later pictures play over the first one, and never load on a block.
   return frame?.classList.contains('loading-frame') && frame.querySelector(':scope > img') === image ? frame : null;
 };
 
-/** Once the panel has shown, its picture always fades in over it, however that picture is drawn elsewhere.
- * It stays hidden until it is decoded, so it can't appear partway through the fade. */
+/** Hides the picture until it is decoded, then fades it in, however it is drawn elsewhere. If its block hasn't had time to show,
+ * it is marked quick, so the block never flashes. */
 export async function arrive(image: HTMLImageElement) {
   const frame = frameOf(image);
   if (!frame || slowed.has(frame)) return;
-  frame.dataset.held = '';
+  const kind = +getComputedStyle(frame, '::before').opacity > 0 ? '' : 'quick';
+  frame.dataset.held = kind;
   await Promise.race([image.decode?.().catch(() => {}), new Promise(resolve => window.setTimeout(resolve, 500))]);
-  frame.dataset.arriving = '';
+  frame.dataset.arriving = kind;
   delete frame.dataset.held;
-  window.setTimeout(() => { delete frame.dataset.arriving; }, 800);
+  window.setTimeout(() => { delete frame.dataset.arriving; }, 260);
 }
 
-/** A record's panel shows before its cover is known, so even a cached cover arrives over it. */
-export const followsPanel = (image: HTMLImageElement) => { const frame = frameOf(image); return Boolean(frame && shownEmpty.has(frame)); };
+/** A record's block shows before its cover is known, so even a cached cover arrives over it. */
+export const followsBlock = (image: HTMLImageElement) => { const frame = frameOf(image); return Boolean(frame && shownEmpty.has(frame)); };
 
-/** Tells a frame where it sits in the window and how far the light has come, so neighbors share one light. */
-export function prepareFrame(frame: HTMLElement) {
-  if (seen.has(frame)) return;
-  seen.add(frame);
-  if (frame.matches('.crate-cover:empty')) shownEmpty.add(frame);
-  const { left, top, height } = frame.getBoundingClientRect();
-  frame.style.setProperty('--window-x', `${Math.round(-left - (top + height / 2 - window.innerHeight / 2) * LEAN)}px`);
-  frame.style.setProperty('--since', `${-Math.round(performance.now() % PERIOD)}ms`);
-  if (slow === null) return;
+/** Numbers new frames along each row, and one later for each row down, so the pulse moves across them. */
+export function prepareFrames(frames: Iterable<HTMLElement>) {
+  const fresh = [...frames].filter(frame => !seen.has(frame)).map(frame => ({ frame, box: frame.getBoundingClientRect() }));
+  fresh.sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left);
+  let row = -1, column = 0, top = NaN;
+  for (const { frame, box } of fresh) {
+    if (Math.abs(box.top - top) < 2) column++;
+    else { row++; column = 0; top = box.top; }
+    // The pulse repeats after 20 steps, so counting further would only make a block wait.
+    const order = (row + column) % 20;
+    seen.add(frame);
+    if (frame.matches('.crate-cover:empty')) shownEmpty.add(frame);
+    frame.style.setProperty('--order', String(order));
+    if (slow !== null) hold(frame, order);
+  }
+}
+
+function hold(frame: HTMLElement, order: number) {
   slowed.add(frame);
   frame.dataset.held = '';
   if (slow === 'hold') return;
@@ -47,5 +54,5 @@ export function prepareFrame(frame: HTMLElement) {
     const image = frame.querySelector<HTMLImageElement>(':scope > img');
     if (image?.dataset.imageState === 'ready') void arrive(image);
     else delete frame.dataset.held;
-  }, 4000 + Math.random() * 2000);
+  }, 5000 + order * 100);
 }
