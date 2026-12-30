@@ -36,13 +36,14 @@ describe("navigation and theme defaults", () => {
     expect(document.documentElement).not.toHaveClass("skull");
   });
 
-  it("lists Photos then Music and retires the separate Photo Map page", () => {
+  it("lists Photos last, with no Music or Photo Map page", () => {
     const photosIndex = sitemapItems.findIndex((item) => item.id === "photos");
-    const [photos, music] = sitemapItems.slice(photosIndex, photosIndex + 2);
+    const photos = sitemapItems[photosIndex];
 
     expect(photos).toMatchObject({ label: "Photos", href: "/photos" });
     expect(photos.children).toBeUndefined();
-    expect(music).toMatchObject({ id: "music", label: "Music", href: "/photos/music" });
+    expect(photosIndex).toBe(sitemapItems.length - 1);
+    expect(sitemapItems.some(item => item.href === "/photos/music")).toBe(false);
     expect(sitemapItems.some(item => item.href === "/photos/map")).toBe(false);
   });
 

@@ -38,7 +38,6 @@ const ThemeSwitch = () => {
             type="button"
             role="radio"
             onClick={() => setTheme(opt.value as Theme)}
-            data-tip={opt.label}
             aria-label={opt.label}
             aria-checked={active}
             tabIndex={active ? 0 : -1}
@@ -50,13 +49,6 @@ const ThemeSwitch = () => {
               event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[aria-label="${next === 'light' ? 'Light' : 'Dark'}"]`)?.focus();
             }}
           >
-            {active ? (
-              <motion.span
-                layoutId="appearance-switch-indicator"
-                className="sidebar-bar-thumb"
-                transition={{ type: "tween", duration: MOTION_DURATION.base, ease: MOTION_EASE }}
-              />
-            ) : null}
             <opt.icon strokeWidth={1.5} />
           </button>
         );
@@ -79,7 +71,6 @@ export const sitemapItems: SitemapItem[] = [
   { id: "projects", label: "Work", href: "/work" },
   { id: "writing", label: "Writing", href: "/writing" },
   { id: "photos", label: "Photos", href: "/photos" },
-  { id: "music", label: "Music", href: "/photos/music" },
 ];
 
 const socialLinks = [
@@ -119,7 +110,6 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
   const close = useRef(onClose ?? onToggle);
   close.current = onClose ?? onToggle;
   const isOnPhotos = location.pathname === "/photos";
-  const isOnMusic = location.pathname === "/photos/music";
   const isOnWork = location.pathname === "/work" || location.pathname.startsWith("/projects/");
 
   useEffect(() => {
@@ -234,7 +224,6 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
   const isItemActive = (item: SitemapItem) => {
     if (location.pathname.startsWith("/writing") && item.id === "writing") return true;
     if (isOnPhotos && item.id === "photos") return true;
-    if (isOnMusic && item.id === "music") return true;
     if (isOnWork && item.id === "projects") return true;
     if (activeSection && activeSection === item.id) return true;
     return false;
@@ -361,8 +350,8 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
         {/* The page slides the AI box away, and this takes its place: same size, same spot, same grey. */}
         <div className="sidebar-bar">
           <div className="sidebar-bar-links" role="group" aria-label="Contact links">
-            <a href={CONTACT_MAILTO} aria-label="Email" data-tip="Email"><Mail strokeWidth={1.5} /></a>
-            {socialLinks.map(link => <a key={link.id} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label} data-tip={link.label}>{link.icon}</a>)}
+            <a href={CONTACT_MAILTO} aria-label="Email"><Mail strokeWidth={1.5} /></a>
+            {socialLinks.map(link => <a key={link.id} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>{link.icon}</a>)}
           </div>
           <ThemeSwitch />
         </div>

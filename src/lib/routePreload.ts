@@ -8,7 +8,6 @@ const loaders: Record<string, () => Promise<unknown>> = {
   '/work': () => import('@/pages/WorkPage'),
   '/writing': () => import('@/pages/WritingPage'),
   '/photos': () => import('@/pages/PhotosPage'),
-  '/photos/music': () => import('@/pages/MusicPage'),
   '/projects/artificial-intelligence-in-state-government-index': () => import('@/pages/AIStateGovernmentIndexPage'),
 };
 const pending = new Map<string, Promise<unknown>>();

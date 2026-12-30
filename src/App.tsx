@@ -53,7 +53,6 @@ const PhotosPage = lazyWithRetry(() => import("./pages/PhotosPage.tsx"), "photos
 const WorkPage = lazyWithRetry(() => import("./pages/WorkPage.tsx"), "work");
 const AboutPage = lazyWithRetry(() => import("./pages/AboutPage.tsx"), "about");
 const WritingPage = lazyWithRetry(() => import("./pages/WritingPage.tsx"), "writing");
-const MusicPage = lazyWithRetry(() => import("./pages/MusicPage.tsx"), "music");
 const ProjectDetailPage = lazyWithRetry(() => import("./pages/ProjectDetailPage.tsx"), "project-detail");
 const AIStateGovernmentIndexPage = lazyWithRetry(() => import("./pages/AIStateGovernmentIndexPage.tsx"), "ai-state-government-index");
 const ExperienceGamePage = lazyWithRetry(() => import("./pages/ExperienceGamePage.tsx"), "experience-game");
@@ -141,8 +140,8 @@ const AnimatedRoutes = () => {
           <Route path="/projects/adaptive-portfolio" element={<CanvasDocuments kind="build" />} />
           <Route path="/photos" element={<PhotosPage />} />
           <Route path="/photos/locations" element={<Navigate to={{ pathname: "/photos", search: location.search }} replace />} />
-          <Route path="/photos/map" element={<Navigate to="/photos#photo-globe" replace />} />
-          <Route path="/photos/music" element={<MusicPage />} />
+          <Route path="/photos/map" element={<Navigate to="/photos" replace />} />
+          <Route path="/photos/music" element={<Navigate to="/" replace />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/work" element={<WorkPage />} />
           <Route path="/writing" element={<WritingPage />} />

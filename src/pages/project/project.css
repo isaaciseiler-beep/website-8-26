@@ -12,7 +12,7 @@
 .project :is(.project-contents a, .project-bar :is(a, button), .project-page a):focus-visible { outline: 1px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 .project-bar { display: none; }
 
-.project-page { margin-left: var(--home-pane); padding: calc(var(--home-top) - 6px) max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
+.project-page { margin-left: var(--home-side); padding: calc(var(--home-top) - 6px) max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
 .project-page :is(p, li) { max-width: 38em; color: var(--project-text); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
 .project-page .project-back { display: flex; margin-bottom: 28px; }
 .project-page h1 { max-width: 18em; font-size: clamp(30px, 3.3vw, 54px); font-weight: 400; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; outline: none; }

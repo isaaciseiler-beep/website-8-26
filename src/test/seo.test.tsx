@@ -41,11 +41,11 @@ describe("search and answer engine identity", () => {
     expect(JSON.parse(output)).toMatchObject({ name: "Isaac Seiler", headline: "Generalist" });
   });
 
-  it("serves the Photos route directly and points legacy map links to its globe", () => {
+  it("serves the Photos route directly and points legacy map links to it", () => {
     expect(vercelConfig.redirects.some(route => route.source === "/photos")).toBe(false);
     expect(vercelConfig.rewrites).toContainEqual({ source: "/photos", destination: "/photos/index.html" });
     for (const source of ["/photos/map", "/photos/map.md"]) {
-      expect(vercelConfig.redirects).toContainEqual({ source, destination: "/photos#photo-globe", permanent: true });
+      expect(vercelConfig.redirects).toContainEqual({ source, destination: "/photos", permanent: true });
     }
   });
 

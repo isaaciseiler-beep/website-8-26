@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useSidebarState } from "@/lib/siteChrome";
 import { usePageVisible } from "@/hooks/useMotionPreference";
 import { motionReduced } from "@/hooks/useMotionPreference";
@@ -7,12 +8,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import BackArrow from "@/components/BackArrow";
 import { Link, useSearchParams, useLocation, useNavigate } from "react-router-dom";
 import "./photo-home.css";
-import Footer from "@/components/Footer";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import PhotoPreview from "@/components/PhotoPreview";
 import { preloadImage, preloadImages, isLowDataConnection } from "@/lib/imagePreload";
 import { albums, albumPhotos, coverFor, type Album, type Continent } from "@/lib/photoAlbums";
+import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import { HEADER_SCROLL_OFFSET } from "@/lib/scroll";
 import { shouldRestoreInitialScrollFor } from "@/lib/navigationScroll";
 import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
@@ -36,7 +37,7 @@ const shuffleArray = <T,>(arr: T[]) => {
 const shuffledAlbums = shuffleArray(albums);
 const shuffledPhotos = new Map(albums.map(album => [album.folder, shuffleArray(albumPhotos(album))]));
 
-const AlbumCover = ({ album }: { album: Album }) => {
+const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
   const [hovering, setHovering] = useState(false);
   const [flashIdx, setFlashIdx] = useState(-1);
   const [decodedSrcs, setDecodedSrcs] = useState<Set<string>>(() => new Set([coverFor(album)]));
@@ -50,7 +51,7 @@ const AlbumCover = ({ album }: { album: Album }) => {
     if (!hovering || isLowDataConnection()) return;
 
     photos.slice(0, 2).forEach((src) => {
-      void preloadImage(src, { decode: true, fetchPriority: "low" }).then((loaded) => {
+      void preloadImage(sizedPhoto(src, "tile"), { decode: true, fetchPriority: "low" }).then((loaded) => {
         if (!loaded) return;
         setDecodedSrcs((current) => {
           if (current.has(src)) return current;
@@ -74,7 +75,7 @@ const AlbumCover = ({ album }: { album: Album }) => {
   const uniqueSrcs = [...new Set([cover, ...readyHoverPhotos])];
   const activeImage = !reduced && visible && hovering && flashIdx >= 0 ? readyHoverPhotos[flashIdx] ?? cover : cover;
   const prepareAlbum = () => {
-    if (!isLowDataConnection()) void preloadImages(photos.slice(0, 2), { decode: true, fetchPriority: "low" });
+    if (!isLowDataConnection()) void preloadImages(photos.slice(0, 2).map(src => sizedPhoto(src, "tile")), { decode: true, fetchPriority: "low" });
   };
 
   return (
@@ -93,7 +94,8 @@ const AlbumCover = ({ album }: { album: Album }) => {
         {uniqueSrcs.map((src) => (
           <img
             key={src}
-            src={src}
+            src={sizedPhoto(src, "tile")}
+            onError={event => showStoredPhoto(event.currentTarget, src)}
             data-primary-cover={src === cover ? "true" : undefined}
             alt=""
             className="absolute inset-0 w-full h-full object-cover"
@@ -102,9 +104,9 @@ const AlbumCover = ({ album }: { album: Album }) => {
               filter: "grayscale(0%)",
               transition: reduced ? "none" : "opacity var(--motion-base) var(--motion-ease)",
             }}
-            loading="lazy"
+            loading={first ? "eager" : "lazy"}
             decoding="async"
-            fetchpriority="low"
+            fetchpriority={first ? "high" : "auto"}
           />
         ))}
       </div>
@@ -144,36 +146,17 @@ const PhotosPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const reduceMotion = useReducedMotion();
-  const mainRef = useRef<HTMLElement>(null);
   const filterScrollFrame = useRef(0);
   useEffect(() => () => cancelAnimationFrame(filterScrollFrame.current), []);
   const [filter, setFilter] = useState("All");
   const openAlbum = albums.find(album => album.folder === searchParams.get("album"))?.location ?? null;
   const [previewIdx, setPreviewIdx] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const [globeVisible, setGlobeVisible] = useState(false);
 
   const filtered = filter === "All" ? shuffledAlbums : shuffledAlbums.filter(album => album.continent === filter);
   const currentAlbum = openAlbum ? albums.find((a) => a.location === openAlbum) : null;
   const currentAlbumPhotos = useMemo(() => (currentAlbum ? shuffledPhotos.get(currentAlbum.folder) ?? [] : []), [currentAlbum]);
   const previewImages = currentAlbumPhotos;
-
-  // Hand the bottom edge to the interactive globe once its controls enter.
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const globeTop = document.getElementById("photo-globe")?.getBoundingClientRect().top;
-      setGlobeVisible(globeTop !== undefined && globeTop < window.innerHeight - 80);
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    const observer = new ResizeObserver(schedule);
-    if (mainRef.current) observer.observe(mainRef.current);
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    schedule();
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); };
-  }, []);
 
   const selectLocation = (location: string) => {
     setFilter(location);
@@ -205,7 +188,6 @@ const PhotosPage = () => {
       <motion.div
       >
         <motion.main
-          ref={mainRef}
           className="pt-28 pb-0"
           initial={false}
         >
@@ -234,7 +216,7 @@ const PhotosPage = () => {
                         transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.reveal, ease: EASE }}
                         className={`photo-tile album-photo-tile${column === (row % 2 ? 0 : 1) ? ' album-photo-tile--square' : ''}`}
                         aria-label={`Open ${currentAlbum.location} photograph ${index + 1}`} onClick={() => setPreviewIdx(index)}>
-                        <img src={photo} alt="" loading={index < 2 ? "eager" : "lazy"} decoding="async" fetchpriority={index < 2 ? "high" : "low"}/>
+                        <img src={sizedPhoto(photo, "tile")} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding="async" fetchpriority={index < 2 ? "high" : "auto"}/>
                       </motion.button>;
                     })}
                   </div>)}
@@ -256,7 +238,7 @@ const PhotosPage = () => {
                       key={album.location}
                       initial={false}
                     >
-                      <AlbumCover album={album} />
+                      <AlbumCover album={album} first={i < 6} />
                     </motion.div>
                   ))}
                 </div>
@@ -264,14 +246,15 @@ const PhotosPage = () => {
             )}
           </div>
 
-          {openAlbum && <div className="h-24" />}
-          {!openAlbum && <Footer />}
+          {/* Room for the last row to clear the bar of places. */}
+          <div className="h-24" />
         </motion.main>
 
       </motion.div>
 
-      <AnimatePresence>
-        {!openAlbum && !globeVisible && !sidebarOpen && previewIdx === null && <motion.div
+      {/* Outside the page, so it holds its place while the menu moves the page. */}
+      {createPortal(<AnimatePresence>
+        {!openAlbum && !sidebarOpen && previewIdx === null && <motion.div
           className="photo-location-ticker"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -280,7 +263,7 @@ const PhotosPage = () => {
         >
           <LocationTabs filter={filter} onSelect={selectLocation}/>
         </motion.div>}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
 
       <PhotoPreview
         images={previewImages}

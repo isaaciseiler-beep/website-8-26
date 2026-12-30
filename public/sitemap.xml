@@ -67,16 +67,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://seiler.page/photos/music</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <image:image>
-      <image:loc>https://seiler.page/webpreview-linkedin.png</image:loc>
-      <image:title>Music</image:title>
-      <image:caption>Records Isaac Seiler likes, in a stack you can flip through.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai</loc>
     <changefreq>monthly</changefreq>
     <priority>0.92</priority>

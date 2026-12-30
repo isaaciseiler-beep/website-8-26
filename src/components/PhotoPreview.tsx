@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { preloadImage } from "@/lib/imagePreload";
+import { sizedPhoto } from "@/lib/photoSize";
 import { MOTION_DURATION, MOTION_EASE_ENTER } from "@/lib/motion";
 
 const EASE = MOTION_EASE_ENTER;
@@ -18,7 +19,7 @@ interface PhotoPreviewProps {
 
 /** The outgoing photograph stays visible until the latest requested image decodes. */
 function DecodedPhoto({ src, reduced }: { src: string; reduced: boolean }) {
-  const [displayed, setDisplayed] = useState<string | null>(null);
+  const [displayed, setDisplayed] = useState<{ src: string; shown: string } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
@@ -27,15 +28,17 @@ function DecodedPhoto({ src, reduced }: { src: string; reduced: boolean }) {
     image.decoding = 'async';
     image.onload = async () => {
       try { await image.decode(); } catch { /* Loaded images can still be usable after decode rejects. */ }
-      if (active) setDisplayed(src);
+      if (active) setDisplayed({ src, shown: image.src });
     };
-    image.onerror = () => { if (active) setFailed(true); };
-    image.src = src;
+    const sized = sizedPhoto(src, "full");
+    // If a copy can't be made, the stored photo is tried before giving up.
+    image.onerror = () => { if (!active) return; if (image.src === src || sized === src) setFailed(true); else image.src = src; };
+    image.src = sized;
     return () => { active = false; image.onload = null; image.onerror = null; };
   }, [src]);
-  return <><div className="photo-preview-stage" aria-busy={!failed && displayed !== src}>
+  return <><div className="photo-preview-stage" aria-busy={!failed && displayed?.src !== src}>
     <AnimatePresence initial={false}>
-      {displayed && <motion.img key={displayed} src={displayed} alt="" data-motion-image="true"
+      {displayed && <motion.img key={displayed.src} src={displayed.shown} alt="" data-motion-image="true"
         className="site-corner photo-preview-image" initial={{ opacity: reduced ? 1 : 0 }}
         animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : MOTION_DURATION.fast, ease: EASE }} />}
@@ -68,7 +71,7 @@ const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPrevie
     [images[currentIndex - 1], images[currentIndex + 1]]
       .filter((src): src is string => Boolean(src))
       .forEach((src) => {
-        void preloadImage(src, { decode: false, fetchPriority: "low" });
+        void preloadImage(sizedPhoto(src, "full"), { decode: false, fetchPriority: "low" });
       });
   }, [currentIndex, images]);
 

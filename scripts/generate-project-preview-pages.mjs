@@ -496,7 +496,7 @@ const pageStructuredData = (page) => {
     },
   ];
 
-  if (page.path === "/photos/music") {
+  if (page.path === "/") {
     graph.push({
       "@type": "ItemList",
       name: "Records Isaac Seiler likes",
@@ -689,7 +689,6 @@ const renderPageFallback = (page) => {
       ${renderResume()}
       ${renderContact()}`,
     "/photos": () => `<h1>Photos</h1><p>${escapeHtml(page.description)}</p>${renderAlbums()}`,
-    "/photos/music": () => `<h1>What I’m listening to</h1>${renderRecords()}`,
     "/writing": () => "<h1>Writing</h1><p>Coming soon</p>",
   }[page.path];
   return `
@@ -892,7 +891,6 @@ const profileMarkdown = (canonical) => `# Isaac Seiler\n\nCanonical: ${canonical
 writeGeneratedPublicFile("index.md", profileMarkdown(`${SITE_URL}/`));
 writeGeneratedPublicFile("about.md", profileMarkdown(`${SITE_URL}/about`));
 writeGeneratedPublicFile("photos.md", `# Photos by Isaac Seiler\n\nCanonical: ${SITE_URL}/photos\n\n${topPageByPath.get("/photos").description}\n\n${albums.map(({ folder, location, photos }) => `- [${location}](${SITE_URL}/photos?album=${encodeURIComponent(folder)}), ${photos.length} photographs`).join("\n")}\n`);
-writeGeneratedPublicFile("photos/music.md", `# Records Isaac Seiler likes\n\nCanonical: ${SITE_URL}/photos/music\n\n${musicAlbums.map(({ album, artist }) => `- ${album}, ${artist}`).join("\n")}\n`);
 writeGeneratedPublicFile("work.md", `# Work by Isaac Seiler\n\nCanonical: ${SITE_URL}/work\n\n${topPageByPath.get("/work").description}\n\n${enrichedProjects.map((project) => `## ${project.title}\n\n${project.year} · ${project.source}\n\n${project.seoDescription}\n\n[Case study](${projectUrl(project)}) · [Full text](${projectUrl(project)}.md)`).join("\n\n")}\n`);
 writeGeneratedPublicFile("llms.txt", llmsText(enrichedProjects.map((project) => ({ title: project.title, url: projectUrl(project), description: project.seoDescription }))));
 enrichedProjects.forEach((project) => {

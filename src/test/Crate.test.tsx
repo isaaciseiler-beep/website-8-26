@@ -1,11 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Crate from "@/components/Crate";
-import MusicPage from "@/pages/MusicPage";
 import { musicAlbums } from "@/lib/musicAlbums";
-
-vi.mock("@/components/Sidebar", () => ({ default: ({ open }: { open: boolean }) => open ? <nav aria-label="Site navigation" /> : null }));
-vi.mock("@/components/SiteHeader", () => ({ default: ({ onToggle }: { onToggle: () => void }) => <button onClick={onToggle}>Menu</button> }));
 
 let frames: FrameRequestCallback[] = [];
 let clock = 0;
@@ -38,12 +34,10 @@ describe("Record stack", () => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    document.body.style.overflow = "";
-    document.documentElement.style.overflow = "";
   });
 
   it("flips from the keyboard, loops past either end, and keeps focus on the front record", () => {
-    render(<MusicPage />);
+    render(<Crate />);
     rest(); inFront(0);
     screen.getByRole("link").focus();
     fireEvent.keyDown(crate(), { key: "ArrowLeft" }); rest(); inFront(musicAlbums.length - 1);
@@ -55,7 +49,7 @@ describe("Record stack", () => {
   });
 
   it("never moves by itself", () => {
-    render(<Crate inline />);
+    render(<Crate />);
     rest();
     expect(frames).toHaveLength(0);
     inFront(0);
@@ -70,20 +64,20 @@ describe("Record stack", () => {
     expect(fireEvent.click(sleeves[3])).toBe(true);
   });
 
-  it("pulls a sleeve down with the mouse without opening it", () => {
-    render(<Crate inline />);
+  it("drags the row with the mouse without opening it", () => {
+    render(<Crate />);
     rest();
-    pointer("pointerdown", 0, 100);
-    pointer("pointermove", 0, 200);
-    pointer("pointermove", 0, 260);
-    pointer("pointerup", 0, 260);
+    pointer("pointerdown", 500, 100);
+    pointer("pointermove", 300, 100);
+    pointer("pointermove", 180, 100);
+    pointer("pointerup", 180, 100);
     expect(fireEvent.click(screen.getByRole("link"), { detail: 1 })).toBe(false);
     rest(); inFront(1);
   });
 
   it("lets a longer page scroll past, and flips on a sideways swipe", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    render(<Crate inline />);
+    render(<Crate />);
     rest();
     expect(fireEvent.wheel(crate(), { deltaY: 400 })).toBe(true);
     pointer("pointerdown", 200, 100, "touch");
@@ -99,25 +93,14 @@ describe("Record stack", () => {
     rest(); inFront(1);
   });
 
-  it("flips on any scroll on its own page, leaves pinch zoom alone, and rests under the menu", () => {
+  it("follows a sideways scroll, and leaves pinch zoom alone", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    render(<MusicPage />);
-    for (let count = 0; count < 3; count++) fireEvent.wheel(crate(), { deltaY: 120 });
+    render(<Crate />);
+    for (let count = 0; count < 3; count++) expect(fireEvent.wheel(crate(), { deltaX: 120 })).toBe(false);
     act(() => { vi.advanceTimersByTime(200); });
     rest(); inFront(1);
-    const zoom = new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true });
+    const zoom = new WheelEvent("wheel", { deltaX: 100, bubbles: true, cancelable: true });
     Object.defineProperty(zoom, "ctrlKey", { value: true });
     expect(crate().dispatchEvent(zoom)).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-    fireEvent.keyDown(crate(), { key: "End" });
-    rest(); inFront(1);
-  });
-
-  it("locks page scrolling only while the full page is open", () => {
-    document.body.style.overflow = "clip";
-    const page = render(<MusicPage />);
-    expect(document.body.style.overflow).toBe("hidden");
-    page.unmount();
-    expect(document.body.style.overflow).toBe("clip");
   });
 });

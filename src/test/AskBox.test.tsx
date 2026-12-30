@@ -6,6 +6,7 @@ import * as voice from "@/lib/voice";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
+const input = () => screen.getByRole("textbox");
 const ask = (text: string) => {
   render(<MemoryRouter><AskBox /></MemoryRouter>);
   const input = screen.getByRole("textbox", { name: "Ask about Isaac’s work" });
@@ -21,6 +22,8 @@ it("shows a plain written answer with one internal link", async () => {
   vi.stubGlobal("fetch", fetcher);
   ask("  What does Isaac do?  ");
   expect(await screen.findByText("Isaac works in operations at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(input()).toHaveValue("");
+  await screen.findByRole("link", {}, { timeout: 2000 });
   expect(screen.getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(["/about"]);
   expect(JSON.parse(fetcher.mock.calls[0][1].body)).toMatchObject({ brief: true, messages: [{ role: "user", content: "What does Isaac do?" }] });
 });
@@ -32,7 +35,14 @@ it("ignores an empty question and explains a failed one", async () => {
   expect(fetcher).not.toHaveBeenCalled();
   cleanup();
   ask("Who is Isaac?");
-  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Something went wrong"), { timeout: 3000 });
+  const again = await screen.findByRole("button", { name: "Try again" }, { timeout: 3000 });
+  expect(screen.getByText("Who is Isaac?")).toBeInTheDocument();
+  fetcher.mockResolvedValue(new Response(JSON.stringify({ message: "Isaac works at Summation." })));
+  await waitFor(() => expect(again).toBeEnabled());
+  fireEvent.click(again);
+  expect(await screen.findByText("Isaac works at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(screen.getAllByText("Who is Isaac?")).toHaveLength(1);
+  expect(screen.queryByText("Not delivered")).not.toBeInTheDocument();
 });
 
 it("marks focus for the keyboard but not for a click", () => {
@@ -47,13 +57,22 @@ it("marks focus for the keyboard but not for a click", () => {
   expect(form).toHaveClass("is-keyboard");
 });
 
-it("starts over when the field is emptied", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "Isaac works in operations at Summation." }))));
-  ask("What is Isaac working on now?");
-  expect(await screen.findByText("Isaac works in operations at Summation.", {}, { timeout: 3000 })).toBeInTheDocument();
-  fireEvent.change(screen.getByRole("textbox"), { target: { value: "" } });
-  expect(screen.queryByText("Isaac works in operations at Summation.")).not.toBeInTheDocument();
-});
+it("keeps the conversation, and sends no more of it than the server takes", async () => {
+  let count = 0;
+  const fetcher = vi.fn(async () => new Response(JSON.stringify({ message: `Reply ${count += 1}` })));
+  vi.stubGlobal("fetch", fetcher);
+  ask("Question 1");
+  await screen.findByText("Reply 1", {}, { timeout: 3000 });
+  for (let turn = 2; turn <= 6; turn++) {
+    await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"));
+    fireEvent.change(input(), { target: { value: `Question ${turn}` } });
+    fireEvent.submit(input().closest("form")!);
+    await screen.findByText(`Reply ${turn}`, {}, { timeout: 3000 });
+  }
+  expect(screen.getByText("Reply 1")).toBeInTheDocument();
+  const { messages } = JSON.parse((fetcher.mock.calls[5] as unknown as [string, { body: string }])[1].body);
+  expect(messages.map((message: { content: string }) => message.content)).toEqual(["Question 2", "Reply 2", "Question 3", "Reply 3", "Question 4", "Reply 4", "Question 5", "Reply 5", "Question 6"]);
+}, 20000);
 
 it("offers the mic only where the browser can record", () => {
   render(<MemoryRouter><AskBox /></MemoryRouter>);
@@ -64,7 +83,7 @@ it("puts spoken words in the field to check, and explains a blocked microphone",
   const session = { stop: vi.fn(), cancel: vi.fn(), text: Promise.resolve("Who is Isaac?") };
   const listen = vi.spyOn(voice, "listen").mockReturnValue(session);
   vi.spyOn(voice, "voiceSupported").mockReturnValue(true);
-  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const fetcher = vi.fn();
   vi.stubGlobal("fetch", fetcher);
   render(<MemoryRouter><AskBox /></MemoryRouter>);

@@ -81,17 +81,6 @@ export const topLevelPages = [
     },
     keywords: ["Isaac Seiler photos", "travel photography", "photo albums"],
   },
-  {
-    path: "/photos/music",
-    navTitle: "Music",
-    title: "Music | Isaac Seiler",
-    description: "Records Isaac Seiler likes, in a stack you can flip through.",
-    sitelinkDescription: "A stack of favorite records.",
-    priority: "0.5",
-    changefreq: "monthly",
-    image: PREVIEW_IMAGE,
-    keywords: ["Isaac Seiler music", "favorite albums"],
-  },
 ];
 
 export const projectSeo = {

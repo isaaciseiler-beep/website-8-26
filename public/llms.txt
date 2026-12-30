@@ -7,7 +7,6 @@
 - [About](https://seiler.page/about.md): Bio, experience, education, and honors
 - [Work](https://seiler.page/work.md): Every project, with links to its evidence
 - [Photos](https://seiler.page/photos.md): Albums from around the world
-- [Music](https://seiler.page/photos/music.md): Records Isaac likes
 
 ## Projects
 - [Leading AI Literacy Efforts in Taiwan](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai.md): Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.

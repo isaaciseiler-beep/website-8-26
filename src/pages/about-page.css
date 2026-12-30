@@ -1,0 +1,15 @@
+/* The AI pane on the left, as everywhere, and the bio and résumé as plain text beside it. */
+.about-page { margin-left: var(--home-side); padding: calc(var(--home-top) - 6px) max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; font-size: 17px; line-height: 1.55; }
+.about-page > * { max-width: 42em; }
+.about-page h1 { font-size: clamp(30px, 3.3vw, 54px); font-weight: 400; line-height: 1.1; letter-spacing: -.035em; outline: none; }
+.about-bio { display: grid; gap: 1em; margin-top: 28px; line-height: 1.6; text-wrap: pretty; }
+.about-page section { margin-top: clamp(48px, 4.6vw, 72px); }
+.about-page h2 { margin-bottom: 14px; font-weight: 400; }
+.about-page h2, .about-quiet { color: hsl(var(--foreground) / .56); }
+.about-page ul { display: grid; gap: 14px; }
+.about-page li { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.about-page li > span + span { flex: none; font-variant-numeric: tabular-nums; }
+.about-page li > span > .about-quiet { display: block; }
+.about-page li a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
+.about-page li a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+@container home (max-width: 759px) { .about-page { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); } }

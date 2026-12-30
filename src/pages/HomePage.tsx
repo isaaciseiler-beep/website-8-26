@@ -7,6 +7,7 @@ import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarState } from "@/lib/siteChrome";
+import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import { profilePhotoAt, profilePhotoUrl } from "@/lib/tileImages";
 import { bio, education, footerLinks, homeProjects, honors, roles, type HomeCard, type Line } from "./home/homeContent";
 import "./home/home.css";
@@ -21,7 +22,7 @@ function Card({ card, first, onPoint }: { card: HomeCard; first: boolean; onPoin
       <Link to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`} data-picture={card.key}
         onPointerEnter={event => { if (event.pointerType !== "touch") onPoint(card.key); }} onPointerLeave={() => onPoint(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible")) onPoint(card.key); }} onBlur={() => onPoint(null)}>
-        <img src={card.image} alt="" loading="eager" decoding="async" draggable={false} style={{ objectPosition: card.focus }} {...(first ? { fetchpriority: "high" } : {})} />
+        <img src={sizedPhoto(card.image, "card")} onError={event => showStoredPhoto(event.currentTarget, card.image)} alt="" loading="eager" decoding="async" draggable={false} style={{ objectPosition: card.focus }} {...(first ? { fetchpriority: "high" } : {})} />
         <span className="home-card-caption" aria-hidden="true"><span>{card.title}</span><span>{card.year}</span></span>
       </Link>
     </article>
@@ -89,7 +90,7 @@ export default function HomePage() {
 
           <section className="home-work" aria-label="Work">
             <div className="home-column">
-              {homeProjects.map((card, index) => <Card key={card.key} card={card} first={index === 0} onPoint={setPointed} />)}
+              <div className="home-cards">{homeProjects.map((card, index) => <Card key={card.key} card={card} first={index === 0} onPoint={setPointed} />)}</div>
               <ArrowButton to="/work">All projects</ArrowButton>
             </div>
           </section>
@@ -118,7 +119,7 @@ export default function HomePage() {
           <section className="home-music" data-topic="music" aria-labelledby="home-music-title">
             <div className="home-column">
               <h2 id="home-music-title" className="home-heading">Music</h2>
-              <div className="home-crate"><Suspense fallback={null}><Crate inline /></Suspense></div>
+              <div className="home-crate"><Suspense fallback={null}><Crate /></Suspense></div>
             </div>
           </section>
         </div>

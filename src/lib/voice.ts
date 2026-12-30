@@ -51,8 +51,8 @@ interface Listening {
 
 interface ListenOptions {
   onStart?: () => void;
-  /** 0 to 1, about twenty times a second. */
-  onLevel?: (level: number) => void;
+  /** About thirty times a second: how loud, then how much of it is low, middle and high. All 0 to 1. */
+  onLevel?: (level: number, tone: [low: number, middle: number, high: number]) => void;
   /** Recording is over and the words are on their way. */
   onWriting?: () => void;
 }
@@ -82,6 +82,13 @@ export function listen({ onStart, onLevel, onWriting }: ListenOptions = {}): Lis
       analyser.fftSize = 2048;
       context.createMediaStreamSource(stream).connect(analyser);
       const wave = new Float32Array(analyser.fftSize);
+      const pitches = new Uint8Array(analyser.frequencyBinCount);
+      // The three parts of a voice: its hum, its vowels, and its consonants.
+      const band = (from: number, to: number) => {
+        const width = context.sampleRate / analyser.fftSize;
+        const part = pitches.subarray(Math.floor(from / width), Math.ceil(to / width));
+        return part.reduce((sum, value) => sum + value, 0) / (part.length || 1) / 255;
+      };
       const decide = createPauseDetector();
       const started = performance.now();
       let heard = true;
@@ -98,11 +105,12 @@ export function listen({ onStart, onLevel, onWriting }: ListenOptions = {}): Lis
         timer = window.setInterval(() => {
           analyser.getFloatTimeDomainData(wave);
           const level = Math.sqrt(wave.reduce((sum, value) => sum + value * value, 0) / wave.length);
-          onLevel?.(Math.min(1, level * 8));
+          analyser.getByteFrequencyData(pitches);
+          onLevel?.(Math.min(1, level * 8), [band(80, 400), band(400, 1600), band(1600, 5000)]);
           const next = decide(level, performance.now() - started);
           if (next === "quiet") heard = false;
           if (next !== "listen") end();
-        }, 50);
+        }, 33);
       });
       abort.signal.throwIfAborted();
       if (!heard || !parts.length) throw new VoiceError("quiet");

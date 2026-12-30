@@ -1,64 +1,90 @@
-/* The card sits at the foot of its pane and answers open above it, so it never moves.
+/* The bar sits at the foot of its pane and the conversation rises above it, so it never moves.
    Its greys are solid, because the page scrolls underneath. */
-.ask-box { --ask-pulse: rgb(0 0 0 / .12); display: flex; flex-direction: column-reverse; width: 100%; min-height: 0; }
-.dark .ask-box { --ask-pulse: rgb(255 255 255 / .1); }
-.ask-box-card { flex: none; }
+.ask-box { display: flex; flex-direction: column-reverse; width: 100%; min-height: 0; }
+.ask-box-card { position: relative; z-index: 1; flex: none; }
 /* One quiet bar: the mic on the left, send on the right, the prompt in the middle. */
 .ask-box-form { --side: 50px; position: relative; display: flex; align-items: center; overflow: hidden; height: var(--bar-height); padding: 0 6px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); transition: box-shadow var(--motion-base) var(--motion-ease); }
 /* Only the keyboard gets a focus mark. */
 .ask-box-form.is-keyboard { box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .6); }
 .ask-box-form input { position: relative; flex: 1; min-width: 0; height: 100%; padding: 0 4px; border: 0; background: transparent; color: hsl(var(--foreground)); font: inherit; font-size: 16px; outline: none; -webkit-tap-highlight-color: transparent; }
-.ask-box-shade + input { padding-left: 12px; }
 /* The prompt rests in the middle, and steps left to meet the cursor. */
 .ask-box-prompt { position: absolute; inset: 0 var(--side); display: flex; align-items: center; justify-content: center; color: hsl(var(--foreground)); font-size: 16px; pointer-events: none; }
 .ask-box-prompt span { position: absolute; left: 50%; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; translate: -50% 0; animation: ask-appear var(--motion-reveal) var(--motion-ease) both; transition: left var(--motion-base) var(--motion-ease), translate var(--motion-base) var(--motion-ease); }
-.ask-box-form:has(input:focus) .ask-box-prompt:not([data-still]) span { left: 4px; translate: 0 0; }
+.ask-box-form:has(input:focus) .ask-box-prompt span { left: 4px; translate: 0 0; }
 .ask-box-form button { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--site-corner-inner); color: hsl(var(--foreground)); -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
 .ask-box-form button:not(:disabled):hover { opacity: .7; }
-.ask-box-form button[aria-busy="true"] { opacity: 0; }
-.ask-box-form button:focus-visible, .ask-box-answer a:focus-visible { outline: 1px solid currentColor; outline-offset: -3px; }
-/* While it listens, a grey disc behind the button swells with the voice. */
-.ask-box-mic::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: hsl(var(--foreground) / .14); opacity: 0; scale: calc(.8 + .4 * var(--voice, 0)); transition: scale 120ms linear, opacity var(--motion-base) var(--motion-ease); }
-.ask-box-mic[data-voice="listening"]::before { opacity: 1; }
-.ask-box-mic svg { position: relative; }
-.ask-box-stop { fill: currentColor; }
-.ask-box-note { flex: none; margin-bottom: 12px; color: hsl(var(--foreground) / .7); font-size: 14px; line-height: 1.4; text-wrap: balance; }
+.ask-box-form button:focus-visible { outline: 1px solid currentColor; outline-offset: -3px; }
+.ask-box-stop { fill: currentColor; animation: ask-pop 260ms var(--motion-ease) both; }
+/* While it listens, the bar is the voice: strands drawn from the mic to the arrow. */
+.ask-box-wave { position: absolute; inset: 0 var(--side); width: calc(100% - 2 * var(--side)); height: 100%; opacity: 0; transition: opacity 320ms var(--motion-ease); pointer-events: none; }
+.ask-box-wave[data-on] { opacity: 1; }
+.ask-box-form input, .ask-box-prompt { transition: opacity 180ms var(--motion-ease); }
+.ask-box-form:not([data-voice="off"]) :is(input, .ask-box-prompt) { opacity: 0; }
+/* The words come in where the wave was, first to last. */
+.ask-box-form input[data-spoken] { animation: ask-write 700ms cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes ask-write { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.ask-box-form input[data-spoken] { -webkit-mask: linear-gradient(90deg, #000 40%, transparent 60%) 0 0 / 300% 100% no-repeat; mask: linear-gradient(90deg, #000 40%, transparent 60%) 0 0 / 300% 100% no-repeat; }
+.ask-box-note { position: relative; z-index: 1; flex: none; margin-bottom: 12px; color: hsl(var(--foreground) / .7); font-size: 14px; line-height: 1.4; text-wrap: balance; }
 .ask-box-note:empty { display: none; }
 
-/* While it thinks, the bar's own grey breathes. The outer layer fades the pulse in and out,
-   and the pulse holds its place when paused, so it never jumps. */
-.ask-box-shade { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms var(--motion-ease); pointer-events: none; }
-.ask-box-shade::before { content: ''; position: absolute; inset: 0; background: var(--ask-pulse); opacity: 0; animation: ask-pulse 1800ms ease-in-out infinite paused; }
-.is-thinking .ask-box-shade { opacity: 1; }
-.is-thinking .ask-box-shade::before { animation-play-state: running; }
-@keyframes ask-pulse { 50% { opacity: 1; } }
-
-.ask-box-answer { min-height: 0; overflow-y: auto; color: hsl(var(--foreground)); font-size: clamp(17px, min(1.9vw, 3.2svh), 30px); line-height: 1.25; letter-spacing: -.025em; transition: opacity var(--motion-reveal) var(--motion-ease); }
-.ask-box-answer[aria-busy="true"] { opacity: 0; }
-.ask-box-answer > div { padding-bottom: 20px; }
-.ask-box-answer p { text-wrap: pretty; -webkit-mask: linear-gradient(105deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat; mask: linear-gradient(105deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat; animation: ask-develop 1500ms cubic-bezier(.33, 0, .2, 1) both; }
-.ask-box-answer a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 8px; font-size: 14px; font-weight: 500; letter-spacing: 0; animation: ask-appear 700ms var(--motion-ease) 850ms both; }
-.ask-box-answer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.ask-box .ask-box-close { display: none; }
-@keyframes ask-develop { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+/* The conversation, laid out like Messages: yours on the right in a lighter grey, replies on the left, a tail on the last of each run.
+   It stays pinned to the newest message, and runs on behind the bar so each message slides out from it. */
+.ask-thread { --yours: 0 0% 42%; --theirs: 0 0% 92%; --rise: cubic-bezier(.25, .9, .3, 1); position: relative; display: flex; flex-direction: column; min-height: 0; margin-bottom: calc(-1 * var(--bar-height)); transition: opacity var(--motion-base) var(--motion-ease), visibility var(--motion-base); }
+.dark .ask-thread { --yours: 0 0% 32%; --theirs: 0 0% 15%; }
+.ask-thread-scroll { display: flex; flex-direction: column-reverse; min-height: 0; padding: 40px 6px calc(var(--bar-height) + 16px); overflow: hidden auto; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 40px); mask: linear-gradient(transparent, #000 40px); font-size: 17px; line-height: 1.3; letter-spacing: -.02em; }
+.ask-thread-scroll::-webkit-scrollbar { display: none; }
+.ask-time { padding-bottom: 6px; color: hsl(var(--foreground) / .56); font-size: 12px; letter-spacing: 0; text-align: center; animation: ask-appear 400ms var(--motion-ease) both; }
+.ask-time b { font-weight: 600; }
+/* A new row opens from nothing, which lifts everything above it. */
+.ask-row { display: grid; grid-template-rows: 1fr; animation: ask-row 460ms var(--rise) both; transition: grid-template-rows 240ms var(--motion-ease), opacity 160ms var(--motion-ease); }
+.ask-row[data-leaving] { grid-template-rows: 0fr; opacity: 0; }
+.ask-row > div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 0; padding-top: 2px; }
+.ask-row[data-first] > div { padding-top: 10px; }
+.ask-row[data-from="visitor"] > div { align-items: flex-end; }
+.ask-bubble { --fill: var(--theirs); position: relative; flex: none; max-width: min(78%, 30em); border-radius: 18px; background: hsl(var(--fill)); color: hsl(var(--foreground)); transform-origin: 0 100%; animation: ask-pop 460ms var(--rise) both; }
+.ask-row[data-from="visitor"] .ask-bubble { --fill: var(--yours); color: white; transform-origin: 100% 100%; animation-name: ask-send; }
+.ask-bubble p { width: max-content; max-width: 100%; padding: 7px 13px; overflow-wrap: anywhere; }
+.ask-bubble::after { content: ''; position: absolute; bottom: 0; left: -5px; width: 17px; height: 21px; background: hsl(var(--fill)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 21'%3E%3Cpath d='M16.887 20.185C11.687 20.985 6.554 18.121 4.887 16.288 6.605 12.191-4 2.242 3 2.241 4.618 2.241 6-1.999 11.887 1.185 11.908 2.471 11.887 6.926 11.887 7.684 11.887 18.184 17.887 19.581 16.887 20.185Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 21'%3E%3Cpath d='M16.887 20.185C11.687 20.985 6.554 18.121 4.887 16.288 6.605 12.191-4 2.242 3 2.241 4.618 2.241 6-1.999 11.887 1.185 11.908 2.471 11.887 6.926 11.887 7.684 11.887 18.184 17.887 19.581 16.887 20.185Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; transform: scaleX(-1); opacity: 0; transition: opacity 120ms linear; }
+.ask-row[data-from="visitor"] .ask-bubble::after { right: -5px; left: auto; transform: none; }
+.ask-bubble[data-tail]::after { opacity: 1; }
+.ask-bubble a { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 7px 13px; border-radius: inherit; }
+.ask-bubble a svg { transition: translate var(--motion-base) var(--motion-ease); }
+.ask-bubble a:hover svg { translate: 3px 0; }
+/* Three dots that take turns brightening. */
+.ask-dots { display: flex; align-items: center; gap: 4px; height: 36px; padding-inline: 13px; }
+.ask-dots i { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--foreground)); opacity: .28; animation: ask-dot 1200ms ease-in-out infinite; }
+.ask-dots i:nth-child(2) { animation-delay: 200ms; }
+.ask-dots i:nth-child(3) { animation-delay: 400ms; }
+.ask-state { display: grid; grid-template-rows: 0fr; opacity: 0; color: hsl(var(--foreground) / .56); font-size: 12px; line-height: 1.3; letter-spacing: 0; transition: grid-template-rows 320ms var(--rise), opacity var(--motion-base) var(--motion-ease); }
+.ask-state[data-shown] { grid-template-rows: 1fr; opacity: 1; }
+.ask-state > div { min-height: 0; padding-right: 4px; overflow: hidden; }
+.ask-state :is(span, button) { display: inline-block; padding-top: 4px; }
+.ask-state:not([data-shown]) button { visibility: hidden; }
+.ask-state button { position: relative; margin-left: 4px; color: hsl(var(--foreground)); font-weight: 600; }
+.ask-thread :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: -2px; }
+.ask-thread .ask-fold { display: none; }
+@keyframes ask-row { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+@keyframes ask-send { from { scale: .92; } to { scale: 1; } }
+@keyframes ask-pop { from { scale: .4; opacity: 0; } 50% { opacity: 1; } to { scale: 1; opacity: 1; } }
+@keyframes ask-dot { 0%, 60%, 100% { opacity: .28; } 30% { opacity: .8; } }
 @keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
 
 @container home (max-width: 1160px) { .ask-box-form { --side: 48px; } .ask-box-prompt { font-size: 15px; } }
 @container home (max-width: 900px) { .ask-box-prompt { font-size: 14px; } }
 
-/* On a phone, answers and notes open above the bar on the same grey. */
+/* On a phone, the conversation covers the foot of the page until it is put away. */
 @container home (max-width: 759px) {
-  .ask-box { align-items: center; gap: 8px; }
-  .ask-box-card { width: 100%; }
+  .ask-box { gap: 8px; }
   .ask-box-form { --side: 48px; }
-  .ask-box-note { width: 100%; margin: 0; padding: 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-  .ask-box-answer { width: 100%; font-size: 18px; line-height: 1.35; letter-spacing: -.015em; }
-  .ask-box-answer > div { position: relative; padding: 16px 52px 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-  .ask-box .ask-box-close { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; }
+  .ask-box-note { margin: 0; padding: 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+  .ask-thread { margin-bottom: calc(-1 * var(--bar-height) - 8px); }
+  .ask-thread[data-folded] { visibility: hidden; opacity: 0; }
+  .ask-thread-scroll { max-height: calc(56svh + var(--bar-height)); }
+  .home-pane-inner:has(.ask-thread:not([data-folded]))::before { background: linear-gradient(transparent, hsl(var(--background) / .97) 72px); }
+  .ask-thread .ask-fold { position: absolute; top: 24px; right: -6px; display: grid; place-items: center; width: 44px; height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-box-answer :is(p, a), .ask-box-prompt span { animation: none; }
-  .ask-box-answer p { -webkit-mask: none; mask: none; }
-  .is-thinking .ask-box-shade::before { opacity: 1; }
+  .ask-box-prompt span { animation: none; }
+  .ask-box-form input[data-spoken] { animation: none; -webkit-mask: none; mask: none; }
 }

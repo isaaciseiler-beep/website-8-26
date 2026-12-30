@@ -1,20 +1,25 @@
 /* One continuous surface: a pane on the left, everything else scrolling on the right, and a résumé waiting underneath.
    Two text sizes, one left edge, and one distance between parts. */
-.home { --home-edge: 24px; --home-pane: 37%; --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-space: clamp(112px, 12vw, 200px); --home-large: clamp(20px, 1.9vw, 30px); --home-small: 16px; min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: var(--home-small); }
+.home { --home-edge: 24px; --home-pane: 37%; --home-side: calc(var(--home-pane) + 8px); --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-space: clamp(112px, 12vw, 200px); --home-large: clamp(20px, 1.9vw, 30px); --home-small: 16px; min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: var(--home-small); }
 .home-page { position: relative; container: home / inline-size; }
 .home-body { position: relative; z-index: 1; background: hsl(var(--background)); }
 
 .home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--home-pane); pointer-events: none; }
 .home-pane-inner { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; padding: var(--home-top) var(--home-edge) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); }
 .home-pane .ask-box > * { pointer-events: auto; }
-.home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: var(--home-pane); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
-.home-work .home-column { padding-top: var(--home-top); }
+.home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
+/* The first card starts as far from the top as it sits from the right. */
+.home-work .home-column { padding-top: var(--home-edge); }
 /* Beside the pane, each part speaks for itself. */
 .home-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.home-card a { position: relative; display: block; overflow: hidden; aspect-ratio: 12 / 7; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); color: white; isolation: isolate; }
+/* One block, like the albums: a hairline between the cards, and only its own outer corners rounded. */
+.home-cards { display: grid; gap: 3px; }
+.home-card:first-child a { border-top-left-radius: var(--site-corner-radius); border-top-right-radius: var(--site-corner-radius); }
+.home-card:last-child a { border-bottom-left-radius: var(--site-corner-radius); border-bottom-right-radius: var(--site-corner-radius); }
+.home-card a { position: relative; display: block; overflow: hidden; aspect-ratio: 12 / 7; background: hsl(var(--muted)); color: white; isolation: isolate; }
 .home-card img { width: 100%; height: 100%; object-fit: cover; }
-.home-card a:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }
+.home-card a:focus-visible { outline: 2px solid white; outline-offset: -6px; }
 /* Pointing at a card names it. Without a pointer, the name stays. */
 .home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 72px 20px 18px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); font-size: 15px; line-height: 1.35; text-wrap: balance; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
 .home-card-caption span + span { flex: none; }
@@ -30,15 +35,15 @@
 
 /* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height.
    Its place name rises into the space above, so that space is taken back. */
-.home-photos { container: photos / inline-size; margin-left: var(--home-pane); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
+.home-photos { container: photos / inline-size; margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
 .home-globe { --photo-globe-title-size: clamp(2.35rem, 4.4vw, 5rem); margin-top: calc(-.76 * var(--photo-globe-title-size) - 6px); content-visibility: auto; contain-intrinsic-height: auto 84svh; }
 .home-globe .photo-globe-footer { --photo-globe-title-size: inherit; --photo-globe-diameter: min(100cqw, 84svh, 900px); padding-top: 0; }
 .home-photos .arrow-button { margin-top: var(--home-gap); }
 /* The globe narrows toward its foot, so the button rests in the corner on the same line as the globe's lowest edge. */
 @container photos (min-width: 640px) { .home-photos .arrow-button { position: relative; z-index: 1; display: flex; width: max-content; margin-top: calc(-1 * var(--bar-height)); } }
-/* Only as tall as the stack its width allows, so no empty room opens above it. */
-.home-crate { height: min(clamp(460px, 80svh, 820px), 66cqw + 170px); }
-.home-crate .crate { height: 100%; }
+/* As wide as a project card and a little shorter. At rest, three covers fill it edge to edge. */
+.home-crate { container-type: inline-size; min-width: 0; }
+.home-crate .crate { height: calc(100cqw / 2.45 + 116px); }
 
 /* A plain table: one text size and one set of columns shared by every row. The left stays open, and holds the contact links at its foot. */
 .home-end { --row: clamp(4px, .75svh, 9px); position: sticky; bottom: 0; z-index: 0; display: grid; grid-template-columns: minmax(110px, calc(var(--home-pane) - .37 * var(--home-edge))) minmax(max-content, 5fr) minmax(max-content, 6fr) max-content; align-content: end; row-gap: clamp(20px, 4svh, 40px); min-height: 100svh; padding: 72px max(var(--home-edge), env(safe-area-inset-right)) max(64px, env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
@@ -83,7 +88,9 @@
   .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: var(--home-large); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
   .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
   .home-globe { margin-top: 0; }
-  .home-crate { height: min(clamp(460px, 80svh, 820px), 100cqw + 170px); }
+  /* On a phone the row runs to both edges of the screen. */
+  .home-crate { margin-inline: calc(-1 * var(--home-edge)); }
+  .home-crate .crate { height: min(64cqw + 116px, 540px); }
   .home-end { --row: 8px; grid-template-columns: minmax(0, 1fr) max-content; row-gap: 40px; min-height: 0; padding-block: 80px max(40px, env(safe-area-inset-bottom)); }
   .home-end-part h3, .home-resume { grid-column: 1 / -1; }
   .home-resume-role { grid-area: 2 / 1; padding-left: 0; }

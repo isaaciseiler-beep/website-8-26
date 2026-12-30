@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import AskBox from "@/components/AskBox";
 import BackArrow from "@/components/BackArrow";
 import Sidebar from "@/components/Sidebar";
@@ -131,7 +132,7 @@ export function ProjectPicture({ src, alt, natural, eager, picture, credit }: { 
   return (
     <figure className="project-picture">
       <div data-picture={picture} data-natural={natural || undefined}>
-        <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" {...(eager ? { fetchpriority: "high" } : {})} onError={() => { if (!eager) setMissing(true); }} />
+        <img src={sizedPhoto(src, "card")} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" {...(eager ? { fetchpriority: "high" } : {})} onError={event => { if (event.currentTarget.getAttribute("src") !== src) showStoredPhoto(event.currentTarget, src); else if (!eager) setMissing(true); }} />
       </div>
       {credit && <figcaption>{credit}</figcaption>}
     </figure>

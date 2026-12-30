@@ -4,7 +4,7 @@ const routes = [
   { path: "/", text: /Summation/i },
   { path: "/work", text: /Mapping the Rise of AI/i },
   { path: "/photos", text: /Australia/i },
-  { path: "/photos/map", text: /Use arrow keys to rotate the globe/i },
+  { path: "/photos/map", text: /Australia/i },
   { path: "/fulbrightmap", text: /New Taipei|Preparing the map|Add .*Mapbox/i },
   { path: "/experience/arcade", text: /Experience|Arcade|Start/i },
   { path: "/strike-tracker", text: /Strike Tracker/i },
@@ -26,8 +26,8 @@ for (const route of routes) {
   });
 }
 
-test("opens the globe footer on both the homepage and Photos", async ({ page }) => {
-  for (const path of ["/", "/photos"]) {
+test("opens the globe on the homepage", async ({ page }) => {
+  for (const path of ["/"]) {
     await page.goto(`${path}#photo-globe`, { waitUntil: "domcontentloaded" });
     const globe = page.getByRole("group", { name: "Photo globe" });
     await expect(globe).toBeInViewport();

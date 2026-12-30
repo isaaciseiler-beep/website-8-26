@@ -71,7 +71,7 @@ try{
    results.push({theme,width,case:'photo-request-no-provider',ok:true});
   }
   await page.goto(base+'/photos?album=Japan',{waitUntil:'domcontentloaded'});await contained();
-  await page.goto(base+'/photos/map',{waitUntil:'domcontentloaded'});await page.locator('#photo-globe').waitFor();
+  await page.goto(base+'/#photo-globe',{waitUntil:'domcontentloaded'});await page.locator('#photo-globe').waitFor();
   results.push({theme,case:'album-and-photo-globe',ok:true});
   assert.deepEqual(errors,[]);await context.close();
  }

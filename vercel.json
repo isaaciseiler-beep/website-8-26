@@ -1,10 +1,16 @@
 {
   "images": {
-    "sizes": [640, 1080],
+    "sizes": [640, 1080, 1920, 2560],
     "qualities": [80],
     "formats": ["image/webp"],
     "minimumCacheTTL": 2678400,
-    "remotePatterns": [{ "protocol": "https", "hostname": "pub-5f3b061447bb446f9d4529f2affeb05d.r2.dev", "pathname": "^/profile_photo\\.jpeg$" }]
+    "remotePatterns": [
+      { "protocol": "https", "hostname": "pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev" },
+      { "protocol": "https", "hostname": "pub-5f3b061447bb446f9d4529f2affeb05d.r2.dev" },
+      { "protocol": "https", "hostname": "pub-41d52824b0bb4f44898c39e1c3c63cb8.r2.dev" },
+      { "protocol": "https", "hostname": "pub-5c0f4d5b9b8b4bd6869b22a9a8099b3e.r2.dev" },
+      { "protocol": "https", "hostname": "pub-d64d861253704466b2766bacee500351.r2.dev" }
+    ]
   },
   "headers": [
     {
@@ -152,6 +158,11 @@
   ],
   "redirects": [
     {
+      "source": "/photos/:page(music|music\\.md)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
@@ -296,12 +307,12 @@
     },
     {
       "source": "/photos/map",
-      "destination": "/photos#photo-globe",
+      "destination": "/photos",
       "permanent": true
     },
     {
       "source": "/photos/map.md",
-      "destination": "/photos#photo-globe",
+      "destination": "/photos",
       "permanent": true
     }
   ],
@@ -365,10 +376,6 @@
     {
       "source": "/photos/locations",
       "destination": "/index.html"
-    },
-    {
-      "source": "/photos/music",
-      "destination": "/photos/music/index.html"
     },
     {
       "source": "/experience/arcade",

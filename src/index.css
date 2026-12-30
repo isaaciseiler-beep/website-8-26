@@ -4747,7 +4747,7 @@ body::-webkit-scrollbar,
   padding-top: calc(16px + env(safe-area-inset-top));
 }
 /* The menu takes over the AI pane: the same place, width and foot, one fading into the other.
-   The page never moves, and the pane keeps its conversation underneath. On a phone it covers the screen. */
+   The pane keeps its conversation underneath. Pages without a pane move over and shrink to fit beside it (usePushedPage). On a phone it covers the screen. */
 .site-sidebar-panel {
   width: 100%;
   padding: calc(80px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
@@ -4761,27 +4761,25 @@ body::-webkit-scrollbar,
 .site-sidebar-panel[data-shown] > :not(.sidebar-bar), .site-sidebar-panel[data-shown] .sidebar-bar > * { opacity: 1; transition: opacity 190ms ease-in-out 130ms; }
 @media (min-width: 768px) {
   .site-sidebar-panel { width: 37%; padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
-  /* Pages without the pane fade out beside the menu instead of being cut, and dim while it is open. */
-  body:not(:has(.home-pane))::before { content: ''; position: fixed; inset: 0 0 0 37%; z-index: 44; background: linear-gradient(90deg, hsl(var(--background)), hsl(var(--background) / .62) 200px); opacity: 0; transition: opacity var(--site-swap); pointer-events: none; }
-  body[data-site-sidebar-open]:not(:has(.home-pane))::before { opacity: 1; }
+  /* Without a pane to take over, the page itself moves aside, so the menu clears out of its way at once. */
+  body:not(:has(.home-pane)) .site-sidebar-panel { background: transparent !important; }
+  body:not(:has(.home-pane)) .site-sidebar-panel[data-shown] { transition: opacity 180ms ease-in-out 150ms; }
+  body:not(:has(.home-pane)) .site-sidebar-panel:not([data-shown]) { transition: opacity 110ms ease-out, visibility 0s 110ms; }
 }
 
-/* Contact on the left, light and dark on the right. */
-.sidebar-bar { display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar-height); margin-top: 24px; padding: 0 6px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-.sidebar-bar-links, .sidebar-bar-theme { display: flex; min-width: 0; }
-.sidebar-bar :is(a, button) { position: relative; display: grid; flex: 0 1 48px; place-items: center; min-width: 34px; height: 44px; border-radius: var(--site-corner-inner); color: hsl(var(--foreground) / .7); transition: color var(--motion-fast) var(--motion-ease); }
-.sidebar-bar :is(a, button):is(:hover, :focus-visible), .sidebar-bar button[aria-checked="true"] { color: hsl(var(--foreground)); }
-.sidebar-bar :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: -3px; }
-.sidebar-bar svg { position: relative; width: 20px; height: 20px; }
-.sidebar-bar-thumb { position: absolute; inset: 3px 2px; border-radius: var(--site-corner-inner); background: hsl(var(--foreground) / .13); }
-/* Names appear above the icon a moment after pointing. */
-.sidebar-bar [data-tip]::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 12px); left: 50%; color: hsl(var(--foreground) / .7); font-size: 14px; line-height: 1; white-space: nowrap; opacity: 0; translate: -50% 4px; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-base) var(--motion-ease); pointer-events: none; }
-.sidebar-bar [data-tip]:first-child::after { left: 14px; translate: 0 4px; }
-.sidebar-bar-theme [data-tip]:last-child::after { left: auto; right: 10px; translate: 0 4px; }
-@media (hover: hover) {
-  .sidebar-bar [data-tip]:is(:hover, :focus-visible)::after { opacity: 1; translate: -50% 0; transition-delay: 120ms; }
-  .sidebar-bar [data-tip]:first-child:is(:hover, :focus-visible)::after, .sidebar-bar-theme [data-tip]:last-child:is(:hover, :focus-visible)::after { translate: 0 0; }
-}
+/* Contact on the left, light and dark on the right. The outer icons sit as far from the sides as from the top and bottom. */
+.sidebar-bar { --icon: 20px; --between: 24px; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar-height); margin-top: 24px; padding: 0 calc((var(--bar-height) - var(--icon)) / 2); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.sidebar-bar-links, .sidebar-bar-theme { display: flex; gap: var(--between); }
+/* These two drawings stop short of their own box, so they are nudged out to the line. */
+.sidebar-bar-links { margin-left: -1px; }
+.sidebar-bar-theme { margin-right: -2px; }
+.sidebar-bar :is(a, button) { position: relative; display: block; width: var(--icon); height: var(--icon); border-radius: 2px; color: hsl(var(--foreground) / .7); transition: color var(--motion-base) var(--motion-ease); }
+.sidebar-bar :is(a, button)::before { content: ''; position: absolute; inset: -12px calc(var(--between) / -2); }
+.sidebar-bar-theme button { color: hsl(var(--foreground) / .45); }
+.sidebar-bar :is(a, button):is(:hover, :focus-visible), .sidebar-bar button[aria-checked="true"] { color: hsl(var(--primary)); }
+.sidebar-bar :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+.sidebar-bar svg { display: block; width: var(--icon); height: var(--icon); }
+@media (min-width: 768px) and (max-width: 960px) { .sidebar-bar { --between: 16px; } }
 @media (pointer: coarse), (max-width: 767px) {
   .site-header-xray { padding-top: calc(6px + env(safe-area-inset-top)); }
   .site-home-link { min-height: 44px; }
@@ -4821,24 +4819,16 @@ body::-webkit-scrollbar,
 .site-search-result:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: var(--site-corner-radius); }
 .site-search-category { margin-bottom: 4px; font-size: 12px; font-weight: 500; line-height: 1.4; }
 /* One panel holds both. Typing swaps the menu for results in the same place. */
-/* At rest, only the glass. It opens by drawing its own bar out to the full width, and the field arrives inside it. */
-.sidebar-search { --draw: 520ms cubic-bezier(.32, .72, 0, 1); position: relative; flex: none; height: 48px; margin-bottom: 12px; }
-.sidebar-search::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 48px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); opacity: 0; transition: width var(--draw), opacity 260ms var(--motion-ease) 120ms; }
-.sidebar-search[data-expanded]::before { width: 100%; opacity: 1; transition-delay: 0s; }
+/* At rest, only the glass, in line with the words below. It never moves: the field simply appears beside it, on the bare page. */
+.sidebar-search { position: relative; flex: none; height: 48px; margin-bottom: 12px; }
 .sidebar-search svg { width: 20px; height: 20px; }
-.sidebar-search button { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--site-corner-radius); color: hsl(var(--foreground) / .7); transition: color var(--motion-fast) var(--motion-ease), translate var(--draw); }
-.sidebar-search button:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
-.sidebar-search button:focus-visible { outline: 1px solid currentColor; outline-offset: -6px; }
-/* The glass lines up with the words below until it is opened. */
-.sidebar-search-icon { position: absolute; z-index: 1; translate: -14px 0; }
-.sidebar-search[data-expanded] .sidebar-search-icon { translate: 0 0; }
-.sidebar-search-icon svg { transition: scale var(--draw); }
-.sidebar-search:not([data-expanded]) .sidebar-search-icon:hover svg { scale: 1.12; }
-.sidebar-search-field { position: absolute; inset: 0; display: flex; padding-left: 48px; opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity 180ms var(--motion-ease), clip-path var(--draw); }
-.sidebar-search[data-expanded] .sidebar-search-field { opacity: 1; clip-path: inset(0); }
-.sidebar-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font-size: 16px; outline: none; }
+.sidebar-search button { display: grid; flex: none; place-items: center; width: 48px; height: 48px; color: hsl(var(--foreground) / .56); outline: none; transition: color var(--motion-base) var(--motion-ease); }
+.sidebar-search button:is(:hover, :focus-visible), .sidebar-search[data-expanded] .sidebar-search-icon { color: hsl(var(--primary)); }
+.sidebar-search-icon { position: absolute; z-index: 1; left: -14px; }
+.sidebar-search-field { position: absolute; inset: 0 -14px 0 0; display: flex; padding-left: 32px; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.sidebar-search[data-expanded] .sidebar-search-field { opacity: 1; }
+.sidebar-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; color: inherit; font-size: 16px; outline: none; }
 .sidebar-search input::placeholder { color: hsl(var(--foreground) / .56); opacity: 1; }
-.sidebar-search-field button { scale: .92; }
 .sidebar-stage { position: relative; display: flex; flex: 1; flex-direction: column; }
 .sidebar-menu { display: flex; flex: 1; flex-direction: column; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-reveal) var(--motion-ease-enter); }
 .sidebar-results { position: absolute; inset: 0; padding-top: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; opacity: 0; translate: 0 14px; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-reveal) var(--motion-ease-enter); }
@@ -4866,6 +4856,8 @@ img[data-image-state="error"] { visibility: hidden; }
 .photo-preview-error{max-width:calc(100vw - 48px);padding:8px 12px;border-radius:var(--site-corner-radius);background:hsl(var(--image-scrim)/.7);text-align:center;}
 
 /* Route announcements focus a landmark, not a full-page interactive control. */
+/* Keeps the scene's margin inside, so a page made smaller by the menu also scrolls less. */
+#root { display: flow-root; }
 .route-scene main[tabindex="-1"]:focus,.route-scene main h1[tabindex="-1"]:focus{outline:none;}
 
 /* The grey shared by the AI box and the buttons beside it. */

@@ -4,6 +4,8 @@ import { motionReduced, useMotionPreference } from '@/hooks/useMotionPreference'
 import { saveNavigationPosition } from '@/lib/navigationScroll';
 import { RouteNavigationContext } from '@/lib/routeNavigation';
 import { warmRoute } from '@/lib/routePreload';
+import { usePushedPage } from '@/hooks/usePushedPage';
+import { useSidebarState } from '@/lib/siteChrome';
 import { MOTION_DURATION, MOTION_EASE_NAVIGATION } from '@/lib/motion';
 import ScrollManager from './ScrollManager';
 import { holdPicture, landPicture } from '@/lib/pictureFlight';
@@ -24,6 +26,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
   const picture = useRef<ReturnType<typeof holdPicture>>(null);
   const flight = useRef<(() => void) | null>(null);
   useLayoutEffect(() => { current.current = frame; }, [frame]);
+  usePushedPage(scene, useSidebarState()[0], frame.location.pathname);
 
   const committed = useCallback((ticket: number) => {
     if (ticket !== serial.current) return;
