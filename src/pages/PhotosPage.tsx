@@ -102,7 +102,7 @@ const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
       onPointerLeave={() => setHovering(false)}
       onTouchStart={prepare}
     >
-      <div className="pulse-frame aspect-[2/3] overflow-hidden relative">
+      <div className="loading-frame aspect-[2/3] overflow-hidden relative">
         {uniqueSrcs.map((src) => (
           <img
             key={src}
@@ -241,7 +241,7 @@ const PhotosPage = () => {
               >
                 <h1 className="sr-only">{currentAlbum.location}</h1>
                 <div className="album-photo-grid">
-                  {currentAlbumPhotos.map((photo, index) => <button type="button" key={photo} data-photo={index} className="photo-tile album-photo-tile pulse-frame"
+                  {currentAlbumPhotos.map((photo, index) => <button type="button" key={photo} data-photo={index} className="photo-tile album-photo-tile loading-frame"
                     aria-label={`Open ${currentAlbum.location} photograph ${index + 1}`} onClick={() => show(index)}
                     onPointerEnter={event => { if (event.pointerType !== "touch" && !isLowDataConnection()) void preloadImage(sizedPhoto(photo, "full"), { decode: true }); }}>
                     <img ref={showIfLoaded} src={sizedPhoto(photo, "tile")} onLoad={event => showIfLoaded(event.currentTarget)} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding={index < 4 ? "sync" : "async"} fetchpriority={index < 2 ? "high" : "auto"}/>

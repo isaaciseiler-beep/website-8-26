@@ -1,0 +1,36 @@
+/* While a picture loads, its place is a calm panel of fine dots, and one soft band of light drifts across the whole window
+   behind them. The picture then fades in on top, with no movement. A picture that is already here never shows any of it.
+   The band sits under the panel and shows through the dots, so all that ever moves is one transform. ImagePreloader sets
+   --window-x and --since, which put the band at the same place in every frame. Add ?slow to a preview address to hold it. */
+.loading-frame { --panel: 0 0% 94%; --dot: rgb(0 0 0 / .13); --light: rgb(0 0 0 / .62); isolation: isolate; }
+.dark .loading-frame, .crate-cover, .photo-track > .loading-frame { --panel: 0 0% 11%; --dot: rgb(255 255 255 / .1); --light: rgb(255 255 255 / .85); }
+.loading-frame::before {
+  content: ''; position: absolute; z-index: -2; inset: 0 auto 0 0; width: 70vw; min-width: 420px; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--light) 30%, transparent) 28%, var(--light) 50%, color-mix(in srgb, var(--light) 30%, transparent) 72%, transparent);
+}
+/* The focus rings use ::after too, and they come first. */
+.loading-frame:not(:focus-visible)::after {
+  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: 0; transition: opacity 200ms linear;
+  background: radial-gradient(circle, var(--dot) .9px, hsl(var(--panel) / .95) 1.5px) center / 12px 12px;
+}
+/* An album cover can hold two pictures, and only the first one counts. A record is empty until its cover is known. */
+.loading-frame:is(:has(> img:first-of-type[data-image-state="loading"]), [data-held], [data-arriving], .crate-cover:empty, .photo-track > :has(> img:not([data-loaded]))) {
+  &::before { opacity: 1; animation: picture-light 3.6s linear var(--since, 0s) infinite; }
+  &::after { opacity: 1; transition-delay: 100ms; }
+}
+@keyframes picture-light {
+  from { transform: translate3d(calc(var(--window-x, 0px) - max(70vw, 420px) - 12vh), 0, 0) skewX(-14deg); }
+  to { transform: translate3d(calc(var(--window-x, 0px) + 100vw + 12vh), 0, 0) skewX(-14deg); }
+}
+/* It has been waited for, so it resolves a little slower than other fades. */
+.loading-frame[data-arriving] > img { transition-duration: 700ms !important; animation-duration: 700ms !important; }
+.loading-frame[data-held] > img { opacity: 0 !important; animation: none !important; }
+.photo-tile:has(> img[data-image-state="error"])::before { width: auto; opacity: 1; background: none; }
+.photo-track > .loading-frame { position: relative; overflow: clip; }
+.photo-track > .loading-frame::before, .photo-track > .loading-frame:not(:focus-visible)::after { height: calc(100vw / 1.5); margin-block: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .loading-frame.loading-frame::before { display: none; }
+  .photo-tile:has(> img[data-image-state="error"])::before { display: grid !important; }
+  .loading-frame.loading-frame::after { transition: none; }
+  .loading-frame[data-arriving] > img { transition: none !important; animation: none !important; }
+}

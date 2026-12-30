@@ -33,7 +33,7 @@ function Media({ media }: { media: ProjectMedia }) {
   if (media.type === "x-post" && media.href) return <Post href={media.href} title={media.title ?? "Post on X"} theme={resolvedTheme} />;
   if (media.type === "video" && media.href) return (
     <figure className="project-picture">
-      <a className="project-video pulse-frame" href={media.href} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${media.title}`}>
+      <a className="project-video loading-frame" href={media.href} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${media.title}`}>
         {media.poster && <img src={media.poster} alt="" loading="lazy" decoding="async" />}
         <span><Play aria-hidden="true" fill="currentColor" strokeWidth={0} /></span>
       </a>
