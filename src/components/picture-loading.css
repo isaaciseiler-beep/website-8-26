@@ -2,8 +2,12 @@
    behind them. The picture then fades in on top, with no movement. A picture that is already here never shows any of it.
    The band sits under the panel and shows through the dots, so all that ever moves is one transform. ImagePreloader sets
    --window-x and --since, which put the band at the same place in every frame. Add ?slow to a preview address to hold it. */
-.loading-frame { --panel: 0 0% 94%; --dot: rgb(0 0 0 / .13); --light: rgb(0 0 0 / .62); isolation: isolate; }
-.dark .loading-frame, .crate-cover, .photo-track > .loading-frame { --panel: 0 0% 11%; --dot: rgb(255 255 255 / .1); --light: rgb(255 255 255 / .85); }
+/* Set on the page, so they ease with every other color when the theme changes (themeFade.ts). */
+:root { --loading-panel: 0 0% 94%; --loading-dot: rgb(0 0 0 / .13); --loading-light: rgb(0 0 0 / .62); }
+.dark { --loading-panel: 0 0% 11%; --loading-dot: rgb(255 255 255 / .1); --loading-light: rgb(255 255 255 / .85); }
+.loading-frame { --panel: var(--loading-panel); --dot: var(--loading-dot); --light: var(--loading-light); isolation: isolate; }
+/* These sit on dark grounds in both. */
+.crate-cover, .photo-track > .loading-frame { --panel: 0 0% 11%; --dot: rgb(255 255 255 / .1); --light: rgb(255 255 255 / .85); }
 .loading-frame::before {
   content: ''; position: absolute; z-index: -2; inset: 0 auto 0 0; width: 70vw; min-width: 420px; pointer-events: none; opacity: 0;
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--light) 30%, transparent) 28%, var(--light) 50%, color-mix(in srgb, var(--light) 30%, transparent) 72%, transparent);
