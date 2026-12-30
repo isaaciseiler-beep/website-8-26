@@ -4780,11 +4780,21 @@ body::-webkit-scrollbar,
 .sidebar-bar-links { margin-left: -1px; }
 .sidebar-bar :is(a, button) { position: relative; display: block; width: var(--icon); height: var(--icon); border-radius: 2px; color: color-mix(in srgb, hsl(var(--foreground)) var(--rest), hsl(var(--bar-fill))); transition: color var(--motion-base) var(--motion-ease); }
 .sidebar-bar :is(a, button)::before { content: ''; position: absolute; inset: -12px calc(var(--between) / -2); }
-/* A camera iris. It turns as it opens for light and closes for dark, while the page's colours ease across with it. */
-.sidebar-bar-theme { margin-right: -2px; }
-.sidebar-bar-theme g { transform: rotate(-50deg) scale(.24); transform-origin: 12px 12px; transition: transform var(--turn); }
-.sidebar-bar-theme[data-theme="light"] g { transform: none; }
-/* During the change it is drawn apart from the page, so only the page fades and the iris moves once, whole. */
+/* A switch the height of the icons, with no outline. The dot's leading edge sets off first and the other follows, so it stretches as it glides.
+   The dot is always the lightest part, so it never disappears while the page changes colour around it. */
+.sidebar-bar .sidebar-bar-theme { --track: 0 0% 27%; --dot: 0 0% 66%; --lead: 420ms cubic-bezier(.3, 0, .1, 1); --trail: 420ms cubic-bezier(.3, 0, .1, 1) 130ms; width: 36px; border-radius: 10px; background: hsl(var(--track)); transition: background-color var(--turn); }
+.sidebar-bar .sidebar-bar-theme[data-theme="light"] { --track: 0 0% 72%; --dot: 0 0% 100%; }
+.sidebar-bar-theme span { position: absolute; inset: 3px 19px 3px 3px; border-radius: 7px; background: hsl(var(--dot)); transition: left var(--trail), right var(--lead), background-color var(--motion-base) var(--motion-ease); }
+.sidebar-bar-theme[data-theme="light"] span { left: 19px; right: 3px; }
+.sidebar-bar-theme[data-theme="dark"] span { transition: left var(--lead), right var(--trail), background-color var(--motion-base) var(--motion-ease); }
+.sidebar-bar-theme span::after { content: ''; position: absolute; inset: 3px; border-radius: 4px; background: hsl(var(--track)); transition: scale 360ms cubic-bezier(.3, 0, .1, 1), background-color var(--turn); }
+.sidebar-bar-theme[data-theme="light"] span::after { scale: 0; }
+.sidebar-bar .sidebar-bar-theme:is(:hover, :focus-visible) { --dot: 0 0% 100%; }
+.sidebar-bar .sidebar-bar-theme[data-theme="light"]:is(:hover, :focus-visible) { --track: 0 0% 52%; }
+/* Pressed, the dot leans toward the other side. */
+.sidebar-bar-theme[data-theme="dark"]:active span { right: 16px; }
+.sidebar-bar-theme[data-theme="light"]:active span { left: 16px; }
+/* During the change it is drawn apart from the page, so only the page fades and the switch moves once, whole. */
 .site-sidebar-panel[data-shown] .sidebar-bar-theme { view-transition-name: theme-disc; }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(theme-disc) { display: none; }
@@ -4815,7 +4825,6 @@ body::-webkit-scrollbar,
   }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms !important; animation-timing-function: linear !important; }
   .sidebar-stage { translate: none !important; }
-  .sidebar-bar-theme g { transition: none !important; }
   .site-sidebar-panel.site-sidebar-panel { transition: opacity 160ms linear, visibility 0s 160ms !important; }
   .site-sidebar-panel.site-sidebar-panel[data-shown] { transition: opacity 160ms linear !important; }
 }

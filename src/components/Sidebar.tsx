@@ -17,22 +17,13 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
 const EASE = MOTION_EASE_ENTER;
 const EASE_TEXT = MOTION_EASE;
 
-const IRIS = Array.from({ length: 6 }, (_, i) => [12 + 6.4 * Math.cos(i * Math.PI / 3), 12 + 6.4 * Math.sin(i * Math.PI / 3)]);
-const BLADES = IRIS.map(([x, y], i) => { const [nx, ny] = IRIS[(i + 1) % 6]; return `M${x} ${y}L${x + (x - nx) * 9} ${y + (y - ny) * 9}`; }).join("");
-
-/** A camera iris. It opens for light and closes for dark. */
+/** A small switch. Its dot is an open ring in the dark and fills in on the way to light. */
 const ThemeSwitch = () => {
   const { theme, setTheme } = useTheme();
   const other = theme === "dark" ? "light" : "dark";
   return (
     <button type="button" className="sidebar-bar-theme" data-theme={theme === "dark" ? "dark" : "light"} onClick={() => setTheme(other)} aria-label={`Switch to ${other} mode`}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <mask id="theme-iris">
-          <rect width="24" height="24" fill="#fff" />
-          <g><path d={`M${IRIS.map(point => point.join(" ")).join("L")}Z`} /><path d={BLADES} stroke="#000" strokeWidth="1.1" vectorEffect="non-scaling-stroke" /></g>
-        </mask>
-        <circle cx="12" cy="12" r="9.75" fill="currentColor" mask="url(#theme-iris)" />
-      </svg>
+      <span aria-hidden="true" />
     </button>
   );
 };
