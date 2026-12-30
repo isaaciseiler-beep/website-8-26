@@ -18,34 +18,32 @@ describe("About as a conversation", () => {
   it("holds the whole bio and résumé word for word", () => {
     expect(OPENING.paragraphs).toEqual(PROFILE_BIO);
     expect(READY.map(({ rows }) => rows).filter(Boolean)).toEqual([roles, education, honors]);
+    READY.forEach(({ ask, text }) => { expect(ask.split(" ").length).toBeLessThanOrEqual(7); expect(ask + text).not.toMatch(/hillary|scholten/i); });
     expect(new Set(READY.map(({ ask }) => ask)).size).toBe(READY.length);
   });
 
-  it("opens with the bio and answers a tapped question without the AI", async () => {
+  it("opens with the bio and gives every question its written answer without the AI", async () => {
     render(talk());
     PROFILE_BIO.slice(1).forEach(line => expect(screen.getByText(line)).toBeTruthy());
-    const before = screen.getAllByRole("button", { name: /\?$/ }).length;
-    fireEvent.click(screen.getByRole("button", { name: "Where have you worked?" }));
-    await settle();
-    expect(screen.getByText("Institute for Nonprofit News")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Where have you worked?" })).toBeNull();
-    expect(before).toBe(3);
-    expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(before);
-    expect(fetching).not.toHaveBeenCalled();
-  });
-
-  it("still offers three once everything has been asked", async () => {
-    render(talk());
-    for (let turn = 0; turn < READY.length + 2; turn++) { fireEvent.click(screen.getAllByRole("button", { name: /\?$/ })[0]); await settle(); }
+    expect(screen.getAllByRole("button", { name: /\?$/ }).map(button => button.getAttribute("aria-label"))).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
+    const rest = [...READY];
+    while (rest.length) {
+      const button = screen.getAllByRole("button", { name: /\?$/ }).find(one => rest.some(({ ask }) => ask === one.getAttribute("aria-label")))!;
+      const [ready] = rest.splice(rest.findIndex(({ ask }) => ask === button.getAttribute("aria-label")), 1);
+      fireEvent.click(button);
+      await settle();
+      const answer = [...document.querySelectorAll(".ask-reply")].at(-1)!.textContent!;
+      (ready.rows ? ready.rows.map(({ name, full }) => full ?? name) : [ready.text]).forEach(words => expect(answer).toContain(words));
+    }
     expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(3);
     expect(fetching).not.toHaveBeenCalled();
   });
 
   it("gives the same answer when the question is typed", async () => {
-    expect(readyFor("any honors", READY)?.id).toBe("honors");
+    expect(readyFor("what honors have you received", READY)?.id).toBe("honors");
     render(talk());
     const box = screen.getByRole("textbox");
-    fireEvent.change(box, { target: { value: "any honors" } });
+    fireEvent.change(box, { target: { value: "what honors have you received" } });
     fireEvent.keyDown(box, { key: "Enter" });
     await settle();
     expect(screen.getByText("Truman Scholarship")).toBeTruthy();
@@ -65,11 +63,11 @@ describe("About as a conversation", () => {
     expect(screen.queryByText("Who are you?")).toBeNull();
     home.unmount();
     render(talk());
-    fireEvent.click(screen.getByRole("button", { name: "Any honors?" }));
+    fireEvent.click(screen.getByRole("button", { name: READY[0].ask }));
     await settle();
     cleanup();
     render(<MemoryRouter><AskBox /></MemoryRouter>);
-    expect(screen.getByText("Truman Scholarship")).toBeTruthy();
+    expect(screen.getByText(READY[0].text)).toBeTruthy();
   });
 });
 
