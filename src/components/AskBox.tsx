@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUp, Mic, Square, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { askSiteAssistant, MAX_CHAT_USER_MESSAGES } from "@/lib/chatClient";
 import { listen, VoiceError, voiceSupported, type VoiceProblem } from "@/lib/voice";
@@ -82,7 +83,6 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work" }: A
   /** On a phone the thread covers the page, so it can be put away. */
   const [folded, setFolded] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [keyboard, setKeyboard] = useState(false);
   const [voice, setVoice] = useState<VoiceStage>("off");
   const [spoken, setSpoken] = useState(false);
   const sounding = useRef<Voice>({ level: 0, tone: [0, 0, 0] });
@@ -90,7 +90,7 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work" }: A
   const [canSpeak] = useState(voiceSupported);
   const recording = useRef<ReturnType<typeof listen> | null>(null);
   const field = useRef<HTMLInputElement>(null);
-  const pressed = useRef(false);
+  useKeyboardLift(field);
   const count = useRef(0);
   const scroller = useRef<HTMLDivElement>(null);
   const mounted = useRef(true);
@@ -175,7 +175,7 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work" }: A
       setSpoken(true);
       setQuestion(current => `${current.trim()} ${said}`.trim().slice(0, 500));
       // A phone would cover the page with its keyboard.
-      if (window.matchMedia("(hover: hover)").matches) { pressed.current = true; field.current?.focus({ preventScroll: true }); }
+      if (window.matchMedia("(hover: hover)").matches) field.current?.focus({ preventScroll: true });
     } catch (error) {
       if (mounted.current && error instanceof VoiceError) setNote(VOICE_NOTES[error.problem]);
     } finally {
@@ -191,14 +191,7 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work" }: A
   return (
     <section className="ask-box" data-active={active || undefined} aria-label="Ask about Isaac">
       <div className="ask-box-card">
-        <form className={`ask-box-form${keyboard ? " is-keyboard" : ""}`} data-voice={voice} onSubmit={submit}
-          onPointerDown={() => { pressed.current = true; setKeyboard(false); }}
-          onFocus={event => {
-            // Browsers treat a clicked text field as keyboard focus, so tell the two apart here.
-            if (event.target instanceof HTMLInputElement && !pressed.current) setKeyboard(true);
-            pressed.current = false;
-          }}
-          onBlur={() => { pressed.current = false; setKeyboard(false); }}>
+        <form className="ask-box-form" data-voice={voice} onSubmit={submit}>
           {canSpeak && (
             <button type="button" className="ask-box-mic" data-voice={voice} disabled={voice === "writing"} onClick={() => void speak()}
               aria-label={voice === "off" ? "Ask out loud" : voice === "writing" ? "Writing down what you said" : "Stop listening"}>

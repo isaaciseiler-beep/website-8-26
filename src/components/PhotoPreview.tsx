@@ -1,11 +1,11 @@
 import MotionSurface from "@/components/MotionSurface";
 import { useMotionPreference as useReducedMotion } from "@/hooks/useMotionPreference";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { preloadImage } from "@/lib/imagePreload";
-import { sizedPhoto } from "@/lib/photoSize";
+import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import { MOTION_DURATION, MOTION_EASE_ENTER } from "@/lib/motion";
 
 const EASE = MOTION_EASE_ENTER;
@@ -50,9 +50,84 @@ function DecodedPhoto({ src, reduced }: { src: string; reduced: boolean }) {
   </>;
 }
 
+/** How far down a photograph is pulled before letting go puts it away. */
+const PULL = 90;
+
+/** Photographs side by side, moved by the phone's own scrolling, so a swipe feels like every other swipe. */
+function PhotoTrack({ images, index, onNavigate, onClose }: { images: string[]; index: number; onNavigate: (index: number) => void; onClose: () => void }) {
+  const track = useRef<HTMLDivElement>(null);
+  const shown = useRef(index);
+  /** Where a button press is heading. Photographs passed on the way don't count. */
+  const heading = useRef<number | null>(null);
+  const pull = useRef<{ id: number; x: number; y: number; by: number; pulling: boolean } | null>(null);
+  const pulled = useRef(false);
+
+  useLayoutEffect(() => {
+    const element = track.current;
+    if (!element) return;
+    // Turning the phone changes every width, so the same photograph is brought back.
+    const place = () => element.scrollTo({ left: shown.current * element.clientWidth, behavior: "instant" });
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const element = track.current;
+    if (!element || shown.current === index) return;
+    shown.current = heading.current = index;
+    element.scrollTo({ left: index * element.clientWidth, behavior: "smooth" });
+  }, [index]);
+
+  const follow = () => {
+    const element = track.current!;
+    const at = Math.max(0, Math.min(images.length - 1, Math.round(element.scrollLeft / element.clientWidth)));
+    if (heading.current !== null) { if (at === heading.current) heading.current = null; return; }
+    if (at !== shown.current) { shown.current = at; onNavigate(at); }
+  };
+  const draw = (by: number, moving: boolean) => {
+    const element = track.current!;
+    const behind = element.parentElement?.querySelector<HTMLElement>("[data-photo-backdrop]");
+    const transition = moving ? "none" : "transform 260ms cubic-bezier(.2, .8, .3, 1), opacity 260ms linear";
+    element.style.transition = transition;
+    element.style.transform = by ? `translate3d(0, ${by}px, 0) scale(${1 - Math.min(.12, by / 2400)})` : "";
+    if (behind) { behind.style.transition = transition; behind.style.opacity = String(1 - Math.min(.6, by / 500)); }
+  };
+  const release = (event: ReactPointerEvent) => {
+    const current = pull.current;
+    if (!current || current.id !== event.pointerId) return;
+    pull.current = null;
+    if (!current.pulling) return;
+    if (event.type === "pointerup" && current.by > PULL) onClose(); else draw(0, false);
+  };
+
+  return <div ref={track} className="photo-track" onScroll={follow}
+    onPointerDown={event => { heading.current = null; pulled.current = false; if (event.isPrimary) pull.current = { id: event.pointerId, x: event.clientX, y: event.clientY, by: 0, pulling: false }; else { pull.current = null; draw(0, false); } }}
+    onPointerMove={event => {
+      const current = pull.current;
+      if (!current || current.id !== event.pointerId) return;
+      const by = event.clientY - current.y;
+      if (!current.pulling) {
+        if (Math.abs(by) < 8 || Math.abs(event.clientX - current.x) > Math.abs(by)) return;
+        current.pulling = pulled.current = true;
+      }
+      current.by = Math.max(0, by);
+      draw(current.by, true);
+    }}
+    onPointerUp={release} onPointerCancel={release}
+    onClick={event => { if (!pulled.current && !(event.target instanceof HTMLImageElement)) onClose(); }}>
+    {images.map((src, place) => <div key={src}>
+      {Math.abs(place - index) < 3 && <img src={sizedPhoto(src, "full")} alt="" decoding="async" draggable={false} fetchpriority={place === index ? "high" : "low"}
+        onLoad={event => { event.currentTarget.dataset.loaded = ""; }} onError={event => showStoredPhoto(event.currentTarget, src)} />}
+    </div>)}
+  </div>;
+}
+
 const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPreviewProps) => {
   const opener=useRef<HTMLElement|null>(null);
   const reduceMotion=useReducedMotion();
+  const [touch] = useState(() => typeof window.matchMedia === "function" && Boolean(window.matchMedia("(hover: none) and (pointer: coarse)")?.matches));
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (currentIndex === null) return;
     if (e.key === "ArrowRight" && currentIndex < images.length - 1) onNavigate(currentIndex + 1);
@@ -66,14 +141,14 @@ const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPrevie
   }, [currentIndex, handleKeyDown]);
 
   useEffect(() => {
-    if (currentIndex === null) return;
+    if (currentIndex === null || touch) return;
 
     [images[currentIndex - 1], images[currentIndex + 1]]
       .filter((src): src is string => Boolean(src))
       .forEach((src) => {
         void preloadImage(sizedPhoto(src, "full"), { decode: false, fetchPriority: "low" });
       });
-  }, [currentIndex, images]);
+  }, [currentIndex, images, touch]);
 
   const progress = currentIndex !== null ? (currentIndex + 1) / images.length : 0;
 
@@ -92,7 +167,8 @@ const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPrevie
           transition={{ duration: reduceMotion?0:MOTION_DURATION.fast, ease: EASE }}
         >
           <Dialog.Title className="sr-only">Photograph {currentIndex+1} of {images.length}</Dialog.Title>
-          <div className="absolute inset-0" onClick={onClose} style={{ background: "rgba(0,0,0,0.88)", backdropFilter: "blur(40px)", WebkitBackdropFilter: "blur(40px)" }} />
+          {/* Blurring a whole page is slow on a phone, and black says the same. */}
+          <div data-photo-backdrop className="absolute inset-0" onClick={onClose} style={touch ? { background: "black" } : { background: "rgba(0,0,0,0.88)", backdropFilter: "blur(40px)", WebkitBackdropFilter: "blur(40px)" }} />
 
           <button aria-label="Close photograph" onClick={onClose} className="photo-preview-close">
             <X className="w-4 h-4" />
@@ -107,7 +183,8 @@ const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPrevie
             />
           </div>
 
-          <DecodedPhoto src={images[currentIndex]} reduced={reduceMotion} />
+          {touch ? <PhotoTrack images={images} index={currentIndex} onNavigate={onNavigate} onClose={onClose} />
+            : <DecodedPhoto src={images[currentIndex]} reduced={reduceMotion} />}
 
           <AnimatePresence>
             {currentIndex > 0 && (

@@ -1,6 +1,6 @@
 {
   "images": {
-    "sizes": [640, 1080, 1920, 2560],
+    "sizes": [640, 1080, 1440, 1920, 2560],
     "qualities": [80],
     "formats": ["image/webp"],
     "minimumCacheTTL": 2678400,

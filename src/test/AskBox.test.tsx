@@ -45,18 +45,6 @@ it("ignores an empty question and explains a failed one", async () => {
   expect(screen.queryByText("Not delivered")).not.toBeInTheDocument();
 });
 
-it("marks focus for the keyboard but not for a click", () => {
-  render(<MemoryRouter><AskBox /></MemoryRouter>);
-  const input = screen.getByRole("textbox");
-  const form = input.closest("form")!;
-  fireEvent.pointerDown(input);
-  fireEvent.focus(input);
-  expect(form).not.toHaveClass("is-keyboard");
-  fireEvent.blur(input);
-  fireEvent.focus(input);
-  expect(form).toHaveClass("is-keyboard");
-});
-
 it("keeps the conversation, and sends no more of it than the server takes", async () => {
   let count = 0;
   const fetcher = vi.fn(async () => new Response(JSON.stringify({ message: `Reply ${count += 1}` })));

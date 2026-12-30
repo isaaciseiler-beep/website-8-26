@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
-import { crateDistance, crateRecord, crateRest, crateTravel, PITCH, sleevePose } from "@/lib/crateMotion";
+import { crateDistance, crateRecord, crateRest, crateTravel, GAP, sleevePose } from "@/lib/crateMotion";
 
 it("repeats forever, in both directions", () => {
   expect([crateRecord(-3, 20), crateRecord(4.4, 20), crateRecord(41, 20)]).toEqual([17, 4, 1]);
   expect([crateDistance(0, 20, 20), crateDistance(0, 19, 20), crateDistance(19, 0, 20)]).toEqual([0, 1, -1]);
-  expect(sleevePose(crateDistance(5, 14, 20)).visible).toBe(false);
+  expect(sleevePose(crateDistance(5, 14, 20), 280).visible).toBe(false);
 });
 
 it("comes to rest exactly on a record, and lands the same at any frame rate", () => {
@@ -23,11 +23,7 @@ it("carries on when thrown, within reason", () => {
   expect(crateRest(2, 500)).toBe(6);
 });
 
-it("keeps the same space between sleeves the whole way across", () => {
-  const edge = (distance: number, side: number) => sleevePose(distance).x + side * sleevePose(distance).scale / 2;
-  for (let moved = 0; moved <= 1; moved += 0.1) for (const at of [-2, -1, 0, 1]) {
-    expect(edge(at + 1 - moved, -1) - edge(at - moved, 1)).toBeCloseTo(0.045, 5);
-  }
-  expect(sleevePose(1).x).toBeCloseTo(PITCH, 5);
-  expect(sleevePose(0)).toMatchObject({ x: 0, scale: 1, dim: 0, visible: true });
+it("keeps every cover the same size and the same hairline apart", () => {
+  for (const at of [-2, -1, 0, 1, 1.4]) expect(sleevePose(at + 1, 280).x - sleevePose(at, 280).x).toBeCloseTo(280 + GAP, 5);
+  expect(sleevePose(0, 280)).toEqual({ visible: true, x: 0 });
 });

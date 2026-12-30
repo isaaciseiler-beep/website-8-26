@@ -1,15 +1,15 @@
 import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Plus } from "lucide-react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import ArrowButton from "@/components/ArrowButton";
 import AskBox from "@/components/AskBox";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
+import { useLiftedHeader } from "@/hooks/useLiftedHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarState } from "@/lib/siteChrome";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import { profilePhotoAt, profilePhotoUrl } from "@/lib/tileImages";
-import { bio, education, footerLinks, homeProjects, honors, roles, type HomeCard, type Line } from "./home/homeContent";
+import { bio, education, homeProjects, honors, roles, type HomeCard, type Line } from "./home/homeContent";
 import "./home/home.css";
 
 const Crate = lazy(() => import("@/components/Crate"));
@@ -70,6 +70,7 @@ export default function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
   const { body, topic } = useTopicInView();
+  useLiftedHeader(body);
   const [pointed, setPointed] = useState<string | null>(null);
   const project = homeProjects.find(card => card.key === (pointed ?? topic));
   const toggleSidebar = () => setSidebarOpen(open => !open);
@@ -113,7 +114,11 @@ export default function HomePage() {
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
             <h2 id="home-photos-title" className="home-heading">Photos</h2>
             <div className="home-globe"><Suspense fallback={null}><PhotoGlobe whole /></Suspense></div>
-            <ArrowButton to="/photos">Photos</ArrowButton>
+            <div className="home-photos-foot">
+              <ArrowButton to="/photos">Photos</ArrowButton>
+              {/* The ocean picture's license asks for its authors, the license, and that it was changed. */}
+              <p className="home-credit">Globe: <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA</a>, Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p>
+            </div>
           </section>
 
           <section className="home-music" data-topic="music" aria-labelledby="home-music-title">
@@ -124,22 +129,11 @@ export default function HomePage() {
           </section>
         </div>
 
-        <footer className="home-end" aria-label="Résumé and contact" onFocus={uncover}>
+        <footer className="home-end" aria-label="Résumé" onFocus={uncover}>
           <h2 className="sr-only">Résumé</h2>
           <Lines title="Experience" lines={roles} />
           <Lines title="Education" lines={education} />
           <Lines title="Honors" lines={honors} />
-          <div className="home-end-contact">
-              <nav className="home-end-links" aria-label="Contact">
-                {footerLinks.map(({ label, href }) => <a key={label} href={href} {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{label}</a>)}
-              </nav>
-              <details className="home-credits" onToggle={event => { if (event.currentTarget.open) event.currentTarget.lastElementChild?.scrollIntoView({ block: "nearest" }); }}>
-                <summary>Globe credits<Plus aria-hidden="true" strokeWidth={1.5} /></summary>
-                <p>
-                  <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA’s Scientific Visualization Studio</a> and Blue Marble by Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. City lights by <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps" target="_blank" rel="noopener noreferrer">NASA Earth Observatory</a>, shown after dark in Seattle.
-                </p>
-              </details>
-          </div>
         </footer>
       </main>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />

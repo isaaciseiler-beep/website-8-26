@@ -29,7 +29,7 @@ describe('decode-aware photo navigation', () => {
       constructor() { images.push(this); }
     }
     vi.stubGlobal('Image', ControlledImage);
-    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} }));
     const props = {images: ['/one.jpg', '/two.jpg', '/three.jpg'], onClose: vi.fn(), onNavigate: vi.fn()};
     const view = render(<PhotoPreview {...props} currentIndex={0} />);
     await act(async () => { await images.find(image => image.src === '/one.jpg')!.onload!(); });

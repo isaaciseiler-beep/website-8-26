@@ -1,4 +1,3 @@
-import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
 import { projectItems } from "@/lib/siteContent";
 
@@ -41,9 +40,3 @@ export const honors: Line[] = [
   { name: "Truman Scholarship", detail: "Truman Foundation", years: "2024" },
 ];
 
-export const footerLinks = [
-  { label: "Email", href: CONTACT_MAILTO },
-  { label: "LinkedIn", href: LINKEDIN_URL },
-  { label: "GitHub", href: GITHUB_URL },
-  { label: "Résumé", href: "/isaac-seiler-resume.pdf" },
-];

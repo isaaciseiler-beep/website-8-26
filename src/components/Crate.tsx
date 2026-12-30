@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
-import { crateDistance, crateRecord, crateRest, crateTravel, PITCH, sleevePose } from "@/lib/crateMotion";
+import { crateDistance, crateRecord, crateRest, crateTravel, GAP, sleevePose } from "@/lib/crateMotion";
 import { musicAlbums, type MusicAlbum } from "@/lib/musicAlbums";
 import { createRecordSound, type SoundState } from "@/lib/recordSound";
 import "./crate.css";
@@ -13,7 +13,7 @@ const artwork = (image: string) => image.startsWith("https://i.scdn.co/") ? imag
 /** TIDAL's album page once it is known, and a search for the album until then. */
 const tidalLink = ({ album, artist }: MusicAlbum) => `https://tidal.com/search?q=${encodeURIComponent(`${artist.split(",")[0]} ${album}`)}`;
 
-/** An endless row of record sleeves, the front one in the middle. It moves only when someone moves it, and plays a preview of the record they land on. */
+/** An endless row of album covers, all one size. The one in the middle is named below. It moves only when someone moves it, and plays a preview of the record they land on. */
 export default function Crate() {
   const reduced = useMotionPreference();
   const crate = useRef<HTMLDivElement>(null);
@@ -69,11 +69,10 @@ export default function Crate() {
       sleeves.current.forEach((sleeve, index) => {
         if (!sleeve) return;
         const distance = crateDistance(index, at, COUNT);
-        const pose = sleevePose(distance);
+        const pose = sleevePose(distance, width);
         sleeve.style.visibility = pose.visible ? "visible" : "hidden";
         if (!pose.visible) return;
-        sleeve.style.transform = `translate3d(${pose.x * width}px, 0, 0) scale(${pose.scale})`;
-        sleeve.style.setProperty("--dim", String(pose.dim));
+        sleeve.style.transform = `translate3d(${pose.x}px, 0, 0)`;
       });
       if (caption.current) caption.current.style.opacity = String(Math.max(0, 1 - Math.max(0, Math.abs(at - nearest) - 0.06) / 0.3));
       const record = crateRecord(at, COUNT);
@@ -83,7 +82,7 @@ export default function Crate() {
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
     wake.current = schedule;
-    const measure = () => { width = sleeves.current[0]?.offsetWidth || 400; schedule(); };
+    const measure = () => { width = sleeves.current[0]?.getBoundingClientRect().width || 400; schedule(); };
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     measure();
@@ -142,7 +141,7 @@ export default function Crate() {
       if (event.ctrlKey || event.metaKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
       const delta = event.deltaX * (event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? 400 : 1);
-      nudge(Math.max(-240, Math.min(240, delta)) / ((sleeves.current[0]?.offsetWidth || 400) * PITCH));
+      nudge(Math.max(-240, Math.min(240, delta)) / ((sleeves.current[0]?.offsetWidth || 400) + GAP));
       wheeling.current = true;
       clearTimeout(release);
       release = setTimeout(() => { wheeling.current = false; settle(false); }, 110);
@@ -171,7 +170,7 @@ export default function Crate() {
     const distance = current.at - at;
     current.at = at;
     current.time = event.timeStamp;
-    nudge(distance / ((sleeves.current[0]?.offsetWidth || 400) * PITCH));
+    nudge(distance / ((sleeves.current[0]?.offsetWidth || 400) + GAP));
   };
   const endDrag = (event: PointerEvent<HTMLElement>) => {
     const current = drag.current;
@@ -215,7 +214,6 @@ export default function Crate() {
               {cover ? <img key={cover} src={cover} alt="" width={400} height={400} decoding="async" draggable={false} onLoad={event => { event.currentTarget.dataset.loaded = ""; }}
                 onError={() => { if (source === "tidal") setCovers(known => ({ ...known, [index]: null })); }} />
                 : cover === null && <span className="crate-title" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>}
-              <span className="crate-shade" aria-hidden="true"><span /></span>
             </a>;
           })}
         </div>

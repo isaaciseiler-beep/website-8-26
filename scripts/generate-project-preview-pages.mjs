@@ -24,10 +24,10 @@ import {
 const root = process.cwd();
 // The pages' own content, so the plain HTML says what the visible page says.
 const bundle = await build({
-  stdin: { contents: `export * from "@/pages/home/homeContent"; export { musicAlbums } from "@/lib/musicAlbums"; export { albums } from "@/lib/photoAlbums";`, resolveDir: root, loader: "ts" },
+  stdin: { contents: `export * from "@/pages/home/homeContent"; export { musicAlbums } from "@/lib/musicAlbums"; export { albums, coverFor } from "@/lib/photoAlbums"; export { photoStart, photoWidth } from "@/lib/photoSize";`, resolveDir: root, loader: "ts" },
   alias: { "@": path.join(root, "src") }, bundle: true, write: false, format: "esm", platform: "node", logLevel: "error",
 });
-const { albums, homeProjects, honors, education, musicAlbums, roles } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`);
+const { albums, coverFor, photoStart, photoWidth, homeProjects, honors, education, musicAlbums, roles } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`);
 const siteContentPath = path.join(root, "src/lib/siteContent.ts");
 const publicDir = path.join(root, "public");
 const distDir = path.join(root, "dist");
@@ -590,7 +590,26 @@ const applyHead = (html, route) => {
     nextHtml = setMetaByProperty(nextHtml, "article:published_time", route.year ? `${route.year}-01-01` : "");
   }
   if (route.preloadImage) nextHtml = insertPrimaryImagePreload(nextHtml, image);
-  return insertJsonLd(nextHtml, route.structuredData);
+  return insertEarlyPictures(insertJsonLd(nextHtml, route.structuredData), route.path);
+};
+
+/** Asks for the first pictures while the site's code is still on its way. The order of the albums is picked here too, so they are the right ones. */
+const START = `const start=([address,share])=>{const link=document.createElement("link");link.rel="preload";link.as="image";link.fetchPriority="high";link.href=address+(${photoWidth})(share,innerWidth,devicePixelRatio);document.head.append(link)};`;
+const pictures = (images, place) => images.map((image) => photoStart(image, place)).map((picture) => picture && [picture.address, picture.share]);
+const early = {
+  "/": () => {
+    const [first] = pictures([homeProjects[0].image], "card");
+    // Several other addresses are served this same file.
+    return first && `if(location.pathname==="/"){${START}start(${JSON.stringify(first)})}`;
+  },
+  "/photos": () => {
+    const covers = pictures(albums.map(coverFor), "cover").map((picture, index) => [albums[index].folder, picture]);
+    return `{${START}const covers=${JSON.stringify(covers)};for(let i=covers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[covers[i],covers[j]]=[covers[j],covers[i]]}window.albumOrder=covers.map(([folder])=>folder);if(!location.search.includes("album="))covers.slice(0,innerWidth<768?4:3).forEach(([,picture])=>picture&&start(picture))}`;
+  },
+};
+const insertEarlyPictures = (html, routePath) => {
+  const script = early[routePath]?.();
+  return script ? html.replace('<script type="module"', () => `<script>${script.replaceAll("</", "<\\/")}</script>\n    <script type="module"`) : html;
 };
 
 const renderNav = () => `

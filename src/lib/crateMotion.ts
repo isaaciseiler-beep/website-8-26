@@ -1,7 +1,7 @@
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
-/** Sleeves drawn on either side of the front one, enough to pass the edge of a wide window. */
-const REACH = 5;
+/** Covers drawn on either side of the middle one. The row is never more than three across. */
+const REACH = 3;
 
 /** The row repeats forever. This is the record at a position, however far it has rolled. */
 export const crateRecord = (position: number, count: number) => ((Math.round(position) % count) + count) % count;
@@ -29,24 +29,8 @@ export function crateTravel({ at, speed }: Travel, target: number, seconds: numb
 /** Where a throw comes to rest: always at least the nearest record, never more than four away. */
 export const crateRest = (at: number, speed: number) => Math.round(at + clamp(speed * 0.24, -4, 4));
 
-/** A side sleeve is this much of the front one, and this far from its neighbour. Both are shares of the front sleeve's width. */
-const SIDE = 0.68;
-const GAP = 0.045;
-/** From one resting place to the next. A hand that moves this far moves the row by one record. */
-export const PITCH = (1 + SIDE) / 2 + GAP;
+/** The hairline between two covers, in pixels, the same as between the project cards and the albums. */
+export const GAP = 3;
 
-/**
- * Where a sleeve stands, `distance` places from the front: left is negative. Offsets are shares of the front sleeve's width.
- * Sleeves only move and change size evenly, so no cover is tilted or stretched, and the space between any two never changes.
- */
-export function sleevePose(distance: number) {
-  const away = Math.abs(distance);
-  const step = Math.min(1, away);
-  const turn = step * step * (3 - 2 * step);
-  return {
-    visible: away < REACH,
-    x: Math.sign(distance) * ((SIDE + GAP) * away + (PITCH - SIDE - GAP) * turn),
-    scale: 1 - (1 - SIDE) * turn,
-    dim: 0.5 * turn + 0.14 * Math.min(2, Math.max(0, away - 1)),
-  };
-}
+/** Every cover is the same size on one straight line, so all that changes is how far along it stands. `width` is one cover's, in pixels. */
+export const sleevePose = (distance: number, width: number) => ({ visible: Math.abs(distance) < REACH, x: distance * (width + GAP) });

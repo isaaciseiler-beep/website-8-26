@@ -23,6 +23,7 @@
 .project-picture > div[data-natural] { aspect-ratio: auto; }
 .project-picture > div[data-natural] img { height: auto; }
 .project-page figcaption { margin-top: 10px; color: var(--project-quiet); font-size: 14px; line-height: 1.4; }
+@media (pointer: coarse) { .project-page figcaption a { position: relative; } .project-page figcaption a::before { content: ''; position: absolute; inset: -14px -6px; } }
 .project-page figcaption a { text-decoration: underline; text-decoration-color: hsl(var(--foreground) / .3); text-underline-offset: 3px; }
 .project-hero { margin-top: clamp(32px, 3.4vw, 56px); }
 .project-page .project-lead { max-width: 27em; margin-top: clamp(32px, 3.4vw, 56px); color: hsl(var(--foreground)); font-size: var(--home-large); line-height: 1.4; letter-spacing: -.02em; }

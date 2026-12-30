@@ -11,5 +11,6 @@
 .about-page li > span + span { flex: none; font-variant-numeric: tabular-nums; }
 .about-page li > span > .about-quiet { display: block; }
 .about-page li a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
+@media (pointer: coarse) { .about-page li a { position: relative; } .about-page li a::before { content: ''; position: absolute; inset: -12px 0; } }
 .about-page li a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 @container home (max-width: 759px) { .about-page { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); } }

@@ -18,6 +18,8 @@ import { HEADER_SCROLL_OFFSET } from "@/lib/scroll";
 import { shouldRestoreInitialScrollFor } from "@/lib/navigationScroll";
 import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
 
+declare global { interface Window { albumOrder?: string[] } }
+
 const continents: ("All" | Continent)[] = ["All", "Asia", "Europe", "Oceania", "North America"];
 
 const GALLERY_SCROLL_OFFSET = HEADER_SCROLL_OFFSET + 12;
@@ -34,7 +36,9 @@ const shuffleArray = <T,>(arr: T[]) => {
 };
 
 // One order per document load; filtering and opening an album never reshuffle it.
-const shuffledAlbums = shuffleArray(albums);
+// The page may have picked it already, to start the first covers early (generate-project-preview-pages).
+const early = (typeof window === "undefined" ? [] : window.albumOrder ?? []).map(folder => albums.find(album => album.folder === folder)).filter((album): album is Album => Boolean(album));
+const shuffledAlbums = early.length === albums.length ? early : shuffleArray(albums);
 const shuffledPhotos = new Map(albums.map(album => [album.folder, shuffleArray(albumPhotos(album))]));
 
 const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
@@ -51,7 +55,7 @@ const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
     if (!hovering || isLowDataConnection()) return;
 
     photos.slice(0, 2).forEach((src) => {
-      void preloadImage(sizedPhoto(src, "tile"), { decode: true, fetchPriority: "low" }).then((loaded) => {
+      void preloadImage(sizedPhoto(src, "cover"), { decode: true, fetchPriority: "low" }).then((loaded) => {
         if (!loaded) return;
         setDecodedSrcs((current) => {
           if (current.has(src)) return current;
@@ -75,7 +79,7 @@ const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
   const uniqueSrcs = [...new Set([cover, ...readyHoverPhotos])];
   const activeImage = !reduced && visible && hovering && flashIdx >= 0 ? readyHoverPhotos[flashIdx] ?? cover : cover;
   const prepareAlbum = () => {
-    if (!isLowDataConnection()) void preloadImages(photos.slice(0, 2).map(src => sizedPhoto(src, "tile")), { decode: true, fetchPriority: "low" });
+    if (!isLowDataConnection()) void preloadImages(photos.slice(0, 2).map(src => sizedPhoto(src, "cover")), { decode: true, fetchPriority: "low" });
   };
 
   return (
@@ -94,7 +98,7 @@ const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
         {uniqueSrcs.map((src) => (
           <img
             key={src}
-            src={sizedPhoto(src, "tile")}
+            src={sizedPhoto(src, "cover")}
             onError={event => showStoredPhoto(event.currentTarget, src)}
             data-primary-cover={src === cover ? "true" : undefined}
             alt=""
@@ -135,7 +139,6 @@ const LocationTabs = ({ filter, onSelect }: { filter: string; onSelect: (locatio
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? continents.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + continents.length) % continents.length;
         onSelect(continents[next]); tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus({ preventScroll: true });
       }} onClick={() => onSelect(location)} className={`pill-tab ${filter === location ? "is-active" : ""}`}>
-      {filter === location && <motion.span layoutId="photos-tab-pill" className="pill-tab-indicator" transition={{ type: "tween", duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}/>}
       <span className="pill-tab-label">{location}</span>
     </button>)}
   </div>;

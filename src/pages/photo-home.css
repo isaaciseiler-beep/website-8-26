@@ -49,3 +49,15 @@ img:is(
 .photo-album-gallery a.photo-tile { display: block; }
 
 .album-photo-grid .photo-tile.album-photo-tile { border-radius: 0; }
+
+/* The places, on the same grey bar as the menu's foot. The chosen one turns white. */
+.photo-location-ticker { position: fixed; z-index: 40; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; max-width: calc(100vw - 48px); overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.photo-location-ticker .work-library-tabs { gap: 0; margin: 0; padding-inline: 8px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.photo-location-ticker .work-library-tabs::-webkit-scrollbar { display: none; }
+.photo-location-ticker .pill-tab { flex: none; min-height: var(--bar-height); padding: 0 14px; font-weight: 400; white-space: nowrap; }
+.photo-location-ticker .pill-tab.is-active { color: hsl(var(--foreground)); }
+@media (max-width: 767px) {
+  .photo-location-ticker { bottom: max(16px, env(safe-area-inset-bottom)); width: calc(100vw - 48px); }
+  .photo-location-ticker .work-library-tabs { justify-content: space-between; width: 100%; }
+  .photo-location-ticker .pill-tab { padding: 0 7px; }
+}

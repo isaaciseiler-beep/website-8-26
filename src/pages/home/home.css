@@ -2,7 +2,7 @@
    Two text sizes, one left edge, and one distance between parts. */
 .home { --home-edge: 24px; --home-pane: 37%; --home-side: calc(var(--home-pane) + 8px); --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-space: clamp(112px, 12vw, 200px); --home-large: clamp(20px, 1.9vw, 30px); --home-small: 16px; min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: var(--home-small); }
 .home-page { position: relative; container: home / inline-size; }
-.home-body { position: relative; z-index: 1; background: hsl(var(--background)); }
+.home-body { view-timeline: --home-body block; position: relative; z-index: 1; background: hsl(var(--background)); }
 
 .home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--home-pane); pointer-events: none; }
 .home-pane-inner { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; padding: var(--home-top) var(--home-edge) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); }
@@ -38,17 +38,22 @@
 .home-photos { container: photos / inline-size; margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
 .home-globe { --photo-globe-title-size: clamp(2.35rem, 4.4vw, 5rem); margin-top: calc(-.76 * var(--photo-globe-title-size) - 6px); content-visibility: auto; contain-intrinsic-height: auto 84svh; }
 .home-globe .photo-globe-footer { --photo-globe-title-size: inherit; --photo-globe-diameter: min(100cqw, 84svh, 900px); padding-top: 0; }
-.home-photos .arrow-button { margin-top: var(--home-gap); }
+.home-photos-foot { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: var(--home-gap); pointer-events: none; }
+.home-photos-foot > * { pointer-events: auto; }
+.home-photos-foot .arrow-button { flex: none; }
+.home-credit { max-width: 17em; color: hsl(var(--foreground) / .45); font-size: 11px; line-height: 1.45; text-align: right; text-wrap: balance; }
+.home-credit a { position: relative; transition: color var(--motion-fast) var(--motion-ease); }
+.home-credit a:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 /* The globe narrows toward its foot, so the button rests in the corner on the same line as the globe's lowest edge. */
-@container photos (min-width: 640px) { .home-photos .arrow-button { position: relative; z-index: 1; display: flex; width: max-content; margin-top: calc(-1 * var(--bar-height)); } }
-/* As wide as a project card and a little shorter. At rest, three covers fill it edge to edge. */
+@container photos (min-width: 640px) { .home-photos-foot { height: 0; margin-top: 0; } }
+/* As wide as a project card. At rest, three covers fill it edge to edge. */
 .home-crate { container-type: inline-size; min-width: 0; }
-.home-crate .crate { height: calc(100cqw / 2.45 + 116px); }
+.home-crate .crate { --sleeve: calc((100cqw - 6px) / 3); }
 
-/* A plain table: one text size and one set of columns shared by every row. The left stays open, and holds the contact links at its foot. */
-.home-end { --row: clamp(4px, .75svh, 9px); position: sticky; bottom: 0; z-index: 0; display: grid; grid-template-columns: minmax(110px, calc(var(--home-pane) - .37 * var(--home-edge))) minmax(max-content, 5fr) minmax(max-content, 6fr) max-content; align-content: end; row-gap: clamp(20px, 4svh, 40px); min-height: 100svh; padding: 72px max(var(--home-edge), env(safe-area-inset-right)) max(64px, env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
+/* A plain table: one text size and one set of columns shared by every row. The left stays open. */
+.home-end { --row: clamp(4px, .75svh, 9px); position: sticky; bottom: 0; z-index: 0; display: grid; grid-template-columns: minmax(110px, calc(var(--home-pane) - .37 * var(--home-edge))) minmax(max-content, 5fr) minmax(max-content, 6fr) max-content; align-content: end; row-gap: clamp(20px, 4svh, 40px); min-height: 100svh; padding: 72px max(var(--home-edge), env(safe-area-inset-right)) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
 .home-end-part, .home-resume, .home-resume li, .home-resume :is(a, div) { display: grid; grid-template-columns: subgrid; }
-.home-end-part, .home-end-contact { grid-column: 1 / -1; }
+.home-end-part { grid-column: 1 / -1; }
 .home-resume { grid-column: 2 / -1; }
 .home-resume li, .home-resume :is(a, div) { grid-column: 1 / -1; }
 .home-end-part h3 { padding-block: var(--row); color: hsl(var(--foreground) / .56); font-size: inherit; font-weight: 400; }
@@ -56,20 +61,15 @@
 .home-resume-role, .home-resume-years { padding-left: 24px; color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
 .home-resume-years { text-align: right; font-variant-numeric: tabular-nums; }
 .home-resume a:is(:hover, :focus-visible) :is(.home-resume-role, .home-resume-years) { color: hsl(var(--foreground)); }
-.home-end-contact { position: relative; display: flex; justify-content: space-between; gap: 24px; }
-.home-end-links { display: flex; flex-wrap: wrap; column-gap: 24px; }
-.home-end-links a { padding-block: var(--row); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
-.home-end-links a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-.home-credits { flex: none; color: hsl(var(--foreground) / .56); }
-.home-credits summary { display: flex; align-items: center; gap: 6px; padding-block: var(--row); list-style: none; cursor: pointer; transition: color var(--motion-fast) var(--motion-ease); }
-.home-credits summary::-webkit-details-marker { display: none; }
-.home-credits summary svg { width: 14px; height: 14px; transition: transform var(--motion-base) var(--motion-ease); }
-.home-credits[open] summary svg { transform: rotate(45deg); }
-.home-credits :is(summary, a):is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
-/* It opens into the empty space below, so nothing moves. */
-.home-credits p { position: absolute; inset: 100% 0 auto; text-align: right; text-wrap: balance; }
-.home-credits a { text-decoration: underline; text-decoration-color: hsl(var(--foreground) / .3); text-underline-offset: 3px; transition: color var(--motion-fast) var(--motion-ease); }
-.home :is(.home-bio a, .home-end-links a, .home-credits :is(a, summary), .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.home :is(.home-bio a, .home-credit a, .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+
+/* As the page lifts off the résumé, the logo goes with it, and so does the menu when it is open beside the page (useLiftedHeader where the browser can't). */
+@supports (animation-timeline: view()) {
+  body:has(.home-end) { timeline-scope: --home-body; }
+  body:has(.home-end) :is(.site-header-xray, .site-sidebar-panel), .home:has(.home-end)::after { animation: home-lift linear both !important; animation-timeline: --home-body !important; animation-range: exit 0% exit 100% !important; }
+  @media (max-width: 767px) { body:has(.home-end) .site-sidebar-panel, body:has(.site-sidebar-panel[data-shown]) .site-header-xray { animation: none !important; } }
+}
+@keyframes home-lift { to { translate: 0 -100vh; } }
 
 /* The résumé can only wait underneath when all of it fits on screen. */
 @media (max-height: 699px) { .home-end { position: relative; } }
@@ -80,6 +80,11 @@
   .home-bio-text { margin-top: 0; }
   .home-pane { display: flex; align-items: flex-end; width: 100%; }
   .home-pane-inner { bottom: 0; top: auto; width: 100%; height: auto; padding: 0 var(--home-edge) max(16px, env(safe-area-inset-bottom)); }
+  /* The phone's keyboard lies over the page, so the box rides up on top of it (useKeyboardLift). */
+  .home-pane-inner { translate: 0 calc(-1 * var(--keyboard, 0px)); transition: translate 220ms cubic-bezier(.2, .8, .3, 1); }
+  .home-pane-inner[data-keyboard] { padding-bottom: 12px; }
+  /* The page fades out under the logo, so words never run through it. It ends where the first card starts. */
+  .home:not(:has(.project-bar))::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(72px + env(safe-area-inset-top)); background: linear-gradient(hsl(var(--background)) 40%, transparent); pointer-events: none; }
   .home-pane-inner::before { content: ''; position: absolute; inset: -56px 0 0; background: linear-gradient(transparent, hsl(var(--background) / .92) 60%); }
   .home-pane .ask-box { position: relative; }
   .home-column { margin-left: 0; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) max(var(--home-edge), env(safe-area-inset-right)); }
@@ -90,11 +95,11 @@
   .home-globe { margin-top: 0; }
   /* On a phone the row runs to both edges of the screen. */
   .home-crate { margin-inline: calc(-1 * var(--home-edge)); }
-  .home-crate .crate { height: min(64cqw + 116px, 540px); }
+  .home-crate .crate { --sleeve: 64cqw; }
+  .home-crate .crate-view { border-radius: 0; }
   .home-end { --row: 8px; grid-template-columns: minmax(0, 1fr) max-content; row-gap: 40px; min-height: 0; padding-block: 80px max(40px, env(safe-area-inset-bottom)); }
   .home-end-part h3, .home-resume { grid-column: 1 / -1; }
   .home-resume-role { grid-area: 2 / 1; padding-left: 0; }
   .home-resume-years { grid-area: 1 / 2; }
-  .home-end-contact { display: grid; gap: 16px; }
   .home-credits p { position: static; text-align: left; text-wrap: pretty; }
 }
