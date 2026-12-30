@@ -7,6 +7,7 @@ import SiteHeader from '@/components/SiteHeader';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSidebarState } from '@/lib/siteChrome';
 import { OPENING, READY } from '@/lib/aboutTalk';
+import { ABOUT_SETS } from '@/lib/suggestions';
 import { PROFILE_BIO } from '@/lib/siteIdentity.mjs';
 import { profilePhotoAt, profilePhotoUrl } from '@/lib/tileImages';
 import { education, honors, roles, type Line } from './home/homeContent';
@@ -28,7 +29,7 @@ export default function AboutPage() {
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} activeSection="about" showToggle={false} />
       <div className="home-page">
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
-          {chat ? <AskBox key="chat" prompt="Ask about Isaac" talk={{ opening: OPENING, ready: READY, open: hash.slice(1) }} /> : <AskBox prompt="Ask about Isaac" question="Who is Isaac?" />}
+          {chat ? <AskBox key="chat" talk={{ opening: OPENING, ready: READY, open: hash.slice(1) }} /> : <AskBox suggestions={ABOUT_SETS} />}
         </div></div>
         {chat ? <main className="about-mosaic">
           <h1 className="sr-only">About Isaac Seiler</h1>

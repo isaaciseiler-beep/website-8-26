@@ -53,6 +53,5 @@
   [data-view="chat"] .ask-box-form { background: hsl(var(--bar-fill)); }
   [data-view="chat"] .ask-box-card::before { content: ''; position: absolute; inset: -40px calc(-1 * var(--home-edge)) -20px; z-index: -1; background: linear-gradient(transparent, hsl(var(--background) / .94) 40px); pointer-events: none; }
   [data-view="chat"] .ask-thread { padding-top: 0; }
-  [data-view="chat"] .ask-thread .ask-fold { display: none; }
   [data-view="chat"] .ask-thread-scroll { max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
 }

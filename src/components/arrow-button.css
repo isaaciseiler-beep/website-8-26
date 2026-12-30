@@ -26,4 +26,4 @@
 .arrow-line-end { white-space: nowrap; }
 .arrow-line .arrow-button-window, .arrow-line svg { width: .72em; height: .72em; }
 .arrow-line .arrow-button-window { display: inline-block; margin-left: .12em; vertical-align: -.04em; }
-.arrow-line svg { stroke-width: 1.6; }
+.arrow-line svg { stroke-width: 2; }

@@ -5,6 +5,3 @@
 .visiting[data-leaving] { opacity: 0; transition: opacity var(--leave); }
 /* Out of the menu, its bar is already where the menu's was. From anywhere else, all of it comes in. */
 @starting-style { body:not([data-site-sidebar-open]) .visiting { opacity: 0; } }
-/* The page is still behind it, so there is always a way to put the conversation away. */
-.visiting .ask-thread { padding-top: 40px; }
-.visiting .ask-thread .ask-fold { position: absolute; top: 0; right: -6px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; }

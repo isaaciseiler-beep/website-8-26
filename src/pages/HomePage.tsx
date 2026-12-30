@@ -9,6 +9,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarState } from "@/lib/siteChrome";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
+import { HOME_SETS } from "@/lib/suggestions";
 import { intro, homeProjects, type HomeCard } from "./home/homeContent";
 import "./home/home.css";
 
@@ -18,12 +19,10 @@ const Crate = lazyPart(() => import("@/components/Crate"));
 const SHOW_INTRO: boolean = false;
 
 /** All three are there from the first moment, so whatever fits in the window is already showing. */
-function Card({ card, first, onPoint }: { card: HomeCard; first: boolean; onPoint: (key: string | null) => void }) {
+function Card({ card, first }: { card: HomeCard; first: boolean }) {
   return (
     <article className="home-card" data-topic={card.key}>
-      <Link className="loading-frame" to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`}
-        onPointerEnter={event => { if (event.pointerType !== "touch") onPoint(card.key); }} onPointerLeave={() => onPoint(null)}
-        onFocus={event => { if (event.currentTarget.matches(":focus-visible")) onPoint(card.key); }} onBlur={() => onPoint(null)}>
+      <Link className="loading-frame" to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`}>
         <img src={sizedPhoto(card.image, "card")} onError={event => showStoredPhoto(event.currentTarget, card.image)} alt="" loading="eager" decoding="async" draggable={false} style={{ objectPosition: card.focus }} {...(first ? { fetchpriority: "high" } : {})} />
         <span className="home-card-caption" aria-hidden="true"><span>{card.title}</span><span>{card.year}</span></span>
       </Link>
@@ -52,8 +51,7 @@ export default function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
   const { body, topic } = useTopicInView();
-  const [pointed, setPointed] = useState<string | null>(null);
-  const project = homeProjects.find(card => card.key === (pointed ?? topic));
+  const project = homeProjects.find(card => card.key === topic);
   const toggleSidebar = () => setSidebarOpen(open => !open);
 
   // Album links used to live on the homepage.
@@ -66,12 +64,12 @@ export default function HomePage() {
         <h1 className="sr-only">Isaac Seiler</h1>
         {/* The question box keeps its place beside everything, down to the last line of the music. */}
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
-          <AskBox about={project?.key} prompt={project && `Ask about ${project.ask}`} question={project?.question} />
+          <AskBox about={project?.key} suggestions={HOME_SETS} />
         </div></div>
         <div ref={body} className="home-body">
           <section className="home-work" aria-label="Work">
             <div className="home-column">
-              <div className="home-cards">{homeProjects.map((card, index) => <Card key={card.key} card={card} first={index === 0} onPoint={setPointed} />)}</div>
+              <div className="home-cards">{homeProjects.map((card, index) => <Card key={card.key} card={card} first={index === 0} />)}</div>
               <ArrowButton to="/work">Projects</ArrowButton>
             </div>
           </section>

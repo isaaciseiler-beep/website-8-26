@@ -10,11 +10,11 @@ const HOME_PROJECTS: { id: string; focus?: string }[] = [
   { id: "artificial-intelligence-in-state-government-index", focus: "30% 50%" },
 ];
 
-export type HomeCard = { key: string; title: string; year: string; ask: string; question?: string; image: string; href: string; focus?: string };
+export type HomeCard = { key: string; title: string; year: string; image: string; href: string; focus?: string };
 
 export const homeProjects: HomeCard[] = HOME_PROJECTS.flatMap(({ id, focus }) => {
   const project = projectItems.find(item => item.id === id);
-  return project ? [{ key: id, title: project.title, year: project.year.slice(0, 4), ask: project.ask ?? "this project", question: project.question, image: project.image, href: `/projects/${id}`, focus }] : [];
+  return project ? [{ key: id, title: project.title, year: project.year.slice(0, 4), image: project.image, href: `/projects/${id}`, focus }] : [];
 });
 
 export const intro = HOME_INTRO;

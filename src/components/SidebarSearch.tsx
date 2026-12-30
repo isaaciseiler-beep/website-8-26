@@ -66,7 +66,7 @@ export const SearchResults = ({ groups, active, ready, close, chosen, stateFor, 
               };
               return <motion.div key={result.id} layout={reduced ? false : "position"} {...move} role="presentation">
                 {result.external
-                  ? <a {...row} href={result.href} target="_blank" rel="noopener noreferrer"><span>{result.title}<ChevronRight strokeWidth={1.65} aria-label="External link" /></span></a>
+                  ? <a {...row} href={result.href} target="_blank" rel="noopener noreferrer"><span>{result.title}<ChevronRight strokeWidth={2.1} aria-label="External link" /></span></a>
                   : <Link {...row} to={result.href} state={stateFor?.(result)}><span>{result.title}</span></Link>}
               </motion.div>;
             }),

@@ -1450,7 +1450,7 @@
     filter: none;
     text-shadow: none;
   }
-  .site-logo-xray { -webkit-text-stroke: 0; text-rendering: geometricPrecision; }
+  /* No text-rendering here: on a Mac, geometricPrecision draws the same weight thinner than the words around it. */
   /* The room to press lies to the right of the chevron, so it never covers the logo. */
   .site-nav-toggle-xray { display: flex; align-items: center; min-width: 28px; height: 20px; }
   .site-home-link { display: flex; align-items: center; }
@@ -4771,8 +4771,8 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 @media (min-width: 768px) {
   .site-sidebar-panel { width: var(--pane); padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); background: transparent !important; }
   body:has(.home-pane) .sidebar-bar { background: transparent; }
-  .home-pane :is(.project-side, .ask-thread, .ask-ready, .ask-box-form, .ask-box-note, .terminal) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
-  body[data-site-sidebar-open] .home-pane :is(.project-side, .ask-thread, .ask-ready, .ask-box-form, .ask-box-note, .terminal), body[data-terminal-open] .home-pane .project-side { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
+  .home-pane :is(.project-side, .ask-thread, .ask-ready, .ask-suggestions, .ask-box-form, .ask-box-note, .terminal) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
+  body[data-site-sidebar-open] .home-pane :is(.project-side, .ask-thread, .ask-ready, .ask-suggestions, .ask-box-form, .ask-box-note, .terminal), body[data-terminal-open] .home-pane .project-side { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
   body[data-site-sidebar-open] .home-pane :is(.ask-thread, .terminal) { translate: 0 6px; }
   body[data-site-sidebar-open] .home-pane .ask-box-form textarea { height: var(--bar-height) !important; }
 }
@@ -4796,7 +4796,7 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 .sidebar-bar :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .sidebar-bar svg { display: block; width: auto; height: var(--icon); }
 /* A circle looks smaller than a square of the same height, so it reaches half a pixel past the line on each side. */
-.sidebar-bar svg[data-round] { height: calc(var(--icon) + 1px); transform: translateY(-.6px); }
+.sidebar-bar svg[data-round] { height: calc(var(--icon) + 1px); margin-left: -1px; transform: translateY(-.6px); }
 @media (min-width: 768px) and (max-width: 960px) { .sidebar-bar { --between: 18px; } }
 /* A phone on its side: the same menu, closer together, so nothing falls off the foot. */
 @media (min-width: 640px) and (max-height: 480px) {
