@@ -3127,6 +3127,8 @@ html:not(.skull) *:not(.mapboxgl-ctrl *) {
 
 /* ============ Theme change ============ */
 /* themeFade eases the color variables themselves, so nothing follows with a transition of its own. The switch still slides. */
+/* Each photo is a layer of its own, so a new color behind it never makes the browser unpack the photo again, which froze long albums. */
+:is(.photo-tile, .home-card, .project-picture) img { will-change: transform; }
 html[data-theme-fading] :is(*, *::before, *::after):not(img, .sidebar-bar-theme span) { transition-property: none !important; }
 
 /* ============ Scroll reveal ============ */
