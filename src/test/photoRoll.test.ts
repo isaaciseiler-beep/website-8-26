@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
-import { ease, homeOf, layoutRoll, openAt, openWidth, photoAt, rollRest } from "@/lib/photoRoll";
+import { PHOTOS } from "@/components/PhotoRoll";
+import { albums } from "@/lib/photoAlbums";
+import { ease, homeOf, layoutRoll, openAt, openWidth, photoAt, rollRest, rollSizes, driftOf } from "@/lib/photoRoll";
 
-const sizes = { width: 880, count: 10, slim: 24, gap: 3 };
+const sizes = { width: 880, count: 10, shown: 10, slim: 24, gap: 3 };
 
 it("fills the frame exactly, wherever it is", () => {
   for (let at = 0; at <= 9; at += .13) {
@@ -52,4 +54,20 @@ it("opens one photo and closes one, wherever they are, and every window stays on
     });
   }
   expect(open[3]).toBeCloseTo(1, 3);
+});
+
+it("shows one photo from every place", () => {
+  expect(PHOTOS.map(({ folder }) => folder).sort()).toEqual(albums.map(({ folder }) => folder).sort());
+});
+
+it("fits them all on a wide screen, and drifts through them on a phone", () => {
+  const wide = rollSizes(875, 19), phone = rollSizes(342, 19);
+  expect(openWidth(wide)).toBeGreaterThan(wide.width * .6);
+  expect(driftOf(openAt(18, 19), wide)).toBe(0);
+  expect(openWidth(phone)).toBeGreaterThan(phone.width * .6);
+  for (let at = 0; at <= 18; at++) {
+    const slot = layoutRoll(openAt(at, 19), phone)[at], x = slot.x - driftOf(openAt(at, 19), phone);
+    expect(x).toBeGreaterThan(-.01);
+    expect(x + slot.width).toBeLessThan(phone.width + .01);
+  }
 });

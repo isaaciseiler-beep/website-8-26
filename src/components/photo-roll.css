@@ -1,5 +1,6 @@
 /* The same shape as a project card, filled edge to edge by a row of photos: one open, the rest a slice. */
 .photo-roll { --open: 100%; position: relative; aspect-ratio: 12 / 7; overflow: hidden; border-radius: var(--site-corner-radius); touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.photo-roll-track { position: absolute; inset: 0; will-change: transform; }
 .photo-roll a { position: absolute; inset: 0 auto 0 calc(var(--index) * var(--step, 0px)); width: var(--open); background: hsl(var(--muted)); color: white; will-change: clip-path; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
 .photo-roll img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--move); }
 .photo-roll img[data-loaded] { opacity: 1; }
