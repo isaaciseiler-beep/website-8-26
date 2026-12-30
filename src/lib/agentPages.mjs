@@ -61,22 +61,23 @@ const FIRST_QUESTION = `Read ${SITE_URL}${PLAIN_TEXT.file} and answer from it. W
 const asked = encodeURIComponent(FIRST_QUESTION);
 const install = (agent) => `npx -y skills add ${SITE_URL} -g -a ${agent} -y`;
 
-/** One click each. The question is already typed, and the person sends it. `desktop` marks the ones a phone can't open.
-    Formats: code.claude.com/docs/en/deep-links and learn.chatgpt.com/docs/reference/commands. The last two are widely used but not documented. */
-export const apps = [
-  { id: "claude-code", mark: "claudeCode", name: "Claude Code", opens: "Opens in your terminal", href: `claude-cli://open?q=${asked}`, command: `${install("claude-code")} && claude "/${SKILL_NAME}"`, desktop: true },
-  { id: "codex", mark: "codex", name: "Codex", opens: "Opens in the desktop app", href: `codex://new?prompt=${asked}`, command: `${install("codex")} && codex '$${SKILL_NAME}'`, desktop: true },
-  { id: "claude", mark: "claude", name: "Claude", opens: "Opens a new chat", href: `https://claude.ai/new?q=${asked}` },
-  { id: "chatgpt", mark: "chatgpt", name: "ChatGPT", opens: "Opens a new chat", href: `https://chatgpt.com/?q=${asked}` },
-];
-
 export const MCP_URL = `${SITE_URL}/mcp`;
-/** Each opens the app's own form, filled in. Nothing is added until the person agrees there. */
-export const mcpLinks = [
-  { name: "Claude", href: `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Isaac%20Seiler&connectorUrl=${encodeURIComponent(MCP_URL)}` },
-  { name: "Cursor", href: `cursor://anysphere.cursor-deeplink/mcp/install?name=isaac&config=${encodeURIComponent(btoa(JSON.stringify({ url: MCP_URL })))}` },
-  { name: "VS Code", href: `https://vscode.dev/redirect/mcp/install?name=isaac&config=${encodeURIComponent(JSON.stringify({ type: "http", url: MCP_URL }))}` },
+/** One click each. The question is already typed, and the person sends it. Cursor and VS Code open their own form to add the MCP server, and add nothing until the person agrees.
+    `desktop` marks the ones a phone can't open. Formats: code.claude.com/docs/en/deep-links, learn.chatgpt.com/docs/reference/commands, docs.stripe.com/mcp for Cursor and VS Code.
+    The links for Claude and ChatGPT are widely used but not documented. */
+export const apps = [
+  { id: "claude-code", mark: "claudeCode", name: "Claude Code", does: "Ask in Claude Code", href: `claude-cli://open?q=${asked}`, command: `${install("claude-code")} && claude "/${SKILL_NAME}"`, desktop: true },
+  { id: "codex", mark: "codex", name: "Codex", does: "Ask in Codex", href: `codex://new?prompt=${asked}`, command: `${install("codex")} && codex '$${SKILL_NAME}'`, desktop: true },
+  { id: "claude", mark: "claude", name: "Claude", does: "Ask in Claude", href: `https://claude.ai/new?q=${asked}` },
+  { id: "chatgpt", mark: "chatgpt", name: "ChatGPT", does: "Ask in ChatGPT", href: `https://chatgpt.com/?q=${asked}` },
+  { id: "cursor", mark: "cursor", name: "Cursor", does: "Add the site to Cursor", href: `cursor://anysphere.cursor-deeplink/mcp/install?name=isaac&config=${encodeURIComponent(btoa(JSON.stringify({ url: MCP_URL })))}`, desktop: true },
+  { id: "vscode", mark: "vscode", name: "VS Code", does: "Add the site to VS Code", href: `https://vscode.dev/redirect/mcp/install?name=isaac&config=${encodeURIComponent(JSON.stringify({ type: "http", url: MCP_URL }))}`, desktop: true },
 ];
+/** The last three tiles open their details under the grid. */
+export const details = [{ id: "mcp", mark: "mcp", name: "MCP" }, { id: "api", mark: "api", name: "API" }, { id: "files", mark: "files", name: "Files" }];
+
+/** Claude's own form for adding a server, filled in (claude.com/docs/connectors/building/directory-vs-custom). */
+export const CLAUDE_CONNECTOR = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Isaac%20Seiler&connectorUrl=${encodeURIComponent(MCP_URL)}`;
 export const mcpCommands = [
   { name: "Claude Code", command: `claude mcp add -s user -t http isaac ${MCP_URL}` },
   { name: "Codex", command: `codex mcp add isaac --url ${MCP_URL}` },
