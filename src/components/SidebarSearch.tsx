@@ -167,6 +167,7 @@ export default function SidebarSearch({ query, onQueryChange, open, expanded, on
         <span><svg viewBox="1.8 1.8 20.4 20.4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" aria-hidden="true"><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0M21 21l-4.34-4.34" /></svg></span>
       </button>
       <div className="sidebar-search-field" {...(!expanded ? { inert: "" } : {})}>
+        {!query && <span aria-hidden="true">Search</span>}
         <input ref={input} value={query} onChange={event => onQueryChange(event.target.value)} onKeyDown={step} placeholder="Search"
           role="combobox" aria-expanded={searching && rows.length > 0} aria-controls="site-search-results" aria-autocomplete="list" aria-activedescendant={searching && chosen ? rowId(chosen.id) : undefined}
           aria-label="Search the site" autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search" />

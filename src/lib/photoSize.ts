@@ -14,7 +14,8 @@ type Start = { address: string; share: Share; most: number; widths?: number[]; e
 type Share = { phone: number; two?: number; wide: number };
 
 /** The page's own HTML runs this too, before the site's code arrives, so it leans on nothing outside itself. */
-export function photoWidth(share: Share, screen: number, density: number, most = 2560, widths = [640, 1080, 1440, 1920, 2560]) {
+export function photoWidth(share: Share, screen: number, density: number, most = 2560, made?: number[] | null) {
+  const widths = made ?? [640, 1080, 1440, 1920, 2560];
   const needed = screen * (screen < 768 ? share.phone : screen < 1008 ? share.two ?? share.wide : share.wide) * Math.min(density || 1, 2);
   // A copy a little under the exact size looks the same and arrives sooner.
   return Math.min(most, widths.find(width => width >= needed * .85) ?? widths[widths.length - 1]);

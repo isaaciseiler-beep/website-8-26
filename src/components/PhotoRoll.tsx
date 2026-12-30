@@ -1,31 +1,35 @@
-import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { featuredPhotos } from "@/lib/photoAlbums";
-import { layoutRoll, openWidth, photoAt, rollRest, type RollSizes } from "@/lib/photoRoll";
-import { spring } from "@/lib/photoStripMotion";
+import { ease, homeOf, layoutRoll, openAt, openWidth, photoAt, rollRest, type RollSizes } from "@/lib/photoRoll";
 import "./photo-roll.css";
 
-/** One photo from each place, ordered so that neighbors differ in color. A phone has room for the first seven. */
-const PICKS = ["22", "26", "15", "31", "13", "11", "03", "33", "32", "41"];
-const PHOTOS = PICKS.flatMap(id => featuredPhotos.filter(({ large }) => large.endsWith(`/${id}-l.jpg`)));
+/** One photo from each place, ordered so that neighbors differ in color. A phone has room for the first seven.
+   Each is framed so that the edge it shows while closed has something in it: the tram's side, the car's tail light, the orange boat. The number is how far across the photo the frame sits, in percent. */
+const PICKS: [id: string, across: number][] = [["22", 0], ["26", 100], ["15", 20], ["31", 50], ["13", 40], ["11", 20], ["03", 60], ["33", 10], ["32", 40], ["41", 30]];
+const PHOTOS = PICKS.flatMap(([id, across]) => featuredPhotos.filter(({ large }) => large.endsWith(`/${id}-l.jpg`)).map(photo => ({ ...photo, across })));
 const START = 2;
 const GAP = 3;
+/** How long the pointer stays on a slice before it opens, in milliseconds. Passing over one on the way elsewhere takes less. */
+const PAUSE = 90;
 const albumLink = ({ folder }: { folder: string }) => `/photos?album=${encodeURIComponent(folder)}`;
 /** Where it was left, so coming back from an album finds that photo open. */
 let rested: number | null = null;
 
-/** A roller of photos: one is open, the rest are slices. Pointing at a slice rolls it open, and a click opens its album. The photos themselves never stretch. Each is only uncovered. */
-export default function PhotoRoll() {
+/** A row of photos: one is open, the rest are slices. Resting on a slice opens it, and a click opens its album. Every photo is pinned to the page and only its edges slide, so a picture never moves or stretches. Nothing is written on them: the open one is named on the line below, beside whatever link is passed in. */
+export default function PhotoRoll({ children }: { children?: ReactNode }) {
   const reduced = useMotionPreference();
   const navigate = useNavigate();
   const [start] = useState(() => rested ?? START);
   const frame = useRef<HTMLDivElement>(null);
   const slides = useRef<(HTMLAnchorElement | null)[]>([]);
+  const names = useRef<(HTMLSpanElement | null)[]>([]);
   const sizes = useRef<RollSizes>({ width: 0, count: PHOTOS.length, slim: 24, gap: GAP });
-  const roll = useRef({ at: start, speed: 0, to: start });
+  /** How open each photo is, how fast that changes, and the one that is opening. */
+  const roll = useRef({ open: openAt(start, PHOTOS.length), speed: PHOTOS.map(() => 0), to: start });
   const running = useRef(0);
-  const drag = useRef<{ id: number; x: number; from: number; at: number; time: number; last: number; speed: number; moved: boolean } | null>(null);
+  const drag = useRef<{ id: number; x: number; from: number; at: number; time: number; last: number; speed: number; now: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const [count, setCount] = useState(PHOTOS.length);
   const [near, setNear] = useState(rested !== null);
@@ -33,36 +37,49 @@ export default function PhotoRoll() {
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
 
   const draw = useCallback(() => {
-    const full = openWidth(sizes.current);
     if (!sizes.current.width) return;
-    layoutRoll(roll.current.at, sizes.current).forEach(({ x, width, open: share }, index) => {
+    const full = openWidth(sizes.current);
+    const { open: shares } = roll.current;
+    layoutRoll(shares, sizes.current).forEach(({ x, width }, index) => {
       const slide = slides.current[index];
       if (!slide) return;
-      const cut = (full - width) / 2;
-      // Every photo keeps its full size and only its window moves, so nothing is laid out again.
-      slide.style.transform = `translate3d(${(x - cut).toFixed(2)}px, 0, 0)`;
-      slide.style.clipPath = `inset(0 ${cut.toFixed(2)}px)`;
-      slide.style.setProperty("--named", Math.max(0, (share - .6) / .4).toFixed(3));
+      const left = x - homeOf(index, sizes.current);
+      slide.style.clipPath = `inset(0 ${Math.max(0, full - left - width).toFixed(2)}px 0 ${Math.max(0, left).toFixed(2)}px)`;
+      // One name leaves before the next arrives, so the two are never read at once.
+      const name = names.current[index];
+      if (name) name.style.opacity = Math.max(0, (shares[index] - .5) * 2).toFixed(3);
     });
-    setOpen(Math.round(roll.current.at));
   }, []);
+  /** Puts the row somewhere at once. */
+  const place = useCallback((position: number) => {
+    const { count } = sizes.current;
+    roll.current = { open: openAt(position, count), speed: Array(count).fill(0), to: position };
+    draw();
+  }, [draw]);
   const go = useCallback((to: number) => {
-    roll.current.to = Math.max(0, Math.min(sizes.current.count - 1, to));
-    rested = Math.round(roll.current.to);
-    if (reduced) { roll.current = { at: Math.round(roll.current.to), speed: 0, to: roll.current.to }; draw(); return; }
+    const next = Math.max(0, Math.min(sizes.current.count - 1, to));
+    roll.current.to = rested = next;
+    setOpen(next);
+    if (reduced) { place(next); return; }
     if (running.current) return;
     let last = performance.now();
     const step = (now: number) => {
-      const next = spring(roll.current.at, roll.current.speed, roll.current.to, Math.min(.034, Math.max(0, now - last) / 1000));
+      const seconds = Math.min(.034, Math.max(0, now - last) / 1000);
       last = now;
-      const done = Math.abs(next.value - roll.current.to) < .0004 && Math.abs(next.velocity) < .004;
-      roll.current.at = done ? roll.current.to : next.value;
-      roll.current.speed = done ? 0 : next.velocity;
-      draw();
-      running.current = done ? 0 : requestAnimationFrame(step);
+      const { open, speed, to } = roll.current;
+      let moving = false;
+      open.forEach((share, index) => {
+        const target = index === to ? 1 : 0;
+        const at = ease(share, speed[index], target, seconds);
+        open[index] = at.value;
+        speed[index] = at.speed;
+        if (Math.abs(at.value - target) > .0004 || Math.abs(at.speed) > .004) moving = true;
+      });
+      if (moving) { draw(); running.current = requestAnimationFrame(step); }
+      else { running.current = 0; place(to); }
     };
     running.current = requestAnimationFrame(step);
-  }, [draw, reduced]);
+  }, [draw, place, reduced]);
   const stop = () => { cancelAnimationFrame(running.current); running.current = 0; };
 
   useLayoutEffect(() => {
@@ -73,16 +90,17 @@ export default function PhotoRoll() {
       const next = width < 560 ? Math.min(7, PHOTOS.length) : PHOTOS.length;
       sizes.current = { width, count: next, slim: Math.max(13, Math.min(30, width * .028)), gap: GAP };
       element.style.setProperty("--open", `${openWidth(sizes.current)}px`);
+      element.style.setProperty("--step", `${homeOf(1, sizes.current)}px`);
       setCount(next);
-      if (roll.current.to > next - 1) { roll.current = { at: next - 1, speed: 0, to: next - 1 }; }
-      draw();
+      if (roll.current.open.length !== next) { stop(); place(Math.min(next - 1, Math.round(roll.current.to))); setOpen(roll.current.to); }
+      else draw();
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => { observer.disconnect(); stop(); };
-  }, [draw]);
+  }, [draw, place]);
   // A slide that has just been added needs its place.
   useLayoutEffect(draw, [count, draw]);
 
@@ -102,28 +120,36 @@ export default function PhotoRoll() {
     window.addEventListener("pointermove", watch, { capture: true, passive: true });
     return () => window.removeEventListener("pointermove", watch, { capture: true });
   }, []);
-  /** Opens the photo that is pointed at, judged by where the row will rest and not by what is passing underneath. */
-  const point = (event: PointerEvent) => {
-    const index = photoAt(event.clientX - frame.current!.getBoundingClientRect().left, Math.round(roll.current.to), sizes.current);
-    if (index !== null && index !== roll.current.to) go(index);
+  const waiting = useRef<{ index: number; timer: number } | null>(null);
+  const forget = () => { clearTimeout(waiting.current?.timer); waiting.current = null; };
+  useEffect(() => forget, []);
+  /** The photo that is pointed at, judged by where the row will rest and not by what is passing underneath. */
+  const pointed = (event: PointerEvent) => photoAt(event.clientX - frame.current!.getBoundingClientRect().left, Math.round(roll.current.to), sizes.current);
+  /** Opens a slice once the pointer has rested on it. */
+  const consider = (event: PointerEvent) => {
+    const index = pointed(event);
+    if (index === null || index === waiting.current?.index) return;
+    forget();
+    if (index !== roll.current.to) waiting.current = { index, timer: window.setTimeout(() => { waiting.current = null; go(index); }, PAUSE) };
   };
   const mouse = useRef(false);
   const press = (event: PointerEvent) => {
     suppressClick.current = false;
     mouse.current = event.pointerType === "mouse";
-    if (mouse.current) { if (event.button === 0) point(event); return; }
+    if (mouse.current) { if (event.button === 0) { forget(); const index = pointed(event); if (index !== null && index !== roll.current.to) go(index); } return; }
     if (!event.isPrimary) return;
-    drag.current = { id: event.pointerId, x: event.clientX, from: Math.round(roll.current.to), at: roll.current.at, time: event.timeStamp, last: event.clientX, speed: 0, moved: false };
+    drag.current = { id: event.pointerId, x: event.clientX, from: Math.round(roll.current.to), at: Math.round(roll.current.to), time: event.timeStamp, last: event.clientX, speed: 0, now: roll.current.to, moved: false };
   };
   const move = (event: PointerEvent) => {
-    if (event.pointerType === "mouse") { if (!still.current) point(event); return; }
+    if (event.pointerType === "mouse") { if (!still.current) consider(event); return; }
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
     if (!current.moved) {
       if (Math.abs(event.clientX - current.x) < 7) return;
       current.moved = suppressClick.current = true;
       current.x = event.clientX;
-      current.at = roll.current.at;
+      // Caught between two neighbors, it goes on from there.
+      current.at = roll.current.open.reduce((at, share, index) => Math.abs(index - roll.current.to) < 2 ? at + share * (index - roll.current.to) : at, roll.current.to);
       frame.current!.setPointerCapture?.(event.pointerId);
       stop();
     }
@@ -134,8 +160,8 @@ export default function PhotoRoll() {
     current.speed = current.speed * .4 + speed * .6;
     current.last = event.clientX;
     current.time = event.timeStamp;
-    roll.current = { at, speed: 0, to: at };
-    draw();
+    current.now = at;
+    place(at);
   };
   const lift = (event: PointerEvent) => {
     const current = drag.current;
@@ -143,8 +169,12 @@ export default function PhotoRoll() {
     drag.current = null;
     if (!current.moved) return;
     const speed = event.type === "pointerup" && event.timeStamp - current.time < 90 ? current.speed : 0;
-    roll.current.speed = Math.max(-6, Math.min(6, speed));
-    go(rollRest(roll.current.at, speed, current.from, sizes.current.count));
+    const to = rollRest(current.now, speed, current.from, sizes.current.count);
+    // The two photos under the finger keep the speed it had.
+    const other = Math.floor(current.now) === to ? to + 1 : to - 1;
+    const pace = Math.max(0, Math.min(6, speed * Math.sign(to - current.now)));
+    if (current.now !== to && other >= 0 && other < sizes.current.count) { roll.current.speed[to] = pace; roll.current.speed[other] = -pace; }
+    go(to);
   };
   const click = (event: MouseEvent) => {
     if (event.detail === 0) return;
@@ -172,22 +202,25 @@ export default function PhotoRoll() {
     slides.current[next]?.focus({ preventScroll: true });
   };
 
-  return (
+  return <>
     <div ref={frame} className="photo-roll" role="group" aria-label="Photo albums. Use the arrow keys to move through them." onKeyDown={key} onClickCapture={click} onDragStart={event => event.preventDefault()}
-      onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift}>
-      {PHOTOS.slice(0, count).map(({ folder, location, large, small, photo }, index) => (
-        <Link key={large} className="pulse-frame" ref={node => { slides.current[index] = node; }} to={albumLink({ folder })} state={{ lead: photo }} draggable={false} aria-label={`${location} photos`} tabIndex={index === open ? 0 : -1}
+      onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift} onPointerLeave={forget}>
+      {PHOTOS.slice(0, count).map(({ folder, location, large, small, photo, across }, index) => (
+        <Link key={large} className="pulse-frame" ref={node => { slides.current[index] = node; }} to={albumLink({ folder })} state={{ lead: photo }} style={{ "--index": index } as CSSProperties} draggable={false} aria-label={`${location} photos`} tabIndex={index === open ? 0 : -1}
           onClick={event => {
             // A tap on a slice opens it. A tap on the open photo opens its album.
             if (event.detail === 0 || mouse.current || Math.round(roll.current.to) === index) return;
             event.preventDefault();
             go(index);
           }}>
-          {near && <img src={failed.has(large) ? small : large} alt="" decoding="async" draggable={false} {...(index === start ? {} : { fetchpriority: "low" })}
+          {near && <img src={failed.has(large) ? small : large} alt="" style={{ objectPosition: `${across}% 50%` }} decoding="async" draggable={false} {...(index === start ? {} : { fetchpriority: "low" })}
             onLoad={event => { event.currentTarget.dataset.loaded = ""; }} onError={() => setFailed(known => new Set(known).add(large))} />}
-          <span className="photo-roll-name" aria-hidden="true">{location}</span>
         </Link>
       ))}
     </div>
-  );
+    <div className="photo-roll-line">
+      <p aria-hidden="true">{PHOTOS.slice(0, count).map(({ large, location }, index) => <span key={large} ref={node => { names.current[index] = node; }}>{location}</span>)}</p>
+      {children}
+    </div>
+  </>;
 }

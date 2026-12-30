@@ -123,7 +123,7 @@ export default function ProjectLayout({ id, title, ask, question, headings, chil
   );
 }
 
-/** The way on, with the picture that opens the next page. */
+/** The way on, with a picture of the next page. */
 function NextProject({ after }: { after: string }) {
   const next = nextProject(after);
   return (
@@ -132,7 +132,7 @@ function NextProject({ after }: { after: string }) {
         <span>Next project</span>
         <span>{next.title}<ChevronRight aria-hidden="true" strokeWidth={1.65} /></span>
       </span>
-      <span className="project-next-picture pulse-frame" data-picture={next.id}><img src={sizedPhoto(next.image, "card")} alt="" loading="lazy" decoding="async" onError={event => showStoredPhoto(event.currentTarget, next.image)} /></span>
+      <span className="project-next-picture pulse-frame"><img src={sizedPhoto(next.image, "card")} alt="" loading="lazy" decoding="async" onError={event => showStoredPhoto(event.currentTarget, next.image)} /></span>
     </Link>
   );
 }
@@ -163,12 +163,12 @@ export function ProjectSection({ heading, hideHeading, layout, children }: { hea
 }
 
 /** Every picture on a project page fills the column at one shape, unless it says otherwise. */
-export function ProjectPicture({ src, alt, natural, eager, picture, credit }: { src: string; alt: string; natural?: boolean; eager?: boolean; picture?: string; credit?: ReactNode }) {
+export function ProjectPicture({ src, alt, natural, eager, credit }: { src: string; alt: string; natural?: boolean; eager?: boolean; credit?: ReactNode }) {
   const [missing, setMissing] = useState(false);
   if (missing) return null;
   return (
     <figure className="project-picture">
-      <div className="pulse-frame" data-picture={picture} data-natural={natural || undefined}>
+      <div className="pulse-frame" data-natural={natural || undefined}>
         <img src={sizedPhoto(src, "card")} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" {...(eager ? { fetchpriority: "high" } : {})} onError={event => { if (event.currentTarget.getAttribute("src") !== src) showStoredPhoto(event.currentTarget, src); else if (!eager) setMissing(true); }} />
       </div>
       {credit && <figcaption>{credit}</figcaption>}

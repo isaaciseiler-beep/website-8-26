@@ -60,9 +60,11 @@ it("writes the first pictures into the page at the same address the page asks fo
   const src = "https://pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev/Taiwan/one.jpg";
   for (const width of [390, 820, 1395, 1920]) {
     vi.stubGlobal("innerWidth", width);
-    const start = photoStart(src, "cover")!;
+    // The build writes these into the page as JSON, where a missing list turns into null.
+    const { address, share, most, widths } = photoStart(src, "cover")!;
+    const start = { address, ...JSON.parse(JSON.stringify({ share, most, widths: [widths][0] ?? null })) };
     // The build prints this function into the HTML, so it has to work on its own.
     const alone = new Function(`return (${photoWidth})`)() as typeof photoWidth;
-    expect(start.address + alone(start.share, width, window.devicePixelRatio, start.most)).toBe(sizedPhoto(src, "cover"));
+    expect(start.address + alone(start.share, width, window.devicePixelRatio, start.most, start.widths)).toBe(sizedPhoto(src, "cover"));
   }
 });
