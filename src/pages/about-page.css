@@ -15,6 +15,8 @@
 .about-page h2, .about-detail, .about-years { color: hsl(var(--foreground) / var(--quiet)); }
 .about-page ul { display: grid; gap: 14px; }
 .about-page li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 24px; }
+/* The last line stands on the page's bottom line, level with the foot of the chat box. */
+.about-page section:last-child { margin-bottom: var(--trim); }
 .about-detail { grid-area: 2 / 1; }
 .about-years { grid-area: 1 / 2; }
 /* With room, each entry is one line, and the roles start where the photo does. */
