@@ -18,6 +18,12 @@ export const sendJson = (
   response.end(JSON.stringify(payload));
 };
 
+/** Only the site's own pages may use what costs money or sends mail. */
+export const fromThisSite = (request: ApiRequest) => {
+  const { origin, host } = request.headers;
+  try { return Boolean(origin) && new URL(origin!).host === host; } catch { return false; }
+};
+
 export const readJsonBody = async (request: ApiRequest) => {
   if (request.body && typeof request.body === "object") return request.body;
   if (typeof request.body === "string") return JSON.parse(request.body || "{}");

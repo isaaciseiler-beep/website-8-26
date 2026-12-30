@@ -82,3 +82,34 @@ it("puts spoken words in the field to check, and explains a blocked microphone",
   fireEvent.click(screen.getByRole("button", { name: "Ask out loud" }));
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("The microphone is blocked"));
 });
+
+it("fills in a real question when clicked, and never over someone's own words", () => {
+  render(<MemoryRouter><AskBox prompt="Ask about testing for OpenAI" question="What did Isaac test for OpenAI?" /></MemoryRouter>);
+  fireEvent.pointerDown(input());
+  expect(input()).toHaveValue("What did Isaac test for OpenAI?");
+  fireEvent.keyDown(input(), { key: "Backspace" });
+  expect(input()).toHaveValue("");
+  fireEvent.change(input(), { target: { value: "Hi" } });
+  fireEvent.pointerDown(input());
+  expect(input()).toHaveValue("Hi");
+});
+
+it("sends a note from inside the conversation, and keeps it when sending fails", async () => {
+  let works = false;
+  const fetcher = vi.fn(async (url: string) => url === "/api/chat"
+    ? new Response(JSON.stringify({ message: "Sure.", contact: "form" }))
+    : new Response(JSON.stringify(works ? { sent: true } : { error: "no" }), { status: works ? 200 : 503 }));
+  vi.stubGlobal("fetch", fetcher);
+  ask("Email Isaac");
+  const message = await screen.findByLabelText("Your message", {}, { timeout: 4000 });
+  fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Dana" } });
+  fireEvent.change(screen.getByLabelText("Your email"), { target: { value: "dana@example.com" } });
+  fireEvent.change(message, { target: { value: "Can we talk?" } });
+  fireEvent.submit(message.closest("form")!);
+  await screen.findByText(/That didn’t send/);
+  expect(message).toHaveValue("Can we talk?");
+  works = true;
+  fireEvent.submit(message.closest("form")!);
+  expect(await screen.findByText(/^Sent\. When Isaac writes back/, {}, { timeout: 4000 })).toBeInTheDocument();
+  expect(screen.queryByLabelText("Your message")).not.toBeInTheDocument();
+}, 12000);

@@ -9,7 +9,7 @@ export function useKeyboardLift(field: RefObject<HTMLElement>) {
     if (!view || !input || !pane) return;
     const follow = () => {
       // Zooming in also shrinks the view, and is not a keyboard.
-      const typing = document.activeElement === input && Math.abs(view.scale - 1) < .02;
+      const typing = pane.contains(document.activeElement) && document.activeElement!.matches("input, textarea") && Math.abs(view.scale - 1) < .02;
       const covered = typing ? Math.max(0, Math.round(document.documentElement.clientHeight - view.height - view.offsetTop)) : 0;
       const open = typing && document.documentElement.clientHeight - view.height > 120;
       pane.toggleAttribute("data-keyboard", open);
@@ -21,15 +21,17 @@ export function useKeyboardLift(field: RefObject<HTMLElement>) {
         pane.style.removeProperty("--in-view");
       }
     };
+    // The next field has the focus only once this event is over.
+    const blurred = () => { window.setTimeout(follow); };
     view.addEventListener("resize", follow);
     view.addEventListener("scroll", follow);
-    input.addEventListener("focus", follow);
-    input.addEventListener("blur", follow);
+    pane.addEventListener("focusin", follow);
+    pane.addEventListener("focusout", blurred);
     return () => {
       view.removeEventListener("resize", follow);
       view.removeEventListener("scroll", follow);
-      input.removeEventListener("focus", follow);
-      input.removeEventListener("blur", follow);
+      pane.removeEventListener("focusin", follow);
+      pane.removeEventListener("focusout", blurred);
     };
   }, [field]);
 }

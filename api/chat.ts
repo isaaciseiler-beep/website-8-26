@@ -12,7 +12,7 @@ import {
   type AssistantIntent,
   type NormalizedPageContext,
 } from "../server/assistant.js";
-import { BRIEF_INSTRUCTIONS, buildBriefAnswer, fitBrief, projectOnScreen, smallTalk } from "../server/brief.js";
+import { buildBriefAnswer, chatInstructions, fitBrief, isUnknown, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
 import { visitorLimit } from "../server/visitor-limit.js";
 import {
   getAssistantGuidance,
@@ -126,14 +126,14 @@ Intent-specific guidance: ${getIntentGuidance(intent)}
 ${guidance ? `Selected public-site guidance:\n${guidance}\n\n` : ""}Evidence:
 ${evidence}`;
 
-const askMistral = async (apiKey: string, model: string, instructions: string, messages: ChatMessage[]) => {
+const askMistral = async (apiKey: string, model: string, instructions: string, messages: ChatMessage[], temperature: number) => {
   const response = await fetch(MISTRAL_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       model,
       messages: [{ role: "system", content: instructions }, ...messages],
-      ...(/small|medium/.test(model) ? { reasoning_effort: "none", temperature: 0.2 } : { reasoning_effort: "low" }),
+      ...(/small|medium/.test(model) ? { reasoning_effort: "none", temperature } : { reasoning_effort: "low" }),
       max_tokens: 1600,
       response_format: { type: "json_schema", json_schema: { name: "portfolio_answer", strict: true, schema: ASSISTANT_ANSWER_SCHEMA } },
     }),
@@ -337,7 +337,12 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       return;
     }
 
-    const greeting = smallTalk(latestMessage.content);
+    const brief = body.brief === true;
+    const turn = userMessages.length - 1;
+    const configuredKey = getEnvValue(process.env.MISTRAL_API_KEY);
+    const apiKey = configuredKey && allowModelCall(request) ? configuredKey : undefined;
+    // In the chat the AI handles hellos itself. The set replies are for when it is off, and for the older assistant.
+    const greeting = brief && apiKey ? null : smallTalk(latestMessage.content, turn);
     if (greeting) {
       sendJson(response, 200, {
         message: greeting, confidence: "high", intent: "general", sources: [], suggestedQuestions: [],
@@ -346,13 +351,9 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       return;
     }
 
-    const brief = body.brief === true;
     const onScreen = brief ? projectOnScreen(body.about) : null;
-    const formatting = brief ? BRIEF_INSTRUCTIONS + (onScreen ? `\n\nThe visitor is looking at the project "${onScreen.title}". Unless the question names another subject, it is about that project.` : "") : "";
     const pageContext = normalizePageContext(body.pageContext);
     const intent = classifyAssistantIntent(latestMessage.content, pageContext);
-    const configuredKey = getEnvValue(process.env.MISTRAL_API_KEY);
-    const apiKey = configuredKey && allowModelCall(request) ? configuredKey : undefined;
     const retrievalQuery = [
       latestMessage.content,
       ...userMessages.slice(-3, -1).map((message) => message.content),
@@ -371,7 +372,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
 
     if (apiKey) {
       try {
-        const payload = await askMistral(apiKey, model, buildInstructions(intent, evidence, guidance) + formatting, messages.slice(-10));
+        const payload = await askMistral(apiKey, model, brief ? chatInstructions(evidence, onScreen?.title) : buildInstructions(intent, evidence, guidance), messages.slice(-10), brief ? 0.7 : 0.2);
         usage = payload.usage;
         const written = normalizeAssistantDraft(parseStructuredOutput(payload), validEvidenceIds);
         if (!written) throw new Error("Mistral returned no usable answer");
@@ -387,13 +388,16 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     }
 
     draft.answer = sanitizeAnswerLinks(draft.answer, retrieved);
-    let sources: Array<{ id: string; title: string; url?: string }> = sourcePayload(retrieved, draft.evidence_ids);
+    let sources: Array<{ id: string; title: string; url?: string }> = brief && !draft.evidence_ids.length ? [] : sourcePayload(retrieved, draft.evidence_ids);
     if (brief && responseMode === "fallback") {
-      const published = buildBriefAnswer(latestMessage.content, intent, onScreen?.id);
+      const published = buildBriefAnswer(latestMessage.content, intent, onScreen?.id, turn);
       draft.answer = published.answer;
       sources = published.source ? [published.source] : [];
     }
     if (brief) draft.answer = fitBrief(draft.answer);
+    // Asking to write brings out the form. A question only Isaac can answer offers it.
+    const contact = !brief ? undefined : wantsToWrite(latestMessage.content) ? "form"
+      : intent === "availability" || isUnknown(draft.answer) || /\b(?:send|leave|drop|write) (?:Isaac |them |him )?(?:a |an )?(?:note|message|email)\b/i.test(draft.answer) ? "offer" : undefined;
     const latencyMs = Date.now() - startedAt;
     console.info(JSON.stringify({
       event: "assistant.response",
@@ -413,7 +417,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       message: draft.answer,
       confidence: draft.confidence,
       intent,
-      sources,
+      sources: contact === "form" ? [] : sources,
+      contact,
       suggestedQuestions: draft.suggested_questions,
       requestId,
       model: responseMode === "reasoning" ? model : "retrieval-only",

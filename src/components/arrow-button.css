@@ -10,3 +10,7 @@
   .arrow-button:is(:hover, :focus-visible) .arrow-button-window svg:first-child { translate: none; }
   .arrow-button:is(:hover, :focus-visible) .arrow-button-window svg:last-child { translate: 130% 0; }
 }
+/* Only words and an arrow. What you can tap is still as tall as a button. */
+.arrow-button.arrow-button--plain { position: relative; min-height: 0; padding: 0; border-radius: 2px; background: none; }
+.arrow-button--plain::before { content: ''; position: absolute; inset: -16px -14px; }
+.arrow-button--plain:focus-visible { outline-offset: 6px; }

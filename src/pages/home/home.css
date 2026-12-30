@@ -7,6 +7,8 @@
 .home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--home-pane); pointer-events: none; }
 .home-pane-inner { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; padding: var(--home-top) var(--home-edge) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); }
 .home-pane .ask-box > * { pointer-events: auto; }
+/* A conversation may rise to just below the logo. */
+.home-pane-inner:has(.ask-thread) { padding-top: 60px; }
 .home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
 /* The first card starts as far from the top as it sits from the right. */
 .home-work .home-column { padding-top: var(--home-edge); }
@@ -51,9 +53,12 @@
 .home-crate .crate { --sleeve: calc((100cqw - 6px) / 3); }
 
 /* A plain table: one text size and one set of columns shared by every row. The left stays open. */
-.home-end { --row: clamp(4px, .75svh, 9px); position: sticky; bottom: 0; z-index: 0; display: grid; grid-template-columns: minmax(110px, calc(var(--home-pane) - .37 * var(--home-edge))) minmax(max-content, 5fr) minmax(max-content, 6fr) max-content; align-content: end; row-gap: clamp(20px, 4svh, 40px); min-height: 100svh; padding: 72px max(var(--home-edge), env(safe-area-inset-right)) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
+.home-end { --row: clamp(4px, .75svh, 9px); position: sticky; bottom: 0; z-index: 0; display: grid; grid-template-columns: minmax(110px, calc(var(--home-pane) - .37 * var(--home-edge))) minmax(max-content, 5fr) minmax(max-content, 6fr) max-content; align-content: end; --between: clamp(24px, 4.4svh, 44px); row-gap: var(--between); min-height: 100svh; padding: 72px max(var(--home-edge), env(safe-area-inset-right)) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
 .home-end-part, .home-resume, .home-resume li, .home-resume :is(a, div) { display: grid; grid-template-columns: subgrid; }
 .home-end-part { grid-column: 1 / -1; }
+/* A fine line between the parts, halfway across the space that separates them. */
+.home-end-part + .home-end-part { position: relative; }
+.home-end-part + .home-end-part::before { content: ''; position: absolute; inset: calc(var(--between) / -2) 0 auto; height: 1px; background: hsl(var(--foreground) / .16); }
 .home-resume { grid-column: 2 / -1; }
 .home-resume li, .home-resume :is(a, div) { grid-column: 1 / -1; }
 .home-end-part h3 { padding-block: var(--row); color: hsl(var(--foreground) / .56); font-size: inherit; font-weight: 400; }
@@ -97,7 +102,7 @@
   .home-crate { margin-inline: calc(-1 * var(--home-edge)); }
   .home-crate .crate { --sleeve: 64cqw; }
   .home-crate .crate-view { border-radius: 0; }
-  .home-end { --row: 8px; grid-template-columns: minmax(0, 1fr) max-content; row-gap: 40px; min-height: 0; padding-block: 80px max(40px, env(safe-area-inset-bottom)); }
+  .home-end { --row: 8px; grid-template-columns: minmax(0, 1fr) max-content; --between: 44px; min-height: 0; padding-block: 80px max(40px, env(safe-area-inset-bottom)); }
   .home-end-part h3, .home-resume { grid-column: 1 / -1; }
   .home-resume-role { grid-area: 2 / 1; padding-left: 0; }
   .home-resume-years { grid-area: 1 / 2; }

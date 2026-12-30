@@ -10,6 +10,7 @@ import composeHandler from "./api/compose";
 import publicHandler, { markdown } from "./api/public-content";
 import mcpHandler from "./api/mcp";
 import { llmsText } from "./api/public-content";
+import contactHandler from "./api/contact";
 import chatFeedbackHandler from "./api/chat-feedback";
 import strikeTrackerHandler from "./api/strike-tracker";
 import tidalHandler from "./api/tidal";
@@ -84,6 +85,11 @@ const localApiPlugin = (mode: string): Plugin => ({
       const env = loadEnv(mode, process.cwd(), "");
       for (const key of ["MISTRAL_API_KEY", "MISTRAL_CHAT_MODEL", "CHAT_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
       void chatHandler(request, response);
+    });
+    server.middlewares.use("/api/contact", (request, response) => {
+      const env = loadEnv(mode, process.cwd(), "");
+      for (const key of ["RESEND_API_KEY", "CONTACT_FROM", "CONTACT_TO", "CONTACT_DAILY_LIMIT"]) applyEnv(key, env[key]);
+      void contactHandler(request, response);
     });
     server.middlewares.use("/api/transcribe", (request, response) => {
       const env = loadEnv(mode, process.cwd(), "");

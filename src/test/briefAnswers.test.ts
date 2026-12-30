@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import chatHandler from "../../api/chat";
-import { BRIEF_MAX_CHARS, buildBriefAnswer, fitBrief, PUBLISHED_BRIEFS, smallTalk } from "../../server/brief";
+import { BRIEF_MAX_CHARS, buildBriefAnswer, fitBrief, isUnknown, PUBLISHED_BRIEFS, smallTalk, wantsToWrite } from "../../server/brief";
+import { projectItems } from "../../src/lib/siteContent";
 import { getKnowledgeChunks } from "../../server/knowledge";
 import type { ApiRequest, ApiResponse } from "../../server/http";
 
@@ -13,17 +14,46 @@ const post = async (content: string, extra: Record<string, unknown> = { brief: t
   return JSON.parse(body) as { message: string; sources: Array<{ id: string; url?: string }> };
 };
 
-it("greets people without searching or calling the model", async () => {
-  vi.stubEnv("MISTRAL_API_KEY", "test-key");
-  const fetcher = vi.fn();
-  vi.stubGlobal("fetch", fetcher);
-  for (const greeting of ["hello", "Hi there!", "hey", "Good morning"]) {
+it("makes small talk without a search when the AI is off", async () => {
+  vi.stubEnv("MISTRAL_API_KEY", "");
+  for (const greeting of ["hello", "Hi there!", "hey", "Good morning", "are you real?", "tell me a joke"]) {
     const reply = await post(greeting);
-    expect(reply.message).toMatch(/^Hi there!/);
+    expect(reply.message.length).toBeGreaterThan(3);
     expect(reply.sources).toEqual([]);
   }
-  expect(fetcher).not.toHaveBeenCalled();
+  expect(smallTalk("hello", 0)).not.toBe(smallTalk("hello", 1));
   expect(smallTalk("hi, what did Isaac do in Congress?")).toBeNull();
+});
+
+it("lets the AI answer a hello, in its own words", async () => {
+  vi.stubEnv("MISTRAL_API_KEY", "test-key");
+  const fetcher = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ answer: "Hey you.", confidence: "high", evidence_ids: [], suggested_questions: [] }) } }] })));
+  vi.stubGlobal("fetch", fetcher);
+  const reply = await post("hello");
+  expect(reply.message).toBe("Hey you.");
+  // Nothing to read after a hello.
+  expect(reply.sources).toEqual([]);
+  const { messages, temperature } = JSON.parse((fetcher.mock.calls[0] as unknown as [string, { body: string }])[1].body);
+  expect(messages[0].content).toMatch(/Never invent one/);
+  expect(temperature).toBeGreaterThan(0.5);
+});
+
+it("brings out the email form only for someone who wants to write", async () => {
+  for (const text of ["How can I contact Isaac?", "I want to email him", "send a note", "can I hire Isaac?", "how do I get in touch"]) expect(wantsToWrite(text)).toBe(true);
+  for (const text of ["What's Isaac's LinkedIn?", "Did Isaac run email campaigns?", "What message did the rebrand send?", "Who hired Isaac?"]) expect(wantsToWrite(text)).toBe(false);
+  vi.stubEnv("MISTRAL_API_KEY", "");
+  expect(await post("How can I contact Isaac?")).toMatchObject({ contact: "form", sources: [] });
+  expect(await post("What's Isaac's favorite food?")).toMatchObject({ contact: "offer" });
+});
+
+it("has a real answer to the question behind every prompt", async () => {
+  vi.stubEnv("MISTRAL_API_KEY", "");
+  for (const { id, question } of projectItems.filter(({ id }) => id in PUBLISHED_BRIEFS)) {
+    expect(question).toMatch(/\?$/);
+    expect((await post(question!, { brief: true, about: id })).message).toBe(PUBLISHED_BRIEFS[id]);
+    expect((await post(question!)).message).toBe(PUBLISHED_BRIEFS[id]);
+  }
+  for (const question of ["What has Isaac worked on?", "Who is Isaac?"]) expect(isUnknown((await post(question)).message)).toBe(false);
 });
 
 it.each([
@@ -45,7 +75,8 @@ it.each([
 it("says so when nothing published fits", () => {
   for (const question of ["asdf qwer", "what's the weather like"]) {
     const reply = buildBriefAnswer(question, "general");
-    expect(reply.answer).toMatch(/^The site doesn’t cover that/);
+    expect(isUnknown(reply.answer)).toBe(true);
+    expect(buildBriefAnswer(question, "general", undefined, 1).answer).not.toBe(reply.answer);
     expect(reply.source).toBeUndefined();
   }
 });
@@ -66,9 +97,14 @@ it.each([
 });
 
 it("never answers a specific question with a generic bio", () => {
-  for (const question of ["What's Isaac's favorite food?", "How old is Isaac? What's his birthday?", "Is Isaac a Republican?", "Does Isaac have experience with fundraising?"]) {
-    expect(buildBriefAnswer(question, "general").answer).toMatch(/^The site doesn’t cover that/);
+  for (const question of ["What's Isaac's favorite food?", "Does Isaac have experience with fundraising?"]) {
+    expect(isUnknown(buildBriefAnswer(question, "general").answer)).toBe(true);
   }
+});
+
+it("guesses an age, says it is a guess, and leaves private matters alone", () => {
+  expect(buildBriefAnswer("how old is isaac", "general").answer).toMatch(/guess/);
+  expect(buildBriefAnswer("Is Isaac a Republican?", "general").answer).toMatch(/Isaac’s to answer/);
 });
 
 it("keeps every published brief short, for work that exists", () => {

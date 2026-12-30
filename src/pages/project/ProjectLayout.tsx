@@ -71,13 +71,15 @@ interface ProjectLayoutProps {
   title: string;
   /** Completes "Ask about …". */
   ask?: string;
+  /** What the question box asks when it is clicked. */
+  question?: string;
   /** The page's sections, in order. */
   headings: string[];
   children: ReactNode;
 }
 
 /** Every project page: where you are and the AI pane on the left, the story on the right. */
-export default function ProjectLayout({ id, title, ask, headings, children }: ProjectLayoutProps) {
+export default function ProjectLayout({ id, title, ask, question, headings, children }: ProjectLayoutProps) {
   const { back, label } = useProjectReturn();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
@@ -102,7 +104,7 @@ export default function ProjectLayout({ id, title, ask, headings, children }: Pr
             <span className="project-line" aria-hidden="true"><span ref={line} /></span>
             <Contents headings={headings} current={current} />
           </nav>
-          <AskBox about={id} prompt={`Ask about ${ask ?? "this project"}`} />
+          <AskBox about={id} prompt={`Ask about ${ask ?? "this project"}`} question={question} />
         </div></div>
         <main className="project-page">
           <BackArrow onClick={back} label={label} className="project-back" />

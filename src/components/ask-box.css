@@ -3,17 +3,19 @@
 .ask-box { display: flex; flex-direction: column-reverse; width: 100%; min-height: 0; }
 .ask-box-card { position: relative; z-index: 1; flex: none; }
 /* One quiet bar: the mic on the left, send on the right, the prompt in the middle. */
-.ask-box-form { --side: 50px; position: relative; display: flex; align-items: center; overflow: hidden; height: var(--bar-height); padding: 0 6px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.ask-box-form { --side: 50px; --lead: 6px; position: relative; display: flex; align-items: center; overflow: hidden; height: var(--bar-height); padding: 0 6px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
 /* Never an outline. The blinking cursor shows where typing goes, and a button brightens. */
 .ask-box :is(input, button):is(:focus, :focus-visible) { outline: none; box-shadow: none; }
 .ask-box-form input { position: relative; flex: 1; min-width: 0; height: 100%; padding: 0 4px; border: 0; background: transparent; color: hsl(var(--foreground)); font: inherit; font-size: 16px; outline: none; -webkit-tap-highlight-color: transparent; }
-/* The prompt rests in the middle, and steps left to meet the cursor. */
-.ask-box-prompt { position: absolute; inset: 0 var(--side); display: flex; align-items: center; justify-content: center; color: hsl(var(--foreground)); font-size: 16px; pointer-events: none; }
+/* The prompt rests in the middle, and slides left to where the words go. Once a conversation has started, it stays there. */
+.ask-box-form[data-mic] { --lead: var(--side); }
+.ask-box-prompt { position: absolute; inset: 0 var(--side) 0 var(--lead); display: flex; align-items: center; justify-content: center; color: hsl(var(--foreground)); font-size: 16px; pointer-events: none; }
 .ask-box-prompt span { position: absolute; left: 50%; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; translate: -50% 0; animation: ask-appear var(--motion-reveal) var(--motion-ease) both; transition: left var(--motion-base) var(--motion-ease), translate var(--motion-base) var(--motion-ease); }
-.ask-box-form:has(input:focus) .ask-box-prompt span { left: 4px; translate: 0 0; }
+.ask-box-form:is([data-talking], :has(input:focus)) .ask-box-prompt span { left: 4px; translate: 0 0; }
 .ask-box-form button { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--site-corner-inner); color: hsl(var(--foreground)); -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
 @media (hover: hover) { .ask-box-form button:not(:disabled):hover { opacity: .7; } }
 .ask-box-form button:not(:disabled):active { opacity: .5; }
+.ask-box-form .ask-box-clear { width: 32px; color: hsl(var(--foreground) / .56); animation: ask-appear 300ms var(--motion-ease) both; }
 .ask-box-form button:focus-visible { background: hsl(var(--foreground) / .12); }
 .ask-box-stop { fill: currentColor; animation: ask-pop 260ms var(--motion-ease) both; }
 /* While it listens, the bar is the voice: strands drawn from the mic to the arrow. */
@@ -29,46 +31,72 @@
 .ask-box-note:empty { display: none; }
 
 /* The conversation, laid out like Messages: yours on the right in a lighter grey, replies on the left, a tail on the last of each run.
-   It stays pinned to the newest message, and runs on behind the bar so each message slides out from it. */
-.ask-thread { --yours: 0 0% 42%; --theirs: 0 0% 92%; --rise: cubic-bezier(.25, .9, .3, 1); position: relative; display: flex; flex-direction: column; min-height: 0; margin-bottom: calc(-1 * var(--bar-height)); transition: opacity var(--motion-base) var(--motion-ease), visibility var(--motion-base); }
+   The bubbles share the box's edges and its corners, and their tails hang just outside. It ends a clear gap above the box. */
+@property --fade-top { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --fade-foot { syntax: "<number>"; inherits: false; initial-value: 1; }
+.ask-thread { --yours: 0 0% 42%; --theirs: 0 0% 92%; --rise: cubic-bezier(.25, .9, .3, 1); --hang: 8px; position: relative; display: flex; flex-direction: column; min-height: 0; margin: 0 calc(-1 * var(--hang)) 14px; transition: opacity var(--motion-base) var(--motion-ease), visibility var(--motion-base); }
 .dark .ask-thread { --yours: 0 0% 32%; --theirs: 0 0% 15%; }
-.ask-thread-scroll { display: flex; flex-direction: column-reverse; min-height: 0; padding: 40px 6px calc(var(--bar-height) + 16px); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 40px); mask: linear-gradient(transparent, #000 40px); font-size: 17px; line-height: 1.3; letter-spacing: -.02em; }
+/* Each fade is a curve, not a line, so it has no edge to notice. They come in only where there is more to scroll to. */
+.ask-thread-scroll { --a: var(--fade-top); --b: var(--fade-foot); --top: 128px; --foot: 28px; display: flex; flex-direction: column-reverse; min-height: 0; padding: 12px var(--hang) 2px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; font-size: 16px; line-height: 1.35; letter-spacing: -.01em; transition: --fade-top 260ms linear, --fade-foot 200ms linear;
+  -webkit-mask-image: linear-gradient(rgb(0 0 0 / var(--a)), rgb(0 0 0 / max(var(--a), .02)) calc(var(--top) * .14), rgb(0 0 0 / max(var(--a), .1)) calc(var(--top) * .3), rgb(0 0 0 / max(var(--a), .28)) calc(var(--top) * .46), rgb(0 0 0 / max(var(--a), .52)) calc(var(--top) * .61), rgb(0 0 0 / max(var(--a), .77)) calc(var(--top) * .76), rgb(0 0 0 / max(var(--a), .94)) calc(var(--top) * .9), #000 var(--top)), linear-gradient(to top, rgb(0 0 0 / var(--b)), rgb(0 0 0 / max(var(--b), .12)) calc(var(--foot) * .3), rgb(0 0 0 / max(var(--b), .5)) calc(var(--foot) * .6), rgb(0 0 0 / max(var(--b), .88)) calc(var(--foot) * .85), #000 var(--foot));
+  mask-image: linear-gradient(rgb(0 0 0 / var(--a)), rgb(0 0 0 / max(var(--a), .02)) calc(var(--top) * .14), rgb(0 0 0 / max(var(--a), .1)) calc(var(--top) * .3), rgb(0 0 0 / max(var(--a), .28)) calc(var(--top) * .46), rgb(0 0 0 / max(var(--a), .52)) calc(var(--top) * .61), rgb(0 0 0 / max(var(--a), .77)) calc(var(--top) * .76), rgb(0 0 0 / max(var(--a), .94)) calc(var(--top) * .9), #000 var(--top)), linear-gradient(to top, rgb(0 0 0 / var(--b)), rgb(0 0 0 / max(var(--b), .12)) calc(var(--foot) * .3), rgb(0 0 0 / max(var(--b), .5)) calc(var(--foot) * .6), rgb(0 0 0 / max(var(--b), .88)) calc(var(--foot) * .85), #000 var(--foot));
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.ask-thread-scroll[data-above] { --fade-top: 0; }
+.ask-thread-scroll[data-below] { --fade-foot: 0; }
 .ask-thread-scroll::-webkit-scrollbar { display: none; }
 .ask-time { padding-bottom: 6px; color: hsl(var(--foreground) / .56); font-size: 12px; letter-spacing: 0; text-align: center; animation: ask-appear 400ms var(--motion-ease) both; }
 .ask-time b { font-weight: 600; }
 /* A new row opens from nothing, which lifts everything above it. */
 .ask-row { display: grid; grid-template-rows: 1fr; animation: ask-row 460ms var(--rise) both; transition: grid-template-rows 240ms var(--motion-ease), opacity 160ms var(--motion-ease); }
 .ask-row[data-leaving] { grid-template-rows: 0fr; opacity: 0; }
-.ask-row > div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 0; padding-top: 2px; }
-.ask-row[data-first] > div { padding-top: 10px; }
+.ask-row > div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 0; padding-top: 3px; }
+.ask-row[data-first] > div { padding-top: 12px; }
 .ask-row[data-from="visitor"] > div { align-items: flex-end; }
-.ask-bubble { --fill: var(--theirs); position: relative; flex: none; max-width: min(78%, 30em); border-radius: 18px; background: hsl(var(--fill)); color: hsl(var(--foreground)); transform-origin: 0 100%; animation: ask-pop 460ms var(--rise) both; }
+.ask-bubble { --fill: var(--theirs); position: relative; flex: none; max-width: min(80%, 30em); border-radius: var(--site-corner-radius); background: hsl(var(--fill)); color: hsl(var(--foreground)); transform-origin: 0 100%; animation: ask-pop 460ms var(--rise) both; }
 .ask-row[data-from="visitor"] .ask-bubble { --fill: var(--yours); color: white; transform-origin: 100% 100%; animation-name: ask-send; }
-.ask-bubble p { width: max-content; max-width: 100%; padding: 7px 13px; overflow-wrap: anywhere; }
-.ask-bubble::after { content: ''; position: absolute; bottom: 0; left: -5px; width: 17px; height: 21px; background: hsl(var(--fill)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 21'%3E%3Cpath d='M16.887 20.185C11.687 20.985 6.554 18.121 4.887 16.288 6.605 12.191-4 2.242 3 2.241 4.618 2.241 6-1.999 11.887 1.185 11.908 2.471 11.887 6.926 11.887 7.684 11.887 18.184 17.887 19.581 16.887 20.185Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 21'%3E%3Cpath d='M16.887 20.185C11.687 20.985 6.554 18.121 4.887 16.288 6.605 12.191-4 2.242 3 2.241 4.618 2.241 6-1.999 11.887 1.185 11.908 2.471 11.887 6.926 11.887 7.684 11.887 18.184 17.887 19.581 16.887 20.185Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; transform: scaleX(-1); opacity: 0; transition: opacity 120ms linear; }
-.ask-row[data-from="visitor"] .ask-bubble::after { right: -5px; left: auto; transform: none; }
+.ask-bubble p { width: max-content; max-width: 100%; padding: 8px 13px 9px; overflow-wrap: anywhere; text-wrap: pretty; }
+.ask-bubble p a { text-decoration: underline; text-decoration-color: hsl(var(--foreground) / .4); text-underline-offset: 3px; }
+/* The tail curls out of the bottom corner and lands on the bubble's own baseline. */
+.ask-bubble::after { content: ''; position: absolute; bottom: 0; left: -6px; width: 16px; height: 14px; background: hsl(var(--fill)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M0 0H10C10 6 11.5 11 16 13.2 15 13.8 13 14 11 14H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M0 0H10C10 6 11.5 11 16 13.2 15 13.8 13 14 11 14H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; transform: scaleX(-1); opacity: 0; transition: opacity 120ms linear; pointer-events: none; }
+.ask-row[data-from="visitor"] .ask-bubble::after { right: -6px; left: auto; transform: none; }
 .ask-bubble[data-tail]::after { opacity: 1; }
-.ask-bubble a { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 7px 13px; border-radius: inherit; }
-.ask-bubble a svg { transition: translate var(--motion-base) var(--motion-ease); }
-.ask-bubble a:hover svg { translate: 3px 0; }
+.ask-bubble > :is(a, button) { display: flex; align-items: center; gap: 6px; min-height: 39px; padding: 8px 13px; border-radius: inherit; }
+@media (pointer: coarse) { .ask-bubble > :is(a, button) { min-height: 44px; } }
+.ask-bubble > :is(a, button) svg { transition: translate var(--motion-base) var(--motion-ease); }
+.ask-bubble > :is(a, button):is(:hover, :focus-visible) svg { translate: 3px 0; }
+
+/* A note to Isaac, in the shape of a reply. */
+.ask-letter { position: relative; width: 100%; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--theirs)); transform-origin: 0 100%; animation: ask-pop 460ms var(--rise) both; }
+.ask-letter :is(input:not(.ask-letter-trap), textarea) { display: block; width: 100%; padding-inline: 13px; border: 0; border-radius: 0; background: transparent; box-shadow: inset 0 -1px 0 hsl(var(--foreground) / .1) !important; color: hsl(var(--foreground)); font: inherit; font-size: 16px; letter-spacing: inherit; outline: none; resize: none; transition: opacity var(--motion-base) var(--motion-ease); }
+.ask-letter input:not(.ask-letter-trap) { height: 46px; }
+form.ask-letter textarea { min-height: 92px; padding-block: 12px; line-height: 1.4; scrollbar-width: none; }
+.ask-letter ::placeholder { color: hsl(var(--foreground) / .5); opacity: 1; }
+.ask-letter :disabled { opacity: .5; }
+.ask-letter .ask-letter-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.ask-letter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 2px 4px 2px 13px; color: hsl(var(--foreground) / .56); font-size: 13px; line-height: 1.35; }
+.ask-letter[data-state="failed"] .ask-letter-foot { color: hsl(var(--foreground)); }
+.ask-letter-foot a { text-decoration: underline; text-underline-offset: 3px; }
+.ask-letter-foot button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; color: hsl(var(--foreground)); transition: opacity var(--motion-base) var(--motion-ease); }
+.ask-letter-foot button:disabled { opacity: .35; }
+
 /* Three dots that take turns brightening. */
-.ask-dots { display: flex; align-items: center; gap: 4px; height: 36px; padding-inline: 13px; }
-.ask-dots i { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--foreground)); opacity: .28; animation: ask-dot 1200ms ease-in-out infinite; }
+.ask-dots { display: flex; align-items: center; gap: 5px; height: 39px; padding-inline: 14px; }
+.ask-dots i { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--foreground)); opacity: .25; animation: ask-dot 1200ms ease-in-out infinite; }
 .ask-dots i:nth-child(2) { animation-delay: 200ms; }
 .ask-dots i:nth-child(3) { animation-delay: 400ms; }
-.ask-state { display: grid; grid-template-rows: 0fr; opacity: 0; color: hsl(var(--foreground) / .56); font-size: 12px; line-height: 1.3; letter-spacing: 0; transition: grid-template-rows 320ms var(--rise), opacity var(--motion-base) var(--motion-ease); }
+.ask-state { display: grid; grid-template-rows: 0fr; opacity: 0; color: hsl(var(--foreground) / .56); font-size: 11px; line-height: 1.3; letter-spacing: .01em; transition: grid-template-rows 320ms var(--rise), opacity var(--motion-base) var(--motion-ease); }
 .ask-state[data-shown] { grid-template-rows: 1fr; opacity: 1; }
-.ask-state > div { min-height: 0; padding-right: 4px; overflow: hidden; }
-.ask-state :is(span, button) { display: inline-block; padding-top: 4px; }
+.ask-state > div { min-height: 0; padding-right: 1px; overflow: hidden; }
+.ask-state :is(span, button) { display: inline-block; padding-top: 5px; }
 .ask-state:not([data-shown]) button { visibility: hidden; }
 .ask-state button::before { content: ''; position: absolute; inset: -14px -10px; }
 .ask-state button { position: relative; margin-left: 4px; color: hsl(var(--foreground)); font-weight: 600; }
-.ask-thread :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: -2px; }
+.ask-thread :is(a, button):focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; }
 .ask-thread .ask-fold { display: none; }
 @keyframes ask-row { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
 @keyframes ask-send { from { scale: .92; } to { scale: 1; } }
 @keyframes ask-pop { from { scale: .4; opacity: 0; } 50% { opacity: 1; } to { scale: 1; opacity: 1; } }
-@keyframes ask-dot { 0%, 60%, 100% { opacity: .28; } 30% { opacity: .8; } }
+@keyframes ask-dot { 0%, 60%, 100% { opacity: .25; scale: .9; } 30% { opacity: .85; scale: 1.06; } }
 @keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
 
 @container home (max-width: 1160px) { .ask-box-form { --side: 48px; } .ask-box-prompt { font-size: 15px; } }
@@ -79,11 +107,14 @@
   .ask-box { gap: 8px; }
   .ask-box-form { --side: 48px; }
   .ask-box-note { margin: 0; padding: 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-  .ask-thread { margin-bottom: calc(-1 * var(--bar-height) - 8px); }
+  .ask-thread { margin-bottom: 4px; }
+  .ask-thread-scroll { --top: 72px; }
   .ask-thread[data-folded] { visibility: hidden; opacity: 0; }
-  .ask-thread-scroll { max-height: calc(min(56svh, var(--in-view, 100svh) - 150px) + var(--bar-height)); transition: max-height 220ms cubic-bezier(.2, .8, .3, 1); }
+  .ask-thread-scroll { max-height: calc(min(56svh, var(--in-view, 100svh) - 190px)); transition: max-height 220ms cubic-bezier(.2, .8, .3, 1); }
   .home-pane-inner:has(.ask-thread:not([data-folded]))::before { background: linear-gradient(transparent, hsl(var(--background) / .97) 72px); }
-  .ask-thread .ask-fold { position: absolute; top: 24px; right: -6px; display: grid; place-items: center; width: 44px; height: 44px; }
+  /* The way out sits above the messages, never on one. */
+  .ask-thread { padding-top: 40px; }
+  .ask-thread .ask-fold { position: absolute; top: 0; right: -6px; display: grid; place-items: center; width: 44px; height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

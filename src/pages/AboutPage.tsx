@@ -39,7 +39,7 @@ export default function AboutPage() {
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} activeSection="about" showToggle={false} />
       <div className="home-page">
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
-          <AskBox prompt="Ask about Isaac" />
+          <AskBox prompt="Ask about Isaac" question="Who is Isaac?" />
         </div></div>
         <main className="about-page">
           <h1>About</h1>

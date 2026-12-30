@@ -42,6 +42,8 @@ export interface ChatApiResponse {
   verified?: boolean;
   latencyMs?: number;
   pageAware?: boolean;
+  /** Whether to bring out the email form, or offer it. */
+  contact?: "form" | "offer";
 }
 
 const GENERIC_CHAT_ERROR = "The AI assistant is temporarily unavailable. Please try again shortly.";
@@ -108,4 +110,13 @@ export const sendAssistantFeedback = async (feedback: {
     body: JSON.stringify({ ...feedback, sessionId: getAssistantSessionId() }),
   });
   if (!response.ok) throw new Error("Feedback could not be recorded.");
+};
+
+export interface ContactNote { id: string; name: string; email: string; message: string; website: string; took: number }
+
+/** Resolves only once the note has really been sent. */
+export const sendContactNote = async (note: ContactNote) => {
+  const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(note) });
+  const result = await response.json().catch(() => ({})) as { sent?: boolean };
+  if (!response.ok || result.sent !== true) throw new Error("The message could not be sent.");
 };

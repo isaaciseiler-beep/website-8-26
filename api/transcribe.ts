@@ -1,4 +1,4 @@
-import { sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
+import { fromThisSite, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
 import { visitorLimit } from "../server/visitor-limit.js";
 
 // https://docs.mistral.ai/studio/audio/speech-to-text/transcribe-files
@@ -31,11 +31,6 @@ const readRecording = async (request: ApiRequest) => {
 const isRecording = (audio: Buffer) => audio.length >= MIN_BYTES
   && audio.toString("latin1", 0, 4) === "RIFF" && audio.toString("latin1", 8, 16) === "WAVEfmt "
   && audio.readUInt16LE(20) === 1 && audio.readUInt16LE(22) === 1 && audio.readUInt32LE(24) === 16_000 && audio.readUInt16LE(34) === 16;
-
-const fromThisSite = (request: ApiRequest) => {
-  const { origin, host } = request.headers;
-  try { return Boolean(origin) && new URL(origin!).host === host; } catch { return false; }
-};
 
 /** Turns a short spoken question into text for the visitor to check. */
 export default async function handler(request: ApiRequest, response: ApiResponse) {

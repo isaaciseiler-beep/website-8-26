@@ -86,7 +86,7 @@ export default function HomePage() {
         <div ref={body} className="home-body">
           {/* The question box stays beside everything, then leaves as the résumé is uncovered. */}
           <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
-            <AskBox about={project?.key} prompt={project && `Ask about ${project.ask}`} />
+            <AskBox about={project?.key} prompt={project && `Ask about ${project.ask}`} question={project?.question} />
           </div></div>
 
           <section className="home-work" aria-label="Work">
@@ -115,7 +115,7 @@ export default function HomePage() {
             <h2 id="home-photos-title" className="home-heading">Photos</h2>
             <div className="home-globe"><Suspense fallback={null}><PhotoGlobe whole /></Suspense></div>
             <div className="home-photos-foot">
-              <ArrowButton to="/photos">Photos</ArrowButton>
+              <ArrowButton to="/photos" plain>Photos</ArrowButton>
               {/* The ocean picture's license asks for its authors, the license, and that it was changed. */}
               <p className="home-credit">Globe: <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA</a>, Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p>
             </div>
