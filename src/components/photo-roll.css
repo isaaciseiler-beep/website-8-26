@@ -10,5 +10,5 @@
 .photo-roll-line { display: flex; justify-content: space-between; gap: 24px; font-size: var(--text-base); line-height: 16px; white-space: nowrap; }
 .photo-roll-line p { display: grid; min-width: 0; }
 /* One name turns into the next in the same place, in step, so the line is never blank. */
-.photo-roll-line p span { grid-area: 1 / 1; opacity: 0; transition: opacity .45s ease-in-out; }
-.photo-roll-line p span[data-shown] { opacity: 1; }
+.photo-roll-line p span { grid-area: 1 / 1; opacity: 0; transition: var(--name-out); }
+.photo-roll-line p span[data-shown] { opacity: 1; transition: var(--name-in); }
