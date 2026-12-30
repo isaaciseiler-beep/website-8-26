@@ -14,6 +14,9 @@ import "./home/home.css";
 const Crate = lazy(() => import("@/components/Crate"));
 const PhotoGlobe = lazy(() => import("@/components/PhotoGlobeFooter"));
 
+/** The one-line introduction between the projects and the photos. It rests for now, and true brings it back. */
+const SHOW_INTRO: boolean = false;
+
 /** All three are there from the first moment, so whatever fits in the window is already showing. */
 function Card({ card, first, onPoint }: { card: HomeCard; first: boolean; onPoint: (key: string | null) => void }) {
   return (
@@ -120,9 +123,9 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className="home-about" aria-label="About" data-topic="about">
+          {SHOW_INTRO && <section className="home-about" aria-label="About" data-topic="about">
             <div className="home-column"><p className="home-intro"><ArrowLine to="/about">{bio[0]}</ArrowLine></p></div>
-          </section>
+          </section>}
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
             <h2 id="home-photos-title" className="home-heading">Photos</h2>
             <div className="home-globe"><Suspense fallback={null}><PhotoGlobe whole /></Suspense></div>

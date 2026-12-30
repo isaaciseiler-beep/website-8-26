@@ -15,6 +15,8 @@
 .ask-box-form textarea[data-suggested] { animation: ask-appear var(--motion-base) var(--motion-ease) both; }
 .ask-box-form textarea::selection { background: hsl(var(--foreground) / .14); color: inherit; }
 .ask-box-form button { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-bottom: calc((var(--bar-height) - 44px) / 2); border-radius: var(--site-corner-inner); color: hsl(var(--foreground)); -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
+/* Typing replaces a filled-in question anyway, and a phone needs the room. */
+@media (hover: none) { .ask-box-form .ask-box-clear { display: none; } }
 @media (hover: hover) { .ask-box-form button:not(:disabled):hover { opacity: .7; } }
 .ask-box-form button:not(:disabled):active { opacity: .5; }
 .ask-box-form .ask-box-clear { width: 32px; color: hsl(var(--foreground) / .56); animation: ask-appear 300ms var(--motion-ease) both; }
@@ -52,6 +54,7 @@
 .ask-row[data-leaving] { height: 0; opacity: 0; transition: opacity 140ms linear; }
 .ask-row[data-from="visitor"] > div { padding-top: 3px; }
 .ask-row[data-from="visitor"][data-tapped] > div { padding-top: 16px; }
+.ask-row:has(.ask-state[data-shown]) + .ask-row[data-from="visitor"] > div { padding-top: 14px; }
 .ask-row.ask-row[data-first] > div { padding-top: 24px; }
 .ask-row.ask-row:first-child > div { padding-top: 0; }
 .ask-row[data-from="visitor"] > div { align-items: flex-end; }
@@ -61,7 +64,7 @@
 .ask-bubble::after { content: ''; position: absolute; right: -8px; bottom: -1px; width: 30px; height: 21px; z-index: -1; background: inherit; -webkit-mask: var(--tail) center / 100% 100% no-repeat; mask: var(--tail) center / 100% 100% no-repeat; opacity: 0; transition: opacity var(--motion-fast) linear; pointer-events: none; }
 .ask-bubble[data-tail]::after { opacity: 1; }
 .ask-reply { position: relative; width: 100%; max-width: 34em; min-height: 1.5em; }
-.ask-reply p { overflow-wrap: anywhere; text-wrap: pretty; text-wrap: balance; }
+.ask-reply p { overflow-wrap: anywhere; text-wrap: pretty; }
 .ask-reply p a { text-decoration: underline; text-decoration-color: hsl(var(--foreground) / .4); text-underline-offset: 3px; }
 /* A new line fades in as it rises. */
 .ask-row:not([data-from="visitor"]) > div { animation: ask-appear 340ms cubic-bezier(.4, 0, .4, 1) backwards; }

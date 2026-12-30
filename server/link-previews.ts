@@ -77,7 +77,10 @@ const recordsIn = (text: string) => musicAlbums.filter(({ album, artist }) => ar
 
 export const recordAsked = (question: string) => recordsIn(plain(question))[0];
 
-/** One card, the closest, and only for pages that exist. */
+/** Asking to see something. Without it, a general answer gets no card. */
+const WANTS_TO_SEE = /\b(?:show|see|look at|browse|open|view|link|links|page|portfolio|where can i)\b/;
+
+/** Most replies have no card. There is one, the closest, when a single project, album, or article is what the reply is about, or someone asks to see something, and only for pages that exist. */
 export function linkPreviews(question: string, answer: string, sources: Array<string | undefined>): LinkPreview[] {
   const asked = plain(question);
   const said = plain(answer);
@@ -98,6 +101,10 @@ export function linkPreviews(question: string, answer: string, sources: Array<st
   const records = recordsIn(asked);
   add(...(records.length ? records.slice(0, 1) : only(recordsIn(said))).map(({ album: title, artist }) => ({ url: "/#music", title, site: `${artist} · ${HOME}` })));
 
-  sources.forEach(url => { if (url && !(url === "/photos" && found.some(card => card?.url.startsWith("/photos?")))) add(PAGES.get(url)); });
+  const pages = [...new Set(sources.filter((url): url is string => Boolean(url)))];
+  add(...only(pages.filter(url => url.startsWith("/projects/"))).map(url => PAGES.get(url)));
+  pages.filter(url => !url.startsWith("/projects/")).forEach(url => {
+    if (url === "/photos" ? PHOTOS.test(asked) && !found.length : WANTS_TO_SEE.test(asked)) add(PAGES.get(url));
+  });
   return [...new Map(found.flatMap(card => card ? [[card.url, card] as const] : [])).values()].slice(0, MOST);
 }

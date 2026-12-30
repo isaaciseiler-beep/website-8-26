@@ -299,8 +299,8 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
       }
       await until(typing(parts[0]));
       if (over()) return;
-      // The link and the offer come with the last text, so there is one arrival and not three.
-      const card = result.previews?.[0];
+      // The link and the offer come with the last text, so there is one arrival and not three. The same link never shows twice.
+      const card = result.previews?.find(({ url }) => !latest.current.some(message => message.card?.url === url));
       const extras = { card, choices: result.contact === "offer" ? "offer" as const : undefined };
       change(reply, { text: parts[0], at: Date.now(), ...(parts.length < 2 ? extras : {}) });
       for (const [index, part] of parts.slice(1).entries()) {
