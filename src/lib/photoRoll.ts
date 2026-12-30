@@ -67,6 +67,15 @@ export function nameAt(shown: number, open: number[]) {
   return index < 0 ? shown : index;
 }
 
+/** One name turning into another. The shares always add up to one whole name, so the line never goes blank, even when the name changes again midway. `lead` runs ahead of `shown`, which makes the start as soft as the end. */
+export interface NameFade { lead: number[]; shown: number[] }
+const FADE = 11;
+export function fadeNames({ lead, shown }: NameFade, to: number, seconds: number): NameFade {
+  const keep = Math.exp(-FADE * seconds);
+  const next = lead.map((share, index) => { const target = index === to ? 1 : 0; return target + (share - target) * keep; });
+  return { lead: next, shown: shown.map((share, index) => next[index] + (share - next[index]) * keep) };
+}
+
 /** Which photo a swipe ends on. A flick always moves on by one. */
 export function rollRest(position: number, speed: number, from: number, count: number) {
   const to = Math.abs(speed) > .9 ? (speed > 0 ? Math.floor(position + 1) : Math.ceil(position - 1)) : Math.abs(position - from) > .18 ? (position > from ? Math.ceil(position) : Math.floor(position)) : from;

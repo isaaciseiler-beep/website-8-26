@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { PHOTOS } from "@/components/PhotoRoll";
 import { albums } from "@/lib/photoAlbums";
-import { driftOf, glide, homeOf, layoutRoll, letGo, nameAt, openAt, openWidth, photoAt, rollRest, rollSizes } from "@/lib/photoRoll";
+import { driftOf, fadeNames, glide, homeOf, layoutRoll, letGo, nameAt, openAt, openWidth, photoAt, rollRest, rollSizes } from "@/lib/photoRoll";
 
 const sizes = { width: 880, count: 10, shown: 10, slim: 24, gap: 3 };
 
@@ -93,6 +93,15 @@ it("names where a quick sweep ends, and nothing it passes", () => {
   expect([...new Set(run(0, 120, () => 14).map(({ name }) => name))]).toEqual([0, 14]);
   expect([...new Set(run(0, 120, frame => Math.min(16, Math.floor(frame / 3))).map(({ name }) => name))]).toEqual([0, 16]);
   expect([...new Set(run(4, 90, () => 5).map(({ name }) => name))]).toEqual([4, 5]);
+});
+
+it("never leaves the name line blank, even when names change midway", () => {
+  let fade = { lead: openAt(0, 19), shown: openAt(0, 19) };
+  for (let frame = 0; frame < 120; frame++) {
+    fade = fadeNames(fade, Math.min(5, Math.floor(frame / 8)), 1 / 60);
+    expect(fade.shown.reduce((sum, share) => sum + share)).toBeCloseTo(1, 6);
+  }
+  expect(fade.shown[5]).toBeCloseTo(1, 2);
 });
 
 it("shows one photo from every place", () => {
