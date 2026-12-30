@@ -93,6 +93,7 @@ export function keepLeaving(element: HTMLElement | null): (() => void) | null {
   const { left, top, width } = element.getBoundingClientRect();
   const copy = element.cloneNode(true) as HTMLElement;
   copy.removeAttribute("id");
+  copy.style.margin = "0";
   const [from, to] = [[...element.querySelectorAll<HTMLElement>(".photo-tile")], [...copy.querySelectorAll<HTMLElement>(".photo-tile")]];
   // Only the photographs in view are worth copying. The rest keep their places, empty.
   from.forEach((tile, index) => {
