@@ -8,7 +8,6 @@ import { usePushedPage } from '@/hooks/usePushedPage';
 import { useSidebarState } from '@/lib/siteChrome';
 import { MOTION_DURATION, MOTION_EASE_NAVIGATION } from '@/lib/motion';
 import ScrollManager from './ScrollManager';
-import { keepLeaving } from '@/lib/pictureFlight';
 import { fadeAway, fadeIn, touchesProject } from '@/lib/projectFade';
 import RouteLoader from './RouteLoader';
 
@@ -24,9 +23,8 @@ export default function PageTransitions({ children }: { children: (location: Loc
   const serial = useRef(0);
   const scene = useRef<HTMLDivElement>(null);
   const animation = useRef<Animation | null>(null);
-  const leaving = useRef<(() => void) | null>(null);
-  /** The arrival that uses the project fade. */
-  const project = useRef(0);
+  /** The arrival that fades in from nothing: into or out of a project, or between Photos and an album. */
+  const faded = useRef(0);
   const stopFade = useRef<(() => void) | null>(null);
   useLayoutEffect(() => { current.current = frame; }, [frame]);
   usePushedPage(scene, useSidebarState()[0], frame.location.pathname);
@@ -34,13 +32,10 @@ export default function PageTransitions({ children }: { children: (location: Loc
   const committed = useCallback((ticket: number) => {
     if (ticket !== serial.current) return;
     window.dispatchEvent(new CustomEvent('site-page-ready'));
-    const left = leaving.current;
-    leaving.current = null;
     if (motionReduced() || !scene.current?.animate) return;
-    left?.();
     animation.current?.cancel();
-    // Projects have a fade of their own, below. Between Photos and an album, one set of photographs simply fades over the other.
-    if (project.current === ticket || left) return;
+    // Those arrivals have a fade of their own, below.
+    if (faded.current === ticket) return;
     animation.current = scene.current.animate([{ opacity: 0.72 }, { opacity: 1 }], {
       duration: MOTION_DURATION.panel * 1000,
       easing: `cubic-bezier(${MOTION_EASE_NAVIGATION.join(',')})`,
@@ -49,7 +44,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
 
   // The new page is here, still unpainted, so it starts from nothing.
   useLayoutEffect(() => {
-    if (!frame.arrival || project.current !== frame.arrival || !scene.current) return;
+    if (!frame.arrival || faded.current !== frame.arrival || !scene.current) return;
     stopFade.current?.();
     stopFade.current = fadeIn(scene.current);
   }, [frame.arrival]);
@@ -66,6 +61,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
     const fullMenu = window.innerWidth < 768 && document.body.hasAttribute('data-site-sidebar-open');
     if (fullMenu) window.dispatchEvent(new CustomEvent('site-sidebar-navigation'));
     const albumChanged = requested.pathname === '/photos' && new URLSearchParams(requested.search).get('album') !== new URLSearchParams(previous.search).get('album');
+    const betweenAlbums = albumChanged && previous.pathname === '/photos';
     // Drafts, hash sharing and query controls keep their own lifecycle.
     if (requested.pathname === previous.pathname && !albumChanged) {
       saveNavigationPosition(previous);
@@ -77,15 +73,14 @@ export default function PageTransitions({ children }: { children: (location: Loc
     const album = requested.pathname === '/photos' ? new URLSearchParams(requested.search).get('album') : null;
     void Promise.all([warmRoute(requested.pathname), album && import('@/lib/albumOrder').then(({ albumReady }) => albumReady(album, requested.state?.lead)).catch(() => {})]).then(async () => {
       if (cancelled || ticket !== serial.current) return;
-      if (scene.current && !fullMenu && !motionReduced() && touchesProject(current.current.location.pathname, requested.pathname)) {
-        project.current = ticket;
+      if (scene.current && !fullMenu && !motionReduced() && (betweenAlbums || touchesProject(current.current.location.pathname, requested.pathname))) {
+        faded.current = ticket;
         const { undo, done } = fadeAway(scene.current);
         stopFade.current = undo;
         await done;
         if (cancelled || ticket !== serial.current) return;
       }
       saveNavigationPosition(current.current.location);
-      leaving.current = albumChanged && !fullMenu && !motionReduced() ? keepLeaving(document.querySelector<HTMLElement>('.album-photo-grid, .photo-album-gallery')) : null;
       const next: Frame = { location: requested, restoring, arrival: ticket };
       // Suspense retains the outgoing page until the destination commits. No
       // viewport snapshot can freeze the sidebar or cover its closing motion.
