@@ -4849,7 +4849,7 @@ body::-webkit-scrollbar,
 
 /* Shared navigation, recovery and literal search stay quiet and readable. */
 /* The page you are on is in full strength, and the others step back a little. */
-.sidebar-menu:has(.is-current) .sidebar-destination:not(.is-current, :hover, :focus-visible) { color: hsl(var(--foreground) / var(--quiet)); }
+.menu-block:has(.is-current) .sidebar-destination:not(.is-current, :hover, :focus-visible) { color: hsl(var(--foreground) / var(--quiet)); }
 :root:not(.dark) .sidebar-destination.is-current { color: hsl(var(--primary)); }
 .sidebar-destination { display: inline-flex; align-items: center; text-decoration: none; }
 /* Results sit on the menu's own left edge, one size and one row height, with quiet names for each kind. The row Enter would open is lit, and pointing at another lights that one instead. */
@@ -4861,19 +4861,23 @@ body::-webkit-scrollbar,
 .site-search-category:not(:first-child) { padding-top: 24px; }
 @media (pointer: coarse) { .site-search-result { min-height: 44px; } }
 /* One panel holds both. Typing swaps the menu for results in the same place. */
-/* Search belongs to the top row, across from the name and at its size. The glass becomes the cross as the field opens between them.
-   The words below start on the name's own left edge. */
-.sidebar-search { position: absolute; top: calc(var(--row) - 22px); right: calc(max(24px, env(safe-area-inset-right)) - 14px); left: calc(max(24px, env(safe-area-inset-left)) + 68px); display: flex; justify-content: flex-end; height: 44px; color: hsl(var(--foreground)); font-size: var(--text-base); pointer-events: none; }
-.sidebar-search button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; outline: none; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
-.sidebar-search svg { display: block; width: 16px; height: 16px; }
-.sidebar-search button:focus-visible svg { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
-.sidebar-search-icon { transition: opacity var(--motion-fast) var(--motion-ease); }
-@media (hover: hover) { .sidebar-search button:hover svg { opacity: .7; } }
-.sidebar-search[data-expanded] .sidebar-search-icon { visibility: hidden; opacity: 0; }
-.sidebar-search-field { position: absolute; inset: 0; display: flex; align-items: center; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
-.sidebar-search[data-expanded] .sidebar-search-field { opacity: 1; pointer-events: auto; }
-.sidebar-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; outline: none; }
+/* Search is the menu's first line. The glass is drawn as if it were a letter: as tall as a capital, standing on the same baseline, as thick as the words.
+   It never moves. The field opens beside it, in the menu's own type. */
+.sidebar-search { position: relative; flex: none; translate: 0 -6px; transition: translate var(--move); }
+.site-sidebar-panel[data-shown] .sidebar-search { translate: none; }
+.sidebar-search-icon { position: relative; outline: none; -webkit-tap-highlight-color: transparent; }
+.sidebar-search-icon::before { content: ''; position: absolute; inset: 0 -24px 0 -14px; }
+.sidebar-search-icon svg { display: inline-block; width: auto; height: .72em; height: 1cap; vertical-align: baseline; overflow: visible; }
+.sidebar-search-icon:focus-visible svg { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
+.sidebar-search[data-expanded] .sidebar-search-icon.sidebar-search-icon { color: hsl(var(--primary)); }
+.sidebar-search-field { position: absolute; inset: 0 0 0 1.45em; display: flex; align-items: center; opacity: 0; translate: -6px 0; pointer-events: none; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-base) var(--motion-ease); }
+.sidebar-search[data-expanded] .sidebar-search-field { opacity: 1; translate: none; pointer-events: auto; }
+.sidebar-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; color: hsl(var(--primary)); font: inherit; letter-spacing: inherit; outline: none; }
 .sidebar-search input::placeholder { color: hsl(var(--foreground) / var(--quiet)); opacity: 1; }
+.sidebar-search-field button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-right: -14px; color: hsl(var(--foreground)); outline: none; -webkit-tap-highlight-color: transparent; }
+.sidebar-search-field button svg { display: block; width: 16px; height: 16px; transition: opacity var(--motion-fast) var(--motion-ease); }
+.sidebar-search-field button:focus-visible svg { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
+@media (hover: hover) { .sidebar-search-field button:hover svg { opacity: .7; } }
 .sidebar-stage { position: relative; display: flex; flex: 1; flex-direction: column; }
 /* One leaves before the other arrives, so the words never cross. */
 .sidebar-menu { display: flex; flex: 1; flex-direction: column; transition: opacity 260ms 140ms var(--motion-ease), visibility 0s; }
