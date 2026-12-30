@@ -72,11 +72,11 @@ export const sections = [
     sample: { question: `$${SKILL_NAME} which state was most ready for AI?`, answer: "Maryland, with a full 100. California and Arizona came next. That’s from Isaac’s benchmark of state governments, a snapshot from August 2025." },
   },
   {
-    name: "Other agents", command: `npx skills add ${SITE_URL}`, note: "Finds the agents on your computer.", link: { label: "Read the skill", href: SKILL_FILE }, more: [],
+    name: "Other agents", command: `npx skills add ${SITE_URL}`, note: "Finds the ones you have.", link: { label: "Read it", href: SKILL_FILE }, more: [],
     sample: { question: `/${SKILL_NAME} what does Isaac listen to?`, answer: "Cleo Sol, Kelela, Doja Cat, Lucky Daye, and a lot of Isaia Huron. The records are on the homepage." },
   },
   {
-    name: "MCP", command: `claude mcp add -s user -t http isaac ${SITE_URL}/mcp`, note: "Read-only. Other apps just need the address.",
+    name: "MCP", command: `claude mcp add -s user -t http isaac ${SITE_URL}/mcp`, note: "Read-only. Works in any MCP app.",
     more: [{ label: "Codex", command: `codex mcp add isaac --url ${SITE_URL}/mcp` }],
     sample: { question: "what was Isaac’s thesis about?", answer: "Why local news is shrinking in Australia, and what AI and the big platforms have to do with it. It draws on 17 interviews." },
   },

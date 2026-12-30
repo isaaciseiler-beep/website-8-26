@@ -32,7 +32,7 @@ mkdir -p ~/.agents/skills/ask-isaac && curl -fsSL https://seiler.page/skills/ask
 
 ## Other agents
 
-Finds the agents on your computer.
+Finds the ones you have.
 
 ```sh
 npx skills add https://seiler.page
@@ -40,7 +40,7 @@ npx skills add https://seiler.page
 
 ## MCP
 
-Read-only. Other apps just need the address.
+Read-only. Works in any MCP app.
 
 ```sh
 claude mcp add -s user -t http isaac https://seiler.page/mcp
