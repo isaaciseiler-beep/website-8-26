@@ -63,10 +63,12 @@ export function photoAt(x: number, current: number, { width, count }: RollSizes)
   return Math.max(0, Math.min(count - 1, Math.floor(at)));
 }
 
-/** The name to show: a photo is named once it is mostly open. The ones a quick sweep passes never are, so the name goes straight to where it stops. */
-export function nameAt(shown: number, open: number[]) {
-  const index = open.findIndex(share => share > .6);
-  return index < 0 ? shown : index;
+/** How much of each name shows. It follows the photos, so the name is never behind the one that is open. Only the two widest are named, however many are still closing, and together they always make one whole name. */
+export function nameShares(open: number[]) {
+  const [first, second, third = 0] = [...open].sort((a, b) => b - a);
+  const whole = first + second - 2 * third;
+  if (whole < 1e-6) { const lead = open.indexOf(first); return open.map((_, index) => index === lead ? 1 : 0); }
+  return open.map(share => Math.max(0, share - third) / whole);
 }
 
 /** Which photo a swipe ends on. A flick always moves on by one. */
