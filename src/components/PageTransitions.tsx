@@ -1,11 +1,11 @@
-import { Suspense, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigationType, type Location } from 'react-router-dom';
 import { motionReduced, useMotionPreference } from '@/hooks/useMotionPreference';
 import { saveNavigationPosition } from '@/lib/navigationScroll';
 import { RouteNavigationContext } from '@/lib/routeNavigation';
 import { warmRoute } from '@/lib/routePreload';
 import { usePushedPage } from '@/hooks/usePushedPage';
-import { useSidebarState } from '@/lib/siteChrome';
+import { TerminalContext, useSidebarState } from '@/lib/siteChrome';
 import ScrollManager from './ScrollManager';
 import { coversMenu, fadeAway, fadeIn, paneChanges } from '@/lib/projectFade';
 import RouteLoader from './RouteLoader';
@@ -26,7 +26,8 @@ export default function PageTransitions({ children }: { children: (location: Loc
   const stopFade = useRef<(() => void) | null>(null);
   useLayoutEffect(() => { current.current = frame; }, [frame]);
   // An album sits beside the menu differently from the rest of Photos, so it counts as a page of its own.
-  usePushedPage(scene, useSidebarState()[0], `${frame.location.pathname}?${new URLSearchParams(frame.location.search).get('album') ?? ''}`);
+  const besidePane = useContext(TerminalContext)?.visiting ?? false;
+  usePushedPage(scene, useSidebarState()[0] || besidePane, `${frame.location.pathname}?${new URLSearchParams(frame.location.search).get('album') ?? ''}`);
 
   const committed = useCallback((ticket: number) => {
     if (ticket !== serial.current) return;

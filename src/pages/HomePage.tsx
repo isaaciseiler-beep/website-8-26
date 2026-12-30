@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { lazyPart } from "@/lib/lazyPart";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import ArrowButton, { ArrowLine } from "@/components/ArrowButton";
 import AskBox from "@/components/AskBox";
@@ -11,7 +12,7 @@ import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import { intro, homeProjects, type HomeCard } from "./home/homeContent";
 import "./home/home.css";
 
-const Crate = lazy(() => import("@/components/Crate"));
+const Crate = lazyPart(() => import("@/components/Crate"));
 
 /** The one-line introduction between the projects and the photos. It rests for now, and true brings it back. */
 const SHOW_INTRO: boolean = false;

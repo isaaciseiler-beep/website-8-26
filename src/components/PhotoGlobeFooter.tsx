@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { lazyPart } from "@/lib/lazyPart";
 import { ChevronRight, Info } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import type { Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
@@ -9,7 +10,7 @@ import { motionReduced, useMotionPreference } from "@/hooks/useMotionPreference"
 import { useTheme } from "@/components/ThemeProvider";
 import "./photo-globe-footer.css";
 
-const NativeSatelliteGlobe = lazy(() => import("./NativeSatelliteGlobe"));
+const NativeSatelliteGlobe = lazyPart(() => import("./NativeSatelliteGlobe"));
 const locations = photoMapEntries.filter(entry => Boolean(entry.albumFolder));
 const places = locations.map(entry => entry.coordinates);
 const albumHref = (folder: string) => `/photos?album=${encodeURIComponent(folder)}`;

@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, lazy, type ReactNode, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUp, Heart, Mic, Square, ThumbsUp, X } from "lucide-react";
 import { useGlide } from "@/hooks/useGlide";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
@@ -11,6 +11,7 @@ import { listen, type Sound, VoiceError, voiceSupported, type VoiceProblem } fro
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TerminalContext } from "@/lib/siteChrome";
 import { setupAsked, type SetupReply, tileReply } from "@/lib/siteSetup";
+import TerminalPane from "@/components/TerminalPane";
 import SetupLine from "@/components/SetupLine";
 import { Paragraphs, Rows } from "@/components/AboutText";
 import { type Ready, readyFor } from "@/lib/aboutTalk";
@@ -19,8 +20,6 @@ import LinkCard from "@/components/LinkCard";
 import VoiceNote from "@/components/VoiceNote";
 import VoiceWave, { type Voice, type VoiceStage } from "@/components/VoiceWave";
 import "./ask-box.css";
-
-const TerminalPane = lazy(() => import("@/components/TerminalPane"));
 
 /** What can be tapped under the newest message. */
 type Choices = "offer" | "stop" | "review" | "change" | "failed";
@@ -632,9 +631,9 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
             })}
           </div>
         </div>
-        <button type="button" className="ask-fold" aria-label="Put the conversation away" onClick={() => setFolded(true)}><X size={16} aria-hidden="true" /></button>
+        <button type="button" className="ask-fold" aria-label="Put the conversation away" onClick={() => { setFolded(true); if (terminal?.visiting) terminal.dismiss(); }}><X size={16} aria-hidden="true" /></button>
       </div>}
-      {terminal && (terminal.open || terminalUsed) && <Suspense fallback={null}><TerminalPane open={terminal.open} onClose={terminal.close} onPick={pick} /></Suspense>}
+      {terminal && (terminal.open || terminalUsed) && <TerminalPane open={terminal.open} onClose={terminal.dismiss} onPick={pick} />}
     </section>
   );
 }

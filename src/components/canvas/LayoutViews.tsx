@@ -1,4 +1,5 @@
-import { forwardRef, lazy, Suspense, useRef, useState } from 'react';
+import { forwardRef, Suspense, useRef, useState } from 'react';
+import { lazyPart } from "@/lib/lazyPart";
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
 import { useMotionPreference } from '@/hooks/useMotionPreference';
 import { MOTION_DURATION, MOTION_EASE_ENTER } from '@/lib/motion';
@@ -69,7 +70,7 @@ export function RoleExplorer({block,onChange}:LayoutProps){
 
 // Compatibility exports stay importable without loading unused utilities with
 // the homepage. Live exploration never asks for these component kinds.
-const LegacyPhotos=/* @__PURE__ */lazy(()=>import('./LegacyExplorationViews').then(module=>({default:module.PhotoLayouts})));
-const LegacySession=/* @__PURE__ */lazy(()=>import('./LegacyExplorationViews').then(module=>({default:module.SessionSequence})));
+const LegacyPhotos=/* @__PURE__ */lazyPart(()=>import('./LegacyExplorationViews').then(module=>({default:module.PhotoLayouts})));
+const LegacySession=/* @__PURE__ */lazyPart(()=>import('./LegacyExplorationViews').then(module=>({default:module.SessionSequence})));
 export function PhotoLayouts(props:LayoutProps){return <Suspense fallback={<p role="status">Opening saved view…</p>}><LegacyPhotos {...props}/></Suspense>;}
 export function SessionSequence(props:LayoutProps){return <Suspense fallback={<p role="status">Opening saved view…</p>}><LegacySession {...props}/></Suspense>;}
