@@ -6,8 +6,10 @@ const share = (width: number) => (document.querySelector<HTMLElement>(".site-sid
 /** The page's own margin. Beside the menu it stays as wide as it was, though everything in it is smaller. */
 const EDGE = 24;
 /** What it is scaled to, and how far over it goes, to run from just past the menu to its usual right margin. */
-const place = () => {
+const place = (page: HTMLElement) => {
   const width = document.documentElement.clientWidth || window.innerWidth;
+  // An album's strip already fits, so it keeps its size and moves to the middle of the space between the menu's bar and the window's edge.
+  if (page.querySelector(".album-photo-grid")) return { scale: 1, left: (width * share(width) - EDGE) / 2 };
   const scale = (width * (1 - share(width)) - EDGE - 8) / (width - 2 * EDGE);
   return { scale, left: width - EDGE - (width - EDGE) * scale };
 };
@@ -19,7 +21,8 @@ const max = (height: number) => Math.max(0, height - window.innerHeight);
 /**
  * Opening the menu moves the whole page over and shrinks it to fit beside it, with nothing covered or cut off.
  * While it moves, the page keeps its full height. Once it rests, the height and scroll are traded for their smaller
- * equals in the same frame, so scrolling works as usual and nothing visibly changes. Pages with the AI pane stay as
+ * equals in the same frame, so scrolling works as usual and nothing visibly changes. An album only moves over, at the
+ * same size. Pages with the AI pane stay as
  * they are, because the menu takes the pane's place.
  */
 export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path: string) {
@@ -50,7 +53,7 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
       state.pushed = state.resting = false;
     };
     const fit = () => {
-      const spot = place();
+      const spot = place(page);
       page.style.transform = at(spot);
       page.style.marginBottom = `${(spot.scale - 1) * page.offsetHeight}px`;
     };
@@ -63,8 +66,8 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
       state.pushed = state.resting = true;
     };
     // The same place in the page, at the other size: the top stays the top and the end stays the end.
-    const small = (scroll: number) => { const tall = max(page.offsetHeight); return tall ? scroll / tall * max(page.offsetHeight * place().scale) : 0; };
-    const large = (scroll: number) => { const tall = max(page.offsetHeight * place().scale); return tall ? scroll / tall * max(page.offsetHeight) : 0; };
+    const small = (scroll: number) => { const tall = max(page.offsetHeight); return tall ? scroll / tall * max(page.offsetHeight * place(page).scale) : 0; };
+    const large = (scroll: number) => { const tall = max(page.offsetHeight * place(page).scale); return tall ? scroll / tall * max(page.offsetHeight) : 0; };
 
     if (arrived) {
       clear();
@@ -78,7 +81,7 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
       else {
         motion.current?.cancel();
         page.style.transformOrigin = "0 0";
-        const run = motion.current = page.animate([{ transform: from }, { transform: at(place(), shift) }], TIMING);
+        const run = motion.current = page.animate([{ transform: from }, { transform: at(place(page), shift) }], TIMING);
         run.onfinish = () => rest(window.scrollY - shift);
       }
     } else if (!push && state.pushed) {
@@ -88,7 +91,7 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
         const scroll = large(now);
         page.style.marginBottom = page.style.transform = "";
         window.scrollTo({ top: scroll, behavior: "instant" });
-        from = at(place(), scroll - now);
+        from = at(place(page), scroll - now);
       }
       state.pushed = state.resting = false;
       motion.current?.cancel();

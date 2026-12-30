@@ -65,3 +65,24 @@ test('projects open and close with a fade, and nothing flies between the pages',
   expect(await page.evaluate(() => (window as unknown as { seen: object }).seen)).toEqual({ strays: 0, moved: 0, faded: true });
   await expect(page.locator('main')).toHaveCSS('opacity', '1');
 });
+
+test('in the joined column, only the outer corners and an open photo are round', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/work?view=column');
+  const corners = (index: number) => page.locator('.work-photo-window').nth(index).evaluate(element => {
+    const style = getComputedStyle(element);
+    return [style.borderTopRightRadius, style.borderBottomRightRadius].map(parseFloat);
+  });
+  await page.locator('.work-photo').last().waitFor();
+  expect(await corners(0)).toEqual([10, 0]);
+  expect(await corners(2)).toEqual([0, 0]);
+  expect(await corners(5)).toEqual([0, 10]);
+  await page.locator('.work-item').nth(2).hover();
+  await expect.poll(() => corners(2)).toEqual([10, 10]);
+  const height = (selector: string) => page.locator(selector).last().evaluate(element => element.getBoundingClientRect());
+  const [photo, box] = [await height('.work-photo'), await height('.ask-box-form')];
+  expect(Math.abs(photo.top - box.top)).toBeLessThan(1.5);
+  expect(Math.abs(photo.bottom - box.bottom)).toBeLessThan(1.5);
+  await page.mouse.move(300, 200);
+  await expect.poll(() => corners(2)).toEqual([0, 0]);
+});

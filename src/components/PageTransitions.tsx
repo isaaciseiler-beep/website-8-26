@@ -27,7 +27,8 @@ export default function PageTransitions({ children }: { children: (location: Loc
   const faded = useRef(0);
   const stopFade = useRef<(() => void) | null>(null);
   useLayoutEffect(() => { current.current = frame; }, [frame]);
-  usePushedPage(scene, useSidebarState()[0], frame.location.pathname);
+  // An album sits beside the menu differently from the rest of Photos, so it counts as a page of its own.
+  usePushedPage(scene, useSidebarState()[0], `${frame.location.pathname}?${new URLSearchParams(frame.location.search).get('album') ?? ''}`);
 
   const committed = useCallback((ticket: number) => {
     if (ticket !== serial.current) return;

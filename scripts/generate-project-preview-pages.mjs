@@ -28,10 +28,10 @@ import {
 const root = process.cwd();
 // The pages' own content, so the plain HTML says what the visible page says.
 const bundle = await build({
-  stdin: { contents: `export * from "@/pages/home/homeContent"; export { musicAlbums } from "@/lib/musicAlbums"; export { albums, coverFor } from "@/lib/photoAlbums"; export { photoStart, photoWidth } from "@/lib/photoSize"; export * as aiIndex from "@/lib/aiIndexFindings";`, resolveDir: root, loader: "ts" },
+  stdin: { contents: `export * from "@/pages/home/homeContent"; export { musicAlbums } from "@/lib/musicAlbums"; export { albums, coverFor } from "@/lib/photoAlbums"; export { projectItems } from "@/lib/siteContent"; export { photoStart, photoWidth } from "@/lib/photoSize"; export * as aiIndex from "@/lib/aiIndexFindings";`, resolveDir: root, loader: "ts" },
   alias: { "@": path.join(root, "src") }, bundle: true, write: false, format: "esm", platform: "node", logLevel: "error",
 });
-const { aiIndex, albums, coverFor, photoStart, photoWidth, homeProjects, honors, education, musicAlbums, roles } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`);
+const { aiIndex, albums, coverFor, photoStart, photoWidth, projectItems, homeProjects, honors, education, musicAlbums, roles } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`);
 const siteContentPath = path.join(root, "src/lib/siteContent.ts");
 const publicDir = path.join(root, "public");
 const distDir = path.join(root, "dist");
@@ -543,18 +543,6 @@ const insertJsonLd = (html, data) =>
     `    <script type="application/ld+json" data-site-structured-data>${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>\n  </head>`,
   );
 
-const removeSeoPrimaryImagePreload = (html) =>
-  html.replace(/\s*<link rel="preload" as="image" href="[^"]+"[^>]*data-seo-primary-image="true" ?\/?>/g, "");
-
-const primaryImagePreload = (image) => {
-  const parsed = new URL(image.url, SITE_URL);
-  const href = parsed.origin === SITE_URL ? parsed.pathname : parsed.toString();
-  return `    <link rel="preload" as="image" href="${escapeHtml(href)}" fetchpriority="high" data-seo-primary-image="true" />\n`;
-};
-
-const insertPrimaryImagePreload = (html, image) =>
-  removeSeoPrimaryImagePreload(html).replace("</head>", `${primaryImagePreload(image)}  </head>`);
-
 const applyHead = (html, route) => {
   const image = normalizeImage(route.image, `${route.navTitle ?? route.title} preview image`);
   let nextHtml = removeJsonLd(html);
@@ -592,16 +580,17 @@ const applyHead = (html, route) => {
     nextHtml = setMetaByProperty(nextHtml, "article:section", route.section ?? "Work");
     nextHtml = setMetaByProperty(nextHtml, "article:published_time", route.year ? `${route.year}-01-01` : "");
   }
-  if (route.preloadImage) nextHtml = insertPrimaryImagePreload(nextHtml, image);
   return insertEarlyPictures(insertJsonLd(nextHtml, route.structuredData), route.path);
 };
 
 /** Asks for the first pictures while the site's code is still on its way. The order of the albums is picked here too, so they are the right ones. */
-const START = `const start=([address,share])=>{const link=document.createElement("link");link.rel="preload";link.as="image";link.fetchPriority="high";link.href=address+(${photoWidth})(share,innerWidth,devicePixelRatio);document.head.append(link)};`;
-const pictures = (images, place) => images.map((image) => photoStart(image, place)).map((picture) => picture && [picture.address, picture.share]);
+const START = `const start=([address,share,most,widths,end])=>{const link=document.createElement("link");link.rel="preload";link.as="image";link.fetchPriority="high";link.href=share?address+(${photoWidth})(share,innerWidth,devicePixelRatio,most,widths)+(end||""):address;document.head.append(link)};`;
+const pictures = (images, place) => images.map((image) => photoStart(image, place)).map((picture) => picture && [picture.address, picture.share, picture.most, picture.widths, picture.end]);
 const early = {
   "/": () => {
-    const [first] = pictures([homeProjects[0].image], "card");
+    // A picture that is already small is asked for as it is.
+    const { image } = homeProjects[0];
+    const first = pictures([image], "card")[0] ?? (image.endsWith(".avif") && [image]);
     // Several other addresses are served this same file.
     return first && `if(location.pathname==="/"){${START}start(${JSON.stringify(first)})}`;
   },
@@ -610,8 +599,14 @@ const early = {
     return `{${START}const covers=${JSON.stringify(covers)};for(let i=covers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[covers[i],covers[j]]=[covers[j],covers[i]]}window.albumOrder=covers.map(([folder])=>folder);if(!location.search.includes("album="))covers.slice(0,innerWidth<768?4:3).forEach(([,picture])=>picture&&start(picture))}`;
   },
 };
+/** A project page opens on its main picture, at the address the page itself will ask for. */
+const earlyProject = (routePath) => {
+  const image = projectItems.find((item) => `/projects/${item.id}` === routePath)?.image;
+  if (!image) return "";
+  return `{${START}start(${JSON.stringify(pictures([image], "card")[0] ?? [image])})}`;
+};
 const insertEarlyPictures = (html, routePath) => {
-  const script = early[routePath]?.();
+  const script = early[routePath]?.() ?? earlyProject(routePath);
   return script ? html.replace('<script type="module"', () => `<script>${script.replaceAll("</", "<\\/")}</script>\n    <script type="module"`) : html;
 };
 
@@ -679,7 +674,7 @@ const renderProjectFallback = (project) => `
         <h1>${escapeHtml(project.title)}</h1>
         <p>${escapeHtml(project.seoDescription)}</p>
         <p>By Isaac Seiler, ${projectYear(project.year)}</p>
-        <img src="${escapeHtml(htmlImageSrc(project.seoImage.url))}" alt="${escapeHtml(project.seoImage.alt)}" width="${project.seoImage.width}" height="${project.seoImage.height}" loading="eager" decoding="async" fetchpriority="high" />
+        <img src="${escapeHtml(htmlImageSrc(project.seoImage.url))}" alt="${escapeHtml(project.seoImage.alt)}" width="${project.seoImage.width}" height="${project.seoImage.height}" loading="lazy" decoding="async" />
         ${project.lead ? `<p>${escapeHtml(project.lead)}</p>` : ""}
         ${(project.sections ?? [])
           .map(
@@ -751,7 +746,6 @@ const routeForProject = (project) => ({
   description: project.seoDescription,
   keywords: project.keywords,
   image: project.seoImage,
-  preloadImage: true,
   ogType: "website",
   section: project.source,
   year: project.year,

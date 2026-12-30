@@ -12,7 +12,7 @@ const SPRING = { stiffness: 144, damping: 24, restDelta: 0.001, restSpeed: 0.001
 const canHover = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches;
 
 /** Title, photo, year. Pointing at the row stretches its photo to the right and turns the year into a chevron. */
-export default function WorkRow({ project }: { project: WorkRowData }) {
+export default function WorkRow({ project, focus = project.focus }: { project: WorkRowData; focus?: [number, number] }) {
   const reduced = useMotionPreference();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -40,8 +40,8 @@ export default function WorkRow({ project }: { project: WorkRowData }) {
         <motion.div className="work-item-stage" style={{ '--open': open } as MotionStyle}>
           <span className="work-photo">
             <span className="work-photo-window">
-              <span className="work-photo-picture" style={{ '--focus': project.focus[0] } as CSSProperties}>
-                <img src={sizedPhoto(project.image, 'card')} onError={event => showStoredPhoto(event.currentTarget, project.image)} style={{ objectPosition: project.focus.map(at => `${at * 100}%`).join(' ') }} alt="" decoding="async" draggable={false} />
+              <span className="work-photo-picture pulse-frame" style={{ '--focus': focus[0] } as CSSProperties}>
+                <img src={sizedPhoto(project.image, 'card')} onError={event => showStoredPhoto(event.currentTarget, project.image)} style={{ objectPosition: focus.map(at => `${at * 100}%`).join(' ') }} alt="" decoding="async" draggable={false} />
               </span>
             </span>
           </span>

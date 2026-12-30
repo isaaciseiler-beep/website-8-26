@@ -20,7 +20,7 @@ const SHOW_INTRO: boolean = false;
 function Card({ card, first, onPoint }: { card: HomeCard; first: boolean; onPoint: (key: string | null) => void }) {
   return (
     <article className="home-card" data-topic={card.key}>
-      <Link to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`}
+      <Link className="pulse-frame" to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`}
         onPointerEnter={event => { if (event.pointerType !== "touch") onPoint(card.key); }} onPointerLeave={() => onPoint(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible")) onPoint(card.key); }} onBlur={() => onPoint(null)}>
         <img src={sizedPhoto(card.image, "card")} onError={event => showStoredPhoto(event.currentTarget, card.image)} alt="" loading="eager" decoding="async" draggable={false} style={{ objectPosition: card.focus }} {...(first ? { fetchpriority: "high" } : {})} />

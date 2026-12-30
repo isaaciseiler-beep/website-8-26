@@ -4783,14 +4783,11 @@ body::-webkit-scrollbar,
 .sidebar-bar :is(a, button) { position: relative; display: block; flex: none; height: var(--icon); border-radius: 2px; color: color-mix(in srgb, hsl(var(--foreground)) var(--rest), hsl(var(--bar-fill))); transition: color var(--motion-base) var(--motion-ease); }
 .sidebar-bar :is(a, button)::before { content: ''; position: absolute; inset: -12px calc(var(--between) / -2); }
 /* A switch the height of the icons, with no outline. The dot's leading edge sets off first and the other follows, so it stretches as it glides.
-   On dark it is a dark dot in a lighter track, on light a white one. It changes color quickly at mid-slide, so it is never lost against the track. */
-.sidebar-bar .sidebar-bar-theme { --track: 0 0% 34%; --dot: 0 0% 7%; --lead: 420ms cubic-bezier(.3, 0, .1, 1); --trail: 420ms cubic-bezier(.3, 0, .1, 1) 130ms; width: 30px; border-radius: 8px; background: hsl(var(--track)); transition: background-color var(--turn); }
-.sidebar-bar .sidebar-bar-theme[data-theme="light"] { --track: 0 0% 72%; --dot: 0 0% 100%; }
-.sidebar-bar-theme span { position: absolute; inset: 2px 16px 2px 2px; border-radius: 6px; background: hsl(var(--dot)); transition: left var(--trail), right var(--lead), background-color 130ms linear 130ms; }
+   Its track is the icons' own color, hover included, and the dot is the bar's, so it reads as a hole cut through. */
+.sidebar-bar .sidebar-bar-theme { --lead: 420ms cubic-bezier(.3, 0, .1, 1); --trail: 420ms cubic-bezier(.3, 0, .1, 1) 130ms; width: 30px; border-radius: 8px; background: currentColor; }
+.sidebar-bar-theme span { position: absolute; inset: 2px 16px 2px 2px; border-radius: 6px; background: hsl(var(--bar-fill)); transition: left var(--trail), right var(--lead), background-color var(--motion-base) var(--motion-ease); }
 .sidebar-bar-theme[data-theme="light"] span { left: 16px; right: 2px; }
-.sidebar-bar-theme[data-theme="dark"] span { transition: left var(--lead), right var(--trail), background-color 130ms linear 130ms; }
-.sidebar-bar .sidebar-bar-theme:is(:hover, :focus-visible) { --track: 0 0% 46%; }
-.sidebar-bar .sidebar-bar-theme[data-theme="light"]:is(:hover, :focus-visible) { --track: 0 0% 52%; }
+.sidebar-bar-theme[data-theme="dark"] span { transition: left var(--lead), right var(--trail), background-color var(--motion-base) var(--motion-ease); }
 /* Pressed, the dot leans toward the other side. */
 .sidebar-bar-theme[data-theme="dark"]:active span { right: 13px; }
 .sidebar-bar-theme[data-theme="light"]:active span { left: 13px; }
