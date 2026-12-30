@@ -36,7 +36,7 @@ describe("asking for a page", () => {
     ["do you have a cv", "/about"],
     ["link to the music", "/#music"],
     ["go to the homepage", "/"],
-    ["show me the plain text page", "/site"],
+    ["show me the plain text page", "/site.md"],
     ["link to the terminal page", "/agents"],
     ["whats the link to this site", "/"],
     ["show me the openai project", AI_LAB],

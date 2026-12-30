@@ -7,7 +7,7 @@ import { build } from "esbuild";
 import { PROFILE_BIO, PROFILE_SUMMARY, PROFILE_UPDATED, llmsText, personNode } from "../src/lib/siteIdentity.mjs";
 import { agentGuideMarkdown } from "../src/lib/agentGuide.mjs";
 import { openApi } from "../src/lib/openApi.mjs";
-import { PLAIN_TEXT, TERMINAL, SKILL_FILE, WHOLE_SITE_LINE, sections as terminalSections, skill, skillIndex, terminalMarkdown, wholeSite } from "../src/lib/agentPages.mjs";
+import { PLAIN_TEXT, TERMINAL, WHOLE_SITE_LINE, SKILL_FILE, apps, mcpCommands, mcpTools, endpoints, API_EXAMPLE, LIMITS, MCP_URL, skill, skillCommands, ANY_AGENT, skillIndex, terminalMarkdown, wholeSite } from "../src/lib/agentPages.mjs";
 import {
   CONTACT_EMAIL,
   PREVIEW_IMAGE,
@@ -618,7 +618,7 @@ const renderNav = () => `
               `<a href="${escapeHtml(page.path)}" title="${escapeHtml(page.sitelinkDescription ?? page.description)}">${escapeHtml(page.navTitle)}</a>`,
           )
           .join("\n        ")}
-        ${[PLAIN_TEXT, TERMINAL].map((page) => `<a href="${page.path}" title="${escapeHtml(page.description)}">${escapeHtml(page.about)}</a>`).join("\n        ")}
+        ${[PLAIN_TEXT, TERMINAL].map((page) => `<a href="${page.file ?? page.path}" title="${escapeHtml(page.description)}">${escapeHtml(page.about)}</a>`).join("\n        ")}
       </nav>`;
 
 const renderProjectSummary = (project) => `
@@ -941,9 +941,8 @@ writeGeneratedPublicFile("openapi.json", `${JSON.stringify(openApi, null, 2)}\n`
 
 const agentPage = (page) => ({ ...page, navTitle: page.label, keywords: [], image: PREVIEW_IMAGE });
 writeGeneratedPublicFile("agents.md", `# ${TERMINAL.label}\n\n${TERMINAL.description}\n\n${terminalMarkdown}\n${agentGuideMarkdown}`);
-writeDistRoute(routeForPage(agentPage(TERMINAL)), `<main>${renderNav()}<h1>${TERMINAL.label}</h1><p>${escapeHtml(TERMINAL.description)}</p>${terminalSections.map(({ name, commands, note }) => `<h2>${name}</h2>${commands.map((command) => `<pre>${escapeHtml(command)}</pre>`).join("")}<p>${escapeHtml(note)}</p>`).join("")}<p><a href="${SKILL_FILE}">Read the skill</a> · <a href="/openapi.json">API description</a> · <a href="${PLAIN_TEXT.file}">The whole site in one file</a></p></main>`);
-// The file repeats the other pages, so search engines keep to those.
-writeDistRoute(routeForPage(agentPage({ ...PLAIN_TEXT, robots: "noindex,follow" })), `<main>${renderNav()}<h1>${PLAIN_TEXT.label}</h1><p>${escapeHtml(PLAIN_TEXT.description)}</p><p><a href="${PLAIN_TEXT.file}">Open site.md</a></p></main>`);
+const referenceList = (rows) => `<ul>${rows.map(({ name, input, about }) => `<li><code>${escapeHtml(name)}</code> ${escapeHtml(input)} ${escapeHtml(about)}</li>`).join("")}</ul>`;
+writeDistRoute(routeForPage(agentPage(TERMINAL)), `<main>${renderNav()}<h1>${TERMINAL.label}</h1><p>${escapeHtml(TERMINAL.description)}</p>${apps.map(({ name, does, href }) => `<h2>${name}</h2><p><a href="${escapeHtml(href)}">${does}</a></p>`).join("")}<h2>Other agents</h2>${[...skillCommands, { name: "Any other agent", command: ANY_AGENT }].map(({ name, command }) => `<h3>${name}</h3><pre>${escapeHtml(command)}</pre>`).join("")}<h2>MCP</h2><pre>${MCP_URL}</pre>${mcpCommands.map(({ command }) => `<pre>${escapeHtml(command)}</pre>`).join("")}${referenceList(mcpTools)}<h2>API</h2><p>No key needed. ${LIMITS}</p><pre>${escapeHtml(API_EXAMPLE.command)}</pre>${referenceList(endpoints)}<p><a href="${SKILL_FILE}">Read the skill</a> · <a href="/openapi.json">API description</a> · <a href="${PLAIN_TEXT.file}">The whole site in one file</a></p></main>`);
 
 topLevelPages.forEach((page) => {
   const route = routeForPage(page);

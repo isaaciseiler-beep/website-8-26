@@ -92,6 +92,13 @@
 @media (hover: hover) { .ask-card:hover { background: hsl(var(--bar-fill-lit)); } .ask-card:hover img { scale: 1.025; } }
 .ask-card:active { scale: .985; }
 
+/* One thing to copy. The whole shape is the button, and it says what happened in the same place. */
+.ask-copy { display: flex; align-items: baseline; gap: 16px; width: fit-content; max-width: 100%; margin-top: 10px; padding: 9px 14px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); line-height: 21px; text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color var(--motion-fast) var(--motion-ease); }
+.ask-copy code { min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--text-small); font-variant-ligatures: none; overflow-wrap: anywhere; user-select: text; }
+.ask-copy span { flex: none; min-width: 3.4em; color: hsl(var(--foreground) / var(--quiet)); text-align: right; }
+@media (hover: hover) { .ask-copy:hover { background: hsl(var(--bar-fill-lit)); } .ask-copy:hover span { color: hsl(var(--foreground)); } }
+.ask-thread .ask-copy:focus-visible { background: hsl(var(--bar-fill-lit)); text-decoration: none; }
+
 /* What can be done next, as plain words. They close up once the conversation moves on. */
 .ask-choices { height: 0; visibility: hidden; opacity: 0; transition: opacity 140ms linear, visibility 0s 140ms; }
 .ask-choices[data-shown] { height: auto; visibility: visible; opacity: 1; animation: ask-appear 340ms cubic-bezier(.4, 0, .4, 1) 130ms backwards; transition: none; }

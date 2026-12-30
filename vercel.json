@@ -72,7 +72,65 @@
       "headers": [
         {
           "key": "Link",
-          "value": "<https://seiler.page/site>; rel=\"canonical\""
+          "value": "<https://seiler.page/site.md>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/site.md",
+      "headers": [
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/site.md",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/html.*"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline"
+        }
+      ]
+    },
+    {
+      "source": "/agents.md",
+      "headers": [
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/agents.md",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/html.*"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline"
         }
       ]
     },
@@ -196,7 +254,7 @@
       ]
     },
     {
-      "source": "/:page(about|work|photos|writing|site|agents)",
+      "source": "/:page(about|work|photos|writing|agents)",
       "headers": [
         {
           "key": "Link",
@@ -223,6 +281,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/site",
+      "destination": "/site.md",
+      "permanent": false
+    },
     {
       "source": "/photos/:page(music|music\\.md)",
       "destination": "/",
@@ -394,7 +457,7 @@
       "permanent": false
     },
     {
-      "source": "/:page(about|work|photos|writing|site|agents)",
+      "source": "/:page(about|work|photos|writing|agents)",
       "has": [
         {
           "type": "header",
@@ -430,10 +493,6 @@
     {
       "source": "/work",
       "destination": "/work/index.html"
-    },
-    {
-      "source": "/site",
-      "destination": "/site/index.html"
     },
     {
       "source": "/ask",

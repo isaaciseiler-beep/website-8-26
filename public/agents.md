@@ -1,56 +1,80 @@
 # Terminal
 
-Chat with Isaac Seiler's site from Claude Code, Codex, or any agent, with a skill, an MCP server, or a read-only API.
+Chat with Isaac Seiler's site from Claude, Codex, Cursor, or any agent, with a skill, an MCP server, or a read-only API.
 
 ## Claude Code
 
-Add the skill once, then ask.
+Installs the ask-isaac skill, then starts it.
 
-```
-mkdir -p ~/.claude/skills/ask-isaac && curl -fsSL https://seiler.page/skills/ask-isaac/SKILL.md -o ~/.claude/skills/ask-isaac/SKILL.md
-/ask-isaac what did Isaac do in Taiwan?
+```sh
+npx -y skills add https://seiler.page -g -a claude-code -y && claude "/ask-isaac"
 ```
 
 ## Codex
 
-The same skill, in the folder Codex reads.
+Installs the ask-isaac skill, then starts it.
 
+```sh
+npx -y skills add https://seiler.page -g -a codex -y && codex '$ask-isaac'
 ```
-mkdir -p ~/.agents/skills/ask-isaac && curl -fsSL https://seiler.page/skills/ask-isaac/SKILL.md -o ~/.agents/skills/ask-isaac/SKILL.md
-$ask-isaac what did Isaac do in Taiwan?
-```
 
-## Other agents
+## Any other agent
 
-Finds the agents on your computer and adds the skill to the ones you pick.
-
-```
+```sh
 npx skills add https://seiler.page
 ```
 
+Or save https://seiler.page/skills/ask-isaac/SKILL.md where your agent keeps its skills.
+
 ## MCP
 
-Read-only, with no sign-in. In other apps, add the address on its own.
+https://seiler.page/mcp is read-only, uses Streamable HTTP, and needs no sign-in.
 
+Claude Code:
+
+```sh
+claude mcp add -s user -t http isaac https://seiler.page/mcp
 ```
-claude mcp add --scope user --transport http isaac https://seiler.page/mcp
+
+Codex:
+
+```sh
 codex mcp add isaac --url https://seiler.page/mcp
 ```
 
+- `read_site`: The whole site as Markdown
+- `ask_site` (question): A short answer from the site’s chat
+- `search_content` (query, type?, limit?, cursor?): Projects and albums that match
+- `get_project` (id): One project in full
+- `get_profile`: Bio and contact links
+- `list_albums` (limit?, cursor?): Photo albums
+- `get_album` (id, limit?, cursor?): The photographs in one album
+- `get_portfolio_catalog`: What an interactive view can show
+- `create_portfolio_view` (modules): An interactive view of the work
+- `apply_portfolio_action` (view, action): A change to that view
+
 ## API
 
-Ask a question, or get the projects and albums as JSON. There’s no key.
+No key needed. Up to five questions a minute, 300 characters each.
 
+```sh
+curl "https://seiler.page/ask?q=What+does+Isaac+do"
 ```
-curl "https://seiler.page/ask?q=What+did+Isaac+do+in+Taiwan"
-curl https://seiler.page/api/public/content
-```
+
+- `/ask` (q): A short answer from the site’s chat
+- `/api/public/profile`: Bio and contact links
+- `/api/public/content` (type?, limit?, cursor?): Projects and photo albums
+- `/api/public/search` (q, type?, limit?, cursor?): Projects and albums that match
+- `/api/public/content/{id}`: One project or album in full
+- `/api/public/albums` (limit?, cursor?): Photo albums
+- `/api/public/albums/{id}` (limit?, cursor?): The photographs in one album
 
 ## Files
 
-- [The whole site](https://seiler.page/site.md)
-- [The skill](https://seiler.page/skills/ask-isaac/SKILL.md)
-- [API description](https://seiler.page/openapi.json)
+- [The whole site in one file](https://seiler.page/site.md)
+- [The ask-isaac skill](https://seiler.page/skills/ask-isaac/SKILL.md)
+- [The API, described for machines](https://seiler.page/openapi.json)
+- [Where everything is](https://seiler.page/llms.txt)
 
 Every page also has its own Markdown version: add .md to its address, or ask for text/markdown.
 

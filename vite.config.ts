@@ -28,7 +28,7 @@ const applyEnv = (key: string, value?: string) => {
 const localApiPlugin = (mode: string): Plugin => ({
   name: "local-api",
   configurePreviewServer(server) {
-    const routes = new Set([...topLevelPages.map(page => page.path), ...projectPriorityOrder.map(id => `/projects/${id}`), "/agents", "/site"]);
+    const routes = new Set([...topLevelPages.map(page => page.path), ...projectPriorityOrder.map(id => `/projects/${id}`), "/agents"]);
     server.middlewares.use((request, response, next) => {
       const pathname = new URL(request.url ?? "/", "http://localhost").pathname.replace(/\/+$/, "") || "/";
       if (!routes.has(pathname) || !["GET", "HEAD"].includes(request.method ?? "GET")) return next();
@@ -75,7 +75,7 @@ const localApiPlugin = (mode: string): Plugin => ({
       const htmlQ = accept.find(a => a.mime === "text/html")?.q ?? 0;
       if (explicit || mdQ > htmlQ) {
         const contentPath = explicit ? url.pathname.slice(0,-3) : url.pathname;
-        const content = contentPath === "/writing" ? writingIndexMarkdown : markdown(contentPath) ?? (contentPath === "/site" ? fs.readFileSync("public/site.md", "utf8") : null);
+        const content = contentPath === "/writing" ? writingIndexMarkdown : markdown(contentPath);
         response.setHeader("Vary", "Accept"); response.setHeader("Cache-Control", "no-store");
         response.statusCode=content?200:404;response.setHeader("Content-Type","text/markdown; charset=utf-8");response.end(content ?? "# Not found");return;
       }

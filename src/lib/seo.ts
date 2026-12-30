@@ -1,7 +1,7 @@
 import { projectSeo, projectYear, topLevelPages, SAME_AS } from "../../scripts/seo-data.mjs";
 import { projectItems, hiddenProjectIds } from "./siteContent";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, PREVIEW_IMAGE_URL } from "./site";
-import { PLAIN_TEXT, TERMINAL } from "./agentPages.mjs";
+import { TERMINAL } from "./agentPages.mjs";
 import { PROFILE_UPDATED, personNode } from "./siteIdentity.mjs";
 
 export function metadataForPath(pathname: string) {
@@ -9,12 +9,12 @@ export function metadataForPath(pathname: string) {
   const page = topLevelPages.find((entry) => entry.path === path);
   const project = projectItems.find((entry) => path === `/projects/${entry.id}` && !hiddenProjectIds.has(entry.id));
   const override = project ? projectSeo[project.id] : undefined;
-  const agentPage = [PLAIN_TEXT, TERMINAL].find((entry) => entry.path === path);
+  const agentPage = path === TERMINAL.path ? TERMINAL : undefined;
   const title = page?.title ?? (project ? override?.title ?? `${project.title} | ${SITE_NAME}` : agentPage?.title ?? SITE_TITLE);
   const description = page?.description ?? (project ? override?.description ?? project.summary : agentPage?.description ?? SITE_DESCRIPTION);
   const image = new URL(override?.image?.url ?? project?.image ?? page?.image?.url ?? PREVIEW_IMAGE_URL, SITE_URL).href;
   const canonical = new URL(path, SITE_URL).href;
-  const indexable = Boolean(page && !page.hidden || project || agentPage === TERMINAL);
+  const indexable = Boolean(page && !page.hidden || project || agentPage);
   const personId = `${SITE_URL}/#person`;
   const workId = `${canonical}#creativework`;
   const structuredData = {

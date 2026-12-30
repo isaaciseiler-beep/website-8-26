@@ -14,7 +14,7 @@
     "/ask": {
       "get": {
         "operationId": "askSite",
-        "summary": "A short answer about Isaac from the site's own chat",
+        "summary": "A short answer from the site’s chat",
         "description": "Each question stands alone; nothing is remembered between calls.",
         "parameters": [
           {
@@ -138,7 +138,7 @@
     "/api/public/search": {
       "get": {
         "operationId": "searchContent",
-        "summary": "Projects and albums that match some words",
+        "summary": "Projects and albums that match",
         "parameters": [
           {
             "name": "q",
@@ -187,7 +187,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Projects and albums that match some words",
+            "description": "Projects and albums that match",
             "content": {
               "application/json": {
                 "schema": {
