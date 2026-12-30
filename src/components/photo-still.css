@@ -1,0 +1,20 @@
+/* One large photo from the albums, in the same shape as a project card. The pictures lie on top of each other and none of them ever moves. */
+.photo-still { position: relative; aspect-ratio: 12 / 7; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); isolation: isolate; user-select: none; -webkit-user-select: none; }
+.photo-edge { touch-action: pan-y pinch-zoom; }
+.photo-still a { position: absolute; inset: 0; color: white; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+.photo-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-still a:focus-visible { outline: none; }
+.photo-still a:focus-visible::after { content: ''; position: absolute; inset: 6px; z-index: 2; border: 2px solid white; border-radius: calc(var(--site-corner-radius) - 5px); }
+/* Every place, set as running text. The space around a name belongs to it, so there are no gaps to fall into on the way from one to the next. */
+.photo-still-line { display: flex; align-items: start; justify-content: space-between; gap: 40px; font-size: var(--text-base); line-height: 16px; }
+.photo-still-line > .arrow-button { flex: none; }
+.photo-names { display: flex; flex-wrap: wrap; margin: -5px -9px; padding: 0; list-style: none; }
+.photo-names a { display: block; padding: 5px 9px; color: hsl(var(--foreground) / var(--quiet)); white-space: nowrap; outline: none; transition: color .35s ease-out; -webkit-tap-highlight-color: transparent; }
+.photo-names a[data-lit] { color: hsl(var(--foreground)); transition-duration: .12s; }
+.photo-names a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: none) { .photo-names { margin-block: -9px; } .photo-names a { padding-block: 9px; } }
+/* On a phone the names take the whole width, and the way to all of them follows. */
+@media (max-width: 759px) { .photo-still-line { flex-direction: column; gap: 20px; } }
+@media (prefers-reduced-motion: reduce) { .photo-names a { transition: none; } }
+/* Until the first photo is here, the same soft light as everywhere else. */
+.photo-still:not(:has(img[data-loaded]))::before { opacity: 1; animation-play-state: running; transition-delay: 140ms; }
