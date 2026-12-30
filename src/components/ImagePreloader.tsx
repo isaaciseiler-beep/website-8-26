@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { isLowDataConnection } from '@/lib/imagePreload';
-import { arrive, prepareFrame } from '@/lib/pictureLoading';
+import { arrive, followsPanel, prepareFrame } from '@/lib/pictureLoading';
 
 type PrioritizedImage = HTMLImageElement & { fetchPriority?: 'high' | 'auto' };
 
@@ -22,8 +22,9 @@ export default function ImagePreloader() {
         // A copy that couldn't be made is swapped for the stored photo, which is still on its way.
         if (event?.type === 'error' && image.src !== asked && !image.complete) { image.dataset.imageState = 'loading'; return; }
         if (image.naturalWidth === 0) { image.dataset.imageState = 'error'; return; }
-        if (image.dataset.imageState === 'loading') arrive(image.parentElement);
-        if (!animated && image.dataset.imageState === 'loading') image.dataset.imageReveal = 'true';
+        const framed = image.parentElement?.classList.contains('loading-frame');
+        if (image.dataset.imageState === 'loading' || followsPanel(image)) void arrive(image);
+        if (!animated && !framed && image.dataset.imageState === 'loading') image.dataset.imageReveal = 'true';
         image.dataset.imageState = 'ready';
       };
       image.dataset.imageState = image.complete && image.naturalWidth ? 'ready' : 'loading';
