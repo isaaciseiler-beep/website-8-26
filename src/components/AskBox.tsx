@@ -31,6 +31,8 @@ interface Message {
   choices?: Choices;
   /** Something to copy, in fixed words that never came from the AI. */
   setup?: SetupReply;
+  /** Part of the exchange a Terminal tile started. */
+  tile?: string;
   /** The note to Isaac, to look over before it goes. */
   letter?: Pick<NoteDraft, "name" | "email" | "message">;
   /** Said out loud, so it can be played back. */
@@ -71,12 +73,10 @@ const settled = (thread: Message[]) => thread.filter(message => !message.leaving
 /** What was said so far, one turn each, ending with what still needs an answer. A reply sent as two texts is one reply, and so are two quick messages in a row. */
 const turnsOf = (thread: Message[]) => {
   const turns: Array<{ role: "user" | "assistant"; content: string }> = [];
-  // A tapped tile never said anything, so its question goes in for it, and what it gave to copy goes along.
-  const spoken = thread.flatMap(({ from, text, personal, state, setup }) => !text || personal || state === "failed" ? [] : [
-    ...(setup?.ask ? [{ from: "visitor" as const, text: setup.ask }] : []),
-    { from, text: setup ? `${text} ${setup.copy}` : text },
-  ]);
-  for (const { from, text } of spoken) {
+  for (const { from, text: words, personal, state, setup } of thread) {
+    if (!words || personal || state === "failed") continue;
+    // What there was to copy goes along, so a follow-up makes sense.
+    const text = setup ? `${words} ${setup.copy}` : words;
     const role = from === "visitor" ? "user" : "assistant";
     const last = turns[turns.length - 1];
     if (last?.role === role) last.content += `${role === "user" ? "\n" : " "}${text}`;
@@ -347,21 +347,15 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
   const mobile = useIsMobile();
   const [terminalUsed, setTerminalUsed] = useState(false);
   useEffect(() => { if (terminal?.open) setTerminalUsed(true); }, [terminal?.open]);
-  /** A tile's answer is already written, so it simply arrives. Tapped again, it moves down instead of repeating. */
+  /** A tile sends its question like any other, and the answer is already written. The same one twice in a row is not asked again, and an older copy moves down. */
   const pick = (id: string) => {
     const setup = tileReply(id);
-    if (!setup) return;
-    glide();
-    setFolded(false);
-    if (latest.current.at(-1)?.setup?.id !== id) {
-      const at = count.current += 1;
-      setThread(messages => [...messages.filter(message => message.setup?.id !== id), { id: at, from: "site", text: setup.text, setup, at: Date.now() }]);
-    }
-    if (window.matchMedia?.("(hover: hover)")?.matches) field.current?.focus({ preventScroll: true });
-    terminal?.close();
+    if (!setup?.ask) return;
+    if (latest.current.filter(message => !message.leaving).at(-1)?.tile === id) { setFolded(false); terminal?.close(); return; }
+    ask(setup.ask, setup);
   };
   /** A question about setup that has one right answer gets it without the AI. */
-  const tell = async (id: number, setup: SetupReply) => {
+  const tell = async (id: number, setup: SetupReply, tile?: string) => {
     const { number } = run.current = { number: run.current.number + 1, reply: 0 };
     const over = () => !mounted.current || run.current.number !== number;
     setBusy(true);
@@ -370,39 +364,41 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     change(id, { state: "read" });
     await wait((DOTS_AFTER - READ_AFTER) * BRISK);
     if (over()) return;
-    const reply = run.current.reply = add({ from: "site" });
+    const reply = run.current.reply = add({ from: "site", tile });
     await wait(620);
     if (over()) return;
     change(reply, { text: setup.text, setup, at: Date.now() });
     setBusy(false);
   };
-  const ask = (text: string) => {
+  const ask = (text: string, picked?: SetupReply) => {
     const content = text.trim();
     if (!content) return;
     terminal?.close();
-    if (busy && draft) { early.current = true; return; }
+    if (busy && draft && !picked) { early.current = true; return; }
     recording.current?.cancel();
     // Sent as spoken, it goes as a voice message. Edited, it is only text.
     const sound = said.current?.text === content ? said.current.sound : undefined;
     said.current = null;
-    setQuestion("");
+    // Words waiting in the box stay when it was a tile that spoke.
+    if (!picked || suggested) setQuestion("");
     setSuggested(false);
     setNote("");
     setFolded(false);
+    const tile = picked?.id;
     const id = count.current += 1;
-    const note = draft && !movesOn(draft.step, content) ? draft : null;
-    if (draft && !note) setDraft(null);
+    const note = draft && !picked && !movesOn(draft.step, content) ? draft : null;
+    if (draft && !picked && !note) setDraft(null);
     if (busy) void drop(run.current.reply);
     const letGo = busy ? run.current.reply : 0;
-    const next: Message[] = [...latest.current.map(message => message.id === letGo && !message.text ? { ...message, leaving: true } : message), { id, from: "visitor", text: content, state: "delivered", sound, personal: note ? true : undefined, at: Date.now() }];
+    const next: Message[] = [...latest.current.filter(message => !tile || message.tile !== tile).map(message => message.id === letGo && !message.text ? { ...message, leaving: true } : message), { id, from: "visitor", text: content, state: "delivered", sound, personal: note ? true : undefined, tile, at: Date.now() }];
     // The words leave the box as their bubble rises from behind it.
     if (!reduced) setGone({ id, text: content });
     glide(true);
     setThread(next);
     if (note) { void answer(id, note, content); return; }
     if (CONGRATS.test(content) && !reduced) window.setTimeout(throwConfetti, 520);
-    const setup = setupAsked(content, latest.current.filter(message => message.setup).pop()?.setup);
-    if (setup) void tell(id, setup); else void send(id, next);
+    const setup = picked ?? setupAsked(content, latest.current.filter(message => message.setup).pop()?.setup);
+    if (setup) void tell(id, setup, tile); else void send(id, next);
   };
   useEffect(() => {
     if (busy || !early.current) return;
@@ -414,7 +410,8 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     // It goes again as the newest message, the way Messages does it.
     const next: Message[] = [...thread.filter(({ id }) => id !== message.id), { ...message, state: "delivered", at: Date.now() }];
     setThread(next);
-    void send(message.id, next);
+    const setup = setupAsked(message.text ?? "");
+    if (setup) void tell(message.id, setup, message.tile); else void send(message.id, next);
   };
 
   /** Before anything is said, clicking the empty box turns its prompt into the question behind it. Typed words are never touched. */
@@ -486,7 +483,7 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
 
   const lastSent = thread.filter(message => message.from === "visitor").pop()?.id;
   // A tile can be tapped halfway through a note, and the note's choices stay.
-  const last = thread.filter(({ setup }) => !setup).pop();
+  const last = thread.filter(({ tile }) => !tile).pop();
   // Once a conversation starts, the prompt stops changing with the page.
   const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : thread.length ? "Ask anything" : prompt;
   const step = draft?.step;

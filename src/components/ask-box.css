@@ -95,8 +95,13 @@
 /* One thing to copy. The whole shape is the button, and it says what happened in the same place. */
 .ask-copy { display: flex; align-items: baseline; gap: 16px; width: fit-content; max-width: 100%; margin-top: 10px; padding: 9px 14px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); line-height: 21px; text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color var(--motion-fast) var(--motion-ease); }
 .ask-copy code { min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--text-small); font-variant-ligatures: none; overflow-wrap: anywhere; user-select: text; }
-.ask-copy span { flex: none; min-width: 3.4em; color: hsl(var(--foreground) / var(--quiet)); text-align: right; }
-@media (hover: hover) { .ask-copy:hover { background: hsl(var(--bar-fill-lit)); } .ask-copy:hover span { color: hsl(var(--foreground)); } }
+.ask-copy > span:not(.sr-only) { flex: none; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
+/* The two icons share one spot, so the check comes in where the copy was. */
+.ask-copy .ask-copy-icon { display: grid; align-self: center; }
+.ask-copy-icon svg { grid-area: 1 / 1; transition: opacity var(--motion-fast) var(--motion-ease); }
+.ask-copy:not([data-state]) .ask-copy-icon svg:last-child, .ask-copy[data-state] .ask-copy-icon svg:first-child { opacity: 0; }
+.ask-copy[data-state] .ask-copy-icon.ask-copy-icon { color: hsl(var(--foreground)); }
+@media (hover: hover) { .ask-copy:hover { background: hsl(var(--bar-fill-lit)); } .ask-copy:hover > span:not(.sr-only) { color: hsl(var(--foreground)); } }
 .ask-thread .ask-copy:focus-visible { background: hsl(var(--bar-fill-lit)); text-decoration: none; }
 
 /* What can be done next, as plain words. They close up once the conversation moves on. */
