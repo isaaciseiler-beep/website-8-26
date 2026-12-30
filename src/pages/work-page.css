@@ -1,16 +1,46 @@
-/* The AI pane on the left, as everywhere, and one line per project in the room beside it. Nothing else. */
-.work-page { min-height: 100svh; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--home-edge) 0; }
-.work-list { margin: 0; padding: 0; font-size: var(--text-base); line-height: 1.35; list-style: none; }
-/* Rows touch, so the pointer never crosses a dead zone between them. */
-.work-item { display: flex; align-items: center; gap: 14px; min-height: 58px; padding-block: 12px; color: inherit; font-size: var(--text-base); line-height: 1.35; text-decoration: none; transition: opacity var(--motion-base) var(--motion-ease); }
-.work-list > :first-child .work-item { min-height: 0; padding-block: 0 18px; }
-.work-item-title { flex: 0 1 auto; font-size: inherit; font-weight: 400; line-height: inherit; text-wrap: balance; }
-.work-item-line { flex: 1 0 24px; height: 1px; background: hsl(var(--foreground) / .16); transition: background-color var(--motion-base) var(--motion-ease); }
-.work-item-year { flex: none; font-family: inherit; color: hsl(var(--foreground) / var(--quiet)); }
-.work-item:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: var(--site-corner-inner); }
-@media (hover: hover) {
-  .work-list:has(.work-item:hover) .work-item:not(:hover) { opacity: .45; }
-  .work-item:hover .work-item-line { background: hsl(var(--foreground) / .5); }
+/* The AI pane on the left, as everywhere, and one row per project in the room beside it. Nothing else.
+   The first photo starts on the page's top line, and the last one ends level with the chat box. */
+.work-page { min-height: 100svh; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; }
+.work-list {
+  /* The photos' corners. Set this to 999px for round ends. */
+  --photo-corners: var(--site-corner-radius);
+  --rows: 6;
+  --between: 20px;
+  /* As tall as lets every project fit in the window. */
+  --square: clamp(96px, (100svh - var(--page-start) - var(--page-end) - var(--between) * (var(--rows) - 1)) / var(--rows), min(180px, 11cqi));
+  --wide: calc(var(--square) * 2.1);
+  --gap: 24px;
+  --year: 38px;
+  display: flex; flex-direction: column; justify-content: space-between; min-height: calc(100svh - var(--page-start) - var(--page-end)); margin: 0; padding: 0; list-style: none;
 }
-@container home (max-width: 759px) { .work-page { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); } }
-@container home (max-width: 600px) { .work-item { min-height: 72px; } }
+/* Rows touch, so the pointer never crosses a dead zone between them. */
+.work-item { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--wide) + var(--gap) + var(--year)); column-gap: var(--gap); align-items: center; padding-block: calc(var(--between) / 2); color: inherit; text-decoration: none; }
+.work-list > :first-child .work-item { padding-top: 0; }
+.work-list > :last-child .work-item { padding-bottom: 0; }
+.work-item:focus-visible { outline: none; }
+.work-item:focus-visible .work-item-title { outline: 2px solid currentColor; outline-offset: 6px; border-radius: var(--site-corner-inner); }
+.work-item-title { justify-self: start; font-size: var(--text-lead); font-weight: 400; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+.work-item-stage { position: relative; height: var(--square); }
+
+/* The photo widens with transforms only. The outer frame holds the left corners still while an identical
+   window slides out from behind it, carrying the right corners. The picture inside moves the other way.
+   Everything follows --open (0 to 1), one spring set in WorkRow, so none of it has a transition. */
+.work-photo { position: absolute; inset: 0 auto 0 0; width: var(--wide); overflow: hidden; border-radius: var(--photo-corners); }
+/* At rest the frame is the square itself, so a picture flying to or from it takes the right shape. */
+.work-photo[data-closed] { width: var(--square); }
+.work-photo-window, .work-photo-picture { position: absolute; inset: 0 auto 0 0; width: var(--wide); will-change: transform; }
+.work-photo-window { --shut: calc((var(--wide) - var(--square)) * (1 - var(--open))); overflow: hidden; border-radius: inherit; transform: translate3d(calc(var(--shut) * -1), 0, 0); }
+.work-photo-picture { background: hsl(var(--muted)); transform: translate3d(calc(var(--shut) * (1 - var(--focus))), 0, 0); }
+.work-photo img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+
+/* The year has gone before the chevron beside the logo takes its place. */
+.work-item-year { position: absolute; top: 50%; right: 0; translate: 0 -50%; font-size: var(--text-base); line-height: 1; font-variant-numeric: tabular-nums; color: hsl(var(--foreground) / var(--quiet)); opacity: clamp(0, 1 - var(--open) * 2.5, 1); }
+.work-item-chevron { position: absolute; top: calc(50% - 8px); right: -5px; width: 16px; height: 16px; opacity: clamp(0, (var(--open) - .5) * 2.5, 1); transform: translate3d(calc((1 - var(--open)) * -16px), 0, 0); }
+
+/* Touch keeps the square and the year, so the row only needs room for those. */
+@media (hover: none) { .work-item { grid-template-columns: minmax(0, 1fr) calc(var(--square) + var(--gap) + var(--year)); } }
+@container home (max-width: 1019px) { .work-list { --gap: 18px; } }
+@container home (max-width: 759px) {
+  .work-page { margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
+  .work-list { --square: 88px; --between: 24px; --gap: 16px; min-height: 0; }
+}
