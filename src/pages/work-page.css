@@ -42,3 +42,20 @@
   .work-page { margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
   .work-list { --square: 88px; --between: 24px; --gap: 16px; min-height: 0; }
 }
+
+/* For review at /work?view=column. Rows are as tall as the chat box and settle beside it, so both sides share the open space above.
+   The photos join into one column, rounded only at its top and bottom. A photo's free corners round as it stretches. */
+.has-column { display: flex; flex-direction: column; justify-content: flex-end; }
+.has-column .work-list { --square: var(--bar-height); --wide: calc(var(--square) * 3); --between: 3px; --gap: 32px; display: grid; grid-template-columns: fit-content(calc(100% - var(--wide) - var(--year) - var(--gap) * 2)) minmax(0, 1fr); column-gap: var(--gap); min-height: 0; }
+.has-column :is(li, .work-item) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.has-column li { --top: 0px; --end: 0px; }
+.has-column li:first-child { --top: var(--photo-corners); }
+.has-column li:last-child { --end: var(--photo-corners); }
+.has-column .work-photo { border-radius: var(--top) 0 0 var(--end); }
+.has-column .work-photo-window { --free: calc(var(--photo-corners) * min(1, var(--open) * 2)); border-radius: 0 max(var(--top), var(--free)) max(var(--end), var(--free)) 0; }
+@container home (max-width: 1019px) { .has-column .work-list { --gap: 20px; } .has-column .work-item-title { font-size: var(--text-base); } }
+@container home (max-width: 759px) {
+  .has-column { justify-content: flex-start; }
+  .has-column .work-list { --square: 80px; --gap: 16px; grid-template-columns: minmax(0, 1fr) calc(var(--square) + var(--gap) + var(--year)); }
+}
+@media (hover: none) { .has-column .work-list { grid-template-columns: minmax(0, 1fr) calc(var(--square) + var(--gap) + var(--year)); } }
