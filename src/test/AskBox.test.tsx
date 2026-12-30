@@ -11,7 +11,7 @@ afterEach(() => { cleanup(); forgetConversation(); vi.unstubAllGlobals(); vi.res
 const input = () => screen.getByRole("textbox");
 const ask = (text: string) => {
   render(<MemoryRouter><AskBox /></MemoryRouter>);
-  const input = screen.getByRole("textbox", { name: "Ask about Isaac’s work" });
+  const input = screen.getByRole("textbox", { name: "Ask anything about Isaac" });
   fireEvent.change(input, { target: { value: text } });
   fireEvent.submit(input.closest("form")!);
 };

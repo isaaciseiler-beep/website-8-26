@@ -13,6 +13,7 @@ import { TerminalContext } from "@/lib/siteChrome";
 import { isSiteOverlayOpen } from "@/lib/siteOverlay";
 import { setupAsked, type SetupReply, tileReply } from "@/lib/siteSetup";
 import TerminalPane from "@/components/TerminalPane";
+import { ROWS } from "@/lib/suggestionPlace";
 import Suggestions, { type SuggestionSet } from "@/components/Suggestions";
 import SetupLine from "@/components/SetupLine";
 import { Paragraphs, Rows } from "@/components/AboutText";
@@ -117,8 +118,8 @@ const TAPBACKS: Record<Tapback, [label: string, mark: ReactNode]> = {
   wow: ["The chat was surprised by this", <b key="wow" data-big="">!!</b>],
 };
 
-/** What the visitor said, shaped like a text message in the box's own grey, with a tail on the last of a run. It is only ever as wide as its longest line. */
-function Said({ message, last }: { message: Message; last: boolean }) {
+/** What the visitor said, shaped like a text message in the box's own grey. It is only ever as wide as its longest line. */
+function Said({ message }: { message: Message }) {
   const words = useRef<HTMLParagraphElement>(null);
   useLayoutEffect(() => {
     const element = words.current;
@@ -142,7 +143,7 @@ function Said({ message, last }: { message: Message; last: boolean }) {
     return () => observer.disconnect();
   }, []);
   return (
-    <div className="ask-bubble" data-tail={last || undefined}>
+    <div className="ask-bubble">
       {message.sound && <VoiceNote sound={message.sound} />}
       <p ref={words} data-said={message.sound && ""}>{message.text}</p>
       {message.tapback && <span className="ask-tapback" role="img" aria-label={TAPBACKS[message.tapback][0]}>{TAPBACKS[message.tapback][1]}</span>}
@@ -155,7 +156,7 @@ function Reply({ message, newest, onBack }: { message: Message; newest: boolean;
   const { text, card, letter, setup, paragraphs, rows } = message;
   const [waited] = useState(!text && !card);
   return (
-    <div className="ask-reply" data-waited={waited || undefined}>
+    <div className="ask-reply" data-list={rows && ""} data-waited={waited || undefined}>
       {text && <div className="ask-words">
         {rows ? <Rows lines={rows} /> : paragraphs ? <Paragraphs lines={paragraphs} /> : <p>{withAddresses(text)}</p>}
         {letter && <div className="ask-letter"><p>{letter.message}</p><p>{letter.name}, {letter.email}</p></div>}
@@ -178,8 +179,6 @@ interface AskBoxProps {
   talk?: { opening: Ready; ready: Ready[]; open?: string };
 }
 
-/** How many written questions show at once. */
-const OFFERED = 6;
 const written = ({ text, paragraphs, rows, card, offer }: Ready) => ({ text, paragraphs, rows, card, choices: offer ? "offer" as const : undefined });
 /** The conversation so far, with About's opening at the end of it if it hasn't been said. */
 const begin = (talk: AskBoxProps["talk"]) => {
@@ -423,8 +422,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     setBusy(false);
   };
   const shownFirst = (asked: Message[]) => (talk?.ready ?? []).filter(({ ask: question }) => !asked.some(({ from, text }) => from === "visitor" && readyFor(text ?? "", talk!.ready)?.ask === question));
-  /** The written questions on show. A tapped one gives its place to the next, so the others stay where they are. */
-  const [offered, setOffered] = useState(() => shownFirst(thread).slice(0, OFFERED));
+  /** The written questions on show. A tapped one gives its place to the next, so the others stay where they are. Once all are asked, the last three stay. */
+  const [offered, setOffered] = useState(() => [...new Set([...shownFirst(thread), ...talk?.ready ?? []])].slice(0, ROWS));
   /** An answer taller than the space shows from its question down, and not from its end up. */
   const reveal = (arriving = false) => requestAnimationFrame(() => {
     const element = scroller.current;
@@ -435,12 +434,20 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     // On a phone the page itself scrolls, and it opens at its top.
     if (getComputedStyle(element).overflowY === "visible") {
       if (arriving) return;
-      const card = field.current?.closest(".ask-box-card")?.getBoundingClientRect();
       const top = element.firstElementChild!.getBoundingClientRect().bottom - tall;
-      // What to ask next comes into view with the answer when both fit.
-      const end = element.closest(".ask-box")?.querySelector(".ask-ready")?.getBoundingClientRect().bottom ?? top + tall;
-      window.scrollBy({ top: Math.min(top - 72, end - (card?.top ?? window.innerHeight) + 4), behavior });
-    } else if (tall > element.clientHeight - 40) element.scrollTo({ top: element.clientHeight - 40 - tall, behavior });
+      const asks = element.closest(".ask-box")?.querySelector(".ask-suggestions")?.getBoundingClientRect().top ?? window.innerHeight;
+      window.scrollBy({ top: Math.min(top - 72, top + tall - asks + 24), behavior });
+      return;
+    }
+    const room = element.clientHeight - 40;
+    if (tall <= room) return;
+    // It ends between two lines, and never halfway through one.
+    const start = from.getBoundingClientRect().top;
+    const foot = start + room;
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const cut = [...range.getClientRects?.() ?? []].filter(({ top, bottom, height }) => height < 40 && top < foot && bottom > foot).map(({ top }) => top);
+    element.scrollTo({ top: room - tall - (cut.length ? foot - Math.min(...cut) : 0), behavior });
   });
   /** A written answer is simply there once its question has landed. */
   const answerReady = async (ready: Ready) => {
@@ -448,7 +455,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     setBusy(false);
     setOffered(shown => {
       const next = shownFirst([...latest.current, { id: 0, from: "visitor", text: ready.ask, at: 0 }]).find(({ id }) => !shown.some(other => other.id === id));
-      return shown.flatMap(one => one.id !== ready.id ? one : next ?? []);
+      return shown.map(one => one.id !== ready.id ? one : next ?? one);
     });
     await wait(reduced ? 0 : 280);
     if (!mounted.current || run.current.number !== number) return;
@@ -573,7 +580,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   return (
     <section className="ask-box" data-active={active || undefined} aria-label="Ask about Isaac">
       <div className="ask-box-card">
-        <form className="ask-box-form" data-voice={voice} data-mic={canSpeak || undefined} data-talking={thread.length > 0 || undefined} data-busy={busy || undefined} onSubmit={submit}>
+        <form className="ask-box-form" data-voice={voice} data-mic={canSpeak || undefined} data-busy={busy || undefined} onSubmit={submit}>
           {canSpeak && (
             <button type="button" className="ask-box-mic" data-voice={voice} disabled={voice === "writing"} onClick={() => void speak()}
               aria-label={voice === "off" ? "Ask out loud" : voice === "writing" ? "Writing down what you said" : "Stop listening"}>
@@ -606,11 +613,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       </div>
       <p className="ask-box-note" role="alert">{note}</p>
       <span className="sr-only" role="status">{voice === "asking" ? "Allow the microphone." : voice === "listening" ? "Listening. Pause to finish." : voice === "writing" ? "Writing that down." : ""}</span>
-      {/* They give way to the conversation, which has questions of its own. They come back once it is put away. */}
-      {suggestions && <Suggestions sets={suggestions} away={Boolean(draft) || thread.length > 0 && !folded} onPick={ready => ask(ready.ask, ready)} />}
-      {offered.length > 0 && <div className="ask-ready" role="group" aria-label="Questions to ask" data-away={Boolean(draft) || undefined} {...(draft ? { inert: "" } : {})}>
-        {offered.map(ready => <button key={ready.id} type="button" onClick={() => ask(ready.ask, ready)}>{ready.ask}</button>)}
-      </div>}
+      {/* They give way to the conversation, except on About, where they are the rest of it. They come back once it is put away. */}
+      {(talk || suggestions) && <Suggestions sets={talk ? [{ ready: offered }] : suggestions!} away={Boolean(draft) || !talk && thread.length > 0 && !folded} onPick={ready => ask(ready.ask, ready)} />}
       {thread.length > 0 && <div className="ask-thread" data-folded={folded || undefined}>
         <div ref={scroller} className="ask-thread-scroll" onScroll={() => measure()}>
           <div role="log" aria-label="Conversation" aria-busy={busy}>
@@ -618,13 +622,12 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
               const { state, choices } = message;
               // A line on its way out no longer counts as a neighbour, so nothing shifts again once it is gone.
               const above = thread.slice(0, index).reverse().find(({ leaving }) => !leaving);
-              const below = thread.slice(index + 1).find(({ leaving }) => !leaving);
               const open = choices && message === last && !busy;
               return (
                 <div key={message.id} className="ask-row" data-from={message.from} data-old={old.has(message.id) || undefined} data-tapped={message.tapback && "" } data-leaving={message.leaving || undefined} data-first={above?.from !== message.from || undefined}>
                   <div>
                     <span className="sr-only">{message.from === "visitor" ? "You: " : ""}</span>
-                    {message.from === "visitor" ? <Said message={message} last={below?.from !== "visitor"} /> : <Reply message={message} newest={index === thread.length - 1} onBack={terminal?.show} />}
+                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} onBack={terminal?.show} />}
                     {choices && <div className="ask-choices" data-shown={open || undefined} {...(!open ? { inert: "" } : {})}><div>
                       {choices === "offer" ? <button type="button" onClick={() => choose("write")}>Write to Isaac</button>
                         : choices === "change" ? <><button type="button" onClick={() => choose("name")}>Name</button><button type="button" onClick={() => choose("email")}>Email</button><button type="button" onClick={() => choose("message")}>Message</button></>

@@ -4771,8 +4771,8 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 @media (min-width: 768px) {
   .site-sidebar-panel { width: var(--pane); padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); background: transparent !important; }
   body:has(.home-pane) .sidebar-bar { background: transparent; }
-  .home-pane :is(.project-side, .ask-thread, .ask-ready, .ask-suggestions, .ask-box-form, .ask-box-note, .terminal) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
-  body[data-site-sidebar-open] .home-pane :is(.project-side, .ask-thread, .ask-ready, .ask-suggestions, .ask-box-form, .ask-box-note, .terminal), body[data-terminal-open] .home-pane .project-side { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
+  .home-pane :is(.project-side, .ask-thread, .ask-suggestions, .ask-box-form, .ask-box-note, .terminal) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
+  body[data-site-sidebar-open] .home-pane :is(.project-side, .ask-thread, .ask-suggestions, .ask-box-form, .ask-box-note, .terminal), body[data-terminal-open] .home-pane .project-side { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
   body[data-site-sidebar-open] .home-pane :is(.ask-thread, .terminal) { translate: 0 6px; }
   body[data-site-sidebar-open] .home-pane .ask-box-form textarea { height: var(--bar-height) !important; }
 }
