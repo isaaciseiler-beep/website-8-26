@@ -1,14 +1,14 @@
-import { type RefObject, useLayoutEffect, useRef } from "react";
+import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { motionReduced } from "@/hooks/useMotionPreference";
 
-/** The menu's share of the window, and so what is left for the page. */
-const MENU = 0.37;
+/** The menu's share of the window, and so what is left for the page. It is wider on a phone folded like a book. */
+const share = (width: number) => (document.querySelector<HTMLElement>(".site-sidebar-panel")?.offsetWidth || width * .37) / width;
 /** The page's own margin. Beside the menu it stays as wide as it was, though everything in it is smaller. */
 const EDGE = 24;
 /** What it is scaled to, and how far over it goes, to run from just past the menu to its usual right margin. */
 const place = () => {
   const width = document.documentElement.clientWidth || window.innerWidth;
-  const scale = (width * (1 - MENU) - EDGE - 8) / (width - 2 * EDGE);
+  const scale = (width * (1 - share(width)) - EDGE - 8) / (width - 2 * EDGE);
   return { scale, left: width - EDGE - (width - EDGE) * scale };
 };
 const at = ({ scale, left }: ReturnType<typeof place>, down = 0) => `translate(${left}px, ${down}px) scale(${scale})`;
@@ -25,6 +25,14 @@ const max = (height: number) => Math.max(0, height - window.innerHeight);
 export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path: string) {
   const shown = useRef({ path, pushed: false, resting: false });
   const motion = useRef<Animation | null>(null);
+
+  // Opening a folding phone with the menu out makes room for the page beside it.
+  const [roomy, setRoomy] = useState(() => window.innerWidth >= 768);
+  useLayoutEffect(() => {
+    const check = () => setRoomy(window.innerWidth >= 768);
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   useLayoutEffect(() => {
     const page = scene.current;
@@ -97,5 +105,5 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
     const resize = () => { if (!wide()) clear(); };
     window.addEventListener("resize", resize);
     return () => { observer.disconnect(); window.removeEventListener("resize", resize); };
-  }, [scene, open, path]);
+  }, [scene, open, path, roomy]);
 }

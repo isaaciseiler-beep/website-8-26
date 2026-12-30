@@ -54,7 +54,7 @@ img:is(
 .album-photo-header { display: flex; align-items: center; gap: 10px; }
 .album-photo-title { font: inherit; }
 .album-photo-header .site-back-arrow { margin-block: -2px; }
-@media (min-width: 768px) { .album-photo-header, .photo-page-title { padding-left: calc(37% - 7px); } }
+@media (min-width: 768px) { .album-photo-header, .photo-page-title { padding-left: calc(var(--page-side) - 15px); } }
 @media (max-width: 767px) { .photo-page-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .photo-album-gallery a.photo-tile { display: block; }
 
@@ -72,3 +72,8 @@ img:is(
   .photo-location-ticker .work-library-tabs { justify-content: space-between; width: 100%; }
   .photo-location-ticker .pill-tab { padding: 0 5px; }
 }
+@media (max-width: 410px) {
+  .photo-location-ticker .work-library-tabs { padding-inline: 10px; }
+  .photo-location-ticker .pill-tab { padding: 0 3px; font-size: 15px; letter-spacing: -.01em; }
+}
+@media (max-width: 350px) { .photo-location-ticker .work-library-tabs { padding-inline: 8px; } .photo-location-ticker .pill-tab { padding: 0 2px; font-size: 13px; } }

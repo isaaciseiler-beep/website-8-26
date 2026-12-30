@@ -136,7 +136,7 @@ export const projectItems: ProjectItem[] = [
   {
     id: "artificial-intelligence-in-state-government-index",
     title: "Mapping the Rise of AI Across State Government",
-    ask: "the state AI index",
+    ask: "state AI",
     question: "How ready are states for AI?",
     source: "RESEARCH",
     year: "2025",
@@ -175,7 +175,7 @@ export const projectItems: ProjectItem[] = [
   {
     id: "congressional-office-setup-100-day-report",
     title: "Building a Congressional Operation from Scratch",
-    ask: "the congressional office",
+    ask: "Congress",
     question: "What did Isaac do in Congress?",
     source: "WORK",
     year: "2023",
@@ -342,7 +342,7 @@ export const projectItems: ProjectItem[] = [
   {
     id: "senior-thesis-local-journalism",
     title: "Investigating AI’s Impact on Journalism in Australia",
-    ask: "the journalism thesis",
+    ask: "the thesis",
     question: "What was Isaac’s thesis about?",
     source: "RESEARCH",
     year: "2025",
@@ -533,7 +533,7 @@ export const projectItems: ProjectItem[] = [
   {
     id: "boehringer-cares-foundation-rebrand-strategy-shift",
     title: "Bringing the Boehringer Cares Rebrand to Life",
-    ask: "the Boehringer Cares rebrand",
+    ask: "the rebrand",
     question: "What did Isaac do for Boehringer Cares?",
     source: "WORK",
     year: "2025",
@@ -629,7 +629,7 @@ export const projectItems: ProjectItem[] = [
   {
     id: "openai-product-testing-and-feedback",
     title: "Helping Shape OpenAI's Products Before Launch",
-    ask: "testing for OpenAI",
+    ask: "OpenAI",
     question: "What did Isaac test for OpenAI?",
     source: "PROJECT",
     year: "2025 cohort",

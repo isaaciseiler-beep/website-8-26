@@ -9,6 +9,7 @@ import CanvasDocuments from "./components/canvas/CanvasDocuments";
 import { ThemeProvider, useTheme } from "@/components/ThemeProvider";
 import SkullChrome from "@/components/SkullChrome";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { useKeepPlace } from "@/hooks/useKeepPlace";
 import RouteLoader from "@/components/RouteLoader";
 import PageTransitions from "@/components/PageTransitions";
 import SiteChromeProvider from "@/components/SiteChromeProvider";
@@ -196,6 +197,7 @@ const ChatOrbGate = () => {
 
 const AppShell = () => {
   useScrollReveal();
+  useKeepPlace();
   useEffect(() => {
     const warm = (event: Event) => {
       const anchor = event.target instanceof Element ? event.target.closest('a[href]') as HTMLAnchorElement | null : null;

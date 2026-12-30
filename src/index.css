@@ -4753,7 +4753,6 @@ body::-webkit-scrollbar,
    and the grey bar at the foot is one bar throughout: only what is in it changes. Everything here is a transition, so changing your mind halfway turns it around from where it is.
    Pages without a pane move over and shrink to fit beside the menu (usePushedPage). On a phone it covers the screen. */
 .site-sidebar-panel {
-  --row: calc(30px + env(safe-area-inset-top));
   width: 100%;
   padding: calc(64px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   visibility: hidden;
@@ -4765,10 +4764,10 @@ body::-webkit-scrollbar,
 .sidebar-stage { translate: 0 -6px; transition: translate var(--move); }
 .site-sidebar-panel[data-shown] .sidebar-stage { translate: none; }
 @media (min-width: 768px) {
-  .site-sidebar-panel { width: 37%; padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); background: transparent !important; }
+  .site-sidebar-panel { width: var(--pane); padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); background: transparent !important; }
   body:has(.home-pane) .sidebar-bar { background: transparent; }
-  .home-pane :is(.ask-thread, .ask-box-form, .ask-box-note) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
-  body[data-site-sidebar-open] .home-pane :is(.ask-thread, .ask-box-form, .ask-box-note) { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
+  .home-pane :is(.project-side, .ask-thread, .ask-box-form, .ask-box-note) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
+  body[data-site-sidebar-open] .home-pane :is(.project-side, .ask-thread, .ask-box-form, .ask-box-note) { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
   body[data-site-sidebar-open] .home-pane .ask-thread { translate: 0 6px; }
   body[data-site-sidebar-open] .home-pane .ask-box-form textarea { height: var(--bar-height) !important; }
 }
@@ -4800,11 +4799,10 @@ body::-webkit-scrollbar,
   .site-sidebar-panel .sidebar-bar { margin-top: 8px; }
 }
 @media (pointer: coarse), (max-width: 767px) {
-  .site-header-xray { padding-top: calc(6px + env(safe-area-inset-top)); }
+  .site-header-xray { padding-top: calc(var(--row) - 22px); }
   .site-home-link { min-height: 44px; }
   .site-nav-toggle-xray { width: 44px; height: 44px; }
   .site-nav-toggle-xray { margin-left: -12px; }
-  .site-sidebar-panel { --row: calc(28px + env(safe-area-inset-top)); }
   .site-sidebar-panel .sidebar-main-nav-item { min-height: 44px; }
   .site-sidebar-panel button.sidebar-main-nav-item { min-width: 44px; }
 }
@@ -4916,8 +4914,13 @@ img[data-image-state="error"] { visibility: hidden; }
 /* The one quieter grey. Light mode's words start softer, so it takes more of them to stay readable. */
 :root { --quiet: .8; }
 .dark { --quiet: .56; }
-:root { --page-start: 24px; --page-side: calc(37% + 8px); }
-@media (min-width: 768px) { .site-header-xray { padding-top: calc(var(--page-start) - 3.8px); } }
+:root { --pane: 37%; --page-start: 24px; --page-side: calc(var(--pane) + 8px); }
+/* A folding phone held like a book: the chat and menu take the left half and the page the right, so nothing sits on the fold. */
+@media (min-width: 768px) and (horizontal-viewport-segments: 2) { :root { --pane: env(viewport-segment-width 0 0, 37%); --page-side: calc(env(viewport-segment-left 1 0, 37%) + 24px); } }
+/* The logo's own line, which the menu's search shares. */
+:root { --row: calc(30.2px + env(safe-area-inset-top)); }
+@media (max-width: 767px) { :root { --row: calc(28px + env(safe-area-inset-top)); } }
+@media (min-width: 768px) and (pointer: fine) { .site-header-xray { padding-top: calc(var(--row) - 10px); } }
 @media (max-width: 767px) { :root { --page-start: calc(72px + env(safe-area-inset-top)); --page-side: max(24px, env(safe-area-inset-left)); } }
 /* Lifts a line of text by the space above its capitals. */
 .starts-page { margin-top: calc((1cap - 1lh) / 2 + .04em) !important; }
