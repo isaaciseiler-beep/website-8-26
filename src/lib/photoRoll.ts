@@ -5,50 +5,24 @@ import { openAt } from "./photoFade";
 /** `shown` is how many fit in the frame at once. On a phone that is fewer than there are, and the row drifts along as it moves. */
 export interface RollSizes { width: number; count: number; shown: number; slim: number; gap: number }
 
-/** On a wide screen the slices take under a quarter of the frame, and on a phone a third. With room for every photo they share it out, and otherwise as many show as can still be made out. */
+/** Slices take a third of the frame. With room for every photo they share it out, and otherwise as many show as can still be made out. */
 export function rollSizes(width: number, count: number): RollSizes {
   const gap = 2, room = width / 3;
-  if (width >= 640) return { width, count, shown: count, gap, slim: Math.min(24, width * .23 / (count - 1) - gap) };
+  if (width >= 640) return { width, count, shown: count, gap, slim: Math.min(24, room / (count - 1) - gap) };
   return { width, count, gap, slim: 13, shown: Math.min(count, 1 + Math.floor(room / (13 + gap))) };
 }
 
 /** The width of the open photo: whatever the slim ones leave. */
 export const openWidth = ({ width, shown, slim, gap }: RollSizes) => Math.max(slim, width - (shown - 1) * (slim + gap));
 
+/** The first photo in view while the row rests on `open`. Always a whole one, so no part of another shows at the edge. */
+const firstSeen = (open: number, { count, shown }: RollSizes) => Math.round(open / Math.max(1, count - 1) * (count - shown));
+
 /** How far the row has drifted to the left: not at all at the first photo, and all the way at the last. */
-export const driftOf = (open: number[], { count, shown, slim, gap }: RollSizes) => open.reduce((sum, share, index) => sum + share * index, 0) / Math.max(1, count - 1) * (count - shown) * (slim + gap);
+export const driftOf = (open: number[], sizes: RollSizes) => open.reduce((sum, share, index) => sum + share * firstSeen(index, sizes), 0) * (sizes.slim + sizes.gap);
 
 /** Where a photo lies when it is open. It never leaves this place: closed, it shows whichever of its own edges is there. */
 export const homeOf = (index: number, { slim, gap }: RollSizes) => index * (slim + gap);
-
-/** Spreads each photo's share over the ones around it, by how far away they are. What would fall off an end stays with the photo itself. */
-const spread = (open: number[], weights: number[]) => {
-  const seen = open.map(() => 0);
-  open.forEach((share, index) => {
-    if (!share) return;
-    let left = share;
-    for (let away = 1; away < weights.length; away++) for (const near of [index - away, index + away]) {
-      if (near < 0 || near >= open.length) continue;
-      seen[near] += share * weights[away];
-      left -= share * weights[away];
-    }
-    seen[index] += left;
-  });
-  return seen;
-};
-/** Beside the open photo the slices ease down to the slim ones over three steps, so it stands among its neighbors and not in a row of bars. */
-const REST = [0, .05, .022, .009];
-/** A quick pass has no photo to show, only ones going by. The row evens out for it: a wide, shallow swell that no single photo stands out of. */
-const PASSING = Array.from({ length: 8 }, (_, away) => (1 + Math.cos(Math.PI * away / 8)) / 16);
-/** From calm to quick, in photos a second. One step along stays well under it. */
-const QUICK = [5, 18];
-export function widen(open: number[], speed: number) {
-  const pace = Math.max(0, Math.min(1, (Math.abs(speed) - QUICK[0]) / (QUICK[1] - QUICK[0])));
-  const quick = pace * pace * (3 - 2 * pace), calm = spread(open, REST);
-  if (!quick) return calm;
-  const even = spread(open, PASSING);
-  return calm.map((share, index) => share + (even[index] - share) * quick);
-}
 
 /** Left edge and width of each photo's window. */
 export function layoutRoll(open: number[], sizes: RollSizes) {
@@ -64,7 +38,7 @@ export function layoutRoll(open: number[], sizes: RollSizes) {
 
 /** The place in the row, how fast it is going, and how open each photo is. */
 export interface RollMotion { at: number; speed: number; open: number[] }
-/** The place eases to where it is going, critically damped, and the photos ease after the place. So the row leaves as gently as it lands, never overshoots, and turns around without a jolt. One photo along, only two trade room. Crossing many, none has time to open (see `widen`). Lands in about 0.7 seconds. */
+/** The place eases to where it is going, critically damped, and the photos ease after the place. So the row leaves as gently as it lands, never overshoots, and turns around without a jolt. One photo along, only two trade room. Crossing many, each has time to open only a little, so a low swell runs across the row instead of every photo flashing by. Lands in about 0.7 seconds. */
 export const RATE = 13;
 export function glide({ at, speed, open }: RollMotion, to: number, seconds: number): RollMotion {
   const decay = Math.exp(-RATE * seconds);
@@ -76,13 +50,13 @@ export function glide({ at, speed, open }: RollMotion, to: number, seconds: numb
 
 /** Lets go of the row between two photos without a hitch: it carries on at the speed the finger had, and no faster than it can stop. */
 export function letGo(position: number, speed: number, to: number, count: number): RollMotion {
-  const toward = Math.sign(to - position), pace = Math.max(0, Math.min(QUICK[0], speed * toward));
+  const toward = Math.sign(to - position), pace = Math.max(0, speed * toward);
   const lead = Math.min(Math.abs(to - position), pace / RATE);
   return { at: position + toward * lead, speed: toward * Math.min(pace, RATE * (Math.abs(to - position) - lead)), open: openAt(position, count) };
 }
 
 /** The photo for a pointer at x. The frame is split into as many equal parts as there are photos, and wherever the pointer is in a part, that photo covers it once open. A pointer has to go a little past an edge to leave the part it is in, so a hand resting on one doesn't flicker. */
-const HOLD = .04;
+const HOLD = .08;
 export function photoAt(x: number, current: number, { width, count }: RollSizes) {
   const at = x / width * count;
   if (at > current - HOLD && at < current + 1 + HOLD) return current;

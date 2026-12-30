@@ -1,5 +1,10 @@
 /* Only words and an arrow. What you can tap is still as tall as a button. */
-.arrow-button { position: relative; display: inline-flex; align-items: center; justify-self: start; gap: 5px; border-radius: 2px; color: hsl(var(--foreground)); font-size: var(--text-base); line-height: 1; }
+.arrow-button { position: relative; display: inline-flex; align-items: center; justify-self: start; border-radius: 2px; color: hsl(var(--foreground)); }
+/* The logo and its chevron at the top left are set the same way as these links. */
+.arrow-button, .site-header-xray { font-size: var(--text-base); font-weight: 400; line-height: 1; }
+.arrow-button { gap: 5px; }
+.site-nav-toggle-xray { padding-left: 5px; }
+.site-nav-toggle-xray svg { width: 16px; height: 16px; }
 .arrow-button::before { content: ''; position: absolute; inset: -16px -14px; }
 .arrow-button:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .arrow-button-window { position: relative; width: 16px; height: 16px; overflow: hidden; }

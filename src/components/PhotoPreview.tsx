@@ -1,16 +1,15 @@
 import MotionSurface from "@/components/MotionSurface";
 import { motionReduced, useMotionPreference as useReducedMotion } from "@/hooks/useMotionPreference";
 import { type CSSProperties, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, usePresence } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { preloadImage } from "@/lib/imagePreload";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import { MOTION_DURATION, MOTION_EASE_ENTER } from "@/lib/motion";
-import { flyPicture, holdElement } from "@/lib/pictureFlight";
+import { createFlight } from "@/lib/pictureFlight";
 
 const EASE = MOTION_EASE_ENTER;
-const GROW = 460;
 
 interface PhotoPreviewProps {
   images: string[];
@@ -20,6 +19,11 @@ interface PhotoPreviewProps {
 }
 
 const tileFor = (index: number) => document.querySelector<HTMLElement>(`[data-photo="${index}"]`);
+/** A place that is partly in view stays where it is, so the page never jumps. */
+const bringInSight = (tile: HTMLElement | null) => {
+  const { top, bottom } = tile?.getBoundingClientRect() ?? { top: 0, bottom: 1 };
+  if (bottom <= 0 || top >= window.innerHeight) tile?.scrollIntoView({ block: "center", behavior: "instant" });
+};
 const tileImage = (index: number) => tileFor(index)?.querySelector("img") ?? null;
 /** Every photograph is 3:2, the shape the camera takes, so wider ones lose their ends. A vertical one keeps its own shape. */
 const shapeOf = (image: HTMLImageElement) => image.naturalWidth > image.naturalHeight ? 1.5 : image.naturalWidth / image.naturalHeight;
@@ -29,7 +33,7 @@ const fitted = (image: HTMLImageElement | null, touch: boolean) => image?.natura
 
 /** The photograph on show stays until the next one is ready. The one that was clicked starts as the copy already on the page. */
 function DecodedPhoto({ src, index, reduced }: { src: string; index: number; reduced: boolean }) {
-  const [displayed, setDisplayed] = useState<{ src: string; shown: string; style?: CSSProperties } | null>(() => {
+  const [displayed, setDisplayed] = useState<{ src: string; shown: string; sharp?: string; style?: CSSProperties } | null>(() => {
     const here = tileImage(index);
     return here?.complete && here.naturalWidth ? { src, shown: here.currentSrc || here.src, style: fitted(here, false) } : null;
   });
@@ -41,7 +45,9 @@ function DecodedPhoto({ src, index, reduced }: { src: string; index: number; red
     image.decoding = 'async';
     image.onload = async () => {
       try { await image.decode(); } catch { /* Loaded images can still be usable after decode rejects. */ }
-      if (active) setDisplayed({ src, shown: image.src, style: fitted(image, false) });
+      if (!active) return;
+      const full = image.src;
+      setDisplayed(now => now?.src !== src ? { src, shown: full, style: fitted(image, false) } : now.shown === full ? now : { ...now, sharp: full });
     };
     const sized = sizedPhoto(src, "full");
     // If a copy can't be made, the stored photo is tried before giving up.
@@ -51,10 +57,13 @@ function DecodedPhoto({ src, index, reduced }: { src: string; index: number; red
   }, [src]);
   return <><div className="photo-preview-stage" aria-busy={!failed && displayed?.src !== src}>
     <AnimatePresence initial={false}>
-      {displayed && <motion.img key={displayed.src} src={displayed.shown} style={displayed.style} alt="" data-motion-image="true" data-shown={displayed.src === src || undefined}
-        className="photo-preview-image" initial={{ opacity: reduced ? 1 : 0 }}
+      {displayed && <motion.div key={displayed.src} style={displayed.style} data-motion-image="true" data-shown={displayed.src === src || undefined}
+        className="photo-preview-frame" initial={{ opacity: reduced ? 1 : 0 }}
         animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-        transition={{ duration: reduced ? 0 : MOTION_DURATION.fast, ease: EASE }} />}
+        transition={{ duration: reduced ? 0 : MOTION_DURATION.fast, ease: EASE }}>
+        <img src={displayed.shown} alt="" className="photo-preview-image" />
+        {displayed.sharp && <img src={displayed.sharp} alt="" className="photo-preview-image photo-preview-sharp" />}
+      </motion.div>}
     </AnimatePresence>
   </div>
     <p role="status" aria-atomic="true" className={failed ? 'photo-preview-error' : 'sr-only'}>
@@ -132,7 +141,7 @@ function PhotoTrack({ images, index, onNavigate, onClose }: { images: string[]; 
     }}
     onPointerUp={release} onPointerCancel={release}
     onClick={event => { if (!pulled.current && !(event.target instanceof HTMLImageElement)) onClose(); }}>
-    {images.map((src, place) => <div key={src} className="pulse-frame">
+    {images.map((src, place) => <div key={src} className="loading-frame">
       {Math.abs(place - index) < 3 && <img src={sizedPhoto(src, "full")} alt="" decoding="async" draggable={false} fetchpriority={place === index ? "high" : "low"}
         data-shown={place === index || undefined} data-loaded={first?.index === place ? "" : undefined} style={first?.index === place ? first.style : undefined}
         onLoad={event => { const image = event.currentTarget; Object.assign(image.style, fitted(image, true)); image.dataset.loaded = ""; }} onError={event => showStoredPhoto(event.currentTarget, src)} />}
@@ -140,46 +149,44 @@ function PhotoTrack({ images, index, onNavigate, onClose }: { images: string[]; 
   </div>;
 }
 
-/** Runs once everything beside it is on the page and nothing has been painted yet. */
-function OnArrival({ run }: { run: () => void }) {
-  useLayoutEffect(run, [run]);
+/** Moves the photograph between the album and full view, and dims everything else on the same clock. It goes last, when everything beside it is on the page. */
+function Flight({ src, index }: { src: string; index: number }) {
+  const [present, remove] = usePresence();
+  const flight = useRef<ReturnType<typeof createFlight> | null>(null);
+  const place = useRef(index);
+  place.current = index;
+
+  // The empty place in the album is always the one of the photograph on show. It is brought in sight while it is covered.
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const tile = tileFor(index);
+    bringInSight(tile);
+    flight.current?.show(tile);
+  }, [index]);
+
+  useLayoutEffect(() => {
+    const surface = document.querySelector<HTMLElement>("[data-photo-surface]");
+    if (!surface) { remove?.(); return; }
+    const tile = tileFor(place.current);
+    if (!present) bringInSight(tile);
+    flight.current ??= createFlight();
+    flight.current.go(present ? 1 : 0, {
+      photo: surface.querySelector<HTMLElement>("[data-shown]"), tile, still: motionReduced(),
+      dims: [...surface.querySelectorAll<HTMLElement>("[data-photo-backdrop], [data-photo-controls]")],
+      ready: present ? Promise.race([preloadImage(sizedPhoto(src, "full"), { decode: true, fetchPriority: "high" }), new Promise(resolve => window.setTimeout(resolve, 150))]) : undefined,
+    }, () => { if (!present) remove?.(); });
+    // Only opening and closing start it. Moving on to another photograph doesn't.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [present]);
+  useLayoutEffect(() => () => { flight.current?.end(); flight.current = null; }, []);
   return null;
 }
 
 const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPreviewProps) => {
   const reduceMotion=useReducedMotion();
-  const flight = useRef<(() => void) | null>(null);
   const last = useRef(0);
   if (currentIndex !== null) last.current = currentIndex;
-  const photo = () => document.querySelector<HTMLElement>("[data-photo-surface] img[data-shown]");
-
-  // It grows out of the photograph that was clicked.
-  const grow = useCallback(() => {
-    if (motionReduced()) return;
-    const from = holdElement(tileFor(last.current));
-    const to = photo();
-    flight.current?.();
-    flight.current = from && to && flyPicture(from, to, { duration: GROW, over: true });
-  }, []);
-  useEffect(() => () => flight.current?.(), []);
-
-  // And shrinks back into its place, wherever that is by now, however it was closed.
-  const isOpen = currentIndex !== null;
-  const wasOpen = useRef(isOpen);
-  useLayoutEffect(() => {
-    if (wasOpen.current === isOpen) return;
-    wasOpen.current = isOpen;
-    if (isOpen) return;
-    flight.current?.();
-    flight.current = null;
-    const tile = tileFor(last.current);
-    if (!motionReduced() && tile) {
-      const from = holdElement(photo());
-      tile.scrollIntoView({ block: "nearest", behavior: "instant" });
-      flight.current = from && flyPicture(from, tile, { duration: GROW, over: true });
-      if (flight.current) photo()!.style.visibility = "hidden";
-    }
-  }, [isOpen]);
   const [touch] = useState(() => typeof window.matchMedia === "function" && Boolean(window.matchMedia("(hover: none) and (pointer: coarse)")?.matches));
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (currentIndex === null) return;
@@ -213,15 +220,14 @@ const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPrevie
           onCloseAutoFocus={event=>{event.preventDefault();tileFor(last.current)?.focus({preventScroll:true});}}>
         <MotionSurface data-photo-surface
           className="fixed inset-0 z-[100] flex items-center justify-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduceMotion?0:MOTION_DURATION.fast, ease: EASE }}
         >
           <Dialog.Title className="sr-only">Photograph {currentIndex+1} of {images.length}</Dialog.Title>
-          {/* Blurring a whole page is slow on a phone, and black says the same. */}
-          <div data-photo-backdrop className="absolute inset-0" onClick={onClose} style={touch ? { background: "black" } : { background: "rgba(0,0,0,0.88)", backdropFilter: "blur(40px)", WebkitBackdropFilter: "blur(40px)" }} />
+          <div data-photo-backdrop className="absolute inset-0" onClick={onClose} style={{ background: touch ? "black" : "rgb(0 0 0 / .94)" }} />
 
+          {touch ? <PhotoTrack images={images} index={currentIndex} onNavigate={onNavigate} onClose={onClose} />
+            : <DecodedPhoto src={images[currentIndex]} index={currentIndex} reduced={reduceMotion} />}
+
+          <div data-photo-controls className="absolute inset-0 z-10 pointer-events-none [&>*]:pointer-events-auto">
           <button aria-label="Close photograph" onClick={onClose} className="photo-preview-close">
             <X className="w-4 h-4" />
           </button>
@@ -235,10 +241,7 @@ const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPrevie
             />
           </div>
 
-          {touch ? <PhotoTrack images={images} index={currentIndex} onNavigate={onNavigate} onClose={onClose} />
-            : <DecodedPhoto src={images[currentIndex]} index={currentIndex} reduced={reduceMotion} />}
-
-          <AnimatePresence>
+          <AnimatePresence initial={false}>
             {currentIndex > 0 && (
               <motion.button
                 key="prev"
@@ -255,7 +258,7 @@ const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPrevie
             )}
           </AnimatePresence>
 
-          <AnimatePresence>
+          <AnimatePresence initial={false}>
             {currentIndex < images.length - 1 && (
               <motion.button
                 key="next"
@@ -271,7 +274,8 @@ const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPrevie
               </motion.button>
             )}
           </AnimatePresence>
-          <OnArrival run={grow} />
+          </div>
+          <Flight src={images[currentIndex]} index={currentIndex} />
         </MotionSurface>
         </Dialog.Content></Dialog.Portal>
       )}

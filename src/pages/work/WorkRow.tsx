@@ -40,7 +40,7 @@ export default function WorkRow({ project, focus = project.focus }: { project: W
         <motion.div className="work-item-stage" style={{ '--open': open } as MotionStyle}>
           <span className="work-photo">
             <span className="work-photo-window">
-              <span className="work-photo-picture pulse-frame" style={{ '--focus': focus[0] } as CSSProperties}>
+              <span className="work-photo-picture loading-frame" style={{ '--focus': focus[0] } as CSSProperties}>
                 <img src={sizedPhoto(project.image, 'card')} onError={event => showStoredPhoto(event.currentTarget, project.image)} style={{ objectPosition: focus.map(at => `${at * 100}%`).join(' ') }} alt="" decoding="async" draggable={false} />
               </span>
             </span>

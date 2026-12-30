@@ -1451,7 +1451,8 @@
     text-shadow: none;
   }
   .site-logo-xray { -webkit-text-stroke: 0; text-rendering: geometricPrecision; }
-  .site-nav-toggle-xray svg { stroke-width: 1.65; }
+  /* The room to press lies to the right of the chevron, so it never covers the logo. */
+  .site-nav-toggle-xray { display: flex; align-items: center; min-width: 28px; height: 20px; }
   .site-home-link { display: flex; align-items: center; }
   .site-home-link:focus-visible, .site-nav-toggle-xray:focus-visible {
     outline: 1px solid currentColor;
@@ -4754,7 +4755,7 @@ body::-webkit-scrollbar,
 }
 /* The menu and the AI pane trade places in one crossfade. The pane's words ease back a few pixels as the menu's ease in, on the same curve,
    and the grey bar at the foot is one bar throughout: only what is in it changes. Everything here is a transition, so changing your mind halfway turns it around from where it is.
-   Pages without a pane move over and shrink to fit beside the menu (usePushedPage). On a phone it covers the screen. */
+   Photos has no pane, so it fades to a smaller size that fits beside the menu (usePushedPage). On a phone it covers the screen. */
 .site-sidebar-panel {
   width: 100%;
   padding: calc(64px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
@@ -4763,6 +4764,8 @@ body::-webkit-scrollbar,
 }
 .site-sidebar-panel:not([data-shown]), .site-sidebar-panel:is([data-handoff="fade"], [data-handoff="park"]) { opacity: 0; }
 .site-sidebar-panel[data-shown] { visibility: visible; transition: opacity var(--arrive); }
+/* On the way to Photos it goes with the old page. */
+body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition: opacity 160ms ease-in; }
 .menu-block { display: flex; flex: 1; flex-direction: column; }
 .sidebar-stage { translate: 0 -6px; transition: translate var(--move); }
 .site-sidebar-panel[data-shown] .sidebar-stage { translate: none; }
@@ -4811,7 +4814,6 @@ body::-webkit-scrollbar,
   .site-header-xray { padding-top: calc(var(--row) - 22px); }
   .site-home-link { min-height: 44px; }
   .site-nav-toggle-xray { width: 44px; height: 44px; }
-  .site-nav-toggle-xray { margin-left: -12px; }
   .site-sidebar-panel .sidebar-main-nav-item { min-height: 44px; }
   .site-sidebar-panel button.sidebar-main-nav-item { min-width: 44px; }
 }
@@ -4835,7 +4837,11 @@ body::-webkit-scrollbar,
 .photo-track img { max-width: 100%; max-height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); -webkit-user-drag: none; }
 .photo-track img[data-loaded] { opacity: 1; }
 .photo-preview-stage { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
-.photo-preview-image { grid-area:1 / 1; position:relative; max-width:90vw; max-height:85dvh; object-fit:cover; pointer-events:auto; }
+.photo-preview-frame { grid-area:1 / 1; position:relative; overflow:hidden; max-width:90vw; max-height:85dvh; pointer-events:auto; }
+.photo-preview-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+/* The sharp copy settles over the one from the page, if it comes late. */
+.photo-preview-sharp { animation: photo-sharpen 240ms linear; }
+@keyframes photo-sharpen { from { opacity: 0; } }
 .photo-preview-error { position:absolute; bottom:52px; color:white; font-size:13px; }
 
 /* Lightbox controls retain contrast over both pale skies and detailed shadows. */
