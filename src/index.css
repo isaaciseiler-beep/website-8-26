@@ -1,3 +1,6 @@
+/* A browser draws its typing cursor as tall as the field's first font says its letters are, which for Satoshi is half as tall again as they look.
+   This font holds no letters, only a height that fits them, so the words stay in Satoshi and the cursor stands level with them. */
+@font-face { font-family: 'Caret'; src: url(data:font/woff2;base64,d09GMgABAAAAAAE0AAoAAAAAAtQAAADsAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAooPAE2AiQDBgsGAAQgBYE9ByAbLAIAHoVxm5PUhboTwotTPZbi+ad789x581ta1S5cUdYiGorzWkqj8NrZLjQpK1IQCSaYYsLPNw+UpDFbHicUSA8iYXcJZfIEmUYTmg905zOb3nDLs0cJLr/cqtvKi0EnPUDujnG/xhq12kStLAD5bOMCNBROlOBEd4GuC2tsNr7nIgKggY6GETOgg0hVsq2ytcUM8uT5TyyI/7nqHd58MZ9t2UJpIDb5pC2wJQCA2AJBUwIaAAB2vAqIAQHNZBBQM+41BrEzjwaU9EVs2QWaPedc5E4MmtsY6bdneW+p1tiT9JSjSvum22clAAA=) format('woff2'); font-display: block; }
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -4870,10 +4873,12 @@ body::-webkit-scrollbar,
 .sidebar-search-icon svg { display: inline-block; width: auto; height: .72em; height: 1cap; vertical-align: baseline; overflow: visible; }
 .sidebar-search-icon:focus-visible svg { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
 .sidebar-search[data-expanded] .sidebar-search-icon.sidebar-search-icon { color: hsl(var(--primary)); }
-.sidebar-search-field { position: absolute; inset: 0 0 0 1.45em; display: flex; align-items: center; opacity: 0; translate: -6px 0; pointer-events: none; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-base) var(--motion-ease); }
+.sidebar-search-field { position: absolute; inset: 0 0 0 calc(1.45em - 3px); display: flex; align-items: center; opacity: 0; translate: -6px 0; pointer-events: none; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-base) var(--motion-ease); }
 .sidebar-search[data-expanded] .sidebar-search-field { opacity: 1; translate: none; pointer-events: auto; }
-.sidebar-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; color: hsl(var(--primary)); font: inherit; letter-spacing: inherit; outline: none; }
-.sidebar-search input::placeholder { color: hsl(var(--foreground) / var(--quiet)); opacity: 1; }
+.sidebar-search input { flex: 1; min-width: 0; height: 100%; padding: 0 0 0 3px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: hsl(var(--primary)); font: inherit; font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: inherit; outline: none; }
+.sidebar-search input::placeholder { color: transparent; }
+/* Drawn as text, because browsers set a placeholder on a line of its own height, a pixel off the words that replace it. A hair after the cursor. */
+.sidebar-search-field > span { position: absolute; top: 50%; left: 5px; translate: 0 -50%; color: hsl(var(--foreground) / var(--quiet)); font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 24px; pointer-events: none; }
 .sidebar-search-field button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-right: -14px; color: hsl(var(--foreground)); outline: none; -webkit-tap-highlight-color: transparent; }
 .sidebar-search-field button svg { display: block; width: 16px; height: 16px; transition: opacity var(--motion-fast) var(--motion-ease); }
 .sidebar-search-field button:focus-visible svg { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
