@@ -63,7 +63,10 @@ img:is(
 .photo-location-ticker .work-library-tabs { gap: 0; margin: 0; padding-inline: 8px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .photo-location-ticker .work-library-tabs::-webkit-scrollbar { display: none; }
 .photo-location-ticker .pill-tab { flex: none; min-height: var(--bar-height); padding: 0 14px; font-weight: 400; white-space: nowrap; }
-.photo-location-ticker .pill-tab.is-active { color: hsl(var(--primary)); }
+/* Only the chosen place is fully lit. Pointing at another lifts it partway, so two never look chosen. */
+.photo-location-ticker .pill-tab:hover { color: hsl(var(--foreground) / var(--quiet)); }
+@media (hover: hover) { .photo-location-ticker .pill-tab:hover { color: hsl(var(--foreground) / calc((1 + var(--quiet)) / 2)); } }
+.photo-location-ticker .pill-tab.is-active, .photo-location-ticker .pill-tab.is-active:hover { color: hsl(var(--primary)); }
 .photo-location-ticker .pill-tab:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; }
 @media (max-width: 767px) {
   .photo-location-ticker { bottom: max(16px, env(safe-area-inset-bottom)); width: calc(100vw - 48px); }
