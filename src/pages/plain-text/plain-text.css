@@ -55,20 +55,65 @@
 .file-picture img { position: absolute; inset: 0; width: 100%; max-height: 100%; margin: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--site-corner-radius); animation: file-in 520ms var(--motion-ease) both; }
 .file-picture img[data-square] { aspect-ratio: 1; width: min(100%, 24rem); }
 @keyframes file-in { from { opacity: 0; } }
-.file-overview { width: 100%; height: 100%; min-height: 0; color: hsl(var(--foreground)); cursor: pointer; pointer-events: auto; }
 
-/* Only for choosing between the takes. */
-.file-takes { position: fixed; right: 24px; bottom: 24px; z-index: 30; display: flex; gap: 2px; padding: 4px; border-radius: 10px; background: hsl(var(--background)); box-shadow: 0 0 0 1px hsl(var(--foreground) / .16); font-size: var(--text-small); }
-.file-takes button { padding: 6px 12px; border-radius: 6px; color: hsl(var(--foreground) / var(--quiet)); }
-.file-takes button[aria-pressed="true"] { background: hsl(var(--foreground) / .1); color: hsl(var(--foreground)); }
-.file-takes button:focus-visible { outline: 2px solid currentColor; }
+/* The document. The same rows, with the marks held back and the headings brought forward, so the raw file reads well by itself. */
+.file[data-way="document"] { margin-top: 0; padding-top: 28px; color: hsl(var(--foreground) / .82); }
+[data-way="document"] .file-mark { color: hsl(var(--foreground) / var(--faint)); }
+[data-way="document"] :is([data-kind="title"], [data-kind="heading"]) .file-raw { color: hsl(var(--foreground)); font-weight: 600; }
+[data-way="document"] .file-raw, [data-way="document"] .file-block[data-set] .file-raw { transition: none; }
+[data-way="document"] .file-block[data-set] :is(.file-raw, .file-mark) { color: transparent; }
+[data-way="document"] [data-kind="text"] .file-set { width: 94%; }
+/* Here the two views simply trade places. */
+[data-way="document"] .file-block :is(.file-word, .file-rule), [data-way="document"] .file-block[data-played] :is(.file-word, .file-rule), [data-way="document"] .file-block[data-set] :is(.file-word, .file-rule) { transform: none; transition: none; }
+[data-way="document"] .file-set { color: hsl(var(--foreground) / .82); }
+[data-way="document"] :is([data-kind="title"], [data-kind="heading"]) .file-set { color: hsl(var(--foreground)); }
+.home { --faint: .52; }
+.dark .home { --faint: .4; }
+
+.file-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 20px; max-width: 47rem; min-height: 56px; margin-top: 20px; background: hsl(var(--background)); box-shadow: 0 1px 0 hsl(var(--foreground) / .14); }
+.file-views { display: flex; gap: 20px; align-self: stretch; }
+.file-views button { position: relative; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
+.file-views button:is(:hover, [aria-pressed="true"]) { color: hsl(var(--foreground)); }
+.file-views button[aria-pressed="true"]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 1px; background: hsl(var(--foreground)); }
+.file-views button:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; border-radius: 4px; }
+.file-size { margin-left: auto; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+
+/* Each heading copies what it covers. */
+.file-copy { position: absolute; top: 0; right: 0; font-family: 'Satoshi', sans-serif; line-height: var(--row); opacity: 0; user-select: none; transition: opacity var(--motion-fast) var(--motion-ease); }
+.file-copy .agent-action { font-size: var(--text-small); line-height: var(--row); padding-left: 16px; background: hsl(var(--background)); }
+.file-block:is(:hover, :focus-within) > .file-copy { opacity: 1; }
+@media (hover: none) {
+  .file-copy { opacity: 1; }
+  .file[data-way="document"] :is([data-kind="title"], [data-kind="heading"]) :is(.file-raw, .file-set) { padding-right: 56px; }
+}
+
+.file-outline { min-height: 0; overflow-y: auto; scrollbar-width: none; pointer-events: auto; font-size: var(--text-base); line-height: 1.4; }
+.file-outline ol { list-style: none; }
+.file-outline a { display: block; padding-block: 4px; overflow: hidden; color: hsl(var(--foreground) / var(--quiet)); white-space: nowrap; text-overflow: ellipsis; transition: color var(--motion-fast) var(--motion-ease); }
+.file-outline a:is(:hover, :focus-visible, [aria-current]) { color: hsl(var(--foreground)); }
+.file-outline a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 2px; }
+.file-parts { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--motion-panel) var(--motion-ease), visibility 0s var(--motion-panel); }
+.file-parts[data-open] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.file-parts li:last-child { padding-bottom: 8px; }
+.file-parts > ol { min-height: 0; overflow: hidden; padding-left: 16px; font-size: var(--text-small); }
+.file-contents { display: none; }
 
 @container home (max-width: 759px) {
   .file-pane { display: none; }
-  .file-overview { display: block; height: 62svh; margin-top: 32px; }
-  .file-takes { inset: calc(12px + env(safe-area-inset-top)) 16px auto auto; }
+    .file-bar { position: static; }
+  .file-size { display: none; }
+  .file-bar > .agent-action:first-of-type { margin-left: auto; }
+  .file-contents { display: block; box-shadow: 0 1px 0 hsl(var(--foreground) / .14); }
+  .file-contents summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; }
+  .file-contents summary::-webkit-details-marker { display: none; }
+  .file-contents svg { transition: rotate var(--motion-base) var(--motion-ease); }
+  .file-contents[open] svg { rotate: 180deg; }
+  .file-contents .file-outline { padding-bottom: 16px; }
+  .file-contents .file-parts { display: none; }
+  .file-contents .file-outline a { padding-block: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .file-parts { transition: none; }
   .file-word, .file-block[data-played] .file-word, .file-block[data-set] .file-word { transform: none; transition: opacity 160ms linear; }
   .file-rule, .file-block[data-played] .file-rule, .file-block[data-set] .file-rule { transform: none; transition: opacity 160ms linear; }
   .file-raw, .file-block[data-set] .file-raw { transition: color 160ms linear; }

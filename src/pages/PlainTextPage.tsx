@@ -1,28 +1,27 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import CopyButton from '@/components/CopyButton';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { PLAIN_TEXT } from '@/lib/agentPages.mjs';
 import AgentPage from './AgentPage';
 import { FilePicture } from './plain-text/FilePicture';
-import { Overview } from './plain-text/Overview';
+import { Outline } from './plain-text/Outline';
+import { outline, type Entry } from './plain-text/entries';
 import { parse } from './plain-text/parse';
 import { pictureFor } from './plain-text/pictures';
-import { PlainFile, type Way } from './plain-text/PlainFile';
+import { PlainFile } from './plain-text/PlainFile';
 import './plain-text/plain-text.css';
 
-/** Three takes to compare. Remove the switch, and the takes not picked, once one is chosen. */
-const TAKES: { way: Way; name: string }[] = [{ way: 'point', name: 'Point' }, { way: 'scroll', name: 'Scroll' }, { way: 'overview', name: 'Overview' }];
-
-/** The whole site as the one Markdown file the build writes. Passages turn back into the designed site in place. */
+/** The whole site as the one Markdown file the build writes, as a document: an outline, two views, and a copy of any part.
+    `?take=point` is the other prototype, where the passage under the pointer turns back into the site. */
 export default function PlainTextPage() {
   const [text, setText] = useState('');
   const [failed, setFailed] = useState(false);
-  const [params, setParams] = useSearchParams();
-  const way = TAKES.find(take => take.way === params.get('take'))?.way ?? 'point';
+  const [params] = useSearchParams();
+  const way = params.get('take') === 'point' ? 'point' : 'document';
   const [line, setLine] = useState<number | null>(null);
-  const [hinted, setHinted] = useState<number | null>(null);
-  const [picked, setPicked] = useState<number | null>(null);
+  const [reading, setReading] = useState(false);
+  const contents = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const request = new AbortController();
     fetch(PLAIN_TEXT.file, { signal: request.signal })
@@ -32,42 +31,45 @@ export default function PlainTextPage() {
     return () => request.abort();
   }, []);
   const blocks = useMemo(() => text ? parse(text) : [], [text]);
-  const phone = useIsMobile();
-  // Scrolling by hand lets go of the passage picked in the overview.
-  useEffect(() => {
-    if (picked === null) return;
-    const release = () => setPicked(null);
-    addEventListener('wheel', release, { passive: true, once: true });
-    addEventListener('touchmove', release, { passive: true, once: true });
-    return () => { removeEventListener('wheel', release); removeEventListener('touchmove', release); };
-  }, [picked]);
+  const pages = useMemo(() => outline(blocks), [blocks]);
+  const entries = useMemo(() => new Map(pages.flatMap(page => [page, ...page.parts]).map(entry => [entry.index, entry])), [pages]);
   const picture = useMemo(() => line === null || !blocks[line] ? null : pictureFor(blocks[line]), [blocks, line]);
-  const first = (group: number | null) => group === null ? null : blocks.findIndex(block => block.group === group);
-  const go = (group: number) => {
-    const index = first(group)!;
-    setPicked(index);
-    const top = document.querySelector(`.file-block[data-index="${index}"]`)!.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top - innerHeight * .2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const show = (id: string, smooth: boolean) => {
+    const target = document.getElementById(id);
+    if (target) scrollTo({ top: target.getBoundingClientRect().top + scrollY - 84, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   };
-  const overview = way === 'overview' && blocks.length > 0 && (
-    <Overview blocks={blocks} lit={hinted ?? (line === null ? null : blocks[line].group)} onPoint={setHinted} onPick={go} />
-  );
+  // A link to one part opens there once the file is in.
+  useEffect(() => { if (blocks.length && location.hash) show(decodeURIComponent(location.hash.slice(1)), false); }, [blocks]);
+  const go = (entry: Entry) => {
+    if (contents.current) contents.current.open = false;
+    history.replaceState(history.state, '', `#${entry.id}`);
+    show(entry.id, true);
+  };
+  const size = text && `${Math.round(new Blob([text]).size / 1000)} KB, about ${(Math.round(text.length / 400) * 100).toLocaleString('en-US')} tokens`;
+  const actions = <>
+    {text && <CopyButton text={text} label="the whole site" />}
+    <a className="agent-action" href={PLAIN_TEXT.file}>site.md</a>
+  </>;
   return (
-    <AgentPage section="plain-text" pane={<div className="file-pane">{way === 'overview' ? !phone && overview : <FilePicture picture={picture} />}</div>}>
+    <AgentPage section="plain-text" pane={<div className="file-pane">{way === 'point' ? <FilePicture picture={picture} /> : <Outline pages={pages} line={line} onGo={go} />}</div>}>
       <div className="agent-title">
         <h1 className="starts-page">{PLAIN_TEXT.label}</h1>
-        <div className="agent-actions">
-          {text && <CopyButton text={text} label="the whole site" />}
-          <a className="agent-action" href={PLAIN_TEXT.file}>site.md</a>
-        </div>
+        {way === 'point' && <div className="agent-actions">{actions}</div>}
       </div>
       <p className="agent-intro">This whole site in one file. Copy it, or give the link to your AI.</p>
-      {phone && overview}
+      {way === 'document' && <>
+        <div className="file-bar">
+          <div className="file-views" role="group" aria-label="View">
+            <button type="button" aria-pressed={!reading} onClick={() => setReading(false)}>Markdown</button>
+            <button type="button" aria-pressed={reading} onClick={() => setReading(true)}>Reading</button>
+          </div>
+          <span className="file-size">{size}</span>
+          {actions}
+        </div>
+        <details className="file-contents" ref={contents}><summary>Contents<ChevronDown size={18} strokeWidth={1.5} aria-hidden="true" /></summary><Outline pages={pages} line={line} onGo={go} /></details>
+      </>}
       {failed ? <p className="agent-note">The file didn’t load. <a href={PLAIN_TEXT.file}>Open it directly</a></p>
-        : <div aria-busy={!text}>{text && <PlainFile key={way} blocks={blocks} way={way} picked={hinted === null ? picked : first(hinted)} onLine={setLine} />}</div>}
-      <nav className="file-takes" aria-label="Prototypes">
-        {TAKES.map(take => <button key={take.way} type="button" aria-pressed={take.way === way} onClick={() => { setPicked(null); setLine(null); setParams({ take: take.way }, { replace: true, preventScrollReset: true }); }}>{take.name}</button>)}
-      </nav>
+        : <div aria-busy={!text}>{text && <PlainFile key={way} blocks={blocks} way={way} reading={reading} entries={entries} onLine={setLine} />}</div>}
     </AgentPage>
   );
 }

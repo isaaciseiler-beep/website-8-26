@@ -1,4 +1,6 @@
 import { Fragment, memo, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import CopyButton from '@/components/CopyButton';
+import type { Entry } from './entries';
 import type { Block, Token } from './parse';
 
 const local = (href: string) => href.replace(/^https:\/\/seiler\.page(?=\/)/, '');
@@ -16,7 +18,7 @@ function linked(tokens: Token[], links: string[], draw: (token: Token, index: nu
   return out;
 }
 
-const rawToken = (token: Token) => token.kind === 'word' ? <span data-word="">{token.text}</span> : token.text;
+const rawToken = (token: Token) => token.kind === 'word' ? <span data-word="">{token.text}</span> : token.kind === 'mark' ? <span className="file-mark">{token.text}</span> : token.text;
 
 const Raw = memo(function Raw({ block }: { block: Block }) {
   return (
@@ -28,7 +30,7 @@ const Raw = memo(function Raw({ block }: { block: Block }) {
           const own = block.tokens.filter(token => token.link === link);
           const cut = own.findIndex(token => token.kind === 'url');
           const piece = (part: Token[]) => part.length > 0 && <span>{part.map((token, index) => <Fragment key={index}>{rawToken(token)}</Fragment>)}</span>;
-          return <a key={key} href={href} data-link={link}>{cut < 0 ? piece(own) : <>{piece(own.slice(0, cut))}<span className="file-url">{own[cut].text}</span>{piece(own.slice(cut + 1))}</>}</a>;
+          return <a key={key} href={href} data-link={link}>{cut < 0 ? piece(own) : <>{piece(own.slice(0, cut))}<span className="file-url file-mark">{own[cut].text}</span>{piece(own.slice(cut + 1))}</>}</a>;
         })}
       {'\n'}
     </div>
@@ -60,7 +62,7 @@ const SetType = memo(function SetType({ block }: { block: Block }) {
 });
 
 /** One line or paragraph of the file. Its height is always the raw text's, so nothing around it ever moves. */
-export const FileBlock = memo(function FileBlock({ block, index, on, width }: { block: Block; index: number; on: boolean; width: number }) {
+export const FileBlock = memo(function FileBlock({ block, index, on, width, travels, entry }: { block: Block; index: number; on: boolean; width: number; travels: boolean; entry?: Entry }) {
   const root = useRef<HTMLDivElement>(null);
   const [drawn, setDrawn] = useState(false);
   const [set, setSet] = useState(false);
@@ -70,7 +72,7 @@ export const FileBlock = memo(function FileBlock({ block, index, on, width }: { 
 
   // Each word starts where it stands in the file. offsetLeft ignores transforms, so this holds even mid-flight.
   useLayoutEffect(() => {
-    if (!drawn || !root.current) return;
+    if (!travels || !drawn || !root.current) return;
     const from = root.current.querySelectorAll<HTMLElement>('[data-word]');
     const to = root.current.querySelectorAll<HTMLElement>('.file-word');
     const layer = root.current.querySelector<HTMLElement>('.file-set')!;
@@ -95,23 +97,24 @@ export const FileBlock = memo(function FileBlock({ block, index, on, width }: { 
       to[at].style.setProperty('--from', Math.abs(place[1]) > 14 ? 'none' : `translate(${place[0]}px, ${place[1]}px) scale(${place[2].toFixed(3)})`);
       to[at].style.setProperty('--wait', `${Math.min(at * 5, 110)}ms`);
     });
-  }, [drawn, width, block]);
+  }, [drawn, width, block, travels]);
 
   // The first frame shows the words still in the file, so there is something to travel from.
   useLayoutEffect(() => {
-    if (!drawn) return;
+    if (!drawn || !travels) return;
     if (!on) { setSet(false); return; }
     let second = 0;
     const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => { setSet(true); setPlayed(true); }); });
     return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
-  }, [drawn, on]);
+  }, [drawn, on, travels]);
 
   return (
-    <div ref={root} className="file-block" data-kind={block.kind} data-linked={block.links.length > 0 || undefined} data-index={index} data-set={set || undefined} data-played={played || undefined} data-focused={focused}
+    <div ref={root} id={entry?.id} className="file-block" data-kind={block.kind} data-linked={block.links.length > 0 || undefined} data-index={index} data-set={(travels ? set : on) || undefined} data-played={played || undefined} data-focused={focused}
       onFocus={event => setFocused((event.target as HTMLElement).dataset.link)} onBlur={() => setFocused(undefined)}>
       <Raw block={block} />
       {block.blanks > 0 && <div className="file-blank">{'\n'.repeat(block.blanks)}</div>}
       {drawn && <div className="file-set" aria-hidden="true"><SetType block={block} /></div>}
+      {entry && <div className="file-copy"><CopyButton text={entry.text} label={entry.name} /></div>}
     </div>
   );
 });

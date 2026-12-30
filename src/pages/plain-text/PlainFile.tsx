@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileBlock } from './FileBlock';
+import type { Entry } from './entries';
 import type { Block } from './parse';
 
-export type Way = 'point' | 'scroll' | 'overview';
+/** document: all of it, one way or the other. point: the passage under the pointer. */
+export type Way = 'document' | 'point';
 type Spot = { top: number; bottom: number };
 
 const touch = () => matchMedia('(hover: none)').matches;
 const NONE: ReadonlySet<number> = new Set();
 
-/** The file, and which of it is set in type right now.
-    point: the passage under the pointer. scroll: whatever is passing the middle of the window. */
-export function PlainFile({ blocks, way, picked, onLine }: { blocks: Block[]; way: Way; picked: number | null; onLine: (index: number | null) => void }) {
+/** The file, and which of it is set in type right now. */
+export function PlainFile({ blocks, way, reading, entries, onLine }: { blocks: Block[]; way: Way; reading: boolean; entries: Map<number, Entry>; onLine: (index: number | null) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const spots = useRef<Spot[]>([]);
   const navigate = useNavigate();
@@ -40,30 +41,28 @@ export function PlainFile({ blocks, way, picked, onLine }: { blocks: Block[]; wa
   }, [blocks]);
 
   const update = useCallback(() => {
-    const view = [scrollY - 80, scrollY + innerHeight + 80];
+    // Drawn well ahead of the window, so nothing is seen changing as it scrolls in.
+    const ahead = way === 'document' ? innerHeight * 1.5 : 80;
+    const view = [scrollY - ahead, scrollY + innerHeight + ahead];
     const room = document.documentElement.scrollHeight - innerHeight;
-    // The reading place sits mid-window, and slides to the very ends with the file so its first and last lines get a turn.
-    const near = innerHeight * .5;
-    const middle = innerHeight * .5 + innerHeight * .3 * Math.max(0, 1 - (room - scrollY) / near) - innerHeight * .12 * Math.max(0, 1 - scrollY / near);
-    const line = scrollY + middle;
+    // The line being read. Near the end it slides down the window, so the last parts get their turn.
+    const start = way === 'document' ? 140 : innerHeight * .5;
+    const line = scrollY + start + (innerHeight - start - 60) * Math.max(0, 1 - (room - scrollY) / (innerHeight * .5));
     const centre = () => {
       let best = 0;
       spots.current.forEach((spot, index) => { if (spot.top <= line) best = index; });
       return best;
     };
-    let lead: number | null = focused.current ?? pointed.current ?? picked;
+    let lead: number | null = focused.current ?? pointed.current;
     let has = (index: number) => lead !== null && blocks[index].group === blocks[lead].group;
-    if (way === 'scroll') {
-      lead = focused.current ?? centre();
-      const half = innerHeight * .2;
-      has = index => index === focused.current || (spots.current[index].bottom > line - half && spots.current[index].top + 12 < line + half);
-    } else if (lead === null && touch()) lead = centre();
-    if (!getSelection()?.isCollapsed && root.current?.contains(getSelection()!.anchorNode)) { lead = null; has = () => false; }
+    if (way === 'document') { lead = centre(); has = () => reading; }
+    else if (lead === null && touch()) lead = centre();
+    if (way === 'point' && !getSelection()?.isCollapsed && root.current?.contains(getSelection()!.anchorNode)) { lead = null; has = () => false; }
     const next = new Set<number>();
     spots.current.forEach((spot, index) => { if (spot.bottom > view[0] && spot.top < view[1] && has(index)) next.add(index); });
     setOn(current => current.size === next.size && [...next].every(index => current.has(index)) ? current : next);
-    report.current(lead ?? (way === 'overview' ? centre() : null));
-  }, [blocks, way, picked]);
+    report.current(lead);
+  }, [blocks, way, reading]);
 
   useEffect(() => { update(); }, [update, width]);
   useEffect(() => {
@@ -93,7 +92,7 @@ export function PlainFile({ blocks, way, picked, onLine }: { blocks: Block[]; wa
     event.preventDefault();
     navigate(link.pathname + link.search + link.hash);
   };
-  const file = useMemo(() => blocks.map((block, index) => <FileBlock key={index} block={block} index={index} on={on.has(index)} width={width} />), [blocks, on, width]);
+  const file = useMemo(() => blocks.map((block, index) => <FileBlock key={index} block={block} index={index} on={on.has(index)} width={width} travels={way === 'point'} entry={way === 'document' ? entries.get(index) : undefined} />), [blocks, on, width, way, entries]);
   return (
     <div ref={root} className="file" data-way={way}
       onPointerOver={event => { if (event.pointerType === 'mouse') point(event.target); }}
@@ -105,7 +104,7 @@ export function PlainFile({ blocks, way, picked, onLine }: { blocks: Block[]; wa
         const selection = getSelection();
         if (!selection?.rangeCount) return;
         const held = selection.getRangeAt(0).cloneContents();
-        held.querySelectorAll('.file-set').forEach(layer => layer.remove());
+        held.querySelectorAll('.file-set, .file-copy').forEach(layer => layer.remove());
         event.clipboardData.setData('text/plain', held.textContent ?? '');
         event.preventDefault();
       }}>
