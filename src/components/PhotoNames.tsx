@@ -8,7 +8,7 @@ import "./photo-still.css";
 /** One large still photo with every place named below it. Pointing at a name lights it, and its photo fades in where the last one was. The photo and the name both open the album. */
 export default function PhotoNames({ children }: { children?: ReactNode }) {
   const [start, keep] = useKept();
-  const { frame, images, pile, whenReady } = usePile(start);
+  const { frame, images, pile, unpack, whenReady } = usePile(start);
   /** The name that is lit, and the photo that is up. The photo follows once the pointer rests. */
   const [lit, setLit] = useState(start);
   const [shown, setShown] = useState(start);
@@ -27,6 +27,7 @@ export default function PhotoNames({ children }: { children?: ReactNode }) {
     clearTimeout(rest.current);
     setLit(index);
     keep(index);
+    void unpack(index);
     rest.current = window.setTimeout(() => whenReady(index, () => setShown(index)), wait);
   };
   const key = (event: KeyboardEvent) => {

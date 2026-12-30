@@ -13,7 +13,7 @@ interface Turn { from: number; to: number; fromLeft: boolean; edge: Edge; goal: 
 export default function PhotoEdge({ children }: { children?: ReactNode }) {
   const reduced = useMotionPreference();
   const [start, keep] = useKept();
-  const { frame, images, pile, whenReady } = usePile(start);
+  const { frame, images, pile, unpack, whenReady } = usePile(start);
   /** The place that is named and that a click opens. */
   const [named, setNamed] = useState(start);
   const up = useRef(start);
@@ -85,6 +85,7 @@ export default function PhotoEdge({ children }: { children?: ReactNode }) {
     const changed = index !== spot.current.index;
     spot.current = { x: event.clientX, y: event.clientY, index };
     if (!changed) return;
+    void unpack(index);
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => go(index), REST);
   };
@@ -92,6 +93,8 @@ export default function PhotoEdge({ children }: { children?: ReactNode }) {
     swiped.current = false;
     if (event.pointerType === "mouse" || !event.isPrimary) return;
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, last: event.clientX, time: event.timeStamp, speed: 0, base: 0, moved: false };
+    // Either neighbor may be next.
+    for (const step of [-1, 1]) void unpack(around(goal.current + step, COUNT));
   };
   const move = (event: PointerEvent) => {
     if (event.pointerType === "mouse") { point(event); return; }

@@ -56,20 +56,22 @@ export function usePile(start: number) {
     return () => observer.disconnect();
   }, []);
   const loaded = (index: number) => { const image = images.current[index]; return Boolean(image?.complete && image.naturalWidth); };
-  /** Runs `then` once the photo is there. Asking for another one drops this. */
+  /** Unpacks a photo ahead of time. Left to the moment it appears, a large one can hold up the page for a quarter of a second. */
+  const unpack = useCallback((index: number) => { const image = images.current[index]; return image?.decode && loaded(index) ? image.decode().catch(() => {}) : Promise.resolve(); }, []);
+  /** Runs `then` once the photo is there and unpacked. Asking for another one drops this. */
   const whenReady = useCallback((index: number, then: () => void) => {
-    waiting.current = null;
-    if (loaded(index)) then(); else waiting.current = { index, then };
-  }, []);
+    const mine = waiting.current = { index, then };
+    if (loaded(index)) void unpack(index).then(() => { if (waiting.current === mine) { waiting.current = null; then(); } });
+  }, [unpack]);
   const arrived = (index: number) => {
     if (index === start) setFirst(true);
     images.current[index]!.dataset.loaded = "";
-    if (waiting.current?.index === index) { const { then } = waiting.current; waiting.current = null; then(); }
+    if (waiting.current?.index === index) whenReady(index, waiting.current.then);
   };
   const pile: ReactNode = near && PHOTOS.map(({ folder, large, photo, across }, index) => (index === start || first) && (
     <img key={folder} ref={node => { images.current[index] = node; }} src={plain.has(index) ? large : sizedPhoto(photo ?? large, "card")} alt="" decoding="async" draggable={false}
       style={{ objectPosition: `${across}% 50%`, visibility: index === start ? "visible" : "hidden" }} {...(index === start ? {} : { fetchpriority: "low" })}
       onLoad={() => arrived(index)} onError={() => { if (index === start) setFirst(true); setPlain(known => new Set(known).add(index)); }} />
   ));
-  return { frame, images, pile, whenReady };
+  return { frame, images, pile, unpack, whenReady };
 }
