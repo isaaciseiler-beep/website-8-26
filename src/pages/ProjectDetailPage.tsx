@@ -3,6 +3,7 @@ import { Play } from "lucide-react";
 import { Navigate, useParams } from "react-router-dom";
 import ProjectSourceLinks from "@/components/ProjectSourceLinks";
 import { useTheme } from "@/components/ThemeProvider";
+import { closeLine } from "@/lib/closeLine";
 import { projectItems, type ProjectMedia } from "@/lib/siteContent";
 import ProjectLayout, { ProjectPicture, ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
 
@@ -48,17 +49,17 @@ export default function ProjectDetailPage() {
 
   return (
     <ProjectLayout key={project.id} id={project.id} title={project.title} ask={project.ask} question={project.question} headings={project.sections.map(section => section.heading)}>
-      <p className="project-summary">{project.summary}</p>
+      <p className="project-summary">{closeLine(project.summary)}</p>
       <div className="project-hero"><ProjectPicture src={project.image} alt={project.imageAlt ?? project.title} eager /></div>
-      {project.lead && <p className="project-lead">{project.lead}</p>}
+      {project.lead && <ProjectText paragraphs={[project.lead]} />}
       {project.sections.map(section => {
         const media = (top: boolean) => section.media?.filter(item => (item.placement === "top") === top).map((item, index) => <Media key={index} media={item} />);
         return (
           <ProjectSection key={section.heading} heading={section.heading} hideHeading={section.hideHeading} layout={section.layout}>
             {media(true)}
-            {section.pullQuote && <blockquote><p>“{section.pullQuote}”</p>{section.quoteBy && <footer>{section.quoteBy}</footer>}</blockquote>}
-            {section.paragraphs && <ProjectText paragraphs={section.paragraphs} open={section.open} questions={section.questions} />}
-            {section.bullets && <ul>{section.bullets.map(text => <li key={text}>{text}</li>)}</ul>}
+            {section.pullQuote && <blockquote><p>{closeLine(`“${section.pullQuote}”`)}</p>{section.quoteBy && <footer>{section.quoteBy}</footer>}</blockquote>}
+            {section.paragraphs && <ProjectText paragraphs={section.paragraphs} questions={section.questions} />}
+            {section.bullets && <ul>{section.bullets.map(text => <li key={text}>{closeLine(text)}</li>)}</ul>}
             {section.stats && <ProjectStats stats={section.stats} />}
             {media(false)}
             {section.links && <ProjectSourceLinks links={section.links} />}
