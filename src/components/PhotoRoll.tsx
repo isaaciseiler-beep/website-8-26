@@ -209,7 +209,7 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
     <div ref={frame} className="photo-roll" role="group" aria-label="Photo albums. Use the arrow keys to move through them." onKeyDown={key} onClickCapture={click} onDragStart={event => event.preventDefault()}
       onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift}>
       <div ref={track} className="photo-roll-track">{PHOTOS.map(({ folder, location, large, photo, across }, index) => (
-        <Link key={large} className="pulse-frame" ref={node => { slides.current[index] = node; }} to={albumLink({ folder })} state={{ lead: photo }} style={{ "--index": index } as CSSProperties} draggable={false} aria-label={`${location} photos`} tabIndex={index === open ? 0 : -1}
+        <Link key={large} className="loading-frame" ref={node => { slides.current[index] = node; }} to={albumLink({ folder })} state={{ lead: photo }} style={{ "--index": index } as CSSProperties} draggable={false} aria-label={`${location} photos`} tabIndex={index === open ? 0 : -1}
           onClick={event => {
             // A tap on a slice opens it. A tap on the open photo opens its album.
             if (event.detail === 0 || mouse.current || Math.round(roll.current.to) === index) return;

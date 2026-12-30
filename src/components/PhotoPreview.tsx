@@ -132,7 +132,7 @@ function PhotoTrack({ images, index, onNavigate, onClose }: { images: string[]; 
     }}
     onPointerUp={release} onPointerCancel={release}
     onClick={event => { if (!pulled.current && !(event.target instanceof HTMLImageElement)) onClose(); }}>
-    {images.map((src, place) => <div key={src} className="pulse-frame">
+    {images.map((src, place) => <div key={src} className="loading-frame">
       {Math.abs(place - index) < 3 && <img src={sizedPhoto(src, "full")} alt="" decoding="async" draggable={false} fetchpriority={place === index ? "high" : "low"}
         data-shown={place === index || undefined} data-loaded={first?.index === place ? "" : undefined} style={first?.index === place ? first.style : undefined}
         onLoad={event => { const image = event.currentTarget; Object.assign(image.style, fitted(image, true)); image.dataset.loaded = ""; }} onError={event => showStoredPhoto(event.currentTarget, src)} />}
