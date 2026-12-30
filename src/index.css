@@ -4837,7 +4837,11 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 .photo-track img { max-width: 100%; max-height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); -webkit-user-drag: none; }
 .photo-track img[data-loaded] { opacity: 1; }
 .photo-preview-stage { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
-.photo-preview-image { grid-area:1 / 1; position:relative; max-width:90vw; max-height:85dvh; object-fit:cover; pointer-events:auto; }
+.photo-preview-frame { grid-area:1 / 1; position:relative; overflow:hidden; max-width:90vw; max-height:85dvh; pointer-events:auto; }
+.photo-preview-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+/* The sharp copy settles over the one from the page, if it comes late. */
+.photo-preview-sharp { animation: photo-sharpen 240ms linear; }
+@keyframes photo-sharpen { from { opacity: 0; } }
 .photo-preview-error { position:absolute; bottom:52px; color:white; font-size:13px; }
 
 /* Lightbox controls retain contrast over both pale skies and detailed shadows. */

@@ -9,8 +9,9 @@ const EDGE = 24;
 /** What it is scaled to, and how far over it goes, to run from just past the menu to its usual right margin. */
 const place = (page: HTMLElement) => {
   const width = document.documentElement.clientWidth || window.innerWidth;
-  // An album's strip already fits, so it keeps its size and moves to the middle of the space between the menu's bar and the window's edge.
-  if (page.querySelector(".album-photo-grid")) return { scale: 1, left: (width * share(width) - EDGE) / 2 };
+  // An album's strip already fits, so it keeps its size and moves to the middle of the space from just past the menu to the usual right margin, which it fills
+  // unless the window is low.
+  if (page.querySelector(".album-photo-grid")) return { scale: 1, left: (width * share(width) + 8 - EDGE) / 2 };
   const scale = (width * (1 - share(width)) - EDGE - 8) / (width - 2 * EDGE);
   return { scale, left: width - EDGE - (width - EDGE) * scale };
 };
