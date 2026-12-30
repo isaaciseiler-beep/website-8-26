@@ -18,16 +18,16 @@ it("reacts only when a person would", () => {
   for (const plain of ["What has Isaac worked on?", "I don't love this site", "how old is isaac"]) expect(tapbackFor(plain)).toBeUndefined();
 });
 
-it("shows at most two cards, all for pages that exist", () => {
+it("shows one card, always for a page that exists", () => {
   const urls = (question: string, answer = "", sources: string[] = []) => linkPreviews(question, answer, sources).map(card => card.url);
   const outside = new Set(projectItems.flatMap(project => project.sections.flatMap(section => section.links?.map(link => link.href) ?? [])));
   expect(urls("photos of Taiwan", "", ["/photos"])).toEqual(["/photos?album=Taiwan"]);
-  expect(urls("did reuters cover it", "", ["/projects/congressional-office-setup-100-day-report"])).toHaveLength(2);
+  expect(urls("did reuters cover it", "", ["/projects/congressional-office-setup-100-day-report"])).toHaveLength(1);
   for (const question of ["reuters", "study mode", "pulse", "atlas", "group chats", "100 chats", "field guide", "read the thesis"]) {
     const [first] = urls(question);
     expect(outside.has(first), question).toBe(true);
   }
   expect(urls("what's the weather", "No idea.")).toEqual([]);
-  expect(urls("linkedin and github and substack")).toHaveLength(2);
+  expect(urls("linkedin and github and substack")).toHaveLength(1);
   expect(urls("see https://evil.example/projects", "", ["https://evil.example", "/nowhere"])).toEqual([]);
 });

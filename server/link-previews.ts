@@ -8,7 +8,7 @@ import { profilePhotoUrl } from "../src/lib/tileImages.js";
 export interface LinkPreview { url: string; title: string; site: string; image?: string }
 
 const HOME = "seiler.page";
-const MOST = 2;
+const MOST = 1;
 const projects = projectItems.filter(project => !hiddenProjectIds.has(project.id));
 const albumCard = (album: typeof albums[number]): LinkPreview => ({ url: `/photos?album=${encodeURIComponent(album.folder)}`, title: album.location, site: `Photos · ${HOME}`, image: coverFor(album) });
 
@@ -44,6 +44,12 @@ const NAMED: Array<[RegExp, title: string, url: string]> = [
   [/\bfield guide\b/, "Top chats from the Fulbright Taiwan lab", "https://edunewsletter.openai.com/p/top-chats-from-the-fulbright-taiwan"],
   [/\bholding the line\b|\b(?:read|full|whole|pdf|copy)\b.*\bthesis\b/, "Holding the Line", "https://drive.google.com/file/d/1Z6-RR1Zw7z2RieJwVHdk0yOtycRIN1ia/view?usp=sharing"],
 ];
+/** The picture that sits beside a link on its project page, so its card shows the same one. */
+const PICTURES = new Map(projects.flatMap(project => project.sections.flatMap(section => {
+  const [first] = section.media ?? [];
+  const picture = !first ? undefined : first.type === "gallery" ? first.images?.[0]?.src : first.type === "video" ? first.poster : first.type === "image" ? first.src : undefined;
+  return picture ? (section.links ?? []).slice(0, 1).map((link): [string, string] => [link.href, picture]) : [];
+})));
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 const linked = new Set(published.map(link => link.href));
 const news = (pattern: RegExp, id: number): [RegExp, LinkPreview | undefined] => {
@@ -71,7 +77,7 @@ const recordsIn = (text: string) => musicAlbums.filter(({ album, artist }) => ar
 
 export const recordAsked = (question: string) => recordsIn(plain(question))[0];
 
-/** At most two cards, the closest first, and only for pages that exist. */
+/** One card, the closest, and only for pages that exist. */
 export function linkPreviews(question: string, answer: string, sources: Array<string | undefined>): LinkPreview[] {
   const asked = plain(question);
   const said = plain(answer);
@@ -81,7 +87,7 @@ export function linkPreviews(question: string, answer: string, sources: Array<st
   ACCOUNTS.forEach(([pattern, card]) => { if (pattern.test(asked)) add(card); });
   ARTICLES.forEach(({ outlet, card }) => { if ([asked, said].some(text => names(text, outlet) || SHORT_NAMES[outlet]?.test(text))) add(card); });
   if (!found.length && /\b(?:articles?|press|news stor\w+|coverage)\b/.test(asked) && sources.some(url => url?.includes("congressional-office"))) add(ARTICLES[0]?.card);
-  NAMED.forEach(([pattern, title, url]) => { if (pattern.test(asked) && linked.has(url)) add({ url, title, site: host(url) }); });
+  NAMED.forEach(([pattern, title, url]) => { if (pattern.test(asked) && linked.has(url)) add({ url, title, site: host(url), image: PICTURES.get(url) }); });
   NEWS.forEach(([pattern, card]) => { if (pattern.test(asked)) add(card); });
 
   const album = albumAsked(question);

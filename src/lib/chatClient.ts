@@ -1,4 +1,6 @@
 export const MAX_CHAT_USER_MESSAGES = 5;
+/** The chat beside the page remembers further back, so a tangent can go somewhere. */
+export const MAX_TEXTS = 8;
 export const CHAT_LIMIT_MESSAGE = "Interactions with this AI assistant are limited to 5 messages.";
 
 export type ChatRole = "user" | "assistant";

@@ -12,7 +12,7 @@ import {
   type AssistantIntent,
   type NormalizedPageContext,
 } from "../server/assistant.js";
-import { buildBriefAnswer, chatInstructions, fitBrief, isUnknown, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
+import { BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
 import { asTapback, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
 import { linkPreviews } from "../server/link-previews.js";
 import { visitorLimit } from "../server/visitor-limit.js";
@@ -41,6 +41,8 @@ const DEFAULT_MODEL = "mistral-small-2603";
 // Past this, the visitor gets the written answer instead of waiting.
 const TIMEOUT_MS = 8000;
 const MAX_USER_MESSAGES = 5;
+/** The chat on the page remembers a little further back. */
+const MAX_TEXTS = 8;
 const MAX_MESSAGE_CHARS = 1600;
 
 // Over the limit, visitors still get the written answer built from published content.
@@ -142,8 +144,8 @@ const askMistral = async (apiKey: string, model: string, instructions: string, m
     body: JSON.stringify({
       model,
       messages: [{ role: "system", content: instructions }, ...messages],
-      ...(/small|medium/.test(model) ? { reasoning_effort: "none", temperature: brief ? 0.7 : 0.2 } : { reasoning_effort: "low" }),
-      max_tokens: 1600,
+      ...(/small|medium/.test(model) ? { reasoning_effort: "none", temperature: brief ? 0.85 : 0.2 } : { reasoning_effort: "low" }),
+      max_tokens: brief ? 700 : 1600,
       response_format: { type: "json_schema", json_schema: { name: "portfolio_answer", strict: true, schema: brief ? CHAT_ANSWER_SCHEMA : ASSISTANT_ANSWER_SCHEMA } },
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -341,12 +343,12 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       sendJson(response, 400, { error: "A user message is required." });
       return;
     }
-    if (userMessages.length > MAX_USER_MESSAGES) {
+    const brief = body.brief === true;
+    if (userMessages.length > (brief ? MAX_TEXTS : MAX_USER_MESSAGES)) {
       sendJson(response, 400, { error: "This assistant supports up to five questions per conversation." });
       return;
     }
 
-    const brief = body.brief === true;
     const turn = userMessages.length - 1;
     const configuredKey = getEnvValue(process.env.MISTRAL_API_KEY);
     const apiKey = configuredKey && allowModelCall(request) ? configuredKey : undefined;
@@ -382,7 +384,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
 
     if (apiKey) {
       try {
-        const payload = await askMistral(apiKey, model, brief ? chatInstructions(evidence, onScreen?.title) : buildInstructions(intent, evidence, guidance), messages.slice(-10), brief);
+        const payload = await askMistral(apiKey, model, brief ? chatInstructions(evidence, onScreen?.title) : buildInstructions(intent, evidence, guidance), messages.slice(brief ? -(2 * MAX_TEXTS - 1) : -10), brief);
         usage = payload.usage;
         const output = parseStructuredOutput(payload);
         const written = normalizeAssistantDraft(output, validEvidenceIds);
@@ -406,10 +408,10 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       draft.answer = published.answer;
       sources = published.source ? [published.source] : [];
     }
-    if (brief) draft.answer = fitBrief(draft.answer);
-    // Asking to write starts a note, one question at a time. A question only Isaac can answer offers it.
+    if (brief) draft.answer = fitBrief(draft.answer, responseMode === "reasoning" ? CHAT_MAX_CHARS : BRIEF_MAX_CHARS);
+    // Asking to write starts a note, one question at a time. It is offered only to someone who wants to reach Isaac.
     const contact = !brief ? undefined : wantsToWrite(latestMessage.content) ? "form"
-      : intent === "availability" || isUnknown(draft.answer) || /\b(?:send|leave|drop|write|pass on|pass along) (?:Isaac |them |him )?(?:a |an )?(?:note|message|email)\b/i.test(draft.answer) ? "offer" : undefined;
+      : intent === "availability" || /\b(?:send|leave|drop|write|pass on|pass along) (?:Isaac |them |him )?(?:a |an )?(?:note|message|email)\b/i.test(draft.answer) ? "offer" : undefined;
     const latencyMs = Date.now() - startedAt;
     console.info(JSON.stringify({
       event: "assistant.response",

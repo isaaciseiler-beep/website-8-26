@@ -1,33 +1,7 @@
 /** The moments in the chat that move across more than one element. */
 
+/** Where something was on the screen. */
 export interface Spot { left: number; top: number; width: number; height: number }
-
-/** Lifts a message out of the box and into the thread in one straight, unhurried line. The bubble is the box's own grey, so it is the box's words that seem to rise.
- *  A copy makes the trip, because the thread clips its edges. */
-export function flyIn(bubble: HTMLElement, from: Spot) {
-  const thread = bubble.closest<HTMLElement>(".ask-thread");
-  const scroller = bubble.closest<HTMLElement>(".ask-thread-scroll");
-  if (!thread || !scroller || !bubble.animate) return () => {};
-  const frame = thread.getBoundingClientRect();
-  const inside = scroller.getBoundingClientRect();
-  const { offsetWidth: width, offsetHeight: height } = bubble;
-  // Where it comes to rest: the newest row always ends at the foot of the thread.
-  const { paddingRight, paddingBottom } = getComputedStyle(scroller);
-  const left = inside.right - parseFloat(paddingRight) - width - frame.left;
-  const bottom = inside.bottom - parseFloat(paddingBottom);
-  const copy = bubble.cloneNode(true) as HTMLElement;
-  copy.classList.add("ask-flying");
-  copy.setAttribute("aria-hidden", "true");
-  Object.assign(copy.style, { left: `${left}px`, bottom: `${frame.bottom - bottom}px`, width: `${width}px`, height: `${height}px` });
-  thread.append(copy);
-  bubble.style.visibility = "hidden";
-  const across = from.left - frame.left - left;
-  const up = from.top + from.height / 2 - (bottom - height / 2);
-  const flight = copy.animate([{ transform: `translate(${across}px, ${up}px)` }, { transform: "none" }], { duration: 460, easing: "cubic-bezier(.3, .6, .2, 1)" });
-  const land = () => { bubble.style.visibility = ""; copy.remove(); };
-  flight.onfinish = land;
-  return land;
-}
 
 const PAPER = ["#f4f4f2", "#e8b44c", "#d9664f", "#5e93c9", "#6fa978", "#b48ac4"];
 

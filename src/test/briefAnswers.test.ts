@@ -34,7 +34,7 @@ it("lets the AI answer a hello, in its own words", async () => {
   // Nothing to read after a hello.
   expect(reply.sources).toEqual([]);
   const { messages, temperature } = JSON.parse((fetcher.mock.calls[0] as unknown as [string, { body: string }])[1].body);
-  expect(messages[0].content).toMatch(/Never invent one/);
+  expect(messages[0].content).toMatch(/If it isn't there, you don't know it/);
   expect(temperature).toBeGreaterThan(0.5);
 });
 
@@ -43,7 +43,8 @@ it("brings out the email form only for someone who wants to write", async () => 
   for (const text of ["What's Isaac's LinkedIn?", "Did Isaac run email campaigns?", "What message did the rebrand send?", "Who hired Isaac?"]) expect(wantsToWrite(text)).toBe(false);
   vi.stubEnv("MISTRAL_API_KEY", "");
   expect(await post("How can I contact Isaac?")).toMatchObject({ contact: "form", sources: [] });
-  expect(await post("What's Isaac's favorite food?")).toMatchObject({ contact: "offer" });
+  // Not knowing something is no reason to offer it.
+  expect((await post("What's Isaac's favorite food?") as { contact?: string }).contact).toBeUndefined();
 });
 
 it("has a real answer to the question behind every prompt", async () => {

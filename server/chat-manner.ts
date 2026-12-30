@@ -4,6 +4,8 @@ export const TAPBACKS = ["heart", "like", "haha", "wow"] as const;
 export type Tapback = typeof TAPBACKS[number];
 
 const PARTS = 2;
+/** A long answer is allowed a third. */
+const LONG = 420;
 /** Shorter than this, a sentence travels with its neighbor. */
 const TOO_SHORT = 26;
 const ONE_TEXT = 72;
@@ -21,7 +23,7 @@ export function splitReply(answer: string): string[] {
   }
   if (sentences.length > 1 && sentences[sentences.length - 1].length < TOO_SHORT) sentences.push(`${sentences.splice(-2).join(" ")}`);
   // Too many: join the shortest pair until they fit.
-  while (sentences.length > PARTS) {
+  while (sentences.length > (text.length > LONG ? PARTS + 1 : PARTS)) {
     let at = 0;
     for (let i = 1; i < sentences.length - 1; i++) if (sentences[i].length + sentences[i + 1].length < sentences[at].length + sentences[at + 1].length) at = i;
     sentences.splice(at, 2, `${sentences[at]} ${sentences[at + 1]}`);

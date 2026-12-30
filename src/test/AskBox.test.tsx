@@ -18,14 +18,14 @@ const ask = (text: string) => {
 it("shows a plain written answer with cards for the pages it names", async () => {
   const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
     message: "Isaac works in operations at Summation.",
-    previews: [{ url: "/about", title: "About Isaac Seiler", site: "seiler.page" }, { url: "https://www.reuters.com/a", title: "A story", site: "Reuters" }],
+    previews: [{ url: "https://www.reuters.com/a", title: "A story", site: "Reuters" }, { url: "/about", title: "About Isaac Seiler", site: "seiler.page" }],
   })));
   vi.stubGlobal("fetch", fetcher);
   ask("  What does Isaac do?  ");
   expect(await screen.findByText("Isaac works in operations at Summation.", {}, { timeout: 5000 })).toBeInTheDocument();
   expect(input()).toHaveValue("");
   await screen.findByRole("link", { name: /A story/ }, { timeout: 5000 });
-  expect(screen.getAllByRole("link").map(link => [link.getAttribute("href"), link.getAttribute("target")])).toEqual([["/about", null], ["https://www.reuters.com/a", "_blank"]]);
+  expect(screen.getAllByRole("link").map(link => [link.getAttribute("href"), link.getAttribute("target")])).toEqual([["https://www.reuters.com/a", "_blank"]]);
   expect(JSON.parse(fetcher.mock.calls[0][1].body)).toMatchObject({ brief: true, messages: [{ role: "user", content: "What does Isaac do?" }] });
 });
 
@@ -52,16 +52,16 @@ it("keeps the conversation, and sends no more of it than the server takes", asyn
   vi.stubGlobal("fetch", fetcher);
   ask("Question 1");
   await screen.findByText("Reply 1", {}, { timeout: 5000 });
-  for (let turn = 2; turn <= 6; turn++) {
+  for (let turn = 2; turn <= 9; turn++) {
     await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"));
     fireEvent.change(input(), { target: { value: `Question ${turn}` } });
     fireEvent.submit(input().closest("form")!);
     await screen.findByText(`Reply ${turn}`, {}, { timeout: 5000 });
   }
   expect(screen.getByText("Reply 1")).toBeInTheDocument();
-  const { messages } = JSON.parse((fetcher.mock.calls[5] as unknown as [string, { body: string }])[1].body);
-  expect(messages.map((message: { content: string }) => message.content)).toEqual(["Question 2", "Reply 2", "Question 3", "Reply 3", "Question 4", "Reply 4", "Question 5", "Reply 5", "Question 6"]);
-}, 20000);
+  const { messages } = JSON.parse((fetcher.mock.calls[8] as unknown as [string, { body: string }])[1].body);
+  expect(messages.map((message: { content: string }) => message.content)).toEqual([...[2, 3, 4, 5, 6, 7, 8].flatMap(turn => [`Question ${turn}`, `Reply ${turn}`]), "Question 9"]);
+}, 45000);
 
 it("offers the mic only where the browser can record", () => {
   render(<MemoryRouter><AskBox /></MemoryRouter>);

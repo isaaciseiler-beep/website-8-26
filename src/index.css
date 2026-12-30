@@ -52,7 +52,7 @@
     /* How everything on the site changes place: one soft curve, no bounce. What leaves goes a little ahead of what arrives, so the two never tangle and there is never a gap. */
     --move: var(--motion-panel) var(--motion-ease);
     --arrive: var(--motion-panel) cubic-bezier(.45, 0, .2, 1);
-    --leave: var(--motion-panel) cubic-bezier(.1, .6, .2, 1);
+    --leave: var(--motion-panel) cubic-bezier(.2, .4, .3, 1);
     --motion-navigation-close: 560ms;
     --work-copy-font-size: clamp(1.25rem, 1.8vw, 2rem);
 
