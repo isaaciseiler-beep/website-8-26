@@ -622,7 +622,7 @@ export const projectItems: ProjectItem[] = [
         hideHeading: true,
         paragraphs: [
           "In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, researcher, and very heavy ChatGPT user—not as an engineer. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.",
-          "The work moved between product diaries, feedback sessions, launch campaigns, and public stories. I also had the chance to work with Hillary Bush and other OpenAI leaders, bringing a student and early-career perspective into product and go-to-market conversations.",
+          "The work moved between product diaries, feedback sessions, launch campaigns, and public stories. I also had the chance to work with OpenAI leaders, bringing a student and early-career perspective into product and go-to-market conversations.",
           "What follows is the product-by-product version: what I tested, what I pushed on, and what eventually made it into the world.",
         ],
       },

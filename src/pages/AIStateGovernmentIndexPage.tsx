@@ -100,12 +100,12 @@ export default function AIStateGovernmentIndexPage() {
         <ProjectStats stats={stats} />
       </ProjectSection>
 
-      <ProjectSection heading={HEADINGS[1]} layout="aside">
+      <ProjectSection heading={HEADINGS[1]}>
         <div className="project-text"><p>Choose a government to see its details.</p></div>
         <Rankings />
       </ProjectSection>
 
-      <ProjectSection heading={HEADINGS[2]} layout="aside">
+      <ProjectSection heading={HEADINGS[2]}>
         <div className="project-text"><p>The leaders have public plans, employee resources, and enough transparency for anyone to check what they are doing. Each bar is one government, from highest score to lowest.</p></div>
         <div className="index-chart" role="img" aria-label={`Scores for all ${ranked.length} governments, from ${score(ranked[0].compositeScore)} down to ${score(ranked.at(-1)!.compositeScore)}`}>
           <ResponsiveContainer width="100%" height="100%">
@@ -123,14 +123,14 @@ export default function AIStateGovernmentIndexPage() {
         <ProjectStats stats={counts.map(({ label, count }) => ({ label, value: String(count) }))} />
       </ProjectSection>
 
-      <ProjectSection heading={HEADINGS[3]} layout="aside">
+      <ProjectSection heading={HEADINGS[3]}>
         <div className="project-text"><p>{missing}</p></div>
         <dl className="index-gaps">
           {gaps.map(({ value, label }) => <div key={label}><dt>{label}</dt><dd>{value}</dd><span className="index-track" aria-hidden="true"><span style={{ width: value }} /></span></div>)}
         </dl>
       </ProjectSection>
 
-      <ProjectSection heading={HEADINGS[4]} layout="aside">
+      <ProjectSection heading={HEADINGS[4]}>
         <div className="project-text"><p>Smaller governments can still score well. {leader.state} came sixth with a budget of {money(leader.budgetBillions)}.</p></div>
         <ProjectStats stats={budgets} />
         <div className="index-chart index-chart--tall" role="img" aria-label="Each government’s score against its budget.">

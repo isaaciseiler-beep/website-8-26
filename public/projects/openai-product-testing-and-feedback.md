@@ -8,7 +8,7 @@ Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tes
 
 In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.
 
-That meant product diaries, feedback sessions, launch campaigns, and public stories. I also worked with Hillary Bush and other OpenAI leaders, bringing a student's view to conversations about products and how to launch them.
+I kept product diaries, joined feedback sessions, and worked on launch campaigns. I also brought a student's view to OpenAI leaders as they decided how to launch products and talk about them.
 
 ## 100 Chats
 

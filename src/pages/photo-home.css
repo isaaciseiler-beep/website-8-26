@@ -49,8 +49,9 @@ img:is(
 }
 
 /* No titles here. The photographs run the full width, below the line that holds the logo and Back. */
-.photos-start { padding-top: 56px; }
-@media (max-width: 767px) { .photos-start { padding-top: var(--page-start); } }
+.photos-start { padding-top: 56px; padding-bottom: var(--page-end); }
+/* On a phone the bar of places is as wide as the photographs, so the last row stops above it. */
+@media (max-width: 767px) { .photos-start { padding-top: var(--page-start); } .photos-start[data-places] { padding-bottom: calc(var(--page-end) + var(--bar-height) + 24px); } }
 .photos-back { position: fixed; z-index: 45; top: calc(var(--row) - 22px); right: max(24px, env(safe-area-inset-right)); display: flex; align-items: center; height: 44px; color: #fff; font-size: var(--text-base); mix-blend-mode: difference; transition: opacity var(--motion-fast) var(--motion-ease); }
 .photos-back::before { content: ''; position: absolute; inset: 0 -16px; }
 .photos-back:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
