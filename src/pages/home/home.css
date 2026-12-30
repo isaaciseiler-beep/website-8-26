@@ -84,7 +84,7 @@
   .home { --bar-height: 48px; }
   .home-pane-inner { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   .home-pane-inner::before { inset-block-start: -32px; }
-  .home-card a, .home-photos .photo-still { aspect-ratio: auto; height: calc(100svh - 146px); }
+  .home-card a, .home-photos .photo-roll { aspect-ratio: auto; height: calc(100svh - 146px); }
   .home-crate .crate { --sleeve: max(200px, calc(100svh - 190px)); }
 }
 @media (max-width: 759px) {

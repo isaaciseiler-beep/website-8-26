@@ -2,7 +2,7 @@ import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "re
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import ArrowButton, { ArrowLine } from "@/components/ArrowButton";
 import AskBox from "@/components/AskBox";
-import PhotoNames from "@/components/PhotoNames";
+import PhotoRoll from "@/components/PhotoRoll";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -113,7 +113,7 @@ export default function HomePage() {
           </section>}
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
             <h2 id="home-photos-title" className="home-heading">Photos</h2>
-            <PhotoNames><ArrowButton to="/photos">Photos</ArrowButton></PhotoNames>
+            <PhotoRoll><ArrowButton to="/photos">Photos</ArrowButton></PhotoRoll>
           </section>
 
           <section id="music" className="home-music" data-topic="music" aria-labelledby="home-music-title">
