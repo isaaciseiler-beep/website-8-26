@@ -27,7 +27,8 @@
   to { transform: translate3d(calc(var(--window-x, 0px) + 100vw + 12vh), 0, 0) skewX(-14deg); }
 }
 /* It has been waited for, so it resolves a little slower than other fades. */
-.loading-frame[data-arriving] > img { transition-duration: 700ms !important; animation-duration: 700ms !important; }
+.loading-frame[data-arriving] > img:first-of-type { transition: none !important; animation: picture-arrive 700ms var(--motion-ease) both !important; }
+@keyframes picture-arrive { from { opacity: 0; } to { opacity: 1; } }
 .loading-frame[data-held] > img { opacity: 0 !important; animation: none !important; }
 .photo-tile:has(> img[data-image-state="error"])::before { width: auto; opacity: 1; background: none; }
 .photo-track > .loading-frame { position: relative; overflow: clip; }
@@ -36,5 +37,5 @@
   .loading-frame.loading-frame::before { display: none; }
   .photo-tile:has(> img[data-image-state="error"])::before { display: grid !important; }
   .loading-frame.loading-frame::after { transition: none; }
-  .loading-frame[data-arriving] > img { transition: none !important; animation: none !important; }
+  .loading-frame[data-arriving] > img:first-of-type { transition: none !important; animation: none !important; }
 }

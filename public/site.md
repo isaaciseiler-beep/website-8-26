@@ -554,7 +554,7 @@ Photo albums by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, 
 - [Thailand](https://seiler.page/photos?album=Thailand), 10 photographs
 - [Vietnam](https://seiler.page/photos?album=Vietnam), 5 photographs
 - [Kazakhstan & Kyrgyzstan](https://seiler.page/photos?album=kz-kyrgz), 20 photographs
-- [Mongolia](https://seiler.page/photos?album=mongolia), 16 photographs
+- [Mongolia](https://seiler.page/photos?album=mongolia), 15 photographs
 - [Washington State](https://seiler.page/photos?album=washington-state), 11 photographs
 - [British Columbia](https://seiler.page/photos?album=british-columbia), 4 photographs
 - [Missouri](https://seiler.page/photos?album=missouri), 8 photographs

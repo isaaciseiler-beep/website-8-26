@@ -356,7 +356,6 @@ export const albums: Album[] = [
       "AAE65C44-CC8B-4549-AB3B-7241FB7F6873_1_105_c.jpeg",
       "AB9D42F7-DE88-4670-8E7B-D20ED15C4D2B_1_105_c.jpeg",
       "C6B51EAB-E1B5-4005-B433-DD569D49CB62_1_105_c.jpeg",
-      "C6F9F3A3-0E08-463A-BBF8-420B83ED16DF_1_105_c.jpeg",
       "CCA30A98-0658-4F31-9EA5-D5F15BD3E5F1_1_105_c.jpeg",
       "D18B1A76-E64F-4E4D-8BFA-C7450655FD72_1_105_c.jpeg",
       "E7C7D20D-2601-44E2-A929-C6D0CBEE66BE_1_105_c.jpeg",
@@ -437,6 +436,9 @@ export const albumPhotoFiles = (album: Album) => album.photos.filter((file) => a
 
 export const albumPhotos = (album: Album) =>
   albumPhotoFiles(album).map((f) => photoUrl(album.folder, f, album.baseUrl));
+
+/** The album a link names, in any capitalization. */
+export const albumNamed = (folder: string | null) => albums.find((album) => album.folder.toLowerCase() === folder?.toLowerCase());
 
 export const coverFor = (album: Album) => {
   const files = albumPhotoFiles(album);
