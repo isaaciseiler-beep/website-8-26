@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { isLowDataConnection } from '@/lib/imagePreload';
-import { arrive, followsPanel, prepareFrame } from '@/lib/pictureLoading';
+import { arrive, followsBlock, prepareFrames } from '@/lib/pictureLoading';
 
 type PrioritizedImage = HTMLImageElement & { fetchPriority?: 'high' | 'auto' };
 
@@ -23,7 +23,7 @@ export default function ImagePreloader() {
         if (event?.type === 'error' && image.src !== asked && !image.complete) { image.dataset.imageState = 'loading'; return; }
         if (image.naturalWidth === 0) { image.dataset.imageState = 'error'; return; }
         const framed = image.parentElement?.classList.contains('loading-frame');
-        if (image.dataset.imageState === 'loading' || followsPanel(image)) void arrive(image);
+        if (image.dataset.imageState === 'loading' || followsBlock(image)) void arrive(image);
         if (!animated && !framed && image.dataset.imageState === 'loading') image.dataset.imageReveal = 'true';
         image.dataset.imageState = 'ready';
       };
@@ -44,7 +44,7 @@ export default function ImagePreloader() {
         observer?.unobserve(image);
       });
     }, { rootMargin: isLowDataConnection() ? '0px' : '400px 0px' });
-    const scan = () => { frame = 0; document.querySelectorAll<HTMLElement>('.loading-frame').forEach(prepareFrame); document.querySelectorAll<HTMLImageElement>('img[src]').forEach(prepare); };
+    const scan = () => { frame = 0; prepareFrames(document.querySelectorAll<HTMLElement>('.loading-frame')); document.querySelectorAll<HTMLImageElement>('img[src]').forEach(prepare); };
     scan();
     const mutations = new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(scan); });
     mutations.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
