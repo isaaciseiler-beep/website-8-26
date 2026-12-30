@@ -61,7 +61,7 @@ img:is(
 .photo-album-gallery a.photo-tile { display: block; }
 
 /* The places, on the same grey bar as the menu's foot. The chosen one turns white. */
-.photo-location-ticker { position: fixed; z-index: 40; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; max-width: calc(100vw - 48px); overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.photo-location-ticker { position: fixed; z-index: 40; bottom: var(--page-end); left: 50%; translate: -50% 0; max-width: calc(100vw - 48px); overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
 .photo-location-ticker .work-library-tabs { gap: 0; margin: 0; padding-inline: 8px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .photo-location-ticker .work-library-tabs::-webkit-scrollbar { display: none; }
 .photo-location-ticker .pill-tab { flex: none; min-height: var(--bar-height); padding: 0 14px; font-weight: 400; white-space: nowrap; }
@@ -71,7 +71,7 @@ img:is(
 .photo-location-ticker .pill-tab.is-active, .photo-location-ticker .pill-tab.is-active:hover { color: hsl(var(--primary)); }
 .photo-location-ticker .pill-tab:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; }
 @media (max-width: 767px) {
-  .photo-location-ticker { bottom: max(16px, env(safe-area-inset-bottom)); width: calc(100vw - 48px); }
+  .photo-location-ticker { width: calc(100vw - 48px); }
   .photo-location-ticker .work-library-tabs { justify-content: space-between; width: 100%; }
   .photo-location-ticker .pill-tab { padding: 0 5px; }
 }

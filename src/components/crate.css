@@ -13,9 +13,9 @@
 .crate-title { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 7%; font-size: calc(var(--sleeve) * .085); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .crate-title span + span { font-size: .5em; letter-spacing: 0; color: rgb(255 255 255 / .6); }
 .crate-sleeve:focus-visible { outline: 2px solid white; outline-offset: -6px; }
-/* Only the front record is named, on one line below it. The name comes along with it. */
-.crate-caption { position: absolute; left: 0; bottom: 0; width: calc(var(--sleeve) - 44px); height: 44px; overflow: hidden; font-size: var(--text-base); line-height: 44px; white-space: nowrap; text-overflow: ellipsis; opacity: 0; pointer-events: none; }
-.crate-caption span { color: hsl(var(--foreground) / var(--quiet)); }
+/* Only the front record is named, on one line below it. The line stays put while the covers move. */
+.crate-caption { position: absolute; left: 0; bottom: 0; width: calc(var(--sleeve) - 44px); height: 44px; font-size: var(--text-base); line-height: 44px; }
+.crate-caption span span { color: hsl(var(--foreground) / var(--quiet)); }
 
 /* Play, with how far along it is. */
 .crate-sound { position: absolute; z-index: 3; left: calc(var(--sleeve) - 34px); bottom: 0; color: hsl(var(--foreground)); cursor: default; }

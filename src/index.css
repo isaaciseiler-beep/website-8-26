@@ -4931,6 +4931,7 @@ img[data-image-state="error"] { visibility: hidden; }
 /* Every page ends as far from the bottom of the window as the chat box sits. Where the box is a pill over the page, the page ends just above it.
    One space sits above every section title. */
 :root { --page-end: max(24px, env(safe-area-inset-bottom)); --page-end-pill: calc(max(16px, env(safe-area-inset-bottom)) + var(--bar-height) + 56px); --section-space: clamp(40px, 3.4vw, 52px); }
+@media (max-width: 767px) { :root { --page-end: max(16px, env(safe-area-inset-bottom)); } }
 :root { --pane: 37%; --page-start: 24px; --page-side: calc(var(--pane) + 8px); }
 /* A folding phone held like a book: the chat and menu take the left half and the page the right, so nothing sits on the fold. */
 @media (min-width: 768px) and (horizontal-viewport-segments: 2) { :root { --pane: env(viewport-segment-width 0 0, 37%); --page-side: calc(env(viewport-segment-left 1 0, 37%) + 24px); } }

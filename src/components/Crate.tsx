@@ -4,11 +4,14 @@ import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { crateDistance, crateRecord, crateRest, createWheelReader, GAP, type Glide, glideAt, sleevePose, startGlide } from "@/lib/crateMotion";
 import { musicAlbums, type MusicAlbum } from "@/lib/musicAlbums";
 import { createRecordSound, type SoundState } from "@/lib/recordSound";
+import SwapText from "./SwapText";
 import "./crate.css";
 
 const COUNT = musicAlbums.length;
 /** Records looked up at once, so TIDAL is never flooded. */
 const LOOKUPS = 3;
+/** What the line below the covers says for each one. */
+const NAMES = musicAlbums.map(({ album, artist }) => <>{album} <span>{artist}</span></>);
 const artwork = (image: string) => image.startsWith("https://i.scdn.co/") ? image : `/music-artwork/${image.split("/").pop()}`;
 /** TIDAL's album page once it is known, and a search for the album until then. */
 const tidalLink = ({ album, artist }: MusicAlbum) => `https://tidal.com/search?q=${encodeURIComponent(`${artist.split(",")[0]} ${album}`)}`;
@@ -35,7 +38,6 @@ export default function Crate() {
   const reduced = useMotionPreference();
   const crate = useRef<HTMLDivElement>(null);
   const sleeves = useRef<(HTMLAnchorElement | null)[]>([]);
-  const names = useRef<(HTMLParagraphElement | null)[]>([]);
   /** Where the row is, how fast it goes, and the move it is on, if any. While a hand is on it, there is none: it is simply where the hand puts it. */
   const travel = useRef({ at: 0, speed: 0 });
   const glide = useRef<{ move: Glide; start: number } | null>(null);
@@ -106,14 +108,9 @@ export default function Crate() {
         if (!sleeve) return;
         const distance = crateDistance(index, at, COUNT);
         const pose = sleevePose(distance, width);
-        const name = names.current[index];
-        // A name travels under its record, and is there only near the front.
-        const shown = Math.max(0, 1 - Math.abs(distance) * 2.6);
-        if (name) { name.style.visibility = shown ? "visible" : "hidden"; name.style.opacity = shown.toFixed(3); }
         sleeve.style.visibility = pose.visible ? "visible" : "hidden";
         if (!pose.visible) return;
         sleeve.style.transform = `translate3d(${pose.x}px, 0, 0)`;
-        if (name) name.style.transform = sleeve.style.transform;
       });
       if (glide.current) { if (touched.current) sound.current?.leave(record); schedule(); return; }
       if (held.current) { sound.current?.leave(record); return; }
@@ -265,7 +262,7 @@ export default function Crate() {
             </a>;
           })}
         </div>
-        {musicAlbums.map((album, index) => <p key={album.image} ref={node => { names.current[index] = node; }} className="crate-caption" aria-hidden="true">{album.album} <span>{album.artist}</span></p>)}
+        <SwapText className="crate-caption" names={NAMES} at={named} />
         {preview.ready && current.status !== "missing" && (
           <div className="crate-sound" onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
             <button type="button" onClick={() => sound.current?.toggle(named)} aria-label={active ? "Pause preview" : "Play preview"}>

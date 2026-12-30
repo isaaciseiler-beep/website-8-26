@@ -14,6 +14,8 @@ const place = (page: HTMLElement) => {
   return { scale, left: width - EDGE - (width - EDGE) * scale };
 };
 const at = ({ scale, left }: ReturnType<typeof place>, down = 0) => `translate(${left}px, ${down}px) scale(${scale})`;
+/** How tall the page is at a scale. Its bottom margin stays full size, so it still ends level with the menu bar. */
+const tallAt = (page: HTMLElement, scale: number) => page.offsetHeight * scale + EDGE * (1 - scale);
 const TIMING = { duration: 420, easing: "cubic-bezier(.2, .78, .22, 1)", fill: "both" as const };
 
 const max = (height: number) => Math.max(0, height - window.innerHeight);
@@ -55,7 +57,7 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
     const fit = () => {
       const spot = place(page);
       page.style.transform = at(spot);
-      page.style.marginBottom = `${(spot.scale - 1) * page.offsetHeight}px`;
+      page.style.marginBottom = `${tallAt(page, spot.scale) - page.offsetHeight}px`;
     };
     const rest = (scroll: number) => {
       motion.current?.cancel();
@@ -66,8 +68,8 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
       state.pushed = state.resting = true;
     };
     // The same place in the page, at the other size: the top stays the top and the end stays the end.
-    const small = (scroll: number) => { const tall = max(page.offsetHeight); return tall ? scroll / tall * max(page.offsetHeight * place(page).scale) : 0; };
-    const large = (scroll: number) => { const tall = max(page.offsetHeight * place(page).scale); return tall ? scroll / tall * max(page.offsetHeight) : 0; };
+    const small = (scroll: number) => { const tall = max(page.offsetHeight); return tall ? scroll / tall * max(tallAt(page, place(page).scale)) : 0; };
+    const large = (scroll: number) => { const tall = max(tallAt(page, place(page).scale)); return tall ? scroll / tall * max(page.offsetHeight) : 0; };
 
     if (arrived) {
       clear();

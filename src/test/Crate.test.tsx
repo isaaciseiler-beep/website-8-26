@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Crate from "@/components/Crate";
 import { musicAlbums } from "@/lib/musicAlbums";
@@ -59,14 +59,15 @@ describe("Record stack", () => {
     inFront(0);
   });
 
-  it("names only the record at the left edge", () => {
+  it("names only the record at the left edge", async () => {
     const { container } = render(<Crate />);
     rest();
-    const names = () => [...container.querySelectorAll<HTMLElement>(".crate-caption")].filter(name => Number(name.style.opacity) === 1).map(name => name.textContent);
+    const names = () => [...container.querySelectorAll(".crate-caption > span[data-on]")].map(name => name.textContent);
+    const spoken = (index: number) => `${musicAlbums[index].album} ${musicAlbums[index].artist}`;
+    expect(names()).toEqual([spoken(0)]);
     fireEvent.click(container.querySelectorAll("a.crate-sleeve")[1]);
-    for (let count = 0; frames.length && count < 200; count++) { act(() => { frames.shift()!(clock += 16); }); expect(names().length).toBeLessThan(2); }
-    expect(names()).toHaveLength(1);
-    expect(names()[0]).toBe(`${musicAlbums[1].album} ${musicAlbums[1].artist}`);
+    rest();
+    await waitFor(() => expect(names()).toEqual([spoken(1)]));
   });
 
   it("brings a record behind to the front, and opens only the front one", () => {
