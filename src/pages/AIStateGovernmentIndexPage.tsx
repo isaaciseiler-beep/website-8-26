@@ -1,3 +1,4 @@
+import { closeLine } from "@/lib/closeLine";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
 import ProjectSourceLinks from "@/components/ProjectSourceLinks";
@@ -92,7 +93,7 @@ export default function AIStateGovernmentIndexPage() {
   const animate = !useMotionPreference();
   return (
     <ProjectLayout id={project.id} title={project.title} ask={project.ask} question={project.question} headings={HEADINGS}>
-      <p className="project-summary">{project.summary}</p>
+      <p className="project-summary">{closeLine(project.summary)}</p>
       <div className="project-hero"><ProjectPicture src={project.image} alt="Pennsylvania Governor Josh Shapiro speaking at Carnegie Mellon University" eager /></div>
 
       <ProjectSection heading={HEADINGS[0]}>
@@ -101,12 +102,12 @@ export default function AIStateGovernmentIndexPage() {
       </ProjectSection>
 
       <ProjectSection heading={HEADINGS[1]}>
-        <div className="project-text"><p>Choose a government to see its details.</p></div>
+        <ProjectText paragraphs={["Choose a government to see its details."]} />
         <Rankings />
       </ProjectSection>
 
       <ProjectSection heading={HEADINGS[2]}>
-        <div className="project-text"><p>The leaders have public plans, employee resources, and enough transparency for anyone to check what they are doing. Each bar is one government, from highest score to lowest.</p></div>
+        <ProjectText paragraphs={["The leaders have public plans, employee resources, and enough transparency for anyone to check what they are doing. Each bar is one government, from highest score to lowest."]} />
         <div className="index-chart" role="img" aria-label={`Scores for all ${ranked.length} governments, from ${score(ranked[0].compositeScore)} down to ${score(ranked.at(-1)!.compositeScore)}`}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={ranked} margin={{ top: 8, right: 0, left: -32, bottom: 0 }} barCategoryGap="18%">
@@ -124,14 +125,14 @@ export default function AIStateGovernmentIndexPage() {
       </ProjectSection>
 
       <ProjectSection heading={HEADINGS[3]}>
-        <div className="project-text"><p>{missing}</p></div>
+        <ProjectText paragraphs={[missing]} />
         <dl className="index-gaps">
           {gaps.map(({ value, label }) => <div key={label}><dt>{label}</dt><dd>{value}</dd><span className="index-track" aria-hidden="true"><span style={{ width: value }} /></span></div>)}
         </dl>
       </ProjectSection>
 
       <ProjectSection heading={HEADINGS[4]}>
-        <div className="project-text"><p>Smaller governments can still score well. {leader.state} came sixth with a budget of {money(leader.budgetBillions)}.</p></div>
+        <ProjectText paragraphs={[`Smaller governments can still score well. ${leader.state} came sixth with a budget of ${money(leader.budgetBillions)}.`]} />
         <ProjectStats stats={budgets} />
         <div className="index-chart index-chart--tall" role="img" aria-label="Each government’s score against its budget.">
           <ResponsiveContainer width="100%" height="100%">
@@ -153,13 +154,11 @@ export default function AIStateGovernmentIndexPage() {
       </ProjectSection>
 
       <ProjectSection heading={HEADINGS[5]}>
-        <dl className="index-steps">{recommendations.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+        <dl className="index-steps">{recommendations.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{closeLine(text)}</dd></div>)}</dl>
       </ProjectSection>
 
       <ProjectSection heading={HEADINGS[6]}>
-        <div className="project-text">
-          {method.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-        </div>
+        <ProjectText paragraphs={method} />
         <ProjectSourceLinks links={sources} />
       </ProjectSection>
     </ProjectLayout>

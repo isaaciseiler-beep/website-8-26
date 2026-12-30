@@ -1,3 +1,6 @@
+// The server and vite.config.ts load this file, so its imports have to be relative and end in .js.
+import { photoReplacements } from "./photoReplacements.js";
+
 export const R2_BASE = "https://pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev";
 
 export type Continent = "Asia" | "Europe" | "Oceania" | "North America";
@@ -203,6 +206,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Portugal",
+    cover: "663E1304-E1D3-4B53-871C-DD87EB2A7E5C_1_201_a.jpeg",
     location: "Portugal",
     continent: "Europe",
     includeHdr: true,
@@ -295,6 +299,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Vietnam",
+    cover: "4ABE8E8C-0966-4ED6-BD8D-464389569B77_1_105_c.jpeg",
     location: "Vietnam",
     continent: "Asia",
     includeHdr: true,
@@ -336,6 +341,7 @@ export const albums: Album[] = [
   },
   {
     folder: "mongolia",
+    cover: "052CA495-5948-4292-A52B-2EA190CEEB08_1_201_a.jpeg",
     location: "Mongolia",
     continent: "Asia",
     baseUrl: R2_BASE_ALT,
@@ -380,6 +386,7 @@ export const albums: Album[] = [
   },
   {
     folder: "british-columbia",
+    cover: "1651174A-249C-43DF-B4F2-20AD1DCE0427_1_201_a.jpeg",
     location: "British Columbia",
     continent: "North America",
     baseUrl: R2_BASE_ALT,
@@ -419,8 +426,10 @@ export const albums: Album[] = [
   },
 ];
 
+const idOf = (file: string) => file.split("/").pop()!.split("_1_")[0];
+
 export const photoUrl = (folder: string, file: string, base: string = R2_BASE) =>
-  file.startsWith("https://") ? file : `${base}/${folder}/${file}`;
+  photoReplacements[idOf(file)] ?? (file.startsWith("https://") ? file : `${base}/${folder}/${file}`);
 
 export const isHdrPhotoFile = (file: string) => /_1_201_a\.(jpe?g|png|webp)$/i.test(file);
 
@@ -492,8 +501,9 @@ const FEATURED: [folder: string, file: string, ratio: number][] = [
 
 export const featuredPhotos = FEATURED.flatMap(([folder, file, ratio], index) => {
   const album = albums.find((a) => a.folder === folder);
-  if (!album || !albumPhotoFiles(album).some((f) => f === file || f.endsWith(`/${file}`))) return [];
+  const stored = album && albumPhotoFiles(album).find((f) => f === file || f.endsWith(`/${file}`));
+  if (!album || !stored) return [];
   const id = String(index).padStart(2, "0");
-  const photo = albumPhotos(album).find(src => src.endsWith(`/${file}`));
+  const photo = photoUrl(album.folder, stored, album.baseUrl);
   return [{ folder, location: album.location, photo, ratio, slice: `/photo-strip/${id}-c.webp`, small: `/photo-strip/${id}-s.jpg`, large: `/photo-strip/${id}-l.jpg` }];
 });
