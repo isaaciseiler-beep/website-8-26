@@ -70,6 +70,22 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
     if (!frame.current) { last.current = now; frame.current = requestAnimationFrame(step); }
   };
 
+  /** The bubble comes out from behind the box and rises to its place. */
+  const lift = (bubble: HTMLElement) => {
+    const thread = scroller.current?.parentElement;
+    const box = thread?.closest(".ask-box")?.querySelector(".ask-box-card");
+    if (!thread || !box || !bubble.offsetHeight || quiet.current) return;
+    const copy = bubble.cloneNode(true) as HTMLElement;
+    copy.classList.add("ask-flying");
+    copy.setAttribute("aria-hidden", "true");
+    Object.assign(copy.style, { width: `${bubble.offsetWidth}px`, height: `${bubble.offsetHeight}px`, visibility: "" });
+    thread.append(copy);
+    bubble.style.visibility = "hidden";
+    flights.current.push({ bubble, copy, box, start: performance.now() });
+  };
+  /** Whatever is still rising is simply there. */
+  const land = () => { flights.current.forEach(({ bubble, copy }) => { bubble.style.visibility = ""; copy.remove(); }); flights.current = []; };
+
   const settle = () => {
     const element = scroller.current;
     const log = element?.firstElementChild as HTMLElement | null | undefined;
@@ -85,7 +101,7 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
     if (ending && under) element.scrollTop = 0;
     else if (reading && !first && height !== size.current.height) element.scrollTop = -(under + height - size.current.height);
     size.current = { width, height };
-    const lift = ending ? Math.min(under, element.clientHeight) : 0;
+    const back = ending ? Math.min(under, element.clientHeight) : 0;
     const next = new Map<HTMLElement, Row>();
     let above: Row | undefined;
     for (const row of Array.from(log.children) as HTMLElement[]) {
@@ -95,7 +111,7 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
       const before = rows.current.get(row);
       let now: Row;
       if (jump) now = { at, y: 0, v: 0 };
-      else if (before) now = { at, y: before.y + (reading ? 0 : at - before.at + lift), v: before.v };
+      else if (before) now = { at, y: before.y + (reading ? 0 : at - before.at + back), v: before.v };
       // A new line comes up together with the one above it.
       else now = { at, y: row.hasAttribute("data-old") || reading ? 0 : above ? above.y : Math.min(at, 48), v: above?.v ?? 0 };
       next.set(row, now);
@@ -104,17 +120,8 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
     rows.current = next;
     if (takeoff.current) {
       takeoff.current = false;
-      const box = element.closest(".ask-box")?.querySelector(".ask-box-card");
       const bubble = log.lastElementChild?.querySelector<HTMLElement>(".ask-bubble");
-      if (box && bubble?.offsetHeight && !quiet.current) {
-        const copy = bubble.cloneNode(true) as HTMLElement;
-        copy.classList.add("ask-flying");
-        copy.setAttribute("aria-hidden", "true");
-        Object.assign(copy.style, { width: `${bubble.offsetWidth}px`, height: `${bubble.offsetHeight}px`, visibility: "" });
-        element.parentElement!.append(copy);
-        bubble.style.visibility = "hidden";
-        flights.current.push({ bubble, copy, box, start: performance.now() });
-      }
+      if (bubble) lift(bubble);
     }
     go();
   };
@@ -133,5 +140,6 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
   useEffect(() => () => { cancelAnimationFrame(frame.current); frame.current = 0; flights.current.forEach(({ copy }) => copy.remove()); }, []);
 
   /** The next change is the visitor's own message: the conversation returns to its end, and the bubble lifts out of the box. */
-  return (sent = false) => { toEnd.current = true; takeoff.current = sent; };
+  const glide = (sent = false) => { toEnd.current = true; takeoff.current = sent; };
+  return Object.assign(glide, { /** Sends a bubble that already has its place. */ lift: (bubble: HTMLElement) => { lift(bubble); go(); }, land });
 }

@@ -48,7 +48,7 @@
   [data-view="chat"] .about-beside { order: -1; }
   [data-view="chat"] .home-pane { position: relative; display: flex; flex: 1; align-items: stretch; }
   [data-view="chat"] .home-pane-inner { position: static; height: auto; padding-top: 28px; translate: none; justify-content: flex-start; }
-  [data-view="chat"] .home-pane-inner::before { display: none; }
+  [data-view="chat"] :is(.home-pane-inner, .ask-thread)::before { display: none; }
   [data-view="chat"] .ask-box { flex: 1; justify-content: flex-end; }
   [data-view="chat"] .ask-box-card { position: sticky; bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--keyboard, 0px)); }
   [data-view="chat"] .ask-box-card { background: none; }

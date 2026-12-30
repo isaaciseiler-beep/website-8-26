@@ -61,7 +61,7 @@
 .ask-bubble { position: relative; isolation: isolate; flex: none; max-width: min(76%, 30em); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); line-height: 21px; }
 .ask-bubble p { width: max-content; max-width: 100%; padding: 8px 14px; overflow-wrap: anywhere; }
 .ask-reply { position: relative; width: 100%; max-width: 34em; min-height: 1.5em; }
-.ask-reply p { overflow-wrap: anywhere; text-wrap: pretty; }
+.ask-reply p { overflow-wrap: anywhere; text-wrap: balance; }
 .ask-reply p a { text-decoration: underline; text-decoration-color: hsl(var(--foreground) / .4); text-underline-offset: 3px; }
 /* A new line fades in as it rises. */
 .ask-row:not([data-from="visitor"]) > div { animation: ask-appear 340ms cubic-bezier(.4, 0, .4, 1) backwards; }
@@ -141,7 +141,7 @@
 .ask-thread-scroll[data-pulling] :is(.ask-at, .ask-bubble, .ask-state) { transition: none; }
 
 /* Already said on an earlier page. */
-.ask-row[data-old], .ask-row[data-old] * { animation: none; }
+.ask-row[data-old], .ask-row[data-old] :not(.ask-dots > i, .ask-word) { animation: none; }
 
 /* Three dots that take turns brightening, where the first word will be. */
 .ask-dots { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 5px; height: 1.5em; transition: opacity 120ms linear; }
@@ -197,7 +197,16 @@
 @container home (max-width: 759px) { .home-pane-inner:has(.ask-suggestions:not([data-away]))::before { background: linear-gradient(transparent, hsl(var(--background)) 58px); } .ask-suggestions { padding-bottom: 0; } .ask-suggestions button:nth-child(n+2) { display: none; } .home-pane .ask-suggestions[data-away] { height: 0; margin-top: -8px; } }
 @media (pointer: coarse) { .ask-box .ask-suggestions button { height: 44px; } }
 /* A written answer of several paragraphs, or a list as wide as the box: the name and what it was, on one line where both fit, and the years on the right edge. */
-.ask-words > p + p { margin-top: .9em; }
+.ask-words > p + p { margin-top: 1em; }
+/* On About the questions are a group of their own, well below the answer. */
+@media (min-width: 760px) and (max-height: 740px) { .ask-box[data-talk] .ask-suggestions button:nth-child(n+3) { display: none; } }
+.ask-box[data-talk] .ask-thread-scroll { padding-bottom: clamp(20px, 9svh - 40px, 48px); }
+/* About opens as a conversation. Everything has its place from the start, and only its ink arrives. AskBox names each part as it begins. */
+.ask-box[data-opening="empty"] [data-given] .ask-bubble, .ask-box[data-opening]:not([data-opening="writing"]) [data-given] .ask-words { opacity: 0; }
+.ask-box[data-opening="writing"] .ask-word { animation: ask-appear 420ms cubic-bezier(.3, 0, .4, 1) calc(80ms + var(--turn) * 22ms) backwards; }
+.ask-box[data-opening] .ask-suggestions { pointer-events: none; }
+.ask-box[data-opening] .ask-suggestions button { pointer-events: none; }
+.ask-box[data-opening] .ask-suggestions span { opacity: 0; filter: blur(5px); }
 .ask-reply[data-list] { max-width: none; }
 .ask-words li { position: relative; display: flex; flex-wrap: wrap; column-gap: 10px; }
 .ask-words li:has(.about-years) { padding-right: 88px; }
@@ -224,5 +233,6 @@
   .ask-box-prompt span { animation: none; }
   .ask-row :is(.ask-bubble, .ask-tapback) { animation: ask-appear 200ms linear both; }
   .ask-dots i { animation: none; opacity: .5; }
+  .ask-box[data-talk] :is(.ask-thread, .ask-suggestions) { animation: ask-appear 400ms linear backwards; }
   .ask-box-form textarea[data-spoken] { animation: none; -webkit-mask: none; mask: none; }
 }

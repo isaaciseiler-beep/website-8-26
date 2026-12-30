@@ -1,3 +1,4 @@
+import { type CSSProperties, Fragment } from "react";
 import { Link } from "react-router-dom";
 import type { Line } from "@/lib/resume";
 
@@ -14,9 +15,17 @@ export const Rows = ({ lines }: { lines: Line[] }) => (
   </ul>
 );
 
-/** The bio's paragraphs, with its one link. */
-export const Paragraphs = ({ lines }: { lines: string[] }) => <>
-  {lines.map(paragraph => <p key={paragraph}>{paragraph.split(/(Summation|co-founder)/).map(part =>
-    part === "Summation" ? <a key={part} href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">{part}</a>
-      : part === "co-founder" ? <span key={part} className="about-whole">{part}</span> : part)}</p>)}
-</>;
+/** The bio's paragraphs, with its one link. While it is being written, each word is its own piece with its turn on it, and takes the same room as before. */
+export const Paragraphs = ({ lines, writing }: { lines: string[]; writing?: boolean }) => {
+  let turn = 0;
+  const words = (text: string) => !writing ? text : text.split(/(\s+)/).map((word, index) => word.trim() ? <span key={index} className="ask-word" style={{ "--turn": turn++ } as CSSProperties}>{word}</span> : word);
+  return <>
+    {lines.map((paragraph, at) => {
+      // A breath between paragraphs.
+      if (at) turn += 4;
+      return <p key={paragraph}>{paragraph.split(/(Summation|co-founder)/).map(part =>
+        part === "Summation" ? <a key={part} href="https://www.summation.com/" target="_blank" rel="noopener noreferrer">{words(part)}</a>
+          : part === "co-founder" ? <span key={part} className="about-whole">{words(part)}</span> : <Fragment key={part}>{words(part)}</Fragment>)}</p>;
+    })}
+  </>;
+};

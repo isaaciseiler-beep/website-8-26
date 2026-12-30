@@ -18,12 +18,13 @@ describe("About as a conversation", () => {
   it("holds the whole bio and résumé word for word", () => {
     expect(OPENING.paragraphs).toEqual(PROFILE_BIO);
     expect(READY.map(({ rows }) => rows).filter(Boolean)).toEqual([roles, education, honors]);
-    READY.forEach(({ ask, text }) => { expect(ask.split(" ").length).toBeLessThanOrEqual(7); expect(ask + text).not.toMatch(/hillary|scholten/i); });
+    READY.forEach(({ ask, text }) => { expect(ask.split(" ").length).toBeLessThanOrEqual(7); expect(ask + text).not.toMatch(/hillary|scholten/i); expect(ask).toContain("Isaac"); expect(ask + text).not.toMatch(/\b(you|your|my)\b/); });
     expect(new Set(READY.map(({ ask }) => ask)).size).toBe(READY.length);
   });
 
   it("opens with the bio and gives every question its written answer without the AI", async () => {
     render(talk());
+    await act(async () => { await vi.advanceTimersByTimeAsync(4200); });
     PROFILE_BIO.slice(1).forEach(line => expect(screen.getByText(line)).toBeTruthy());
     expect(screen.getAllByRole("button", { name: /\?$/ }).map(button => button.textContent)).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
     const rest = [...READY];
@@ -40,14 +41,38 @@ describe("About as a conversation", () => {
   });
 
   it("gives the same answer when the question is typed", async () => {
-    expect(readyFor("what honors have you received", READY)?.id).toBe("honors");
+    expect(readyFor("what honors has isaac received", READY)?.id).toBe("honors");
     render(talk());
     const box = screen.getByRole("textbox");
-    fireEvent.change(box, { target: { value: "what honors have you received" } });
+    fireEvent.change(box, { target: { value: "what honors has isaac received" } });
     fireEvent.keyDown(box, { key: "Enter" });
     await settle();
     expect(screen.getByText("Truman Scholarship")).toBeTruthy();
     expect(fetching).not.toHaveBeenCalled();
+  });
+
+  it("opens as a live conversation once a visit, with all of the bio there from the start", async () => {
+    const page = render(talk());
+    const box = () => document.querySelector(".ask-box")!;
+    const bio = () => document.querySelector(".ask-words")!.textContent;
+    expect(box().getAttribute("data-opening")).toBe("empty");
+    expect(bio()).toBe(PROFILE_BIO.join(""));
+    await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
+    expect(box().getAttribute("data-opening")).toBe("writing");
+    expect(bio()).toBe(PROFILE_BIO.join(""));
+    await act(async () => { await vi.advanceTimersByTimeAsync(2600); });
+    expect(box().hasAttribute("data-opening")).toBe(false);
+    page.unmount();
+    render(talk());
+    expect(box().hasAttribute("data-opening")).toBe(false);
+  });
+
+  it("finishes at once when the visitor starts typing or tapping", async () => {
+    render(talk());
+    await act(async () => { await vi.advanceTimersByTimeAsync(400); });
+    act(() => { fireEvent.keyDown(document.body, { key: "Escape" }); });
+    expect(document.querySelector("[data-opening]")).toBeNull();
+    expect(document.querySelectorAll(".ask-flying, .ask-word")).toHaveLength(0);
   });
 
   it("opens the answer a link asks for", async () => {
@@ -60,14 +85,14 @@ describe("About as a conversation", () => {
     const page = render(talk());
     page.unmount();
     const home = render(<MemoryRouter><AskBox /></MemoryRouter>);
-    expect(screen.queryByText("Who are you?")).toBeNull();
+    expect(screen.queryByText("Who is Isaac?")).toBeNull();
     home.unmount();
     render(talk());
-    fireEvent.click(screen.getByRole("button", { name: READY[0].ask }));
+    fireEvent.click(screen.getByRole("button", { name: READY[1].ask }));
     await settle();
     cleanup();
     render(<MemoryRouter><AskBox /></MemoryRouter>);
-    expect(screen.getByText(READY[0].text)).toBeTruthy();
+    expect(screen.getByText(READY[1].text)).toBeTruthy();
   });
 });
 

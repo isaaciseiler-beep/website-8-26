@@ -78,7 +78,9 @@ const CONGRATS = /\bcongrat|\bmazel tov\b/i;
 let kept: { thread: Message[]; count: number; draft: NoteDraft | null; folded?: boolean } = { thread: [], count: 0, draft: null };
 /** A full page load would lose what has been said or typed. */
 export const chatInUse = () => kept.thread.length > 0 || Boolean(kept.draft) || Boolean(document.querySelector(".ask-box[data-active]"));
-export const forgetConversation = () => { kept = { thread: [], count: 0, draft: null }; };
+/** About opens as a live conversation once a visit. After that it is simply there. */
+let greeted = false;
+export const forgetConversation = () => { kept = { thread: [], count: 0, draft: null }; greeted = false; };
 /** What About opens with stays on About, unless the visitor has said something too. */
 const worthKeeping = (thread: Message[]) => thread.some(({ from, given }) => from === "visitor" && !given) ? thread : [];
 const settled = (thread: Message[]) => worthKeeping(thread).filter(message => !message.leaving && (message.from === "visitor" || message.text))
@@ -152,17 +154,18 @@ function Said({ message }: { message: Message }) {
 }
 
 /** A reply is only words on the page. The dots clear first, then the words come in where they were. */
-function Reply({ message, newest, onBack }: { message: Message; newest: boolean; onBack?: () => void }) {
+function Reply({ message, newest, opening, onBack }: { message: Message; newest: boolean; /** About's first answer, on its way. */ opening?: Opening; onBack?: () => void }) {
   const { text, card, letter, setup, paragraphs, rows } = message;
   const [waited] = useState(!text && !card);
   return (
     <div className="ask-reply" data-list={rows && ""} data-waited={waited || undefined}>
       {text && <div className="ask-words">
-        {rows ? <Rows lines={rows} /> : paragraphs ? <Paragraphs lines={paragraphs} /> : <p>{withAddresses(text)}</p>}
+        {rows ? <Rows lines={rows} /> : paragraphs ? <Paragraphs lines={paragraphs} writing={Boolean(opening)} /> : <p>{withAddresses(text)}</p>}
         {letter && <div className="ask-letter"><p>{letter.message}</p><p>{letter.name}, {letter.email}</p></div>}
         {setup && <SetupLine setup={setup} open={newest} onBack={onBack} />}
       </div>}
       {card && <LinkCard card={card} />}
+      {(opening === "thinking" || opening === "writing") && <span className="ask-dots" data-done={opening === "writing" || undefined} aria-hidden="true"><i /><i /><i /></span>}
       {waited && <span className="ask-dots" data-done={text && "" } {...(text ? { "aria-hidden": true } : { role: "img", "aria-label": "Writing a reply" })}><i /><i /><i /></span>}
     </div>
   );
@@ -179,6 +182,10 @@ interface AskBoxProps {
   talk?: { opening: Ready; ready: Ready[]; open?: string };
 }
 
+/** How About's opening arrives: an empty pane, the question on its way up, the dots, then the words. */
+type Opening = "empty" | "sent" | "thinking" | "writing";
+/** When each part starts, and when all of it is there. The questions come in after that. */
+const OPENS: [Opening | null, number][] = [["sent", 300], ["thinking", 780], ["writing", 1400], [null, 3750]];
 const written = ({ text, paragraphs, rows, card, offer }: Ready) => ({ text, paragraphs, rows, card, choices: offer ? "offer" as const : undefined });
 /** The conversation so far, with About's opening at the end of it if it hasn't been said. */
 const begin = (talk: AskBoxProps["talk"]) => {
@@ -199,6 +206,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const away = useRef(folded);
   away.current = folded;
   const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState<Opening | null>(() => talk && !greeted && !reduced && thread.at(-1)?.given && !talk.ready.some(({ id }) => id === talk.open) ? "empty" : null);
   /** The words just sent, on their way out of the box. */
   const [gone, setGone] = useState<{ id: number; text: string } | null>(null);
   const [voice, setVoice] = useState<VoiceStage>("off");
@@ -229,6 +237,29 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     element.style.setProperty("--fade-top", `${1 - Math.min(1, Math.max(0, over) / FADE_OVER)}`);
   };
   const glide = useGlide(scroller, { on: thread.length > 0, change: thread, still: reduced, onMove: measure });
+  const finish = () => { greeted = true; glide.land(); setOpening(null); };
+  const playing = opening !== null;
+  useEffect(() => {
+    if (!talk) return;
+    if (!playing) { greeted = true; return; }
+    let timers: number[] = [];
+    let left = false;
+    // The words need their own letters first, or they would move when those arrive.
+    void Promise.race([document.fonts?.ready, wait(700)]).then(() => {
+      if (!left) timers = OPENS.map(([stage, at]) => window.setTimeout(() => stage ? setOpening(stage) : finish(), at));
+    });
+    // Anyone who starts doing something has it all at once.
+    window.addEventListener("keydown", finish, true);
+    window.addEventListener("pointerdown", finish, true);
+    return () => { left = true; timers.forEach(window.clearTimeout); window.removeEventListener("keydown", finish, true); window.removeEventListener("pointerdown", finish, true); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing]);
+  useLayoutEffect(() => {
+    if (opening !== "sent") return;
+    const bubble = scroller.current?.querySelector<HTMLElement>("[data-given] .ask-bubble");
+    if (bubble) { setGone({ id: -1, text: bubble.textContent ?? "" }); glide.lift(bubble); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opening]);
   const mounted = useRef(true);
   const latest = useRef(thread);
   latest.current = thread;
@@ -457,8 +488,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       window.scrollBy({ top: Math.min(top - 72, top + tall - asks + 24), behavior });
       return;
     }
+    if (tall <= element.clientHeight - parseFloat(getComputedStyle(element).paddingBottom)) return;
     const room = element.clientHeight - 40;
-    if (tall <= room) return;
     // It ends between two lines, and never halfway through one.
     const start = from.getBoundingClientRect().top;
     const foot = start + room;
@@ -485,6 +516,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const ask = (text: string, picked?: SetupReply | Ready) => {
     const content = text.trim();
     if (!content) return;
+    if (opening) finish();
     terminal?.close();
     if (busy && draft && !picked) { early.current = true; return; }
     recording.current?.cancel();
@@ -587,6 +619,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     }
   };
 
+  /** The opening is said once, by the status line, so the conversation keeps quiet until something new is said. */
+  const quiet = Boolean(talk) && thread.at(-1)?.given;
   const lastSent = thread.filter(message => message.from === "visitor").pop()?.id;
   // A tile can be tapped halfway through a note, and the note's choices stay.
   const last = thread.filter(({ tile }) => !tile).pop();
@@ -596,7 +630,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const active = busy || voice !== "off" || Boolean(note) || Boolean(question) || thread.length > 0;
 
   return (
-    <section className="ask-box" data-active={active || undefined} aria-label="Ask about Isaac">
+    <section className="ask-box" data-opening={opening ?? undefined} data-talk={talk && ""} data-active={active || undefined} aria-label="Ask about Isaac">
       <div className="ask-box-card">
         <form className="ask-box-form" data-voice={voice} data-mic={canSpeak || undefined} data-busy={busy || undefined} onSubmit={submit}>
           {canSpeak && (
@@ -630,22 +664,22 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
         </form>
       </div>
       <p className="ask-box-note" role="alert">{note}</p>
-      <span className="sr-only" role="status">{voice === "asking" ? "Allow the microphone." : voice === "listening" ? "Listening. Pause to finish." : voice === "writing" ? "Writing that down." : ""}</span>
+      <span className="sr-only" role="status">{voice === "asking" ? "Allow the microphone." : voice === "listening" ? "Listening. Pause to finish." : voice === "writing" ? "Writing that down." : opening === "writing" ? talk?.opening.text : ""}</span>
       {/* They give way to the conversation, except on About, where they are the rest of it. They come back once it is put away. */}
       {(talk || suggestions) && <Suggestions sets={talk ? [{ ready: offered }] : suggestions!} away={Boolean(draft) || !talk && thread.length > 0 && !folded} onPick={ready => ask(ready.ask, ready)} />}
       {thread.length > 0 && <div className="ask-thread" data-folded={folded || undefined}>
         <div ref={scroller} className="ask-thread-scroll" onScroll={() => measure()}>
-          <div role="log" aria-label="Conversation" aria-busy={busy}>
+          <div role="log" aria-label="Conversation" aria-live={quiet ? "off" : undefined} aria-busy={busy}>
             {thread.map((message, index) => {
               const { state, choices } = message;
               // A line on its way out no longer counts as a neighbour, so nothing shifts again once it is gone.
               const above = thread.slice(0, index).reverse().find(({ leaving }) => !leaving);
               const open = choices && message === last && !busy;
               return (
-                <div key={message.id} className="ask-row" data-from={message.from} data-old={old.has(message.id) || undefined} data-tapped={message.tapback && "" } data-leaving={message.leaving || undefined} data-first={above?.from !== message.from || undefined}>
+                <div key={message.id} className="ask-row" data-from={message.from} data-old={old.has(message.id) || undefined} data-given={message.given || undefined} data-tapped={message.tapback && "" } data-leaving={message.leaving || undefined} data-first={above?.from !== message.from || undefined}>
                   <div>
                     <span className="sr-only">{message.from === "visitor" ? "You: " : ""}</span>
-                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} onBack={terminal?.show} />}
+                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} opening={message.given && opening || undefined} onBack={terminal?.show} />}
                     {choices && <div className="ask-choices" data-shown={open || undefined} {...(!open ? { inert: "" } : {})}><div>
                       {choices === "offer" ? <button type="button" onClick={() => choose("write")}>Write to Isaac</button>
                         : <>
