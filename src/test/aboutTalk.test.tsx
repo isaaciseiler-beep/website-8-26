@@ -25,11 +25,11 @@ describe("About as a conversation", () => {
   it("opens with the bio and gives every question its written answer without the AI", async () => {
     render(talk());
     PROFILE_BIO.slice(1).forEach(line => expect(screen.getByText(line)).toBeTruthy());
-    expect(screen.getAllByRole("button", { name: /\?$/ }).map(button => button.getAttribute("aria-label"))).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
+    expect(screen.getAllByRole("button", { name: /\?$/ }).map(button => button.textContent)).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
     const rest = [...READY];
     while (rest.length) {
-      const button = screen.getAllByRole("button", { name: /\?$/ }).find(one => rest.some(({ ask }) => ask === one.getAttribute("aria-label")))!;
-      const [ready] = rest.splice(rest.findIndex(({ ask }) => ask === button.getAttribute("aria-label")), 1);
+      const button = screen.getAllByRole("button", { name: /\?$/ }).find(one => rest.some(({ ask }) => ask === one.textContent))!;
+      const [ready] = rest.splice(rest.findIndex(({ ask }) => ask === button.textContent), 1);
       fireEvent.click(button);
       await settle();
       const answer = [...document.querySelectorAll(".ask-reply")].at(-1)!.textContent!;
