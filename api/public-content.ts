@@ -26,7 +26,7 @@ export function publicContent(path: string, params = new URLSearchParams()) {
     return {status:200,data:{...version,id:album.folder,title:album.location,canonicalUrl:`${SITE_URL}/photos?album=${encodeURIComponent(album.folder)}`,photos:albumPhotos(album).slice(cursor,cursor+limit).map((url,i)=>({id:`${album.folder}-${cursor+i+1}`,url,alt:`${album.location} collection, photograph ${cursor+i+1}`,position:cursor+i+1,date:null,location:null})),nextCursor:cursor+limit<album.photos.length?String(cursor+limit):null,total:album.photos.length}};
   }
   if (path.startsWith("content/")) { const record=records.find(r=>r.id===path.slice(8)); return record ? {status:200,data:{...version,...record}} : {status:404,data:{error:"Unknown content ID"}}; }
-  return {status:404,data:{error:"Unknown public route"}};
+  return {status:404,data:{error:"Unknown public route",documentation:`${SITE_URL}/openapi.json`}};
 }
 export default function handler(req: ApiRequest,res: ApiResponse) {
   if(req.method !== "GET") {res.statusCode=405;res.setHeader("Allow","GET");res.end();return;}
@@ -36,6 +36,7 @@ export default function handler(req: ApiRequest,res: ApiResponse) {
   res.statusCode=result.status;
   res.setHeader("Content-Type","application/json; charset=utf-8");
   res.setHeader("Cache-Control","public, max-age=60");
+  res.setHeader("Access-Control-Allow-Origin","*");
   res.setHeader("X-Content-Version",CONTENT_VERSION);
   res.end(JSON.stringify(result.data));
 }

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { SITE_URL, topLevelPages, projectPriorityOrder } from "./seo-data.mjs";
 
 const read = (file) => fs.readFileSync(path.join("dist", file), "utf8");
-const routes = [...topLevelPages.map(page => page.path), ...projectPriorityOrder.map(id => `/projects/${id}`), "/agents"];
+const routes = [...topLevelPages.map(page => page.path), ...projectPriorityOrder.map(id => `/projects/${id}`), "/agents", "/site"];
 for (const route of routes) {
   const html = read(route === "/" ? "index.html" : `${route.slice(1)}/index.html`);
   const canonical = new URL(route, SITE_URL).href;
@@ -32,6 +33,18 @@ for (const id of projectPriorityOrder) {
   const work = graph.find(node => node["@id"]?.endsWith("#creativework"));
   assert.match(work.dateCreated, /^\d{4}$/, `A real year: ${id}`);
   assert.ok(work.description.includes("Isaac Seiler"), `The description names Isaac: ${id}`);
+}
+const wholeSite = read("site.md");
+for (const id of projectPriorityOrder) assert.ok(wholeSite.includes(`Canonical: ${SITE_URL}/projects/${id}\n`), `Whole site includes ${id}`);
+assert.equal((wholeSite.match(/^# /gm) ?? []).length, 1, "One title in the whole site");
+assert.ok(!wholeSite.includes("The whole site in one file:"), "The whole site does not point to itself");
+const skill = read("skills/ask-isaac/SKILL.md");
+assert.match(skill, /^---\nname: ask-isaac\ndescription: .+\n/, "Skill header");
+assert.equal(JSON.parse(read(".well-known/agent-skills/index.json")).skills[0].digest, `sha256:${createHash("sha256").update(skill).digest("hex")}`, "Skill digest");
+assert.ok(JSON.parse(read("openapi.json")).paths["/ask"], "API description");
+for (const route of routes) {
+  const html = read(route === "/" ? "index.html" : `${route.slice(1)}/index.html`);
+  for (const pointer of ['title="The whole site in one file" href="/site.md"', '<a href="/site"', '<a href="/agents"']) assert.ok(html.includes(pointer), `${pointer} on ${route}`);
 }
 for (const file of ["sitemap.xml", "image-sitemap.xml", "feed.xml", "robots.txt", "llms.txt"]) {
   assert.ok(!read(file).includes("isaacseiler.xyz"), `Retired domain in ${file}`);

@@ -33,3 +33,5 @@ We also recommended support for IHELP and Monarch Immigrant Services because fam
 
 - [WashU Philanthropy Lab Course Grants $71K to STL Orgs](https://gephardtinstitute.wustl.edu/washu-philanthropy-lab-course-grants-71k-to-stl-orgs/)
 - [The Philanthropy Lab at Washington University in St. Louis](https://thephilanthropylab.org/washington-university-in-st-louis/)
+
+The whole site in one file: https://seiler.page/site.md

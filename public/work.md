@@ -59,3 +59,5 @@ A student-led philanthropy process by Isaac Seiler's WashU team evaluating and s
 Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.
 
 [Case study](https://seiler.page/projects/openai-product-testing-and-feedback) · [Full text](https://seiler.page/projects/openai-product-testing-and-feedback.md)
+
+The whole site in one file: https://seiler.page/site.md

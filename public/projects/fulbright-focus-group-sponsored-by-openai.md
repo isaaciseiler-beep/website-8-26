@@ -45,3 +45,5 @@ I also came away more convinced that AI adoption lasts when it starts with the p
 - [Program workspace](https://notion.so/ChatGPT-Lab-x-Fulbright-Taiwan-261aaef174d680579138e8c1c658ab41)
 - [Program introduction](https://docs.google.com/presentation/d/1ZqOp_1KQte52BNBR5OBmOJThCufkNnBtVLBhNW_rkps/edit?slide=id.g38cd4d0aa4c_0_33#slide=id.g38cd4d0aa4c_0_33)
 - [Conference workshop](https://pub-fa8ebd83ba8d4bf99e2e7f12e394fc2f.r2.dev/Artificial%20Intelligence%20in%20the%20Classroom.pdf)
+
+The whole site in one file: https://seiler.page/site.md

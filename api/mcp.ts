@@ -4,6 +4,7 @@ import { z } from "zod";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
+import { askSite, MAX_QUESTION_CHARS } from "../server/ask-site.js";
 import { publicContent } from "./public-content.js";
 import type { ApiRequest, ApiResponse } from "../server/http.js";
 import { applyPortfolioAction, encodeView, moduleSchema, portfolioActionSchema, portfolioViewCatalog, portableViewSchema, readPortableView, viewTitle, viewUrl, type PortableView } from "../src/lib/portfolioView.js";
@@ -22,10 +23,12 @@ const viewResult = (view: PortableView, basedOn?: string) => ({
 });
 const failedView = (error: unknown) => ({ content: [{ type: "text" as const, text: error instanceof Error ? error.message : "This view could not be created." }], isError: true });
 
-export function createPortfolioMcpServer() {
-  const server=new McpServer({name:"isaac-seiler-public-content",version:"1.0.0"});
+export function createPortfolioMcpServer(request?: ApiRequest) {
+  const server=new McpServer({name:"isaac-seiler-public-content",version:"1.1.0"},{instructions:"Isaac Seiler's public website. read_site returns all of it at once and answers most questions. The other tools fetch single projects and photo albums. ask_site puts one question to the site's own chat. Everything is read-only."});
   const result=(path:string,params=new URLSearchParams())=>{const value=publicContent(path,params);return {content:[{type:"text" as const,text:JSON.stringify(value.data)}],structuredContent:value.data,isError:value.status>=400};};
   const annotations={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
+  server.registerTool("read_site",{description:"Read Isaac Seiler's whole website as one Markdown document of about 30 KB: bio, experience, every project in full, photo albums, and music. Start here for most questions.",inputSchema:{},annotations},async()=>({content:[{type:"text" as const,text:await readFile(path.join(process.cwd(),"public/site.md"),"utf8")}]}));
+  server.registerTool("ask_site",{description:"Ask the website's own chat one question about Isaac and get a short answer. It remembers nothing, so write each question to make sense alone, and leave out anything private. Limited to a few questions a minute.",inputSchema:{question:z.string().min(1).max(MAX_QUESTION_CHARS)},annotations:{...annotations,idempotentHint:false}},async({question})=>{const {status,text}=await askSite(request,question);return {content:[{type:"text" as const,text}],isError:status!==200};});
   server.registerTool("get_profile",{description:"Retrieve Isaac Seiler's approved public biography and contact links.",inputSchema:{},annotations},async()=>result("profile"));
   server.registerTool("search_content",{description:"Search published projects and albums using lexical matching. Cite canonical URLs.",inputSchema:{query:z.string().max(500),type:z.enum(["project","album"]).optional(),limit:z.number().int().min(1).max(20).optional(),cursor:z.string().regex(/^\d+$/).optional()},annotations},async({query,type,limit,cursor})=>result("search",new URLSearchParams({q:query,...type?{type}:{},...limit?{limit:String(limit)}:{},...cursor?{cursor}:{}})));
   server.registerTool("get_project",{description:"Retrieve a published project by exact ID/slug, with evidence links.",inputSchema:{id:z.string().max(150)},annotations},async({id})=>result(`content/${id}`));
@@ -62,7 +65,7 @@ export default async function handler(req: ApiRequest,res: ApiResponse) {
   let body=req.body;
   if (body && Buffer.byteLength(JSON.stringify(body)) > 16384) { res.statusCode=413;res.end();return; }
   if(!body) {const chunks:Buffer[]=[];let size=0;for await(const chunk of req){size+=Buffer.byteLength(chunk);if(size>16384){res.statusCode=413;res.end();return;}chunks.push(Buffer.from(chunk));}try{body=JSON.parse(Buffer.concat(chunks).toString());}catch{res.statusCode=400;res.end();return;}}
-  const server = createPortfolioMcpServer();
+  const server = createPortfolioMcpServer(req);
   const transport=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
   res.on("close",()=>{void transport.close();void server.close();});
   try {await server.connect(transport);await transport.handleRequest(req,res,body);}catch{if(!res.headersSent){res.statusCode=500;res.end("MCP request failed");}}

@@ -23,3 +23,5 @@ Photo albums by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, 
 - [British Columbia](https://seiler.page/photos?album=british-columbia), 4 photographs
 - [Missouri](https://seiler.page/photos?album=missouri), 8 photographs
 - [Washington, D.C.](https://seiler.page/photos?album=washington-dc), 4 photographs
+
+The whole site in one file: https://seiler.page/site.md

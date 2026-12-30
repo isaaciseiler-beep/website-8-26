@@ -38,3 +38,5 @@ I’m based in Seattle, WA.
 - Truman Scholarship, Truman Foundation, 2024
 
 [Work](https://seiler.page/work) · [LinkedIn](https://www.linkedin.com/in/isaacseiler/) · [Email](mailto:isaaciseiler@gmail.com)
+
+The whole site in one file: https://seiler.page/site.md

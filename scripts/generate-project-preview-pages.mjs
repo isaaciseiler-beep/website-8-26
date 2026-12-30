@@ -1,10 +1,13 @@
-import { writingIndexMarkdown } from "../src/lib/writing.mjs";
+import { WRITING_OPEN, writingIndexMarkdown } from "../src/lib/writing.mjs";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { build } from "esbuild";
 import { PROFILE_BIO, PROFILE_SUMMARY, PROFILE_UPDATED, llmsText, personNode } from "../src/lib/siteIdentity.mjs";
-import { agentGuideMarkdown, agentInterface } from "../src/lib/agentGuide.mjs";
+import { agentGuideMarkdown } from "../src/lib/agentGuide.mjs";
+import { openApi } from "../src/lib/openApi.mjs";
+import { PLAIN_TEXT, TERMINAL, SKILL_FILE, WHOLE_SITE_LINE, sections as terminalSections, skill, skillIndex, terminalMarkdown, wholeSite } from "../src/lib/agentPages.mjs";
 import {
   CONTACT_EMAIL,
   PREVIEW_IMAGE,
@@ -559,7 +562,7 @@ const applyHead = (html, route) => {
   nextHtml = setLink(nextHtml, "canonical", absoluteUrl(route.path));
   nextHtml = setLink(nextHtml, "image_src", image.url);
   const markdownUrl = absoluteUrl(`${route.path === "/" ? "/index" : route.path}.md`);
-  nextHtml = nextHtml.replace(/\s*<link rel="alternate" type="text\/markdown"[^>]*>/g, "")
+  nextHtml = nextHtml.replace(/\s*<link rel="alternate" type="text\/markdown" href[^>]*>/g, "")
     .replace("</head>", `    <link rel="alternate" type="text/markdown" href="${escapeHtml(markdownUrl)}" />\n  </head>`);
   nextHtml = setMetaByName(nextHtml, "description", route.description);
   nextHtml = setMetaByName(nextHtml, "keywords", route.keywords.join(", "));
@@ -620,6 +623,7 @@ const renderNav = () => `
               `<a href="${escapeHtml(page.path)}" title="${escapeHtml(page.sitelinkDescription ?? page.description)}">${escapeHtml(page.navTitle)}</a>`,
           )
           .join("\n        ")}
+        ${[PLAIN_TEXT, TERMINAL].map((page) => `<a href="${page.path}" title="${escapeHtml(page.description)}">${escapeHtml(page.about)}</a>`).join("\n        ")}
       </nav>`;
 
 const renderProjectSummary = (project) => `
@@ -909,11 +913,11 @@ writeGeneratedPublicFile("feed.xml", rssFeedXml());
 
 // These resources must ship with the build, not depend on Vite's dev middleware.
 const markdownLines = (lines) => lines.map(({ name, full, detail, years, href }) => `- ${projectPaths.has(href) ? `[${full ?? name}](${SITE_URL}${href})` : full ?? name}${detail ? `, ${detail}` : ""}${years ? `, ${years}` : ""}`).join("\n");
-const profileMarkdown = (canonical) => `# Isaac Seiler\n\nCanonical: ${canonical}\nUpdated: ${PROFILE_UPDATED}\n\n${PROFILE_SUMMARY}\n\n## In Isaac's words\n\n${PROFILE_BIO.join("\n\n")}\n\n## Experience\n\n${markdownLines(roles)}\n\n## Education\n\n${markdownLines(education)}\n\n## Honors\n\n${markdownLines(honors)}\n\n[Work](${SITE_URL}/work) · [LinkedIn](${SAME_AS[0]}) · [Email](mailto:${CONTACT_EMAIL})\n`;
+const profileMarkdown = (canonical) => `# Isaac Seiler\n\nCanonical: ${canonical}\nUpdated: ${PROFILE_UPDATED}\n\n${PROFILE_SUMMARY}\n\n## In Isaac's words\n\n${PROFILE_BIO.join("\n\n")}\n\n## Experience\n\n${markdownLines(roles)}\n\n## Education\n\n${markdownLines(education)}\n\n## Honors\n\n${markdownLines(honors)}\n\n[Work](${SITE_URL}/work) · [LinkedIn](${SAME_AS[0]}) · [Email](mailto:${CONTACT_EMAIL})\n${WHOLE_SITE_LINE}`;
 writeGeneratedPublicFile("index.md", profileMarkdown(`${SITE_URL}/`));
 writeGeneratedPublicFile("about.md", profileMarkdown(`${SITE_URL}/about`));
-writeGeneratedPublicFile("photos.md", `# Photos by Isaac Seiler\n\nCanonical: ${SITE_URL}/photos\n\n${topPageByPath.get("/photos").description}\n\n${albums.map(({ folder, location, photos }) => `- [${location}](${SITE_URL}/photos?album=${encodeURIComponent(folder)}), ${photos.length} photographs`).join("\n")}\n`);
-writeGeneratedPublicFile("work.md", `# Work by Isaac Seiler\n\nCanonical: ${SITE_URL}/work\n\n${topPageByPath.get("/work").description}\n\n${enrichedProjects.map((project) => `## ${project.title}\n\n${project.year} · ${project.source}\n\n${project.seoDescription}\n\n[Case study](${projectUrl(project)}) · [Full text](${projectUrl(project)}.md)`).join("\n\n")}\n`);
+writeGeneratedPublicFile("photos.md", `# Photos by Isaac Seiler\n\nCanonical: ${SITE_URL}/photos\n\n${topPageByPath.get("/photos").description}\n\n${albums.map(({ folder, location, photos }) => `- [${location}](${SITE_URL}/photos?album=${encodeURIComponent(folder)}), ${photos.length} photographs`).join("\n")}\n${WHOLE_SITE_LINE}`);
+writeGeneratedPublicFile("work.md", `# Work by Isaac Seiler\n\nCanonical: ${SITE_URL}/work\n\n${topPageByPath.get("/work").description}\n\n${enrichedProjects.map((project) => `## ${project.title}\n\n${project.year} · ${project.source}\n\n${project.seoDescription}\n\n[Case study](${projectUrl(project)}) · [Full text](${projectUrl(project)}.md)`).join("\n\n")}\n${WHOLE_SITE_LINE}`);
 writeGeneratedPublicFile("llms.txt", llmsText(enrichedProjects.map((project) => ({ title: project.title, url: projectUrl(project), description: project.seoDescription }))));
 enrichedProjects.forEach((project) => {
   const sections = (project.sections ?? []).map((section) => [
@@ -925,12 +929,27 @@ enrichedProjects.forEach((project) => {
     section.stats?.map((stat) => `- ${stat.label}: ${stat.value}`).join("\n"),
     section.links?.map((link) => `- [${link.label}](${link.href})`).join("\n"),
   ].filter(Boolean).join("\n\n")).join("\n\n");
-  writeGeneratedPublicFile(`projects/${project.id}.md`, `# ${project.title}\n\nCanonical: ${projectUrl(project)}\nYear: ${project.year}\nAuthor: Isaac Seiler\n\n${[project.seoDescription, project.lead, sections].filter(Boolean).join("\n\n")}\n`);
+  writeGeneratedPublicFile(`projects/${project.id}.md`, `# ${project.title}\n\nCanonical: ${projectUrl(project)}\nYear: ${project.year}\nAuthor: Isaac Seiler\n\n${[project.seoDescription, project.lead, sections].filter(Boolean).join("\n\n")}\n${WHOLE_SITE_LINE}`);
 });
 
-const agentPage = { path: "/agents", navTitle: "For agents", title: "Public Content and Sources | Isaac Seiler", description: "Read Isaac Seiler's public profile, published projects, source links, and machine-readable content.", keywords: [], image: PREVIEW_IMAGE };
-writeGeneratedPublicFile("agents.md", `# Public content and sources\n\n${PROFILE_SUMMARY}\n\n[Profile](${SITE_URL}/about.md) · [Work](${SITE_URL}/work.md) · [Content directory](${SITE_URL}/llms.txt)\n\nUse the primary evidence linked from each project. OpenAI collaboration is distinct from employment. The government benchmark is an August 2025 snapshot.\n\n${agentGuideMarkdown}`);
-writeDistRoute(routeForPage(agentPage), `<main>${renderNav()}<h1>Public content and sources</h1><p>${escapeHtml(PROFILE_SUMMARY)}</p><p><a href="/about.md">About</a> · <a href="/work.md">Work</a> · <a href="/llms.txt">Content directory</a> · <a href="/api/public/profile">Profile JSON</a></p><h2>Interactive interfaces</h2><p>${escapeHtml(agentInterface.description)}</p><p>MCP endpoint: <code>${escapeHtml(agentInterface.endpoint)}</code></p><p>${escapeHtml(agentInterface.browser)}</p><p>${escapeHtml(agentInterface.authorship)}</p>${enrichedProjects.map(renderProjectSummary).join("")}</main>`);
+// Every page above, joined into one file. It reads what was just written, so it cannot drift from the pages.
+const writtenPage = (file) => fs.readFileSync(path.join(publicDir, file), "utf8");
+writeGeneratedPublicFile(PLAIN_TEXT.file.slice(1), wholeSite([
+  writtenPage("about.md"),
+  ...enrichedProjects.map((project) => writtenPage(`projects/${project.id}.md`)),
+  writtenPage("photos.md"),
+  `# Music\n\nRecords Isaac likes, from the homepage.\n\n${musicAlbums.map(({ album, artist }) => `- ${album}, ${artist}`).join("\n")}`,
+  ...(WRITING_OPEN ? [writingIndexMarkdown] : []),
+]));
+writeGeneratedPublicFile(SKILL_FILE.slice(1), skill);
+writeGeneratedPublicFile(".well-known/agent-skills/index.json", `${JSON.stringify(skillIndex(crypto.createHash("sha256").update(skill).digest("hex")), null, 2)}\n`);
+writeGeneratedPublicFile("openapi.json", `${JSON.stringify(openApi, null, 2)}\n`);
+
+const agentPage = (page) => ({ ...page, navTitle: page.label, keywords: [], image: PREVIEW_IMAGE });
+writeGeneratedPublicFile("agents.md", `# ${TERMINAL.label}\n\n${TERMINAL.description}\n\n${terminalMarkdown}\n${agentGuideMarkdown}`);
+writeDistRoute(routeForPage(agentPage(TERMINAL)), `<main>${renderNav()}<h1>${TERMINAL.label}</h1><p>${escapeHtml(TERMINAL.description)}</p>${terminalSections.map(({ name, commands, note }) => `<h2>${name}</h2>${commands.map((command) => `<pre>${escapeHtml(command)}</pre>`).join("")}<p>${escapeHtml(note)}</p>`).join("")}<p><a href="${SKILL_FILE}">Read the skill</a> · <a href="/openapi.json">API description</a> · <a href="${PLAIN_TEXT.file}">The whole site in one file</a></p></main>`);
+// The file repeats the other pages, so search engines keep to those.
+writeDistRoute(routeForPage(agentPage({ ...PLAIN_TEXT, robots: "noindex,follow" })), `<main>${renderNav()}<h1>${PLAIN_TEXT.label}</h1><p>${escapeHtml(PLAIN_TEXT.description)}</p><p><a href="${PLAIN_TEXT.file}">Open site.md</a></p></main>`);
 
 topLevelPages.forEach((page) => {
   const route = routeForPage(page);

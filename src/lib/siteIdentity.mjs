@@ -47,6 +47,7 @@ export const llmsText = (projects) => `# Isaac Seiler
 - [About](${SITE_URL}/about.md): Bio, experience, education, and honors
 - [Work](${SITE_URL}/work.md): Every project, with links to its evidence
 - [Photos](${SITE_URL}/photos.md): Albums from around the world
+- [The whole site](${SITE_URL}/site.md): Everything below in one file
 
 ## Projects
 ${projects.map(({ title, url, description }) => `- [${title}](${url}.md): ${description}`).join("\n")}
@@ -57,6 +58,8 @@ ${projects.map(({ title, url, description }) => `- [${title}](${url}.md): ${desc
 
 ## Optional
 - [Profile as JSON](${SITE_URL}/api/public/profile)
-- [Guide for AI agents](${SITE_URL}/agents)
-- [MCP endpoint](${SITE_URL}/mcp): Read-only
+- [Skills for Claude Code and Codex](${SITE_URL}/agents.md)
+- [MCP server](${SITE_URL}/mcp): Read-only, no sign-in, Streamable HTTP
+- [API description](${SITE_URL}/openapi.json): Read-only JSON, no key
+- [Ask the site](${SITE_URL}/ask?q=What+does+Isaac+do): A short plain-text answer from the site's chat
 `;

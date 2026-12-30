@@ -42,7 +42,7 @@ describe("navigation and theme defaults", () => {
 
     expect(photos).toMatchObject({ label: "Photos", href: "/photos" });
     expect(photos.children).toBeUndefined();
-    expect(photosIndex).toBe(sitemapItems.length - 1);
+    expect(sitemapItems.slice(photosIndex + 1).map(item => item.href)).toEqual(["/site", "/agents"]);
     expect(sitemapItems.some(item => item.href === "/photos/music")).toBe(false);
     expect(sitemapItems.some(item => item.href === "/photos/map")).toBe(false);
   });

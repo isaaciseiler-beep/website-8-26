@@ -126,3 +126,5 @@ Only public evidence about generative AI counts. Internal tools, private memos, 
 - [Methodology and background](https://docs.google.com/document/d/1jvnT2yJo47LchswQmj4DRZGEHYOoMGZB/edit)
 - [Recommendations to state leaders](https://docs.google.com/document/d/1z1hLEEtHXN6JlZp3XSpEGSV2wMdmoTHD/edit)
 - [Executive summary slides](https://docs.google.com/presentation/d/1jAaItGFd-F7s-wUSZRsxjfbmZnqmAT5V/edit?slide=id.p1#slide=id.p1)
+
+The whole site in one file: https://seiler.page/site.md

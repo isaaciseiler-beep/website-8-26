@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "@/components/ThemeProvider";
+import { PLAIN_TEXT, TERMINAL } from "@/lib/agentPages.mjs";
 import { WRITING_OPEN } from "@/lib/writing.mjs";
 import SidebarSearch from "@/components/SidebarSearch";
 import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
@@ -38,6 +39,8 @@ const GITHUB = "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6
 interface SitemapItem {
   id: string;
   label: string;
+  /** More than the label says, for screen readers and agents. It starts with the label. */
+  description?: string;
   scrollTo?: string;
   href?: string;
   children?: { id: string; label: string; href: string }[];
@@ -48,6 +51,8 @@ export const sitemapItems: SitemapItem[] = [
   { id: "projects", label: "Work", href: "/work" },
   ...(WRITING_OPEN ? [{ id: "writing", label: "Writing", href: "/writing" }] : []),
   { id: "photos", label: "Photos", href: "/photos" },
+  { id: "plain-text", label: PLAIN_TEXT.label, description: PLAIN_TEXT.about, href: PLAIN_TEXT.path },
+  { id: "terminal", label: TERMINAL.label, description: TERMINAL.about, href: TERMINAL.path },
 ];
 
 const socialLinks = [
@@ -254,6 +259,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
                           to={item.href}
                           onPointerEnter={() => warmRoute(item.href!)}
                           onFocus={() => warmRoute(item.href!)}
+                          aria-label={item.description}
                           aria-current={active ? "page" : undefined}
                           className={`sidebar-main-nav-item sidebar-destination origin-left py-1.5 text-left text-foreground ${active ? "is-current" : ""}`}
                         >{item.label}</Link> : <button

@@ -7,6 +7,7 @@
 - [About](https://seiler.page/about.md): Bio, experience, education, and honors
 - [Work](https://seiler.page/work.md): Every project, with links to its evidence
 - [Photos](https://seiler.page/photos.md): Albums from around the world
+- [The whole site](https://seiler.page/site.md): Everything below in one file
 
 ## Projects
 - [Leading AI Literacy Efforts in Taiwan](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai.md): Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.
@@ -23,5 +24,7 @@
 
 ## Optional
 - [Profile as JSON](https://seiler.page/api/public/profile)
-- [Guide for AI agents](https://seiler.page/agents)
-- [MCP endpoint](https://seiler.page/mcp): Read-only
+- [Skills for Claude Code and Codex](https://seiler.page/agents.md)
+- [MCP server](https://seiler.page/mcp): Read-only, no sign-in, Streamable HTTP
+- [API description](https://seiler.page/openapi.json): Read-only JSON, no key
+- [Ask the site](https://seiler.page/ask?q=What+does+Isaac+do): A short plain-text answer from the site's chat

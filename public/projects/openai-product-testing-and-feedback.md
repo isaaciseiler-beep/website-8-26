@@ -74,3 +74,5 @@ Before the Lab, I thought product feedback mostly meant finding bugs or asking f
 I kept asking the same questions. Does this make someone more capable? Can they see where the answer came from? Do they know what to do next? Does the launch story match the real experience?
 
 - [Read my one-year ChatGPT Lab reflection](https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf)
+
+The whole site in one file: https://seiler.page/site.md

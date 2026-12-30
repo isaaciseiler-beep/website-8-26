@@ -20,6 +20,11 @@ describe('portfolio MCP protocol', () => {
     expect(tools.map(tool => tool.name)).toEqual(expect.arrayContaining(['get_profile', 'search_content', 'get_project', 'list_albums', 'get_album', 'create_portfolio_view', 'apply_portfolio_action']));
     expect(tools.find(tool => tool.name === 'create_portfolio_view')?._meta?.ui).toMatchObject({ resourceUri: PORTFOLIO_APP_URI });
     expect((await call({ name: 'get_project', arguments: { id: TAIWAN_ID } })).isError).toBe(false);
+    const whole = await call({ name: 'read_site', arguments: {} });
+    expect(whole.content[0]).toMatchObject({ type: 'text', text: expect.stringContaining('# Isaac Seiler: the whole site') });
+    const asked = await call({ name: 'ask_site', arguments: { question: 'What did Isaac do in Taiwan?' } });
+    expect(asked.isError).toBe(false);
+    expect(asked.content[0]).toMatchObject({ text: expect.stringContaining('Taiwan') });
     expect((await client.listResources()).resources.map(resource => resource.uri)).toContain(PORTFOLIO_APP_URI);
   });
   it('roundtrips a typed view and returns actionable protocol errors', async () => {

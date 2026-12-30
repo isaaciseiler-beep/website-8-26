@@ -7,6 +7,7 @@ import { componentTagger } from "lovable-tagger";
 import chatHandler from "./api/chat";
 import intentHandler from "./api/intent";
 import composeHandler from "./api/compose";
+import askHandler from "./api/ask";
 import publicHandler, { markdown } from "./api/public-content";
 import mcpHandler from "./api/mcp";
 import { llmsText } from "./api/public-content";
@@ -27,7 +28,7 @@ const applyEnv = (key: string, value?: string) => {
 const localApiPlugin = (mode: string): Plugin => ({
   name: "local-api",
   configurePreviewServer(server) {
-    const routes = new Set([...topLevelPages.map(page => page.path), ...projectPriorityOrder.map(id => `/projects/${id}`), "/agents"]);
+    const routes = new Set([...topLevelPages.map(page => page.path), ...projectPriorityOrder.map(id => `/projects/${id}`), "/agents", "/site"]);
     server.middlewares.use((request, response, next) => {
       const pathname = new URL(request.url ?? "/", "http://localhost").pathname.replace(/\/+$/, "") || "/";
       if (!routes.has(pathname) || !["GET", "HEAD"].includes(request.method ?? "GET")) return next();
@@ -61,14 +62,20 @@ const localApiPlugin = (mode: string): Plugin => ({
         response.setHeader("Content-Type", "text/plain; charset=utf-8");
         response.end(llmsText()); return;
       }
-      if (url.pathname.startsWith("/src/")) return next();
+      if (url.pathname === "/ask") {
+        const env = loadEnv(mode, process.cwd(), "");
+        for (const key of ["MISTRAL_API_KEY", "MISTRAL_CHAT_MODEL", "CHAT_DAILY_CALL_LIMIT", "ASK_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
+        void askHandler(request, response); return;
+      }
+      // Written by the build, so they are served as they are.
+      if (url.pathname.startsWith("/src/") || url.pathname.startsWith("/skills/") || url.pathname.startsWith("/.well-known/") || url.pathname === "/site.md") return next();
       const explicit = url.pathname.endsWith(".md");
       const accept = (request.headers.accept ?? "").split(",").map(part => { const [mime,...options]=part.trim().split(";"); const quality = options.find(o=>o.trim().startsWith("q=")); return {mime,q:quality?Number(quality.trim().slice(2)):1}; });
       const mdQ = accept.find(a => a.mime === "text/markdown")?.q ?? 0;
       const htmlQ = accept.find(a => a.mime === "text/html")?.q ?? 0;
       if (explicit || mdQ > htmlQ) {
         const contentPath = explicit ? url.pathname.slice(0,-3) : url.pathname;
-        const content = contentPath === "/writing" ? writingIndexMarkdown : markdown(contentPath);
+        const content = contentPath === "/writing" ? writingIndexMarkdown : markdown(contentPath) ?? (contentPath === "/site" ? fs.readFileSync("public/site.md", "utf8") : null);
         response.setHeader("Vary", "Accept"); response.setHeader("Cache-Control", "no-store");
         response.statusCode=content?200:404;response.setHeader("Content-Type","text/markdown; charset=utf-8");response.end(content ?? "# Not found");return;
       }

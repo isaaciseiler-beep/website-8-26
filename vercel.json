@@ -68,6 +68,15 @@
       ]
     },
     {
+      "source": "/site.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://seiler.page/site>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
       "source": "/agents.md",
       "headers": [
         {
@@ -170,6 +179,45 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</site.md>; rel=\"alternate\"; type=\"text/markdown\"; title=\"The whole site in one file\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/:page(about|work|photos|writing|site|agents)",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</site.md>; rel=\"alternate\"; type=\"text/markdown\"; title=\"The whole site in one file\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/projects/:project([a-z0-9-]+)",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</site.md>; rel=\"alternate\"; type=\"text/markdown\"; title=\"The whole site in one file\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
         }
       ]
     }
@@ -332,6 +380,42 @@
       "source": "/photos/map.md",
       "destination": "/photos",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "destination": "/index.md",
+      "permanent": false
+    },
+    {
+      "source": "/:page(about|work|photos|writing|site|agents)",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "destination": "/:page.md",
+      "permanent": false
+    },
+    {
+      "source": "/projects/:project([a-z0-9-]+)",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "destination": "/projects/:project.md",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -346,6 +430,14 @@
     {
       "source": "/work",
       "destination": "/work/index.html"
+    },
+    {
+      "source": "/site",
+      "destination": "/site/index.html"
+    },
+    {
+      "source": "/ask",
+      "destination": "/api/ask"
     },
     {
       "source": "/agents",
@@ -410,7 +502,7 @@
   ],
   "functions": {
     "api/*.ts": {
-      "includeFiles": "{knowledge/**,.mcp-build/**}"
+      "includeFiles": "{knowledge/**,.mcp-build/**,public/site.md}"
     }
   }
 }

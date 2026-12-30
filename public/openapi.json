@@ -1,0 +1,343 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Isaac Seiler's website",
+    "version": "1.0.0",
+    "description": "Read-only and free to use, with no key. For everything at once, read https://seiler.page/site.md. The same content is an MCP server at https://seiler.page/mcp."
+  },
+  "servers": [
+    {
+      "url": "https://seiler.page"
+    }
+  ],
+  "paths": {
+    "/ask": {
+      "get": {
+        "operationId": "askSite",
+        "summary": "A short answer about Isaac from the site's own chat",
+        "description": "Each question stands alone; nothing is remembered between calls.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "The question.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer, then any links",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No question, or one that is too long",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many questions. Wait a minute, or read /site.md",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/profile": {
+      "get": {
+        "operationId": "getProfile",
+        "summary": "Bio and contact links",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Bio and contact links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/content": {
+      "get": {
+        "operationId": "listContent",
+        "summary": "Projects and photo albums",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Only projects, or only albums.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "album"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many to return.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The nextCursor from the page before.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projects and photo albums",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/search": {
+      "get": {
+        "operationId": "searchContent",
+        "summary": "Projects and albums that match some words",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Words to look for.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Only projects, or only albums.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "album"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many to return.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The nextCursor from the page before.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projects and albums that match some words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/content/{id}": {
+      "get": {
+        "operationId": "getContent",
+        "summary": "One project or album in full",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "An id from the list or search.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One project or album in full",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/albums": {
+      "get": {
+        "operationId": "listAlbums",
+        "summary": "Photo albums",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many to return.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The nextCursor from the page before.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Photo albums",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/albums/{id}": {
+      "get": {
+        "operationId": "getAlbum",
+        "summary": "The photographs in one album",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "An id from the album list.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many to return.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The nextCursor from the page before.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The photographs in one album",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown album",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

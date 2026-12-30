@@ -72,3 +72,5 @@ The numbers belong to the full team. My job was to make sure they were accurate 
 My work was later recognized in the Congressional Record. The entry cites establishing the office, producing newsletters, securing media appearances, answering difficult questions, and helping people understand what the office was doing.
 
 - [Read the Congressional Record entry](https://www.congress.gov/118/crec/2023/05/30/169/92/CREC-2023-05-30-pt1-PgE504-3.pdf)
+
+The whole site in one file: https://seiler.page/site.md

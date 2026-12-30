@@ -5,6 +5,8 @@ const loaders: Record<string, () => Promise<unknown>> = {
   '/fulbrightmap': () => import('@/pages/FulbrightMapPage'),
   '/strike-tracker': () => import('@/pages/StrikeTrackerPage'),
   '/404': () => import('@/pages/NotFound'),
+  '/site': () => import('@/pages/PlainTextPage'),
+  '/agents': () => import('@/pages/TerminalPage'),
   '/work': () => import('@/pages/WorkPage'),
   '/writing': () => import('@/pages/WritingPage'),
   '/photos': () => import('@/pages/PhotosPage'),
@@ -13,7 +15,7 @@ const loaders: Record<string, () => Promise<unknown>> = {
 const pending = new Map<string, Promise<unknown>>();
 export function warmRoute(path: string) {
   const pathname = path.split(/[?#]/)[0];
-  const eager = ['/', '/about', '/classic', '/agents', '/projects/adaptive-portfolio', '/photos/map', '/photos/locations', '/projects', '/credentials', '/experience', '/latest'].includes(pathname) || pathname.startsWith('/writing/') || pathname.startsWith('/latest/');
+  const eager = ['/', '/about', '/classic', '/projects/adaptive-portfolio', '/photos/map', '/photos/locations', '/projects', '/credentials', '/experience', '/latest'].includes(pathname) || pathname.startsWith('/writing/') || pathname.startsWith('/latest/');
   const key = loaders[pathname] ? pathname : eager ? '' : pathname.startsWith('/projects/') ? '/projects/:id' : '/404';
   if (!key) return Promise.resolve();
   if (pending.has(key)) return pending.get(key)!;

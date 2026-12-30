@@ -38,7 +38,7 @@ export default function SiteMetadata() {
     for (const key of ["og:image:width", "og:image:height", "og:image:type"]) document.head.querySelector(`meta[property="${key}"]`)?.remove();
     link('link[rel="canonical"]', "canonical", metadata.canonical);
     link('link[rel="image_src"]', "image_src", metadata.image);
-    link('link[rel="alternate"][type="text/markdown"]', "alternate", `${metadata.canonical.endsWith("/") ? `${metadata.canonical}index` : metadata.canonical}.md`, "text/markdown");
+    link('link[rel="alternate"][type="text/markdown"]:not([title])', "alternate", `${metadata.canonical.endsWith("/") ? `${metadata.canonical}index` : metadata.canonical}.md`, "text/markdown");
     for (const script of document.head.querySelectorAll('script[type="application/ld+json"]')) script.remove();
     const script = document.createElement("script");
     script.type = "application/ld+json";
