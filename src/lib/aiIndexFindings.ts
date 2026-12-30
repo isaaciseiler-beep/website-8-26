@@ -1,4 +1,4 @@
-import { aiIndexStates, type AiIndexCriterionKey } from "./aiStateGovIndex";
+import { aiIndexStates, type AiIndexCriterionKey } from "./aiStateGovIndex.js";
 
 /** What the state AI index page says, kept apart from its charts so the plain HTML and the .md file say it too. */
 export const HEADINGS = ["Overview", "Rankings", "How scores spread", "What’s missing", "Score and budget", "Recommendations", "How it was scored"];

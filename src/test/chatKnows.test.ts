@@ -2,7 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { buildBriefAnswer, chatInstructions } from "../../server/brief";
 import { linkPreviews, pageAsked } from "../../server/link-previews";
+import { getKnowledgeChunks } from "../../server/knowledge";
 import { SITE_NOTES } from "../../server/site-notes";
+import { ranked } from "@/lib/aiIndexFindings";
 import { musicAlbums } from "@/lib/musicAlbums";
 import { albums } from "@/lib/photoAlbums";
 import { education, honors, roles } from "@/lib/resume";
@@ -71,6 +73,11 @@ describe("what the chat always knows", () => {
       ...newsItems.map(({ title }) => title),
     ].filter(fact => !notes.includes(fact));
     expect(missing).toEqual([]);
+  });
+  it("has every state's score, inside what fits in one reply's notes", () => {
+    const { content } = getKnowledgeChunks().find(({ id }) => id === "artificial-intelligence-in-state-government-index")!;
+    ranked.forEach(({ state }) => expect(content).toContain(state));
+    getKnowledgeChunks().forEach((chunk) => expect(chunk.content.length, chunk.id).toBeLessThan(9000));
   });
   it("leaves out what the site hides", () => {
     projectItems.filter(({ id }) => hiddenProjectIds.has(id)).forEach(({ title }) => expect(SITE_NOTES).not.toContain(title));

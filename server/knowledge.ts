@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { PROFILE_SUMMARY, SITE_URL } from "../src/lib/site.js";
 import path from "node:path";
+import { gaps, method, missing, ranked, recommendations, score, stats } from "../src/lib/aiIndexFindings.js";
 import { hiddenProjectIds, projectItems, type ProjectItem } from "../src/lib/siteContent.js";
 import type { NormalizedPageContext } from "./assistant.js";
 import { pageContextToText } from "./assistant.js";
@@ -149,6 +150,17 @@ const DEFAULT_PROJECT_PROFILE: Pick<
   limitations: [],
 };
 
+/** The state AI index draws its findings as charts, so they aren't in its project text. */
+const CHARTED: Record<string, string> = {
+  "artificial-intelligence-in-state-government-index": [
+    [...stats, ...gaps].map(({ value, label }) => `${value} ${label}`).join("; "),
+    missing,
+    `Every score, highest first: ${ranked.map(({ rank, state, compositeScore }) => `${rank}. ${state} ${score(compositeScore)}`).join(", ")}`,
+    `Recommendations: ${recommendations.map(([title, why]) => `${title}. ${why}`).join(" ")}`,
+    ...method,
+  ].join("\n"),
+};
+
 const projectToChunk = (project: ProjectItem): KnowledgeChunk => {
   const profile = PROJECT_PROFILES[project.id] ?? DEFAULT_PROJECT_PROFILE;
   const sectionText = project.sections
@@ -170,7 +182,7 @@ const projectToChunk = (project: ProjectItem): KnowledgeChunk => {
     id: project.id,
     title: project.title,
     source: `${project.source} case study (${project.year})`,
-    content: [project.summary, project.lead ?? "", sectionText].filter(Boolean).join("\n\n"),
+    content: [project.summary, project.lead ?? "", CHARTED[project.id] ?? "", sectionText].filter(Boolean).join("\n\n"),
     url: `/projects/${project.id}`,
     metadata: {
       kind: "project",
