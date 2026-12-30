@@ -564,9 +564,9 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
             })}
           </div>
         </div>
-        <button type="button" className="ask-fold" aria-label="Put the conversation away" onClick={() => setFolded(true)}><X size={16} aria-hidden="true" /></button>
+        <button type="button" className="ask-fold" aria-label="Put the conversation away" onClick={() => { setFolded(true); if (terminal?.visiting) terminal.dismiss(); }}><X size={16} aria-hidden="true" /></button>
       </div>}
-      {terminal && (terminal.open || terminalUsed) && <Suspense fallback={null}><TerminalPane open={terminal.open} onClose={terminal.close} onPick={pick} /></Suspense>}
+      {terminal && (terminal.open || terminalUsed) && <Suspense fallback={null}><TerminalPane open={terminal.open} onClose={terminal.dismiss} onPick={pick} /></Suspense>}
     </section>
   );
 }

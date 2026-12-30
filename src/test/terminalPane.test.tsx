@@ -72,10 +72,18 @@ describe('Terminal in the pane', () => {
     await waitFor(() => expect(isOpen()).toBe(false));
   });
 
-  it('follows the link where there is no pane', () => {
+  it('brings a pane to a page that has none, and never leaves that page', async () => {
     page('/photos', false);
+    const pane = () => document.querySelector('.visiting');
     fireEvent.click(screen.getByRole('link', { name: 'Terminal' }));
-    expect(screen.getByTestId('where')).toHaveTextContent('/agents');
+    await screen.findByRole('region', { name: 'Terminal' });
+    expect(screen.getByTestId('where')).toHaveTextContent('/photos');
+    fireEvent.click(screen.getByRole('button', { name: 'Files' }));
+    expect(isOpen()).toBe(false);
+    expect(pane()).not.toHaveAttribute('data-leaving');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(pane()).toBeNull());
+    expect(screen.getByTestId('where')).toHaveTextContent('/photos');
   });
 
   it('gives its place to the conversation', async () => {
