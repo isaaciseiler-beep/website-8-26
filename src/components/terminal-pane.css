@@ -30,8 +30,7 @@ body[data-terminal-open] .home-pane .ask-thread { visibility: hidden; opacity: 0
 .terminal-block li :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
 @media (hover: hover) { .terminal-block li:hover { background: hsl(var(--bar-fill-lit)); } }
 /* One grey for every icon, the same one the menu's icons use. */
-.terminal-mark { --rest: 74%; color: color-mix(in srgb, hsl(var(--foreground)) var(--rest), hsl(var(--bar-fill))); }
-.dark .terminal-mark { --rest: 58%; }
+.terminal-mark { color: color-mix(in srgb, hsl(var(--foreground)) var(--icon-rest), hsl(var(--bar-fill))); }
 
 /* On a phone it has the screen to itself, as the menu does. */
 @container home (max-width: 759px) {

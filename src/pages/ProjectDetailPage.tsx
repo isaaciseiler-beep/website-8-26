@@ -10,6 +10,8 @@ import ProjectLayout, { ProjectPicture, ProjectSection, ProjectStats, ProjectTex
 /** A post from X, as tall as X says it is. A plain link waits behind it, for when X is blocked. */
 function Post({ href, title, theme }: { href: string; title: string; theme: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  // It keeps the look it loaded with, because changing it would load the whole post again.
+  const [look] = useState(theme);
   const [height, setHeight] = useState<number>();
   useEffect(() => {
     const heard = (event: MessageEvent) => {
@@ -23,7 +25,7 @@ function Post({ href, title, theme }: { href: string; title: string; theme: stri
   return (
     <div className="project-post" style={{ height }}>
       {!height && <a href={href} target="_blank" rel="noopener noreferrer">See it on X</a>}
-      <iframe ref={frame} src={`https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=${theme}&id=${href.split("/").pop()}`} title={title} loading="lazy" allowFullScreen />
+      <iframe ref={frame} src={`https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=${look}&id=${href.split("/").pop()}`} title={title} loading="lazy" allowFullScreen />
     </div>
   );
 }
