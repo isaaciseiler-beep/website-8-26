@@ -1,4 +1,4 @@
-import { albumPhotos, albums, coverFor, type Album } from "@/lib/photoAlbums";
+import { albumNamed, albumPhotos, coverFor, type Album } from "@/lib/photoAlbums";
 import { isLowDataConnection, preloadImages } from "@/lib/imagePreload";
 import { sizedPhoto } from "@/lib/photoSize";
 
@@ -33,6 +33,6 @@ export const prepareAlbum = (album: Album, lead?: string) =>
 
 /** Resolves when an album's first photographs are ready to show, or after a moment if they are slow. */
 export const albumReady = (folder: string | null, lead?: string) => {
-  const album = albums.find(each => each.folder === folder);
+  const album = albumNamed(folder);
   return album ? Promise.race([prepareAlbum(album, lead), new Promise(resolve => window.setTimeout(resolve, 400))]) : Promise.resolve();
 };

@@ -178,6 +178,28 @@
 @keyframes ask-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: .85; } }
 @keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
 
+/* Questions ready to send, drawn as the bubbles they turn into. */
+.ask-ready { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 4px 0 20px; }
+.ask-box .ask-ready button { padding: 7px 13px; border-radius: 18.5px; box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .16); color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 21px; letter-spacing: -.005em; animation: ask-appear 340ms cubic-bezier(.4, 0, .4, 1) backwards; transition: color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) { .ask-ready button:hover { background: hsl(var(--bar-fill)); box-shadow: inset 0 0 0 1px transparent; color: hsl(var(--foreground)); } }
+.ask-box .ask-ready button:focus-visible { background: hsl(var(--bar-fill-lit)); color: hsl(var(--foreground)); }
+.ask-ready[data-away] { display: none; }
+/* Fewer at a time where there is less room, so the answers keep most of it. */
+@container home (max-width: 759px) { .ask-ready button:nth-child(n+5) { display: none; } }
+@container home (min-width: 760px) and (max-width: 1160px) { .ask-ready button:nth-child(n+4) { display: none; } }
+@media (min-width: 760px) and (max-height: 760px) { .ask-ready button:nth-child(n+4) { display: none; } }
+@media (pointer: coarse) { .ask-box .ask-ready button { padding-block: 11px; border-radius: 22px; } }
+/* A written answer of several paragraphs, or a list: name and years on one line, the role under them. */
+.ask-words > p + p { margin-top: .9em; }
+.ask-words li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; }
+.ask-words li + li { margin-top: 12px; }
+.ask-words li > :is(.about-detail, .about-years) { color: hsl(var(--foreground) / var(--quiet)); }
+.ask-words .about-detail { grid-area: 2 / 1; }
+.ask-words .about-years { grid-area: 1 / 2; }
+.ask-words li a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
+.ask-words li a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.ask-words .about-whole { white-space: nowrap; }
+
 /* On a phone, the conversation covers the foot of the page until it is put away. */
 @container home (max-width: 759px) {
   .ask-box { gap: 8px; }
