@@ -40,7 +40,7 @@ Isaac Seiler helped launch a congressional office and built a press network span
 
 2025 · WORK
 
-Implementing the Boehringer Cares rebrand across its website, employee communications, newsletter, and volunteering programs.
+Isaac Seiler helped carry the Boehringer Cares Foundation's new brand across its website, employee communications, newsletter, and volunteering programs.
 
 [Case study](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift) · [Full text](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md)
 
@@ -56,6 +56,6 @@ A student-led philanthropy process by Isaac Seiler's WashU team evaluating and s
 
 2025 cohort · PROJECT
 
-What I tested, what I pushed on, and what launched as part of OpenAI's first ChatGPT Lab.
+Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.
 
 [Case study](https://seiler.page/projects/openai-product-testing-and-feedback) · [Full text](https://seiler.page/projects/openai-product-testing-and-feedback.md)

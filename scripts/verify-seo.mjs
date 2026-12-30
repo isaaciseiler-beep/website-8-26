@@ -22,6 +22,17 @@ for (const route of routes) {
   const markdown = read(`${route === "/" ? "index" : route.slice(1)}.md`);
   assert.ok(markdown.includes("Canonical:") || route === "/agents", `Markdown: ${route}`);
 }
+const index = "projects/artificial-intelligence-in-state-government-index";
+for (const file of [`${index}/index.html`, `${index}.md`]) {
+  assert.ok(["Maryland", "Alabama", "75.6", "How it was scored"].every(text => read(file).includes(text)), `Rankings are readable without JavaScript: ${file}`);
+}
+assert.ok(read("projects/senior-thesis-local-journalism/index.html").includes("social glue"), "Quotes are readable without JavaScript");
+for (const id of projectPriorityOrder) {
+  const graph = JSON.parse(read(`projects/${id}/index.html`).match(/data-site-structured-data>([\s\S]*?)<\/script>/)[1])["@graph"];
+  const work = graph.find(node => node["@id"]?.endsWith("#creativework"));
+  assert.match(work.dateCreated, /^\d{4}$/, `A real year: ${id}`);
+  assert.ok(work.description.includes("Isaac Seiler"), `The description names Isaac: ${id}`);
+}
 for (const file of ["sitemap.xml", "image-sitemap.xml", "feed.xml", "robots.txt", "llms.txt"]) {
   assert.ok(!read(file).includes("isaacseiler.xyz"), `Retired domain in ${file}`);
 }

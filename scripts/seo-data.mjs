@@ -90,14 +90,6 @@ export const projectSeo = {
     title: "Leading AI Literacy Efforts in Taiwan | Isaac Seiler",
     description:
       "Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.",
-    searchIntent:
-      "OpenAI-sponsored Fulbright Taiwan AI literacy program, teacher training, classroom uses, LLM fundamentals, and published educator recap.",
-    proofPoints: [
-      "Pitched and led one of the first Local ChatGPT Labs with support from OpenAI and ChatGPT for Education.",
-      "Designed and led six applied sessions for 20 educators across 19 institutions and six counties in Taiwan.",
-      "Covered LLM fundamentals, prompt design, classroom workflows, verification, and responsible use.",
-      "Published a nine-example program recap with OpenAI and expanded the work into a 250+ person conference workshop.",
-    ],
     image: {
       url: projectCardImages.chatLab,
       alt: "Educators participating in a Local ChatGPT Lab in Taiwan",
@@ -113,19 +105,12 @@ export const projectSeo = {
       "LLM fundamentals",
     ],
     about: ["ChatGPT", "OpenAI", "Fulbright Taiwan", "AI education", "teacher training", "AI literacy"],
-    sameAs: ["https://edunewsletter.openai.com/p/top-chats-from-the-fulbright-taiwan"],
   },
   "artificial-intelligence-in-state-government-index": {
     title: "Mapping the Rise of AI Across State Government | Isaac Seiler",
+    schema: { "@type": "Dataset", temporalCoverage: "2025-08", spatialCoverage: { "@type": "Place", name: "United States" }, measurementTechnique: "15 criteria scored from public evidence" },
     description:
       "Isaac Seiler's August 2025 benchmark of generative AI adoption, training, governance, and preparedness across U.S. states and territories.",
-    searchIntent:
-      "AI state government index, public-sector generative AI adoption, state AI governance, training, pilots, sandboxes, and transparency.",
-    proofPoints: [
-      "Built a 15-criteria GenAI Preparedness Score from publicly verifiable evidence.",
-      "Benchmarked all U.S. states and territories on AI governance and adoption signals.",
-      "Published state-by-state analysis with recommendations for lawmakers.",
-    ],
     image: {
       url: projectCardImages.aiIndex,
       alt: "Mapping the Rise of AI Across State Government work preview",
@@ -145,13 +130,6 @@ export const projectSeo = {
     title: "Building a Congressional Operation from Scratch | Isaac Seiler",
     description:
       "Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.",
-    searchIntent:
-      "Congressional communications, press strategy, earned media, office setup, child-labor coverage, and first-100-day reporting.",
-    proofPoints: [
-      "Built press relationships across local, statewide, national, trade, and Spanish-language media.",
-      "Secured national coverage of child-labor enforcement and other office priorities.",
-      "Led the writing, design, verification, and release of the first 100 Day Report.",
-    ],
     image: {
       url: projectCardImages.capHill,
       alt: "Building a Congressional Operation from Scratch work preview",
@@ -168,15 +146,9 @@ export const projectSeo = {
   },
   "senior-thesis-local-journalism": {
     title: "Investigating AI’s Impact on Journalism in Australia | Isaac Seiler",
+    schema: { "@type": "Thesis", alternateName: "Holding the Line", inSupportOf: "Sociology honors degree, Washington University in St. Louis" },
     description:
       "Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, democratic accountability, media policy, and newsroom labor through qualitative interviews.",
-    searchIntent:
-      "AI platforms journalism research, local journalism thesis, digital platforms, media policy, democratic accountability, and qualitative interviews.",
-    proofPoints: [
-      "Conducted 17 semi-structured interviews with journalists, editors, owners, and media experts.",
-      "Analyzed AI, digital platforms, labor, democratic accountability, and local news economics.",
-      "Produced an honors thesis grounded in qualitative coding and media-policy research.",
-    ],
     image: {
       url: projectCardImages.aiNews,
       alt: "AI platforms and local journalism honors thesis project preview",
@@ -195,14 +167,7 @@ export const projectSeo = {
   "boehringer-cares-foundation-rebrand-strategy-shift": {
     title: "Bringing the Boehringer Cares Rebrand to Life | Isaac Seiler",
     description:
-      "Implementing the Boehringer Cares rebrand across its website, employee communications, newsletter, and volunteering programs.",
-    searchIntent:
-      "Boehringer Cares rebrand implementation, website rollout, internal communications, and employee volunteering.",
-    proofPoints: [
-      "Worked with UX and brand teams to implement an established rebrand vision across the foundation's website and communications.",
-      "Created more than 25 assets using the new brand direction.",
-      "Built a newsletter with an 80% open rate as annual employee volunteering increased by 25% during the 2025 rollout.",
-    ],
+      "Isaac Seiler helped carry the Boehringer Cares Foundation's new brand across its website, employee communications, newsletter, and volunteering programs.",
     image: {
       url: projectCardImages.biCares,
       alt: "Boehringer Cares rebrand implementation case study preview",
@@ -261,6 +226,10 @@ export const projectSeo = {
     about: ["political reporting", "Congress", "interview journalism"],
   },
   "openai-product-testing-and-feedback": {
+    description:
+      "Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.",
+    keywords: ["ChatGPT Lab", "OpenAI", "Study Mode", "ChatGPT Pulse", "ChatGPT Atlas", "product feedback"],
+    about: ["ChatGPT", "OpenAI", "Study Mode", "ChatGPT Pulse", "ChatGPT Atlas"],
     // Link previews can't read the page's AVIF cover.
     image: { url: `${PROJECT_IMG_BASE}/chatgpt-campaign.jpg`, alt: "OpenAI’s ChatGPT finals campaign on a street wall" },
   },
@@ -385,3 +354,6 @@ export const aiCrawlerAgents = [
   "Applebot",
   "Applebot-Extended",
 ];
+
+/** Only a plain year is a date a machine can read: "2025 cohort" becomes "2025". */
+export const projectYear = (year) => String(year).match(/^\d{4}/)?.[0];

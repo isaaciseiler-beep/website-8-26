@@ -6,15 +6,13 @@ Author: Isaac Seiler
 
 Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.
 
+I joined the campaign as an intern. A year later, I was running communications for a new congressional office.
+
 ## From campaign to office
 
 During the 2022 race, I took over the campaign's digital strategy and operations, including its online presence, public content, and photography. After the election, I moved to Washington, D.C., as the office's first staff member.
 
 We started with no staff, no communications system, and no set way of working. I helped hire the first team, negotiate leases, plan the early strategy, and set goals for the first 100 days. In less than two months, we had staffed offices in Washington and West Michigan.
-
-
-
-
 
 ## The press list
 
@@ -23,10 +21,6 @@ The office had no press relationships, so I started building them right away. I 
 Local reporters knew the district and reached the people we represented. Statewide outlets placed our work in Michigan politics. National reporters brought it into bigger policy debates.
 
 I learned what each reporter covered, what made a useful pitch, and how quickly they needed an answer. Within a few months, we had an active network from West Michigan to Washington.
-
-
-
-
 
 ## The child labor story
 
@@ -37,8 +31,6 @@ The story was bigger than one company or one region. It raised questions about m
 The New York Times, Reuters, Bloomberg Law, Slate, MSNBC, and The Dispatch covered it. In Michigan, MLive, FOX 17, WWMT, and Michigan Advance kept it going.
 
 The coverage ran alongside a bipartisan bill to raise penalties for child labor violations, and continued as the federal government activated an interagency task force.
-
-
 
 - [Reuters: Bipartisan bill targets child labor violations](https://www.reuters.com/world/us/bipartisan-bill-aims-increase-penalties-us-child-labor-violations-2023-03-29/)
 - [The New York Times: Migrant child labor crackdown](https://www.nytimes.com/2023/02/27/us/biden-child-labor.html)
@@ -51,8 +43,6 @@ I also secured national coverage on immigration, the economy, gun violence, fait
 
 In Michigan, I worked regularly with Michigan Radio, MLive, FOX 17, WOOD TV, WZZM, WWMT, regional business publications, and Spanish-language media. They covered town halls, district visits, infrastructure funding, workforce development, telehealth, childcare, prescription drug costs, and bipartisan immigration bills.
 
-
-
 - [Axios: Biden's D.C. crime decision strains House Democrats](https://www.axios.com/2023/03/04/biden-dc-crime-veto-house-democrats)
 - [The Washington Post: A new generation in a divided House](https://www.washingtonpost.com/politics/2023/02/13/freshman-lawmakers-bipartisan-compromise/)
 - [CNN: Michigan voters and the national political picture](https://www.cnn.com/2023/05/05/politics/biden-enthusiasm-michigan-voters/index.html)
@@ -63,17 +53,11 @@ In Michigan, I worked regularly with Michigan Radio, MLive, FOX 17, WOOD TV, WZZ
 
 For the 2023 State of the Union, I organized a collaboration with the office of John James, a fellow Michigan freshman from the other party. What we made got more than 100,000 views across platforms.
 
-
-
-
-
 ## The 100 Day Report
 
 I led the office's 100 Day Report. I collected and checked information from across the office, chose what to highlight, wrote and designed it, and coordinated its release to reporters and stakeholders.
 
 The numbers belong to the full team. My job was to make sure they were accurate and easy to understand.
-
-
 
 - returned to constituents: $4M+
 - constituent cases opened: 550
@@ -86,7 +70,5 @@ The numbers belong to the full team. My job was to make sure they were accurate 
 ## Recognition
 
 My work was later recognized in the Congressional Record. The entry cites establishing the office, producing newsletters, securing media appearances, answering difficult questions, and helping people understand what the office was doing.
-
-
 
 - [Read the Congressional Record entry](https://www.congress.gov/118/crec/2023/05/30/169/92/CREC-2023-05-30-pt1-PgE504-3.pdf)

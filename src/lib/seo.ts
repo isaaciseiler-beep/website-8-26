@@ -1,4 +1,4 @@
-import { projectSeo, topLevelPages, SAME_AS } from "../../scripts/seo-data.mjs";
+import { projectSeo, projectYear, topLevelPages, SAME_AS } from "../../scripts/seo-data.mjs";
 import { projectItems, hiddenProjectIds } from "./siteContent";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, PREVIEW_IMAGE_URL } from "./site";
 import { PROFILE_UPDATED, personNode } from "./siteIdentity.mjs";
@@ -21,7 +21,7 @@ export function metadataForPath(pathname: string) {
     "@graph": [
       { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: `${SITE_URL}/`, name: SITE_NAME, description: SITE_DESCRIPTION, inLanguage: "en-US", publisher: { "@id": personId } },
       personNode(SAME_AS),
-      ...(project ? [{ "@type": "CreativeWork", "@id": workId, name: project.title, description, url: canonical, image, dateCreated: project.year, author: { "@id": personId }, citation: project.sections.flatMap(section => (section.links ?? []).map(link => ({ "@type": "CreativeWork", name: link.label, url: link.href }))) }] : []),
+      ...(project ? [{ "@type": "CreativeWork", "@id": workId, name: project.title, description, url: canonical, image, dateCreated: projectYear(project.year), ...override?.schema, author: { "@id": personId }, citation: project.sections.flatMap(section => (section.links ?? []).map(link => ({ "@type": "CreativeWork", name: link.label, url: link.href }))) }] : []),
       { "@type": path === "/about" ? "ProfilePage" : path === "/work" ? "CollectionPage" : "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description, isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": project ? workId : personId }, ...(path === "/about" ? { dateModified: PROFILE_UPDATED } : {}), ...(path === "/about" || project ? { mainEntity: { "@id": project ? workId : personId } } : {}) },
     ],
   };

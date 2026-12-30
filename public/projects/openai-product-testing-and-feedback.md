@@ -4,23 +4,17 @@ Canonical: https://seiler.page/projects/openai-product-testing-and-feedback
 Year: 2025 cohort
 Author: Isaac Seiler
 
-What I tested, what I pushed on, and what launched as part of OpenAI's first ChatGPT Lab.
+Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.
 
 In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.
 
 That meant product diaries, feedback sessions, launch campaigns, and public stories. I also worked with Hillary Bush and other OpenAI leaders, bringing a student's view to conversations about products and how to launch them.
-
-
-
-
 
 ## 100 Chats
 
 The first big project asked what college students are using ChatGPT for. Together, the Lab collected 100 real examples of students learning, creating, researching, and getting unstuck.
 
 Mine came from places I was already using it: research, writing, policy, and the small technical problems that can derail a day. I helped turn the examples into a public book.
-
-
 
 - [Explore the 100 Chats Project](https://chatgpt.com/100chats-project)
 - [Read 100 ways college students use ChatGPT](https://edunewsletter.openai.com/p/100-ways-college-students-are-using)
@@ -33,8 +27,6 @@ I used the early version to think through graduate school and a five-year career
 
 When Study Mode launched, OpenAI featured my use case in its student stories.
 
-
-
 - [Explore Study Mode at OpenAI](https://openai.com/index/chatgpt-study-mode/)
 - [Watch the ChatGPT Instagram feature](https://www.instagram.com/chatgpt/reel/DNyG5VvXEZM/)
 - [Read my launch reflection](https://www.linkedin.com/posts/isaacseiler_this-is-a-game-changer-for-studentsand-learners-activity-7356073209227603973-IpU6)
@@ -44,8 +36,6 @@ When Study Mode launched, OpenAI featured my use case in its student stories.
 I reviewed concepts and prompt cards for the back-to-school campaign and pushed for more career and professional examples. I also contributed a real prompt about finding a policy internship in Washington, D.C.
 
 For the campus events, my feedback was about getting students to take part, so they felt less like a promotion.
-
-
 
 - [Explore OpenAI for Education](https://openai.com/education/)
 
@@ -57,8 +47,6 @@ When it got personal, it felt like magic. I asked for those moments to be easier
 
 OpenAI's launch story featured my experience: Pulse used my calendar to catch an unused day of PTO and turn it into a plan.
 
-
-
 - [Meet ChatGPT Pulse](https://openai.com/index/introducing-chatgpt-pulse/)
 
 ## Atlas
@@ -69,8 +57,6 @@ I kept coming back to the seam between browsing and chatting. I wanted the two t
 
 What convinced me was the minutes it saved between a page, a question, and a decision.
 
-
-
 - [Meet ChatGPT Atlas](https://openai.com/index/introducing-chatgpt-atlas/)
 
 ## Group Chats
@@ -79,8 +65,6 @@ The early idea was direct messages inside ChatGPT, and I couldn't say why I woul
 
 I tested it as the person running the group. The assistant often said too little or sounded canned. I wanted people to be able to set how active it was, so it could help without taking over.
 
-
-
 - [Explore group chats in ChatGPT](https://openai.com/index/group-chats-in-chatgpt/)
 
 ## What I learned
@@ -88,7 +72,5 @@ I tested it as the person running the group. The assistant often said too little
 Before the Lab, I thought product feedback mostly meant finding bugs or asking for features. The more useful part was connecting what a team built to the messy way people learn, plan, and make decisions.
 
 I kept asking the same questions. Does this make someone more capable? Can they see where the answer came from? Do they know what to do next? Does the launch story match the real experience?
-
-
 
 - [Read my one-year ChatGPT Lab reflection](https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf)

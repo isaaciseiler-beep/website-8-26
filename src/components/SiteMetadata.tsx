@@ -7,6 +7,8 @@ export default function SiteMetadata() {
   const { pathname } = useLocation();
   useEffect(() => {
     const metadata = metadataForPath(pathname);
+    // The built page already describes itself, in more detail than this. Leave it for crawlers that run the app.
+    if (document.head.querySelector("script[data-site-structured-data]") && document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href === metadata.canonical) return;
     document.title = metadata.title;
     const meta = (attribute: "name" | "property" | "itemprop", key: string, content: string) => {
       let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);

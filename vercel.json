@@ -50,6 +50,24 @@
       ]
     },
     {
+      "source": "/photos.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://seiler.page/photos>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/writing.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://seiler.page/writing>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
       "source": "/agents.md",
       "headers": [
         {
