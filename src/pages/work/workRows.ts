@@ -1,8 +1,8 @@
 import { hiddenProjectIds, orderProjectItemsForWork, projectItems } from '@/lib/siteContent';
 
-/** The point of each photo that stays in view in the closed square: across, then down. */
-const FOCUS: Record<string, [number, number]> = {
-  'fulbright-focus-group-sponsored-by-openai': [.22, .1],
+/** The point of each photo that stays in view in the closed square: across, then down. A third number is the point across on phones, whose photos show less. */
+const FOCUS: Record<string, [number, number, number?]> = {
+  'fulbright-focus-group-sponsored-by-openai': [.36, .1, .22],
   'artificial-intelligence-in-state-government-index': [.3, .4],
   'senior-thesis-local-journalism': [.5, .7],
   'boehringer-cares-foundation-rebrand-strategy-shift': [.27, .22],
@@ -14,6 +14,6 @@ const FOCUS: Record<string, [number, number]> = {
 export const workRows = orderProjectItemsForWork(projectItems)
   .filter(project => !hiddenProjectIds.has(project.id))
   .sort((a, b) => parseInt(b.year) - parseInt(a.year))
-  .map(({ id, title, year, image }) => ({ id, title, year: parseInt(year), image, focus: FOCUS[id] ?? [.5, .5] as [number, number], href: `/projects/${id}` }));
+  .map(({ id, title, year, image }) => ({ id, title, year: parseInt(year), image, focus: FOCUS[id] ?? [.5, .5] as [number, number, number?], href: `/projects/${id}` }));
 
 export type WorkRowData = typeof workRows[number];

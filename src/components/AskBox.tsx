@@ -6,7 +6,7 @@ import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { useTimesDrag } from "@/hooks/useTimesDrag";
 import { askSiteAssistant, type LinkPreview, MAX_TEXTS, sendContactNote, type Tapback } from "@/lib/chatClient";
 import { throwConfetti } from "@/lib/chatMotion";
-import { answerNote, changeNote, mailNote, movesOn, NOTE_HINTS, type NoteDraft, startNote, STOPPED } from "@/lib/noteToIsaac";
+import { answerNote, CHANGE, mailNote, movesOn, NOTE_HINTS, type NoteDraft, startNote, STOPPED } from "@/lib/noteToIsaac";
 import { listen, type Sound, VoiceError, voiceSupported, type VoiceProblem } from "@/lib/voice";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TerminalContext } from "@/lib/siteChrome";
@@ -25,7 +25,7 @@ import VoiceWave, { type Voice, type VoiceStage } from "@/components/VoiceWave";
 import "./ask-box.css";
 
 /** What can be tapped under the newest message. */
-type Choices = "offer" | "stop" | "review" | "change" | "failed";
+type Choices = "offer" | "review" | "failed";
 interface Message {
   id: number;
   from: "visitor" | "site";
@@ -250,18 +250,33 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     return id;
   };
 
-  /** The chat's own next line: the dots, then the words. */
-  const say = async (after: number, message: Omit<Message, "id" | "at" | "from">, meanwhile?: Promise<unknown>) => {
-    const reply = add({ from: "site", personal: true });
-    await Promise.all([wait(after), meanwhile]);
-    if (mounted.current) change(reply, { ...message, at: Date.now() });
+  /** Goes up when a note is left halfway, so whatever was still being written to it stops. */
+  const noteTurn = useRef(0);
+  /** Leaves a note without sending it. The next message is an ordinary question again. */
+  const leaveNote = () => {
+    if (!writing.current || writing.current.step === "sending") return;
+    noteTurn.current += 1;
+    early.current = false;
+    setDraft(null);
+    setBusy(false);
+    add({ from: "site", text: STOPPED, personal: true });
   };
-  const choicesFor = (next: NoteDraft | null): Choices | undefined => !next ? undefined : next.step === "review" ? "review" : next.step === "change" ? "change" : "stop";
+  /** The chat's own next line: the dots, then the words. */
+  const say = async (after: number, message: Omit<Message, "id" | "at" | "from">) => {
+    const reply = add({ from: "site", personal: true });
+    const { current: turn } = noteTurn;
+    await wait(after);
+    if (!mounted.current) return false;
+    if (turn !== noteTurn.current) { void drop(reply); return false; }
+    change(reply, { ...message, at: Date.now() });
+    return true;
+  };
+  const choicesFor = (next: NoteDraft | null): Choices | undefined => !next ? undefined : next.step === "review" ? "review" : undefined;
   /** Shows a new line and moves the note along with it. Changing something puts it back in the box. */
   const nextLine = async (next: NoteDraft | null, line: string, after = 620) => {
     setBusy(true);
-    await say(after, { text: line, choices: choicesFor(next), letter: next?.step === "review" ? { name: next.name, email: next.email, message: next.message } : undefined });
-    if (!mounted.current) return;
+    const said = await say(after, { text: line, choices: choicesFor(next), letter: next?.step === "review" ? { name: next.name, email: next.email, message: next.message } : undefined });
+    if (!said) return;
     setDraft(next);
     if (next?.editing) setQuestion(next[next.step as "name" | "email" | "message"]);
     setBusy(false);
@@ -280,25 +295,25 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     setBusy(false);
   };
   /** Tapping a choice does what typing it would, without a message of its own. */
-  const choose = (pick: "write" | "stop" | "send" | "edit" | "name" | "email" | "message") => {
+  const choose = (pick: "write" | "send" | "edit") => {
     if (busy) return;
     glide();
     const note = writing.current;
     if (pick === "write") { const next = startNote(); void nextLine(next, "Happy to pass that on. What’s your name?"); return; }
     if (!note) return;
-    if (pick === "stop") void nextLine(null, STOPPED);
-    else if (pick === "send") void mail(note);
-    else if (pick === "edit") void nextLine({ ...note, step: "change" }, "What should change?");
-    else { const { draft: next, say: line } = changeNote(note, pick); void nextLine(next, line); }
+    if (pick === "send") void mail(note);
+    else void nextLine({ ...note, step: "change" }, CHANGE);
   };
   const answer = async (id: number, note: NoteDraft, text: string) => {
     setBusy(true);
     const { draft: next, say: line, send: go } = answerNote(note, text);
+    const { current: turn } = noteTurn;
+    const over = () => !mounted.current || turn !== noteTurn.current;
     await wait(READ_AFTER * BRISK);
-    if (!mounted.current) return;
+    if (over()) return;
     change(id, { state: "read" });
     await wait((DOTS_AFTER - READ_AFTER) * BRISK);
-    if (!mounted.current) return;
+    if (over()) return;
     if (go) void mail(note); else void nextLine(next, line);
   };
 
@@ -325,7 +340,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
         // They want to write to Isaac, so the reply is simply the first question.
         await until(REPLY_AFTER);
         if (over()) return;
-        change(reply, { text: "Happy to pass that on. What’s your name?", choices: "stop", personal: true, at: Date.now() });
+        change(reply, { text: "Happy to pass that on. What’s your name?", personal: true, at: Date.now() });
         setDraft(startNote());
         setBusy(false);
         return;
@@ -371,12 +386,15 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const [terminalUsed, setTerminalUsed] = useState(false);
   /** Escape or a click anywhere empty in the pane puts the conversation away, as it does Terminal. On a phone it is a tap anywhere around it.
       A pane that is only visiting has its own version (SiteChromeProvider), and on About the conversation is the page. */
+  const putAway = () => { setFolded(true); leaveNote(); };
+  const wasVisiting = useRef(false);
+  useEffect(() => { if (wasVisiting.current && !terminal?.visiting) leaveNote(); wasVisiting.current = Boolean(terminal?.visiting); }, [terminal?.visiting]);
   const closable = thread.length > 0 && !folded && !talk && !terminal?.open && !terminal?.visiting;
   useEffect(() => {
     if (!closable) return;
     let press = { x: 0, y: 0, selecting: false };
     const down = ({ clientX: x, clientY: y }: PointerEvent) => { press = { x, y, selecting: Boolean(window.getSelection()?.toString()) }; };
-    const escape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && !isSiteOverlayOpen()) setFolded(true); };
+    const escape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && !isSiteOverlayOpen()) putAway(); };
     const outside = (event: MouseEvent) => {
       const target = event.target as Element;
       // Selecting words, or letting go of a selection, is not a click. Neither is pulling the times in.
@@ -386,11 +404,11 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
         // The tap that closes it does nothing else.
         event.preventDefault();
         event.stopPropagation();
-        setFolded(true);
+        putAway();
         return;
       }
       const area = field.current?.closest(".home-pane")?.getBoundingClientRect();
-      if (area && event.clientX <= area.right && !target.closest("a, button, input, textarea, nav, .ask-row > div > *, .ask-box-card, .ask-box-note")) setFolded(true);
+      if (area && event.clientX <= area.right && !target.closest("a, button, input, textarea, nav, .ask-row > div > *, .ask-box-card, .ask-box-note")) putAway();
     };
     document.addEventListener("pointerdown", down, true);
     document.addEventListener("keydown", escape);
@@ -630,12 +648,9 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
                     {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} onBack={terminal?.show} />}
                     {choices && <div className="ask-choices" data-shown={open || undefined} {...(!open ? { inert: "" } : {})}><div>
                       {choices === "offer" ? <button type="button" onClick={() => choose("write")}>Write to Isaac</button>
-                        : choices === "change" ? <><button type="button" onClick={() => choose("name")}>Name</button><button type="button" onClick={() => choose("email")}>Email</button><button type="button" onClick={() => choose("message")}>Message</button></>
-                        : choices === "stop" ? <button type="button" data-quiet="" onClick={() => choose("stop")}>Never mind</button>
                         : <>
                           <button type="button" onClick={() => choose("send")}>{choices === "failed" ? "Try again" : "Send"}</button>
                           {choices === "failed" && draft ? <a href={mailNote(draft)}>Use your own email</a> : <button type="button" onClick={() => choose("edit")}>Edit</button>}
-                          <button type="button" data-quiet="" onClick={() => choose("stop")}>Never mind</button>
                         </>}
                     </div></div>}
                     {message.from === "visitor" && <div className="ask-state" data-shown={state === "failed" || state && message.id === lastSent || undefined} data-landing={old.has(message.id) ? undefined : ""}>
@@ -650,7 +665,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
           </div>
         </div>
         {/* For the keyboard and screen readers. It shows only while it has the focus. */}
-        {!talk && <button type="button" className="ask-fold" onClick={() => { setFolded(true); if (terminal?.visiting) terminal.dismiss(); else field.current?.focus({ preventScroll: true }); }}>Close the conversation</button>}
+        {!talk && <button type="button" className="ask-fold" onClick={() => { putAway(); if (terminal?.visiting) terminal.dismiss(); else field.current?.focus({ preventScroll: true }); }}>Close the conversation</button>}
       </div>}
       {terminal && (terminal.open || terminalUsed) && <TerminalPane open={terminal.open} onClose={terminal.dismiss} onPick={pick} />}
     </section>

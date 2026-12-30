@@ -80,3 +80,20 @@ test('in the joined column, only the outer corners and an open photo are round',
   await page.mouse.move(300, 200);
   await expect.poll(() => corners(2)).toEqual([0, 0]);
 });
+
+test('the list fills the window at any height, and scrolls when it is too short', async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [1640, 1230], [1280, 720], [1100, 1300], [1440, 400]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/work');
+    await page.locator('.work-photo').last().waitFor();
+    const { first, last, box, scroll } = await page.evaluate(() => {
+      const photos = [...document.querySelectorAll('.work-photo')].map(element => element.getBoundingClientRect());
+      return { first: photos[0].top, last: photos[5].bottom, box: document.querySelector('.ask-box-form')!.getBoundingClientRect().bottom, scroll: document.documentElement.scrollHeight - innerHeight };
+    });
+    expect(Math.abs(first - 24)).toBeLessThan(1);
+    if (height > 500) {
+      expect(Math.abs(last - box)).toBeLessThan(1);
+      expect(scroll).toBeLessThanOrEqual(1);
+    } else expect(scroll).toBeGreaterThan(50);
+  }
+});
