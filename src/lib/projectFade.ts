@@ -1,5 +1,5 @@
 /** The one way anything changes places: what is there fades away, and then the new fades in. Nothing moves, grows or overlaps.
- * Every change of page, the regions on Photos and a page making room for the menu all use it. */
+ * Every change of page and the regions on Photos use it. The one exception is Photos making room for the menu, which scales (usePushedPage). */
 const OUT_MS = 160;
 const IN_MS = 320;
 const IN_EASE = "cubic-bezier(.3, 0, .3, 1)";

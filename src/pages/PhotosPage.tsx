@@ -1,15 +1,16 @@
 import { createPortal, flushSync } from "react-dom";
 import { fadeOut } from "@/lib/projectFade";
-import { useSidebarState } from "@/lib/siteChrome";
+import { TerminalContext, useSidebarState } from "@/lib/siteChrome";
 import { usePageVisible } from "@/hooks/useMotionPreference";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { useMotionPreference as useReducedMotion } from "@/hooks/useMotionPreference";
-import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useContext, useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useSearchParams, useLocation, useNavigate } from "react-router-dom";
 import "./photo-home.css";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
+import CornerClose from "@/components/CornerClose";
 import PhotoPreview from "@/components/PhotoPreview";
 import { preloadImage, preloadImages, isLowDataConnection } from "@/lib/imagePreload";
 import { albumOrder, prepareAlbum, shuffleArray } from "@/lib/albumOrder";
@@ -161,6 +162,8 @@ const PhotosPage = () => {
   const [filter, setFilter] = useState("All");
   const openAlbum = albumNamed(searchParams.get("album"))?.location ?? null;
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
+  /** The menu, or the pane Terminal brings, has the space beside the photographs. */
+  const aside = (useContext(TerminalContext)?.visiting ?? false) || sidebarOpen;
 
   const filtered = albumsIn(filter);
   const shownFilter = useRef(filter);
@@ -208,7 +211,6 @@ const PhotosPage = () => {
   };
 
   const goBack = () => {
-    if (!openAlbum) { if (window.history.state?.idx > 0) navigate(-1); else navigate("/"); return; }
     if (location.state?.fromGallery) navigate(-1); else setSearchParams({}, { state: { restoreGallery: true } });
   };
 
@@ -278,7 +280,7 @@ const PhotosPage = () => {
 
       {/* Outside the page, so it holds its place while the menu moves the page. */}
       {createPortal(<AnimatePresence>
-        {!openAlbum && !sidebarOpen && previewIdx === null && <motion.div
+        {!openAlbum && !aside && previewIdx === null && <motion.div
           className="photo-location-ticker"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -289,7 +291,7 @@ const PhotosPage = () => {
         </motion.div>}
       </AnimatePresence>, document.body)}
 
-      {createPortal(<button type="button" className="photos-back" data-away={sidebarOpen || undefined} onClick={goBack}>Back</button>, document.body)}
+      {createPortal(<CornerClose className="photos-back" aria-label="Back to Photos" data-away={!openAlbum || aside || undefined} onClick={goBack} />, document.body)}
 
       <PhotoPreview
         images={previewImages}

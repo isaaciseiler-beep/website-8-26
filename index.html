@@ -49,6 +49,30 @@
         }
       })();
     </script>
+    <script>
+      // A file can go missing under an open or cached page after an update, or its request can be dropped.
+      // A stylesheet is asked for once more. After that, or for the main script, the page reloads, at most once a minute.
+      window.reloadOnce = () => {
+        try {
+          if (!navigator.onLine || Date.now() - Number(sessionStorage.getItem("reloaded-at")) < 60000) return false;
+          sessionStorage.setItem("reloaded-at", String(Date.now()));
+          location.reload();
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      window.addEventListener("error", ({ target }) => {
+        if (target instanceof HTMLScriptElement && target.src.startsWith(`${location.origin}/assets/`)) window.reloadOnce();
+        if (!(target instanceof HTMLLinkElement) || target.rel !== "stylesheet" || !target.href.startsWith(`${location.origin}/assets/`)) return;
+        if (target.dataset.again !== undefined) { window.reloadOnce(); return; }
+        const again = document.createElement("link");
+        again.rel = "stylesheet";
+        again.href = `${target.href}?again`;
+        again.dataset.again = "";
+        target.after(again);
+      }, true);
+    </script>
     <link rel="alternate" type="text/markdown" title="The whole site in one file" href="/site.md" />
     <link rel="describedby" type="text/plain" href="/llms.txt" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />

@@ -1,6 +1,5 @@
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { motionReduced } from "@/hooks/useMotionPreference";
-import { fadeOut } from "@/lib/projectFade";
 
 /** The menu's share of the window, and so what is left for the page. It is wider on a phone folded like a book. */
 const share = (width: number) => (document.querySelector<HTMLElement>(".site-sidebar-panel")?.offsetWidth || width * .37) / width;
@@ -15,24 +14,25 @@ const place = (page: HTMLElement) => {
   const scale = (width * (1 - share(width)) - EDGE - 8) / (width - 2 * EDGE);
   return { scale, left: width - EDGE - (width - EDGE) * scale };
 };
-const at = ({ scale, left }: ReturnType<typeof place>) => `translate(${left}px, 0px) scale(${scale})`;
+const at = ({ scale, left }: ReturnType<typeof place>, down = 0) => `translate(${left}px, ${down}px) scale(${scale})`;
+const FULL = "translate(0px, 0px) scale(1)";
 /** How tall the page is at a scale. Its bottom margin stays full size, so it still ends level with the menu bar. */
 const tallAt = (page: HTMLElement, scale: number) => page.offsetHeight * scale + EDGE * (1 - scale);
-const TIMING = { duration: 420, easing: "cubic-bezier(.2, .78, .22, 1)" };
+/** It sets off gently and takes its time to land, over the menu's own fade. */
+const TIMING = { duration: 520, easing: "cubic-bezier(.4, 0, .1, 1)", fill: "both" as const };
 
 const max = (height: number) => Math.max(0, height - window.innerHeight);
 
 /**
- * Opening the menu makes room for it, with nothing covered or cut off. The page fades away and comes back at the size
- * that fits, so nobody sees a photo grow or shrink. An album keeps its size and only slides over. Pages with the AI pane
- * stay as they are, because the menu takes the pane's place. A new page always arrives at full size: the menu closes as
- * it does.
+ * Opening the menu makes room for it, with nothing covered or cut off: the whole page scales down as one piece, toward its
+ * right margin, and scales back up when the menu closes. While it moves, the page keeps its full height. Once it rests, the
+ * height and scroll are traded for their smaller equals in the same frame, so nothing visibly changes. An album keeps its
+ * size and only slides over. Pages with the AI pane stay as they are, because the menu takes the pane's place. A new page
+ * always arrives at full size: the menu closes as it does.
  */
 export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path: string) {
   const shown = useRef({ path, pushed: false, resting: false });
   const motion = useRef<Animation | null>(null);
-  /** The fade under way. A newer one, or a new page, makes it stale. */
-  const turn = useRef(0);
 
   // Opening a folding phone with the menu out makes room for the page beside it.
   const [roomy, setRoomy] = useState(() => window.innerWidth >= 768);
@@ -52,48 +52,56 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
     state.path = path;
 
     const stop = () => { motion.current?.cancel(); motion.current = null; };
+    const reset = () => { stop(); page.style.transform = page.style.transformOrigin = page.style.marginBottom = ""; state.resting = false; };
     const fit = () => {
       const spot = place(page);
       page.style.transformOrigin = "0 0";
       page.style.transform = at(spot);
       page.style.marginBottom = `${tallAt(page, spot.scale) - page.offsetHeight}px`;
     };
-    // The same place in the page, at the other size: the top stays the top and the end stays the end.
-    const settle = (beside: boolean) => {
-      if (state.resting === beside) return;
+    const scrollTo = (top: number) => window.scrollTo({ top, behavior: "instant" });
+    // The same place in the page, at the other size: the top stays the top and the end stays the end. Whole pixels, so trading one for the other never shows.
+    const swap = (scroll: number, toSmall: boolean) => {
       const full = max(page.offsetHeight), small = max(tallAt(page, place(page).scale));
-      const [from, to] = beside ? [full, small] : [small, full];
-      const scroll = from ? window.scrollY / from * to : 0;
-      if (beside) fit();
-      else page.style.transform = page.style.transformOrigin = page.style.marginBottom = "";
-      window.scrollTo({ top: scroll, behavior: "instant" });
-      state.resting = beside;
+      const [from, to] = toSmall ? [full, small] : [small, full];
+      return from ? Math.round(Math.min(1, scroll / from) * to) : 0;
+    };
+    const rest = (scroll: number) => { stop(); fit(); scrollTo(scroll); state.resting = true; };
+    const run = (from: string, to: string, done: () => void) => {
+      stop();
+      page.style.transformOrigin = "0 0";
+      const animation = motion.current = page.animate([{ transform: from }, { transform: to }], TIMING);
+      animation.onfinish = done;
     };
 
     if (arrived) {
-      turn.current++;
-      stop();
       page.getAnimations?.().forEach(animation => animation.cancel());
-      page.style.transform = page.style.transformOrigin = page.style.marginBottom = "";
-      state.pushed = state.resting = false;
+      reset();
+      state.pushed = false;
     } else if (push !== state.pushed) {
       state.pushed = push;
-      const ticket = ++turn.current;
-      if (motionReduced() || !page.animate || !wide()) { stop(); settle(push); }
-      else if (page.querySelector(".album-photo-grid")) {
-        const from = getComputedStyle(page).transform;
-        stop();
-        settle(push);
-        motion.current = page.animate([{ transform: from === "none" ? "translate(0px, 0px)" : from }, { transform: push ? at(place(page)) : "translate(0px, 0px)" }], TIMING);
+      const still = motionReduced() || !page.animate || !wide();
+      // Halfway there it turns around from wherever it is.
+      let from = motion.current ? getComputedStyle(page).transform : FULL;
+      if (push) {
+        const scroll = window.scrollY, shift = scroll - swap(scroll, true);
+        if (still) rest(scroll - shift);
+        else run(from, at(place(page), shift), () => rest(window.scrollY - shift));
       } else {
-        const { back, done } = fadeOut(page);
-        void done.then(() => { if (ticket === turn.current) { settle(push); back(); } });
+        if (state.resting) {
+          const now = window.scrollY, scroll = swap(now, false);
+          reset();
+          scrollTo(scroll);
+          from = at(place(page), window.scrollY - now);
+        }
+        if (still) reset();
+        else run(from, FULL, reset);
       }
     }
     if (!state.pushed) return;
     const observer = new ResizeObserver(() => { if (state.resting) fit(); });
     observer.observe(page);
-    const resize = () => { if (!wide()) { turn.current++; stop(); settle(false); state.pushed = false; } };
+    const resize = () => { if (!wide()) { reset(); state.pushed = false; } };
     window.addEventListener("resize", resize);
     return () => { observer.disconnect(); window.removeEventListener("resize", resize); };
   }, [scene, open, path, roomy]);
