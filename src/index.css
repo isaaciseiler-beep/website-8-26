@@ -4891,8 +4891,6 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 .site-notice-actions { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; }
 .site-notice-actions > :is(a,button) { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-base); text-decoration: underline; text-underline-offset: 4px; }
 main h1[tabindex="-1"]:focus { outline: none; }
-.photo-preview-close { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 10; display: grid; place-items: center; width: 44px; height: 44px; color: white; }
-.photo-preview-close:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 
 
 img[data-image-state="error"] { visibility: hidden; }

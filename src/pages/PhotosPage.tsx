@@ -10,6 +10,7 @@ import { Link, useSearchParams, useLocation, useNavigate } from "react-router-do
 import "./photo-home.css";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
+import CornerClose from "@/components/CornerClose";
 import PhotoPreview from "@/components/PhotoPreview";
 import { preloadImage, preloadImages, isLowDataConnection } from "@/lib/imagePreload";
 import { albumOrder, prepareAlbum, shuffleArray } from "@/lib/albumOrder";
@@ -208,7 +209,6 @@ const PhotosPage = () => {
   };
 
   const goBack = () => {
-    if (!openAlbum) { if (window.history.state?.idx > 0) navigate(-1); else navigate("/"); return; }
     if (location.state?.fromGallery) navigate(-1); else setSearchParams({}, { state: { restoreGallery: true } });
   };
 
@@ -289,7 +289,7 @@ const PhotosPage = () => {
         </motion.div>}
       </AnimatePresence>, document.body)}
 
-      {createPortal(<button type="button" className="photos-back" data-away={sidebarOpen || undefined} onClick={goBack}>Back</button>, document.body)}
+      {createPortal(<CornerClose className="photos-back" aria-label="Back to Photos" data-away={!openAlbum || sidebarOpen || undefined} onClick={goBack} />, document.body)}
 
       <PhotoPreview
         images={previewImages}
