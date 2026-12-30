@@ -5,19 +5,21 @@ export const SITE_TITLE = "Isaac Seiler | Generalist";
 export const SITE_DESCRIPTION =
   "Isaac Seiler is a generalist in AI, public policy, education, and communications, now in operations at Summation. See projects, photos, music, and a résumé.";
 export const PROFILE_SUMMARY =
-  "Isaac Seiler is a generalist who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office. Isaac is based in Seattle, WA.";
+  "Isaac Seiler is a generalist who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office. Isaac is most interested in interface design, local AI models and model alignment. Isaac is based in Seattle, WA.";
 /** Change this by hand when the profile's facts change. Never set it from the build. */
-export const PROFILE_UPDATED = "2026-12-29";
+export const PROFILE_UPDATED = "2026-12-30";
 export const PROFILE_EXPERTISE = [
   "artificial intelligence", "AI literacy", "public policy", "education",
   "research", "journalism", "communications", "operations", "strategy",
 ];
-/** The bio, in the owner's words. The homepage, About exports, and AI answers all use it. */
+/** The homepage's one line about the owner. About doesn't use it. */
+export const HOME_INTRO = "I help people make sense of AI, and put it to work.";
+/** The bio, in the owner's words. About and its exports use it. The last line sits level with the foot of the photo. */
 export const PROFILE_BIO = [
-  "I help people make sense of AI, and put it to work.",
   "Today I work in operations at Summation, an AI company led by a co-founder of Opendoor and backed by Benchmark and Kleiner Perkins.",
   "Before that, I provided feedback to OpenAI on features ahead of launch and spent a year in Taiwan as a Fulbright Scholar. I also built digital programs for political campaigns and was the founding staffer of a congressional office.",
-  "I’m based in Seattle, WA.",
+  "I’m most interested in interface design, local AI models and model alignment.",
+  "Based in Seattle, WA",
 ];
 
 /** Independent pages about Isaac that the site already links to. They back up the honors and the House role. */

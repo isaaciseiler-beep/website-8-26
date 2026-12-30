@@ -23,6 +23,7 @@ Résumé
 ${roles.map((role) => `- ${line(role)}`).join("\n")}
 Education: ${education.map(line).join("; ")}
 Honors: ${honors.map(line).join("; ")}
+Isaac is most interested in interface design, local AI models and model alignment.
 OpenAI's ChatGPT Lab was a program Isaac took part in, not a job there.
 
 Photo albums, all taken by Isaac

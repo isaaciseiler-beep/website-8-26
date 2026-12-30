@@ -18,11 +18,9 @@ function Lines({ title, lines }: { title: string; lines: Line[] }) {
       <ul>
         {lines.map(({ name, full, detail, years, href }) => (
           <li key={name}>
-            <span>
-              {href ? <Link to={href}>{full ?? name}</Link> : full ?? name}
-              {detail && <span className="about-quiet">{detail}</span>}
-            </span>
-            {years && <span className="about-quiet">{years}</span>}
+            <span>{href ? <Link to={href}>{full ?? name}</Link> : full ?? name}</span>
+            {detail && <span className="about-detail">{detail}</span>}
+            {years && <span className="about-years">{years}</span>}
           </li>
         ))}
       </ul>
@@ -44,7 +42,7 @@ export default function AboutPage() {
         </div></div>
         <main className="about-page">
           <div className="about-bio">
-            <h1 className="starts-page">About</h1>
+            <h1 className="sr-only">About Isaac Seiler</h1>
             <img src={profilePhotoAt(1080)} srcSet={`${profilePhotoAt(640)} 640w, ${profilePhotoAt(1080)} 1080w`} sizes="(max-width: 767px) 92vw, 24vw"
               onError={event => { const image = event.currentTarget; if (image.srcset) { image.srcset = ""; image.src = profilePhotoUrl; } }} alt="Isaac Seiler on a street at night, smiling" width={3888} height={3888} decoding="async" draggable={false} />
             <div>
