@@ -1,8 +1,6 @@
-/* Plain text and Terminal: the same column as About, with code in a monospaced face. */
+/* Plain Text: the same column as About, with the file in a monospaced face. */
 .agent-page { margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; font-size: var(--text-base); line-height: 1.55; }
 .agent-page h1 { font-size: var(--text-title); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; outline: none; }
-.agent-page h2 { margin-bottom: 2px; font-weight: 400; }
-.agent-page section { margin-top: var(--section-space); }
 .agent-intro { margin-top: 12px; max-width: 34em; color: hsl(var(--foreground) / var(--quiet)); text-wrap: pretty; }
 .agent-title { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
 .agent-actions { display: flex; flex: none; gap: 20px; }
@@ -10,12 +8,7 @@
 .agent-action::before { content: ''; position: absolute; inset: -11px -8px; }
 .agent-action:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 .agent-action:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
-.agent-command { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 16px 20px; border-radius: var(--site-corner-radius); background: hsl(var(--foreground) / .06); }
-.agent-command + .agent-command { margin-top: 3px; }
-.agent-command code, .agent-file { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.agent-command .agent-action { line-height: 1.4; }
 .agent-note { margin-bottom: 14px; color: hsl(var(--foreground) / var(--quiet)); }
-.agent-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: var(--section-space); }
-.agent-page :is(.agent-intro, .agent-note, .agent-links) a { color: hsl(var(--foreground)); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: 4px; }
-.agent-file { margin-top: clamp(32px, 3.4vw, 48px); white-space: pre-wrap; }
+.agent-page :is(.agent-intro, .agent-note) a { color: hsl(var(--foreground)); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: 4px; }
+.agent-file { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; margin-top: clamp(32px, 3.4vw, 48px); white-space: pre-wrap; }
 @container home (max-width: 759px) { .agent-page { margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); } }

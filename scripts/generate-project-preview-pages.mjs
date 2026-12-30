@@ -7,7 +7,7 @@ import { build } from "esbuild";
 import { PROFILE_BIO, PROFILE_SUMMARY, PROFILE_UPDATED, llmsText, personNode } from "../src/lib/siteIdentity.mjs";
 import { agentGuideMarkdown } from "../src/lib/agentGuide.mjs";
 import { openApi } from "../src/lib/openApi.mjs";
-import { PLAIN_TEXT, TERMINAL, SKILL_FILE, WHOLE_SITE_LINE, sections as terminalSections, skill, skillIndex, terminalMarkdown, wholeSite } from "../src/lib/agentPages.mjs";
+import { PLAIN_TEXT, TERMINAL, SKILL_FILE, WHOLE_SITE_LINE, commandsIn, sections as terminalSections, skill, skillIndex, terminalMarkdown, wholeSite } from "../src/lib/agentPages.mjs";
 import {
   CONTACT_EMAIL,
   PREVIEW_IMAGE,
@@ -947,7 +947,7 @@ writeGeneratedPublicFile("openapi.json", `${JSON.stringify(openApi, null, 2)}\n`
 
 const agentPage = (page) => ({ ...page, navTitle: page.label, keywords: [], image: PREVIEW_IMAGE });
 writeGeneratedPublicFile("agents.md", `# ${TERMINAL.label}\n\n${TERMINAL.description}\n\n${terminalMarkdown}\n${agentGuideMarkdown}`);
-writeDistRoute(routeForPage(agentPage(TERMINAL)), `<main>${renderNav()}<h1>${TERMINAL.label}</h1><p>${escapeHtml(TERMINAL.description)}</p>${terminalSections.map(({ name, commands, note }) => `<h2>${name}</h2>${commands.map((command) => `<pre>${escapeHtml(command)}</pre>`).join("")}<p>${escapeHtml(note)}</p>`).join("")}<p><a href="${SKILL_FILE}">Read the skill</a> · <a href="/openapi.json">API description</a> · <a href="${PLAIN_TEXT.file}">The whole site in one file</a></p></main>`);
+writeDistRoute(routeForPage(agentPage(TERMINAL)), `<main>${renderNav()}<h1>${TERMINAL.label}</h1><p>${escapeHtml(TERMINAL.description)}</p>${terminalSections.map((section) => `<h2>${section.name}</h2><p>${escapeHtml(section.note)}</p>${commandsIn(section).map(({ label, command }) => `${label ? `<p>${escapeHtml(label)}</p>` : ""}<pre>${escapeHtml(command)}</pre>`).join("")}`).join("")}<p><a href="${SKILL_FILE}">Read the skill</a> · <a href="/openapi.json">API description</a> · <a href="${PLAIN_TEXT.file}">The whole site in one file</a></p></main>`);
 // The file repeats the other pages, so search engines keep to those.
 writeDistRoute(routeForPage(agentPage({ ...PLAIN_TEXT, robots: "noindex,follow" })), `<main>${renderNav()}<h1>${PLAIN_TEXT.label}</h1><p>${escapeHtml(PLAIN_TEXT.description)}</p><p><a href="${PLAIN_TEXT.file}">Open site.md</a></p></main>`);
 

@@ -7,7 +7,7 @@ import { useSidebarState } from '@/lib/siteChrome';
 import './home/home.css';
 import './agent-pages.css';
 
-/** The shell that Plain text and Terminal share: the AI pane on the left, the page beside it. */
+/** The AI pane on the left, the page beside it. */
 export default function AgentPage({ section, children }: { section: string; children: ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;

@@ -1,0 +1,79 @@
+/* One line across the middle of the window: the agent on the left, its command on the right. Everything else hangs from it. */
+.terminal { --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --line: 28px; --foot: max(var(--home-edge), env(safe-area-inset-bottom)); position: relative; height: 100svh; min-height: 420px; overflow: clip; font-size: var(--text-base); }
+html:has(.terminal) { overscroll-behavior-y: none; }
+.terminal-head { position: absolute; top: var(--page-start); left: var(--home-side); }
+.terminal-head h1 { font-size: var(--text-title); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; outline: none; }
+.terminal-head p { margin-top: 8px; color: hsl(var(--foreground) / var(--quiet)); }
+
+.terminal-names { --rim: 84px; --dim: .7; position: absolute; inset: 0 auto 0 0; width: calc(var(--home-side) - 16px); overflow: clip; touch-action: none; user-select: none; cursor: grab; transition: opacity var(--arrive), visibility 0s; }
+.dark .terminal-names { --dim: .5; }
+.terminal-names:active { cursor: grabbing; }
+.terminal-names button { position: absolute; inset: calc(50% - 28px) 0 auto max(var(--home-edge), env(safe-area-inset-left)); display: flex; align-items: center; gap: 24px; height: 56px; cursor: pointer; font-size: var(--text-lead); letter-spacing: -.02em; line-height: 1; text-align: left; white-space: nowrap; opacity: calc(var(--dim) * var(--facing, 0) + (1 - var(--dim)) * var(--near, 0)); will-change: transform, opacity; }
+.terminal-names button span { transition: opacity var(--motion-fast) var(--motion-ease); }
+/* The line that joins a name to its command is only there at the center. */
+.terminal-names i { flex: 1; height: 1px; background: hsl(var(--foreground) / .36); transform: scaleX(var(--near, 0)); transform-origin: right; }
+.terminal-names button:focus-visible { outline: none; }
+.terminal-names button:focus-visible span { outline: 2px solid currentColor; outline-offset: 6px; border-radius: var(--site-corner-inner); }
+body[data-site-sidebar-open] .terminal-names { visibility: hidden; opacity: 0; transition: opacity var(--leave), visibility 0s var(--motion-panel); }
+
+.terminal-body { position: absolute; inset: calc(50% - var(--line) / 2) max(var(--home-edge), env(safe-area-inset-right)) 0 var(--home-side); container-type: inline-size; display: flex; flex-direction: column; }
+.terminal-body :is(code, .terminal-session, textarea) { font-family: var(--mono); }
+/* The longest command always fits on the line. */
+.terminal-command { position: relative; display: flex; flex: none; align-items: center; justify-content: space-between; gap: 24px; width: 100%; height: var(--line); text-align: left; }
+.terminal-command::before { content: ''; position: absolute; inset: -12px 0 -8px; }
+.terminal-command code { font-size: clamp(11.5px, (100cqw - 88px) / 37.5, 19px); line-height: var(--line); white-space: nowrap; }
+.terminal-copy { flex: none; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
+.terminal-command:is(:hover, :focus-visible) .terminal-copy { color: hsl(var(--foreground)); }
+.terminal-command:focus-visible { outline: 2px solid currentColor; outline-offset: 8px; border-radius: 2px; }
+.terminal-note { flex: none; margin-top: 8px; color: hsl(var(--foreground) / var(--quiet)); animation: terminal-in var(--motion-reveal) var(--motion-ease) both; }
+.terminal a { position: relative; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: 4px; transition: color var(--motion-fast) var(--motion-ease), text-decoration-color var(--motion-fast) var(--motion-ease); }
+.terminal a::before { content: ''; position: absolute; inset: -12px -6px; }
+.terminal a:is(:hover, :focus-visible) { color: hsl(var(--foreground)); text-decoration-color: currentColor; }
+
+.terminal-session { flex: 1; min-height: 0; margin-top: clamp(20px, 4.4svh, 44px); padding-bottom: var(--foot); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; font-size: 14px; line-height: 24px; cursor: text; mask-image: linear-gradient(transparent, #000 20px); padding-top: 20px; }
+.terminal-session::-webkit-scrollbar { display: none; }
+.terminal-session p { max-width: 68ch; }
+.terminal-turn { margin-bottom: 24px; }
+.terminal-turn[data-leaving] { opacity: 0; transition: opacity 200ms var(--motion-ease); }
+.terminal-asked, .terminal-prompt { display: flex; gap: 1ch; }
+.terminal-asked { color: hsl(var(--foreground) / var(--quiet)); overflow-wrap: anywhere; }
+.terminal-mark { flex: none; color: hsl(var(--foreground) / var(--quiet)); }
+.terminal-unsaid { opacity: 0; }
+.terminal-answer, .terminal-link { margin-top: .4em; padding-left: 2ch; text-wrap: pretty; overflow-wrap: anywhere; }
+.terminal-answer > span:not(.terminal-caret), .terminal-link { animation: terminal-in 260ms linear both; }
+.terminal-link svg { display: inline; width: 1em; height: 1em; margin-left: .15em; vertical-align: -.13em; }
+@keyframes terminal-in { from { opacity: 0; } }
+
+/* The prompt keeps its place while a session plays, then comes in. */
+.terminal-prompt { opacity: 0; transition: opacity 120ms linear; }
+.terminal-prompt[data-ready], .terminal-prompt[data-focused] { opacity: 1; transition-duration: 300ms; }
+.terminal-field { position: relative; flex: 1; min-width: 0; }
+.terminal-typed { display: block; min-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The words and the cursor are drawn underneath, so the field itself only listens. */
+.terminal-field textarea { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; resize: none; overflow: hidden; border: 0; background: none; color: transparent; caret-color: transparent; font-size: inherit; line-height: inherit; overflow-wrap: anywhere; outline: none; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+.terminal-field textarea:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+.terminal-field textarea::selection { background: hsl(var(--foreground) / .2); }
+.terminal-hint { margin-left: 1.6ch; color: hsl(var(--foreground) / var(--quiet)); }
+/* One solid block. It takes no room, so the words around it never move. */
+.terminal-caret { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: -.12em; }
+.terminal-caret::after { content: ''; position: absolute; inset: -.08em auto -.08em 0; width: 1ch; background: hsl(var(--foreground)); animation: terminal-blink 1.1s steps(1) infinite; }
+.terminal-caret[data-busy]::after { animation: none; }
+@keyframes terminal-blink { 50% { opacity: 0; } }
+
+/* On a phone the names turn above the command instead of beside it. */
+@container home (max-width: 759px) {
+  .terminal { --foot: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; height: var(--view, 100svh); min-height: 0; padding: var(--page-start) var(--home-edge) 0; translate: 0 var(--view-top, 0px); }
+  .terminal-head, .terminal-names, .terminal-body { position: relative; inset: auto; }
+  .terminal-head, .terminal-names { flex: none; }
+  .terminal-names { --rim: 12px; width: 100%; height: 148px; margin-top: 20px; }
+  .terminal-names button { left: 0; }
+  .terminal-body { flex: 1; min-height: 0; margin-top: 16px; }
+  /* Room for two lines, whichever command is there. */
+  .terminal-command { align-items: flex-start; height: 46px; }
+  .terminal-command code { font-size: clamp(11px, (100cqw - 62px) / 21.1, 15px); line-height: 23px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .terminal-copy { line-height: 23px; }
+  .terminal-session { margin-top: 8px; font-size: 16px; line-height: 25px; }
+  .terminal[data-keyboard] :is(.terminal-head, .terminal-names) { display: none; }
+}
+@media (max-height: 560px) { .terminal-names { --rim: 40px; } }
+@media (prefers-reduced-motion: reduce) { .terminal :is(.terminal-note, .terminal-caret::after, .terminal-caret) , .terminal-caret::after { animation: none; } }

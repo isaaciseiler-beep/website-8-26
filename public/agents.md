@@ -4,45 +4,65 @@ Chat with Isaac Seiler's site from Claude Code, Codex, or any agent, with a skil
 
 ## Claude Code
 
-Add the skill once, then ask.
+Adds one small skill.
 
+```sh
+npx skills add https://seiler.page -g -a claude-code
 ```
+
+Without Node:
+
+```sh
 mkdir -p ~/.claude/skills/ask-isaac && curl -fsSL https://seiler.page/skills/ask-isaac/SKILL.md -o ~/.claude/skills/ask-isaac/SKILL.md
-/ask-isaac what did Isaac do in Taiwan?
 ```
 
 ## Codex
 
-The same skill, in the folder Codex reads.
+The same skill, for Codex.
 
+```sh
+npx skills add https://seiler.page -g -a codex
 ```
+
+Without Node:
+
+```sh
 mkdir -p ~/.agents/skills/ask-isaac && curl -fsSL https://seiler.page/skills/ask-isaac/SKILL.md -o ~/.agents/skills/ask-isaac/SKILL.md
-$ask-isaac what did Isaac do in Taiwan?
 ```
 
 ## Other agents
 
-Finds the agents on your computer and adds the skill to the ones you pick.
+Finds the agents on your computer.
 
-```
+```sh
 npx skills add https://seiler.page
 ```
 
 ## MCP
 
-Read-only, with no sign-in. In other apps, add the address on its own.
+Read-only. Other apps just need the address.
 
+```sh
+claude mcp add -s user -t http isaac https://seiler.page/mcp
 ```
-claude mcp add --scope user --transport http isaac https://seiler.page/mcp
+
+Codex:
+
+```sh
 codex mcp add isaac --url https://seiler.page/mcp
 ```
 
 ## API
 
-Ask a question, or get the projects and albums as JSON. There’s no key.
+No key.
 
+```sh
+curl "https://seiler.page/ask?q=What+does+Isaac+do"
 ```
-curl "https://seiler.page/ask?q=What+did+Isaac+do+in+Taiwan"
+
+Projects and albums as JSON:
+
+```sh
 curl https://seiler.page/api/public/content
 ```
 

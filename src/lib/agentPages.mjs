@@ -56,18 +56,40 @@ export const skillIndex = (sha256) => ({
   skills: [{ name: SKILL_NAME, type: "skill-md", description: DESCRIPTION, url: SKILL_FILE, digest: `sha256:${sha256}` }],
 });
 
-const install = (folder) => `mkdir -p ${folder}/${SKILL_NAME} && curl -fsSL ${SITE_URL}${SKILL_FILE} -o ${folder}/${SKILL_NAME}/SKILL.md`;
+const install = (agent) => `npx skills add ${SITE_URL} -g -a ${agent}`;
+const byHand = (folder) => `mkdir -p ${folder}/${SKILL_NAME} && curl -fsSL ${SITE_URL}${SKILL_FILE} -o ${folder}/${SKILL_NAME}/SKILL.md`;
 
-/** The Terminal page, in order. */
+/** The Terminal page, in order. The page shows the first command. `more` is for pages without a screen, and `sample` is what plays under it: every answer has to be on the site. */
 export const sections = [
-  { name: "Claude Code", commands: [install("~/.claude/skills"), `/${SKILL_NAME} what did Isaac do in Taiwan?`], note: "Add the skill once, then ask." },
-  { name: "Codex", commands: [install("~/.agents/skills"), `$${SKILL_NAME} what did Isaac do in Taiwan?`], note: "The same skill, in the folder Codex reads." },
-  { name: "Other agents", commands: [`npx skills add ${SITE_URL}`], note: "Finds the agents on your computer and adds the skill to the ones you pick." },
-  { name: "MCP", commands: [`claude mcp add --scope user --transport http isaac ${SITE_URL}/mcp`, `codex mcp add isaac --url ${SITE_URL}/mcp`], note: "Read-only, with no sign-in. In other apps, add the address on its own." },
-  { name: "API", commands: [`curl "${SITE_URL}/ask?q=What+did+Isaac+do+in+Taiwan"`, `curl ${SITE_URL}/api/public/content`], note: "Ask a question, or get the projects and albums as JSON. There’s no key." },
+  {
+    name: "Claude Code", command: install("claude-code"), note: "Adds one small skill.", link: { label: "Read it", href: SKILL_FILE },
+    more: [{ label: "Without Node", command: byHand("~/.claude/skills") }],
+    sample: { question: `/${SKILL_NAME} what did Isaac do in Taiwan?`, answer: "Isaac pitched and led one of the first Local ChatGPT Labs: six sessions for educators, built around work they already had to do. OpenAI’s education newsletter published nine of the use cases." },
+  },
+  {
+    name: "Codex", command: install("codex"), note: "The same skill, for Codex.", link: { label: "Read it", href: SKILL_FILE },
+    more: [{ label: "Without Node", command: byHand("~/.agents/skills") }],
+    sample: { question: `$${SKILL_NAME} which state was most ready for AI?`, answer: "Maryland, with a full 100. California and Arizona came next. That’s from Isaac’s benchmark of state governments, a snapshot from August 2025." },
+  },
+  {
+    name: "Other agents", command: `npx skills add ${SITE_URL}`, note: "Finds the agents on your computer.", link: { label: "Read the skill", href: SKILL_FILE }, more: [],
+    sample: { question: `/${SKILL_NAME} what does Isaac listen to?`, answer: "Cleo Sol, Kelela, Doja Cat, Lucky Daye, and a lot of Isaia Huron. The records are on the homepage." },
+  },
+  {
+    name: "MCP", command: `claude mcp add -s user -t http isaac ${SITE_URL}/mcp`, note: "Read-only. Other apps just need the address.",
+    more: [{ label: "Codex", command: `codex mcp add isaac --url ${SITE_URL}/mcp` }],
+    sample: { question: "what was Isaac’s thesis about?", answer: "Why local news is shrinking in Australia, and what AI and the big platforms have to do with it. It draws on 17 interviews." },
+  },
+  {
+    name: "API", command: `curl "${SITE_URL}/ask?q=What+does+Isaac+do"`, note: "No key.", link: { label: "Every endpoint", href: "/openapi.json" },
+    more: [{ label: "Projects and albums as JSON", command: `curl ${SITE_URL}/api/public/content` }],
+    sample: { answer: "Isaac works in operations at Summation, an AI company, and is based in Seattle." },
+  },
 ];
+/** Every command in a section, with what sets each apart. */
+export const commandsIn = ({ command, more }) => [{ command }, ...more];
 
-export const terminalMarkdown = `${sections.map(({ name, commands, note }) => `## ${name}\n\n${note}\n\n\`\`\`\n${commands.join("\n")}\n\`\`\``).join("\n\n")}
+export const terminalMarkdown = `${sections.map((section) => `## ${section.name}\n\n${section.note}\n\n${commandsIn(section).map(({ label, command }) => `${label ? `${label}:\n\n` : ""}\`\`\`sh\n${command}\n\`\`\``).join("\n\n")}`).join("\n\n")}
 
 ## Files
 
