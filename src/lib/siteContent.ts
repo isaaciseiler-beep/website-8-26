@@ -470,7 +470,7 @@ export const projectItems: ProjectItem[] = [
   {
     id: "fulbright-focus-group-sponsored-by-openai",
     title: "Leading AI Literacy Efforts in Taiwan",
-    ask: "teaching AI in Taiwan",
+    ask: "Taiwan",
     question: "How did Isaac teach AI in Taiwan?",
     source: "PROJECT",
     year: "2026",
