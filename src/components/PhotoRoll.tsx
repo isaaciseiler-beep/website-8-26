@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { albumPhotos, albums, featuredPhotos } from "@/lib/photoAlbums";
 import { fadeNames, openAt } from "@/lib/photoFade";
-import { driftOf, glide, homeOf, layoutRoll, letGo, nameAt, openWidth, photoAt, rollRest, rollSizes, widen, type RollMotion, type RollSizes } from "@/lib/photoRoll";
+import { driftOf, glide, homeOf, layoutRoll, letGo, nameAt, openWidth, photoAt, rollRest, rollSizes, type RollMotion, type RollSizes } from "@/lib/photoRoll";
 import { sizedPhoto } from "@/lib/photoSize";
 import "./photo-roll.css";
 
@@ -49,10 +49,10 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
   const draw = useCallback(() => {
     if (!sizes.current.width) return;
     const full = openWidth(sizes.current);
-    const { open: shares, speed } = roll.current;
+    const { open: shares } = roll.current;
     setNamed(shown => nameAt(shown, shares));
     track.current!.style.transform = `translate3d(${-driftOf(shares, sizes.current).toFixed(2)}px, 0, 0)`;
-    layoutRoll(widen(shares, speed, sizes.current), sizes.current).forEach(({ x, width }, index) => {
+    layoutRoll(shares, sizes.current).forEach(({ x, width }, index) => {
       const slide = slides.current[index];
       if (!slide) return;
       const left = x - homeOf(index, sizes.current);
