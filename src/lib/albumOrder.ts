@@ -29,7 +29,7 @@ export const albumOrder = (album: Album, lead?: string) => {
 
 /** Loads the photographs at the top of an album. */
 export const prepareAlbum = (album: Album, lead?: string) =>
-  isLowDataConnection() ? Promise.resolve() : preloadImages(albumOrder(album, lead).slice(0, 2).map(photo => sizedPhoto(photo, "tile")), { decode: true, fetchPriority: "high" });
+  isLowDataConnection() ? Promise.resolve() : preloadImages(albumOrder(album, lead).slice(0, 4).map(photo => sizedPhoto(photo, "tile")), { decode: true, fetchPriority: "high" });
 
 /** Resolves when an album's first photographs are ready to show, or after a moment if they are slow. */
 export const albumReady = (folder: string | null, lead?: string) => {
