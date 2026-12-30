@@ -92,16 +92,13 @@
 @media (hover: hover) { .ask-card:hover { background: hsl(var(--bar-fill-lit)); } .ask-card:hover img { scale: 1.025; } }
 .ask-card:active { scale: .985; }
 
-/* One thing to copy. The whole shape is the button, and it says what happened in the same place. */
-.ask-copy { display: flex; align-items: baseline; gap: 16px; width: fit-content; max-width: 100%; margin-top: 10px; padding: 9px 14px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); line-height: 21px; text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color var(--motion-fast) var(--motion-ease); }
+/* One thing to copy. The whole shape is the button, and the word takes the text's place for a moment, so nothing moves. */
+.ask-copy { position: relative; display: block; width: fit-content; max-width: 100%; margin-top: 10px; padding: 9px 14px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); line-height: 21px; text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color var(--motion-fast) var(--motion-ease); }
 .ask-copy code { min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--text-small); font-variant-ligatures: none; overflow-wrap: anywhere; user-select: text; }
-.ask-copy > span:not(.sr-only) { flex: none; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
-/* The two icons share one spot, so the check comes in where the copy was. */
-.ask-copy .ask-copy-icon { display: grid; align-self: center; }
-.ask-copy-icon svg { grid-area: 1 / 1; transition: opacity var(--motion-fast) var(--motion-ease); }
-.ask-copy:not([data-state]) .ask-copy-icon svg:last-child, .ask-copy[data-state] .ask-copy-icon svg:first-child { opacity: 0; }
-.ask-copy[data-state] .ask-copy-icon.ask-copy-icon { color: hsl(var(--foreground)); }
-@media (hover: hover) { .ask-copy:hover { background: hsl(var(--bar-fill-lit)); } .ask-copy:hover > span:not(.sr-only) { color: hsl(var(--foreground)); } }
+.ask-copy :is(code, .ask-copy-said) { transition: opacity var(--motion-fast) var(--motion-ease); }
+.ask-copy-said { position: absolute; inset: 0; display: grid; align-items: center; padding-inline: 14px; font-size: var(--text-small); pointer-events: none; }
+.ask-copy:not([data-said]) .ask-copy-said, .ask-copy[data-said] code { opacity: 0; }
+@media (hover: hover) { .ask-copy:hover { background: hsl(var(--bar-fill-lit)); } }
 .ask-thread .ask-copy:focus-visible { background: hsl(var(--bar-fill-lit)); text-decoration: none; }
 
 /* What can be done next, as plain words. They close up once the conversation moves on. */
@@ -112,6 +109,15 @@
 .ask-choices [data-quiet] { color: hsl(var(--foreground) / var(--quiet)); font-weight: 400; }
 @media (hover: hover) { .ask-choices :is(a, button):hover { opacity: .7; } }
 @media (pointer: coarse) { .ask-choices :is(a, button) { min-height: 44px; padding-bottom: 5px; } }
+/* Under something to copy, the next steps are icons in one grey. Each one's name comes in after the last, on hover or keyboard focus. */
+.ask-next > div { --mark: 19px; position: relative; flex-wrap: nowrap; column-gap: 0; width: fit-content; margin: 4px 0 0 -8px; }
+.ask-next :is(a, button) { align-items: center; justify-content: center; width: 36px; min-height: 36px; padding: 0; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
+.ask-next .terminal-mark { color: inherit; }
+.ask-next :is(a, button) > span { position: absolute; left: 100%; padding-left: 8px; font-size: var(--text-small); font-weight: 400; white-space: nowrap; color: hsl(var(--foreground) / var(--quiet)); opacity: 0; pointer-events: none; transition: opacity var(--motion-fast) var(--motion-ease); }
+.ask-next :is(a, button):focus-visible { color: hsl(var(--foreground)); text-decoration: none; outline: 2px solid currentColor; outline-offset: -4px; }
+.ask-next :is(a, button):focus-visible > span { opacity: 1; }
+@media (hover: hover) { .ask-next :is(a, button):hover { color: hsl(var(--foreground)); opacity: 1; } .ask-next :is(a, button):hover > span { opacity: 1; } .ask-next > div:hover :is(a, button):not(:hover) > span { opacity: 0; } }
+@media (pointer: coarse) { .ask-next > div { margin-left: -12px; } .ask-next :is(a, button) { width: 44px; min-height: 44px; } }
 /* The note, set apart by one fine line, to look over before it goes. */
 .ask-letter { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding: 2px 0 2px 16px; box-shadow: inset 1px 0 hsl(var(--foreground) / .24); }
 .ask-letter p { text-wrap: pretty; white-space: pre-line; }
