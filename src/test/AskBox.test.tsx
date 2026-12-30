@@ -11,7 +11,7 @@ afterEach(() => { cleanup(); forgetConversation(); vi.unstubAllGlobals(); vi.res
 const input = () => screen.getByRole("textbox");
 const ask = (text: string) => {
   render(<MemoryRouter><AskBox /></MemoryRouter>);
-  const input = screen.getByRole("textbox", { name: "Ask about Isaac’s work" });
+  const input = screen.getByRole("textbox", { name: "Ask anything about Isaac" });
   fireEvent.change(input, { target: { value: text } });
   fireEvent.submit(input.closest("form")!);
 };
@@ -90,7 +90,8 @@ it("sends a tapped suggestion and answers it without the AI, then gives way", as
   vi.stubGlobal("fetch", fetcher);
   render(<MemoryRouter><AskBox suggestions={WORK_SETS} /></MemoryRouter>);
   const [first] = WORK_SETS[0].ready;
-  expect(screen.getByText("Ask anything")).toBeInTheDocument();
+  expect(document.querySelector(".ask-box-prompt")).toBeNull();
+  expect(input()).toHaveAccessibleName("Ask anything about Isaac");
   fireEvent.pointerDown(input());
   expect(input()).toHaveValue("");
   fireEvent.click(screen.getByRole("button", { name: first.ask }));

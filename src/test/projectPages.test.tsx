@@ -25,7 +25,7 @@ describe("published project pages", () => {
     const links = within(document.querySelector<HTMLElement>(".project-contents")!).getAllByRole("link");
     expect(links.map(link => link.getAttribute("href"))).toEqual(sections.map(section => `#${section.id}`));
     expect(links.filter(link => link.hasAttribute("aria-current"))).toHaveLength(1);
-    expect(screen.getByLabelText("Ask about Isaac’s work")).toBeInTheDocument();
+    expect(screen.getByLabelText("Ask anything about Isaac")).toBeInTheDocument();
   });
   it.each(published.map(project => project.id))("never repeats a picture on %s", id => {
     open(id);
