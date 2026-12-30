@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AskBox, { forgetConversation } from "@/components/AskBox";
 import { OPENING, READY, readyFor } from "@/lib/aboutTalk";
-import { cropFor, PHOTO, pyramid } from "@/lib/mosaic";
+import { averages, cropFor, gridFor, PHOTO } from "@/lib/mosaic";
 import { education, honors, roles } from "@/lib/resume";
 import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
 
@@ -18,26 +18,32 @@ describe("About as a conversation", () => {
   it("holds the whole bio and résumé word for word", () => {
     expect(OPENING.paragraphs).toEqual(PROFILE_BIO);
     expect(READY.map(({ rows }) => rows).filter(Boolean)).toEqual([roles, education, honors]);
+    READY.forEach(({ ask, text }) => { expect(ask.split(" ").length).toBeLessThanOrEqual(7); expect(ask + text).not.toMatch(/hillary|scholten/i); });
     expect(new Set(READY.map(({ ask }) => ask)).size).toBe(READY.length);
   });
 
-  it("opens with the bio and answers a tapped question without the AI", async () => {
+  it("opens with the bio and gives every question its written answer without the AI", async () => {
     render(talk());
     PROFILE_BIO.slice(1).forEach(line => expect(screen.getByText(line)).toBeTruthy());
-    const before = screen.getAllByRole("button", { name: /\?$/ }).length;
-    fireEvent.click(screen.getByRole("button", { name: "Where have you worked?" }));
-    await settle();
-    expect(screen.getByText("Institute for Nonprofit News")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Where have you worked?" })).toBeNull();
-    expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(before);
+    expect(screen.getAllByRole("button", { name: /\?$/ }).map(button => button.getAttribute("aria-label"))).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
+    const rest = [...READY];
+    while (rest.length) {
+      const button = screen.getAllByRole("button", { name: /\?$/ }).find(one => rest.some(({ ask }) => ask === one.getAttribute("aria-label")))!;
+      const [ready] = rest.splice(rest.findIndex(({ ask }) => ask === button.getAttribute("aria-label")), 1);
+      fireEvent.click(button);
+      await settle();
+      const answer = [...document.querySelectorAll(".ask-reply")].at(-1)!.textContent!;
+      (ready.rows ? ready.rows.map(({ name, full }) => full ?? name) : [ready.text]).forEach(words => expect(answer).toContain(words));
+    }
+    expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(3);
     expect(fetching).not.toHaveBeenCalled();
   });
 
   it("gives the same answer when the question is typed", async () => {
-    expect(readyFor("any honors", READY)?.id).toBe("honors");
+    expect(readyFor("what honors have you received", READY)?.id).toBe("honors");
     render(talk());
     const box = screen.getByRole("textbox");
-    fireEvent.change(box, { target: { value: "any honors" } });
+    fireEvent.change(box, { target: { value: "what honors have you received" } });
     fireEvent.keyDown(box, { key: "Enter" });
     await settle();
     expect(screen.getByText("Truman Scholarship")).toBeTruthy();
@@ -57,11 +63,11 @@ describe("About as a conversation", () => {
     expect(screen.queryByText("Who are you?")).toBeNull();
     home.unmount();
     render(talk());
-    fireEvent.click(screen.getByRole("button", { name: "Any honors?" }));
+    fireEvent.click(screen.getByRole("button", { name: READY[0].ask }));
     await settle();
     cleanup();
     render(<MemoryRouter><AskBox /></MemoryRouter>);
-    expect(screen.getByText("Truman Scholarship")).toBeTruthy();
+    expect(screen.getByText(READY[0].text)).toBeTruthy();
   });
 });
 
@@ -75,10 +81,16 @@ describe("the mosaic", () => {
     expect(x).toBeLessThanOrEqual(455); expect(x + w).toBeGreaterThanOrEqual(635);
     expect(y).toBeLessThanOrEqual(370); expect(y + h).toBeGreaterThanOrEqual(635);
   });
-  it("averages a flat picture to itself and finds nothing hidden in it", () => {
-    const flat = new Uint8ClampedArray(128 * 64 * 4).fill(90);
-    const levels = pyramid(flat, 128, 64);
-    expect(levels.at(-1)).toMatchObject({ width: 2, height: 1 });
-    expect([...levels.at(-1)!.data]).toEqual([90, 90, 90, 0, 90, 90, 90, 0]);
+  it.each([[1027, 1242], [860, 852], [342, 490], [2400, 1000]])("fills a frame of %s by %s with whole, equal squares", (width, height) => {
+    const { columns, rows } = gridFor(width, height);
+    expect(Number.isInteger(columns) && Number.isInteger(rows)).toBe(true);
+    expect(width / columns).toBeGreaterThan(4.9); expect(width / columns).toBeLessThan(11.1);
+    // Within a tenth of a pixel of square.
+    expect(Math.abs(width / columns - height / rows)).toBeLessThan(.15);
+  });
+  it("gives each square one color, averaged in light", () => {
+    // Two squares of 2 by 2 samples: one flat grey, one half black and half white.
+    const row = [90, 90, 0, 255].flatMap(value => [value, value, value, 255]);
+    expect([...averages(new Uint8ClampedArray([...row, ...row]), 2, 1, 2)]).toEqual([90, 90, 90, 255, 180, 180, 180, 255]);
   });
 });

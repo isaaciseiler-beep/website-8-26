@@ -6,8 +6,8 @@
 .home-pane .terminal:not([data-open]) { visibility: hidden; opacity: 0; translate: 0 6px; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
 .terminal:not([data-open]) .terminal-block { pointer-events: none; }
 @starting-style { .terminal[data-open] { opacity: 0; translate: 0 6px; } }
-.home-pane :is(.ask-thread, .ask-ready, .ask-suggestions) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
-body[data-terminal-open] .home-pane :is(.ask-thread, .ask-ready, .ask-suggestions) { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
+.home-pane :is(.ask-thread, .ask-suggestions) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
+body[data-terminal-open] .home-pane :is(.ask-thread, .ask-suggestions) { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
 
 /* The tiles are what is centered, with the same room kept above them as below, where the names go. */
 .terminal-block { --mark: 27px; --drop: 22px; position: relative; display: flex; flex-direction: column; justify-self: center; width: 66%; min-width: min(272px, 100%); max-height: 100%; padding-block: calc(var(--drop) + 16px); }
