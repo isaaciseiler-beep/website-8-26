@@ -109,6 +109,35 @@
       "source": "/agents.md",
       "headers": [
         {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/agents.md",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/html.*"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline"
+        }
+      ]
+    },
+    {
+      "source": "/agents.md",
+      "headers": [
+        {
           "key": "Link",
           "value": "<https://seiler.page/agents>; rel=\"canonical\""
         }

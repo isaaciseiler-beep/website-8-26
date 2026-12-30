@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type Dispatch, type SetStateAction, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { TERMINAL } from '@/lib/agentPages.mjs';
 import { SidebarStateContext, SiteChromeContext, TerminalContext } from '@/lib/siteChrome';
@@ -13,9 +13,14 @@ export default function SiteChromeProvider({ children }: { children: ReactNode }
   const { key, pathname } = useLocation();
   const [terminal, setTerminal] = useState(pathname === TERMINAL.path);
   const closeTerminal = useCallback(() => setTerminal(false), []);
-  const terminalState = useMemo(() => ({ open: terminal, close: closeTerminal }), [terminal, closeTerminal]);
+  const terminalState = useMemo(() => ({ open: terminal, show: () => setTerminal(true), close: closeTerminal }), [terminal, closeTerminal]);
   // Terminal's own address opens it over the homepage. Going anywhere else puts it away.
-  useEffect(() => setTerminal(pathname === TERMINAL.path), [key, pathname]);
+  const here = useRef(key);
+  useEffect(() => {
+    if (here.current === key) return;
+    here.current = key;
+    setTerminal(pathname === TERMINAL.path);
+  }, [key, pathname]);
   useLayoutEffect(() => {
     document.body.toggleAttribute('data-terminal-open', terminal);
     return () => document.body.removeAttribute('data-terminal-open');

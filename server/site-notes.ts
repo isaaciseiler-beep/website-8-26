@@ -2,6 +2,7 @@ import { musicAlbums } from "../src/lib/musicAlbums.js";
 import { albumPhotos, albums } from "../src/lib/photoAlbums.js";
 import { education, honors, roles, type Line } from "../src/lib/resume.js";
 import { hiddenProjectIds, newsItems, projectItems } from "../src/lib/siteContent.js";
+import { SETUP_NOTES } from "../src/lib/agentPages.mjs";
 import { WRITING_OPEN } from "../src/lib/writing.mjs";
 
 const projects = projectItems.filter(({ id }) => !hiddenProjectIds.has(id));
@@ -32,4 +33,7 @@ Favorite records on the homepage: ${musicAlbums.map(({ album, artist }) => `${al
 
 In the news: ${[...newsItems.map(({ source, title }) => `${source}: ${title}`), ...press].join("; ")}
 
-Elsewhere: Isaac is on LinkedIn, GitHub, Substack, and Goodreads. The site has links to all four.`;
+Elsewhere: Isaac is on LinkedIn, GitHub, Substack, and Goodreads. The site has links to all four.
+
+Using this site from an AI agent
+${SETUP_NOTES}`;

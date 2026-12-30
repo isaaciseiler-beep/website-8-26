@@ -1,67 +1,39 @@
-/* Terminal sits above the chat box, where the conversation goes, and trades places with it and the menu on the same curves.
-   The site turns every border clear, so lines here are drawn as backgrounds. */
-.terminal { --ink: hsl(var(--foreground) / .14); --rule: linear-gradient(var(--ink), var(--ink)) no-repeat; position: absolute; inset: 64px var(--home-edge) calc(max(var(--home-edge), env(safe-area-inset-bottom)) + var(--bar-height) + 24px) max(var(--home-edge), env(safe-area-inset-left)); display: flex; flex-direction: column; justify-content: flex-end; font-size: var(--text-base); line-height: 1.5; }
+/* Terminal floats in the pane, centered between the header and the chat box, and trades places with the conversation and the menu on the same curves. */
+.terminal { position: absolute; inset: calc(39px + env(safe-area-inset-top)) var(--home-edge) calc(max(var(--home-edge), env(safe-area-inset-bottom)) + var(--bar-height)) max(var(--home-edge), env(safe-area-inset-left)); display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; font-size: var(--text-base); line-height: 1.5; }
 .home-pane .ask-box > .terminal { pointer-events: none; }
-.terminal > * { pointer-events: auto; }
+.home-pane .terminal-block { pointer-events: auto; }
 .terminal { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
 .home-pane .terminal:not([data-open]) { visibility: hidden; opacity: 0; translate: 0 6px; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
+.terminal:not([data-open]) .terminal-block { pointer-events: none; }
 @starting-style { .terminal[data-open] { opacity: 0; translate: 0 6px; } }
 .home-pane .ask-thread { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
 body[data-terminal-open] .home-pane .ask-thread { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
 
-.terminal header { display: flex; flex: none; align-items: center; }
-.terminal h2 { order: 1; flex: 1; font-size: var(--text-base); font-weight: 400; outline: none; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
-.terminal header button { position: relative; display: grid; flex: none; place-items: center; width: 24px; height: 24px; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
-.terminal header button::before { content: ''; position: absolute; inset: -10px; }
-.terminal header button:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
-.terminal-back { order: 0; margin-left: -5px; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
-.terminal-close { order: 2; margin-right: -3px; }
-.terminal-intro { flex: none; margin-bottom: 16px; color: hsl(var(--foreground) / var(--quiet)); }
-.terminal-intro span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
+/* The block itself is what is centered, with the same room kept above and below it for the line of words. */
+.terminal-block { --mark: 36px; position: relative; display: flex; flex-direction: column; min-width: 0; max-height: 100%; padding-block: 36px; }
+.terminal-block header { position: absolute; inset: 0 0 auto; display: flex; align-items: center; height: 24px; }
+.terminal-block header p { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.terminal-block header p span { animation: ask-appear var(--motion-fast) var(--motion-ease) both; }
+.terminal-block header button { position: relative; display: grid; flex: none; place-items: center; width: 24px; height: 24px; margin-right: -3px; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
+.terminal-block header button::before { content: ''; position: absolute; inset: -10px; }
+.terminal-block header button:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 
-/* The tiles set the size, and the details use the same space, so nothing else moves. */
-.terminal-body { position: relative; display: flex; flex: 0 1 auto; min-height: 0; aspect-ratio: 1.12; }
-.terminal-grid, .terminal-details { transition: opacity var(--arrive), visibility 0s; }
-:is(.terminal-grid, .terminal-details):not([data-shown]) { visibility: hidden; opacity: 0; transition: opacity var(--leave), visibility 0s var(--motion-panel); }
-
-/* The same gap, corners and greys as the photo grid and the chat box. The tile is the list item, because the site rounds every button. */
-.terminal-grid { display: grid; flex: 1; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 3px; overflow: hidden; border-radius: var(--site-corner-radius); }
-.terminal-grid li { background: hsl(var(--bar-fill)); transition: background-color var(--motion-fast) var(--motion-ease); }
-.terminal-grid :is(a, button) { position: relative; display: grid; place-items: center; width: 100%; height: 100%; -webkit-tap-highlight-color: transparent; }
-.terminal-grid :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
+/* Three apps over four shorter tiles, with the same outer edges, gap, corners and greys as the photo grid and the chat box.
+   The tile is the list item, because the site rounds every button. */
+.terminal-block ul { display: grid; flex: 0 1 171px; min-height: 0; grid-template: minmax(0, 100fr) minmax(0, 68fr) / repeat(12, minmax(0, 1fr)); gap: 3px; overflow: hidden; border-radius: var(--site-corner-radius); }
+.terminal-block li { grid-column: span 3; min-height: 0; background: hsl(var(--bar-fill)); transition: background-color var(--motion-fast) var(--motion-ease); }
+.terminal-block li:nth-child(-n + 3) { grid-column: span 4; }
+.terminal-block li:nth-child(n + 4) { --mark: 26px; }
+.terminal-block li :is(a, button) { display: grid; place-items: center; width: 100%; height: 100%; -webkit-tap-highlight-color: transparent; }
+.terminal-block li :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
+@media (hover: hover) { .terminal-block li:hover { background: hsl(var(--bar-fill-lit)); } }
 /* One grey for every icon, the same one the menu's icons use. */
-.terminal-mark { color: color-mix(in srgb, hsl(var(--foreground)) 74%, hsl(var(--bar-fill))); }
-.dark .terminal-mark { color: color-mix(in srgb, hsl(var(--foreground)) 58%, hsl(var(--bar-fill))); }
-.terminal-grid span { position: absolute; inset: auto 4px 12px; overflow: hidden; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 1.2; text-align: center; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
-.terminal-grid :focus-visible span { opacity: 1; }
-@media (hover: hover) {
-  .terminal-grid li:hover { background: hsl(var(--bar-fill-lit)); }
-  .terminal-grid li:hover span { opacity: 1; }
-}
+.terminal-mark { --rest: 74%; color: color-mix(in srgb, hsl(var(--foreground)) var(--rest), hsl(var(--bar-fill))); }
+.dark .terminal-mark { --rest: 58%; }
 
-.terminal-details { --fade: 24px; position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; padding-bottom: var(--fade); scrollbar-width: none; -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade)); mask-image: linear-gradient(to top, transparent, #000 var(--fade)); }
-.terminal-details::-webkit-scrollbar { display: none; }
-.terminal code, .terminal-response { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--text-small); line-height: 20px; font-variant-ligatures: none; overflow-wrap: anywhere; }
-.terminal-command { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 20px; padding-block: 12px; background: var(--rule) top / 100% 1px; }
-.terminal-command:first-child { padding-top: 0; background: none; }
-.terminal-command h3 { grid-row: 1; font-size: inherit; font-weight: 400; }
-.terminal-command h3 ~ code { grid-area: 2 / 1 / auto / -1; color: hsl(var(--foreground) / var(--quiet)); }
-.terminal-command .agent-action { grid-column: 2; grid-row: 1; }
-.agent-action { position: relative; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
-.agent-action::before { content: ''; position: absolute; inset: -11px -8px; }
-.agent-action:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
-.terminal-details :is(a, .agent-action):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 2px; }
-.terminal-note { padding-bottom: 12px; color: hsl(var(--foreground) / var(--quiet)); }
-.terminal-details a { color: hsl(var(--foreground)); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
-.terminal-details a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-.terminal-response { margin-bottom: 12px; padding-left: 16px; background: var(--rule) left / 1px 100%; color: hsl(var(--foreground) / var(--quiet)); white-space: pre-wrap; }
-.terminal-list li { padding-block: 10px; background: var(--rule) top / 100% 1px; }
-.terminal-list:first-child li:first-child { padding-top: 0; background: none; }
-.terminal-list :is(p, [data-quiet]) { color: hsl(var(--foreground) / var(--quiet)); }
-
-/* On a phone it covers the foot of the page, as the conversation does. */
+/* On a phone it has the screen to itself, as the menu does. */
 @container home (max-width: 759px) {
-  .terminal { inset: auto 0 calc(var(--bar-height) + 16px); max-height: calc(var(--in-view, 100svh) - 150px); }
-  .terminal::before { content: ''; position: absolute; z-index: -1; inset: -72px calc(-1 * var(--home-edge)) calc(-1 * var(--bar-height) - 40px); background: linear-gradient(transparent, hsl(var(--background)) 64px); pointer-events: none; }
-  .terminal-body { aspect-ratio: 1; }
+  .terminal { inset: auto 0 var(--bar-height); height: calc(var(--in-view, 100svh) - var(--bar-height) - max(16px, env(safe-area-inset-bottom)) - 48px - env(safe-area-inset-top)); }
+  .terminal::before { content: ''; position: absolute; z-index: -1; inset: calc(-49px - env(safe-area-inset-top)) calc(-1 * var(--home-edge)) calc(-1 * var(--bar-height) - 40px); background: hsl(var(--background)); pointer-events: auto; touch-action: none; }
+  .terminal:not([data-open])::before { pointer-events: none; }
 }

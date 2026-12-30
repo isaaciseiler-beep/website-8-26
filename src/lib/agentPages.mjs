@@ -11,7 +11,7 @@ export const PLAIN_TEXT = {
 export const TERMINAL = {
   path: "/agents", label: "Terminal", about: "Terminal: skills, MCP server, and API for AI agents",
   title: "Terminal | Isaac Seiler",
-  description: "Chat with Isaac Seiler's site from Claude, Codex, Gemini, Grok Build, or any agent, with a skill, an MCP server, or a read-only API.",
+  description: "Chat with Isaac Seiler's site from Claude, Codex, Cursor, or any agent, with a skill, an MCP server, or a read-only API.",
 };
 
 export const SKILL_NAME = "ask-isaac";
@@ -61,37 +61,29 @@ const asked = encodeURIComponent(FIRST_QUESTION);
 const install = (agent) => `npx -y skills add ${SITE_URL} -g -a ${agent} -y`;
 
 export const MCP_URL = `${SITE_URL}/mcp`;
-/** One click each. The question is already typed, and the person sends it. Cursor opens its own form to add the MCP server, and adds nothing until the person agrees.
-    `desktop` marks the ones a phone can't open. Formats: learn.chatgpt.com/docs/reference/commands for Codex, docs.grok.com/build/agents-window/reference/deeplinks
-    and docs.grok.com/build/agents-window/mcp/install-links for Grok Build and Cursor. Grok Build is Cursor's new name, and it kept Cursor's links.
-    The link for Claude is widely used but not documented. No link can type a question into Gemini, so that one copies it first. */
+/** Claude's own form for adding a server, filled in (claude.com/docs/connectors/building/directory-vs-custom). */
+export const CLAUDE_CONNECTOR = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Isaac%20Seiler&connectorUrl=${encodeURIComponent(MCP_URL)}`;
+/** Cursor's own form for the same thing (docs.grok.com/build/agents-window/mcp/install-links). */
+export const CURSOR_CONNECTOR = `cursor://anysphere.cursor-deeplink/mcp/install?name=isaac&config=${encodeURIComponent(btoa(JSON.stringify({ url: MCP_URL })))}`;
+
+/** One click each. The question is already typed, and the person sends it. `desktop` marks the ones a phone can't open.
+    Formats: learn.chatgpt.com/docs/reference/commands for Codex, docs.grok.com/build/agents-window/reference/deeplinks for Cursor,
+    which is now called Grok Build and kept its links. The link for Claude is widely used but not documented. */
 export const apps = [
   { id: "claude", name: "Claude", does: "Ask in Claude", href: `https://claude.ai/new?q=${asked}` },
   { id: "codex", name: "Codex", does: "Ask in Codex", href: `codex://new?prompt=${asked}`, desktop: true },
-  { id: "gemini", name: "Gemini", does: "Copy the question and open Gemini", href: "https://gemini.google.com/app", copy: FIRST_QUESTION },
-  { id: "grok", name: "Grok Build", does: "Ask in Grok Build", href: `cursor://anysphere.cursor-deeplink/prompt?text=${asked}`, desktop: true },
-  { id: "cursor", name: "Cursor", does: "Add the site to Cursor", href: `cursor://anysphere.cursor-deeplink/mcp/install?name=isaac&config=${encodeURIComponent(btoa(JSON.stringify({ url: MCP_URL })))}`, desktop: true },
-];
-/** These open their details in the same place as the tiles. */
-export const details = [
-  { id: "other", name: "Other agents", about: "Paste one of these in a terminal." },
-  { id: "mcp", name: "MCP", about: "A read-only server, with no sign-in." },
-  { id: "api", name: "API", about: "Read-only, with no key." },
-  { id: "files", name: "Files", about: "The site, written for machines." },
+  { id: "cursor", name: "Cursor", label: "Cursor, now Grok Build", does: "Ask in Cursor, now Grok Build", href: `cursor://anysphere.cursor-deeplink/prompt?text=${asked}`, desktop: true },
 ];
 /** Each installs the skill, then starts it. */
 export const skillCommands = [
   { id: "claude-code", name: "Claude Code", command: `${install("claude-code")} && claude "/${SKILL_NAME}"` },
   { id: "codex", name: "Codex", command: `${install("codex")} && codex '$${SKILL_NAME}'` },
-  { id: "grok", name: "Grok Build", command: `${install("grok")} && grok "Use the ${SKILL_NAME} skill"` },
 ];
 export const ANY_AGENT = `npx skills add ${SITE_URL}`;
 
-/** Claude's own form for adding a server, filled in (claude.com/docs/connectors/building/directory-vs-custom). */
-export const CLAUDE_CONNECTOR = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Isaac%20Seiler&connectorUrl=${encodeURIComponent(MCP_URL)}`;
 export const mcpCommands = [
-  { name: "Claude Code", command: `claude mcp add -s user -t http isaac ${MCP_URL}` },
-  { name: "Codex", command: `codex mcp add isaac --url ${MCP_URL}` },
+  { id: "claude-code", name: "Claude Code", command: `claude mcp add -s user -t http isaac ${MCP_URL}` },
+  { id: "codex", name: "Codex", command: `codex mcp add isaac --url ${MCP_URL}` },
 ];
 /** Every tool the server has. A test holds this to the server itself. */
 export const mcpTools = [
@@ -125,6 +117,27 @@ export const files = [
   { name: "/openapi.json", about: "The API, described for machines" },
   { name: "/llms.txt", about: "Where everything is" },
 ];
+
+/** These are answered in the chat, in fixed words, with one thing to copy. `ask` is what the tile stands for if the conversation goes on. */
+export const details = [
+  { id: "other", name: "Other agents", ask: "How do I use this site from my own agent?", text: "Paste this in a terminal, and your agent can answer questions about Isaac.", copy: ANY_AGENT },
+  { id: "mcp", name: "MCP", ask: "How do I use the MCP server?", text: "Connect your AI to this site. It’s read-only, with no sign-in.", copy: MCP_URL, link: { label: "Add to Claude", href: CLAUDE_CONNECTOR } },
+  { id: "api", name: "API", ask: "How do I use the API?", text: "Ask this site from your own code. It needs no key.", copy: API_EXAMPLE.command },
+  { id: "files", name: "Files", ask: "What files are there for machines?", text: "This is the whole site in one file, ready for any AI.", copy: `${SITE_URL}${PLAIN_TEXT.file}`, link: { label: "Open it", href: PLAIN_TEXT.file } },
+];
+
+/** What the chat knows about setup, so it can answer a follow-up with the right line. */
+export const SETUP_NOTES = [
+  `Skill for Claude Code: ${skillCommands[0].command}`,
+  `Skill for Codex: ${skillCommands[1].command}`,
+  `Skill for any other agent: ${ANY_AGENT}`,
+  `MCP server, read-only, Streamable HTTP, no sign-in: ${MCP_URL}`,
+  ...mcpCommands.map(({ name, command }) => `Add the MCP server to ${name}: ${command}`),
+  "Add the MCP server to Claude: the MCP tile in Terminal has an Add to Claude link. In Cursor, now called Grok Build, add that address in its MCP settings",
+  `API, read-only, no key: ${API_EXAMPLE.command}. ${LIMITS}`,
+  `The whole site in one file: ${SITE_URL}${PLAIN_TEXT.file}`,
+  `Everything else about setup: ${SITE_URL}/agents.md`,
+].join("\n");
 
 const table = (rows) => rows.map(({ name, input, about }) => `- \`${name}\`${input ? ` (${input})` : ""}: ${about}`).join("\n");
 const block = (command) => `\`\`\`sh\n${command}\n\`\`\``;
