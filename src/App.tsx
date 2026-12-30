@@ -1,6 +1,6 @@
 import PageNotice from "@/components/PageNotice";
 import { useMotionPreference as useReducedMotion } from "@/hooks/useMotionPreference";
-import { Component, Suspense, lazy, type ComponentType, type ErrorInfo, useEffect, type ReactNode } from "react";
+import { Component, Suspense, type ErrorInfo, useEffect, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Index from "./pages/Index.tsx";
@@ -15,51 +15,21 @@ import PageTransitions from "@/components/PageTransitions";
 import SiteChromeProvider from "@/components/SiteChromeProvider";
 import ImagePreloader from "@/components/ImagePreloader";
 import SiteMetadata from "@/components/SiteMetadata";
+import { lazyPart } from "@/lib/lazyPart";
 import { warmRoute } from "@/lib/routePreload";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 
-const isRecoverableChunkError = (error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-  return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError/i.test(message);
-};
-
-const lazyWithRetry = <T extends { default: ComponentType }>(
-  factory: () => Promise<T>,
-  key: string,
-) =>
-  lazy(async () => {
-    try {
-      return await factory();
-    } catch (firstError) {
-      await new Promise((resolve) => window.setTimeout(resolve, 350));
-
-      try {
-        return await factory();
-      } catch (secondError) {
-        if (typeof window !== "undefined" && isRecoverableChunkError(secondError)) {
-          const reloadKey = `route-chunk-reload:${key}:${window.location.pathname}`;
-          if (!window.sessionStorage.getItem(reloadKey)) {
-            window.sessionStorage.setItem(reloadKey, "1");
-            window.location.reload();
-          }
-        }
-
-        throw secondError ?? firstError;
-      }
-    }
-  });
-
-const ChatOrb = lazyWithRetry(() => import("@/components/ChatOrb"), "chat-orb");
-const PhotosPage = lazyWithRetry(() => import("./pages/PhotosPage.tsx"), "photos");
-const WorkPage = lazyWithRetry(() => import("./pages/WorkPage.tsx"), "work");
-const AboutPage = lazyWithRetry(() => import("./pages/AboutPage.tsx"), "about");
-const WritingPage = lazyWithRetry(() => import("./pages/WritingPage.tsx"), "writing");
-const ProjectDetailPage = lazyWithRetry(() => import("./pages/ProjectDetailPage.tsx"), "project-detail");
-const AIStateGovernmentIndexPage = lazyWithRetry(() => import("./pages/AIStateGovernmentIndexPage.tsx"), "ai-state-government-index");
-const ExperienceGamePage = lazyWithRetry(() => import("./pages/ExperienceGamePage.tsx"), "experience-game");
-const FulbrightMapPage = lazyWithRetry(() => import("./pages/FulbrightMapPage.tsx"), "fulbright-map");
-const StrikeTrackerPage = lazyWithRetry(() => import("./pages/StrikeTrackerPage.tsx"), "strike-tracker");
-const NotFound = lazyWithRetry(() => import("./pages/NotFound.tsx"), "not-found");
+const ChatOrb = lazyPart(() => import("@/components/ChatOrb"));
+const PhotosPage = lazyPart(() => import("./pages/PhotosPage.tsx"));
+const WorkPage = lazyPart(() => import("./pages/WorkPage.tsx"));
+const AboutPage = lazyPart(() => import("./pages/AboutPage.tsx"));
+const WritingPage = lazyPart(() => import("./pages/WritingPage.tsx"));
+const ProjectDetailPage = lazyPart(() => import("./pages/ProjectDetailPage.tsx"));
+const AIStateGovernmentIndexPage = lazyPart(() => import("./pages/AIStateGovernmentIndexPage.tsx"));
+const ExperienceGamePage = lazyPart(() => import("./pages/ExperienceGamePage.tsx"));
+const FulbrightMapPage = lazyPart(() => import("./pages/FulbrightMapPage.tsx"));
+const StrikeTrackerPage = lazyPart(() => import("./pages/StrikeTrackerPage.tsx"));
+const NotFound = lazyPart(() => import("./pages/NotFound.tsx"));
 
 class RouteErrorBoundary extends Component<
   { children: ReactNode; fallback: ReactNode; resetKey: string },
