@@ -20,6 +20,7 @@
 .photo-track > .loading-frame { position: relative; overflow: clip; }
 .photo-track > .loading-frame::before { height: calc(100vw / 1.5); margin-block: auto; }
 @media (prefers-reduced-motion: reduce) {
-  .loading-frame.loading-frame::before { animation-name: skeleton-in, none; animation-duration: 1ms; }
+  /* A still block. Written out in full, because the build breaks a nested @media. */
+  .loading-frame:is(:has(> img:first-of-type[data-image-state="loading"]), [data-held=""], [data-arriving=""], .crate-cover:empty, .photo-track > :has(> img:not([data-loaded])))::before { animation: skeleton-in 1ms linear 200ms both !important; }
   .loading-frame[data-arriving] > img:first-of-type { animation: none !important; }
 }
