@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { PHOTOS } from "@/components/PhotoRoll";
 import { albums } from "@/lib/photoAlbums";
 import { fadeNames, openAt } from "@/lib/photoFade";
-import { driftOf, glide, homeOf, layoutRoll, letGo, nameAt, openWidth, photoAt, rollRest, rollSizes } from "@/lib/photoRoll";
+import { driftOf, glide, homeOf, layoutRoll, letGo, nameShares, openWidth, photoAt, rollRest, rollSizes } from "@/lib/photoRoll";
 
 const sizes = { width: 880, count: 10, shown: 10, slim: 24, gap: 3 };
 
@@ -37,12 +37,11 @@ it("ends a swipe on a photo, and a flick on the next one", () => {
 
 /** Runs the row the way the page does, sending it to `to(frame)`. */
 const run = (from: number, frames: number, to: (frame: number) => number) => {
-  let motion = { at: from, speed: 0, open: openAt(from, 19) }, name = from;
+  let motion = { at: from, speed: 0, open: openAt(from, 19) };
   return Array.from({ length: frames }, (_, frame) => {
     motion = glide(motion, to(frame), 1 / 60);
     const { at, speed, open: shares } = motion;
-    name = nameAt(name, shares);
-    return { at, speed, name, shares };
+    return { at, speed, shares };
   });
 };
 
@@ -90,10 +89,17 @@ it("lets go at the speed of the finger, and stops on the photo", () => {
   }
 });
 
-it("names where a quick sweep ends, and nothing it passes", () => {
-  expect([...new Set(run(0, 120, () => 14).map(({ name }) => name))]).toEqual([0, 14]);
-  expect([...new Set(run(0, 120, frame => Math.min(16, Math.floor(frame / 3))).map(({ name }) => name))]).toEqual([0, 16]);
-  expect([...new Set(run(4, 90, () => 5).map(({ name }) => name))]).toEqual([4, 5]);
+it("always names the photo that is most open, in one whole name", () => {
+  for (const to of [() => 5, () => 18, (frame: number) => Math.min(16, Math.floor(frame / 3)), (frame: number) => frame < 15 ? 18 : 3]) {
+    for (const { shares } of run(0, 120, to)) {
+      const names = nameShares(shares), widest = shares.indexOf(Math.max(...shares));
+      expect(names.reduce((sum, share) => sum + share)).toBeCloseTo(1, 6);
+      expect(names.filter(share => share > 0).length).toBeLessThanOrEqual(2);
+      expect(names[widest]).toBe(Math.max(...names));
+    }
+  }
+  expect(nameShares(openAt(4, 19))).toEqual(openAt(4, 19));
+  expect(nameShares(openAt(4.25, 19))[4]).toBeCloseTo(.75, 6);
 });
 
 it("never leaves the name line blank, even when names change midway", () => {

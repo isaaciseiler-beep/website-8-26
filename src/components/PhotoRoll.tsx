@@ -2,8 +2,8 @@ import { type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEv
 import { Link, useNavigate } from "react-router-dom";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { albumPhotos, albums, featuredPhotos } from "@/lib/photoAlbums";
-import { fadeNames, openAt } from "@/lib/photoFade";
-import { driftOf, glide, homeOf, layoutRoll, letGo, nameAt, openWidth, photoAt, rollRest, rollSizes, type RollMotion, type RollSizes } from "@/lib/photoRoll";
+import { openAt } from "@/lib/photoFade";
+import { driftOf, glide, homeOf, layoutRoll, letGo, nameShares, openWidth, photoAt, rollRest, rollSizes, type RollMotion, type RollSizes } from "@/lib/photoRoll";
 import { sizedPhoto } from "@/lib/photoSize";
 import "./photo-roll.css";
 
@@ -35,7 +35,6 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
   const roll = useRef<RollMotion & { to: number }>({ at: start, speed: 0, open: openAt(start, PHOTOS.length), to: start });
   const running = useRef(0);
   const names = useRef<(HTMLSpanElement | null)[]>([]);
-  const fade = useRef({ lead: openAt(start, PHOTOS.length), shown: openAt(start, PHOTOS.length) });
   const drag = useRef<{ id: number; x: number; from: number; at: number; time: number; last: number; speed: number; now: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const track = useRef<HTMLDivElement>(null);
@@ -43,14 +42,13 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
   const [reached, setReached] = useState(PHOTOS.length);
   const [near, setNear] = useState(rested !== null);
   const [open, setOpen] = useState(start);
-  const [named, setNamed] = useState(start);
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
 
   const draw = useCallback(() => {
     if (!sizes.current.width) return;
     const full = openWidth(sizes.current);
     const { open: shares } = roll.current;
-    setNamed(shown => nameAt(shown, shares));
+    nameShares(shares).forEach((share, index) => { const name = names.current[index]; if (name) name.style.opacity = share.toFixed(3); });
     track.current!.style.transform = `translate3d(${-driftOf(shares, sizes.current).toFixed(2)}px, 0, 0)`;
     layoutRoll(shares, sizes.current).forEach(({ x, width }, index) => {
       const slide = slides.current[index];
@@ -84,22 +82,6 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
     };
     running.current = requestAnimationFrame(step);
   }, [draw, place, reduced]);
-  // The names fade on their own, so they are as smooth under a finger as under a pointer.
-  useLayoutEffect(() => {
-    const write = () => fade.current.shown.forEach((share, index) => { const name = names.current[index]; if (name) name.style.opacity = share.toFixed(3); });
-    if (reduced) { fade.current = { lead: openAt(named, PHOTOS.length), shown: openAt(named, PHOTOS.length) }; write(); return; }
-    write();
-    let last = performance.now(), frame = 0;
-    const step = (now: number) => {
-      fade.current = fadeNames(fade.current, named, Math.min(.034, Math.max(0, now - last) / 1000));
-      last = now;
-      if (fade.current.shown[named] > .998) fade.current = { lead: openAt(named, PHOTOS.length), shown: openAt(named, PHOTOS.length) };
-      else frame = requestAnimationFrame(step);
-      write();
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [named, reduced]);
   const stop = () => { cancelAnimationFrame(running.current); running.current = 0; };
 
   useLayoutEffect(() => {
@@ -222,7 +204,7 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
       ))}</div>
     </div>
     <div className="photo-roll-line">
-      <p aria-hidden="true">{PHOTOS.map(({ large, location }, index) => <span key={large} ref={node => { names.current[index] = node; }} data-shown={index === named || undefined}>{location}</span>)}</p>
+      <p aria-hidden="true">{PHOTOS.map(({ large, location }, index) => <span key={large} ref={node => { names.current[index] = node; }}>{location}</span>)}</p>
       {children}
     </div>
   </>;
