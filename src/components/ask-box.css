@@ -6,10 +6,10 @@
 .ask-box-form { --side: 50px; --lead: 6px; position: relative; display: flex; align-items: center; overflow: hidden; height: var(--bar-height); padding: 0 6px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
 /* Never an outline. The blinking cursor shows where typing goes, and a button brightens. */
 .ask-box :is(input, button):is(:focus, :focus-visible) { outline: none; box-shadow: none; }
-.ask-box-form input { position: relative; flex: 1; min-width: 0; height: 100%; padding: 0 4px; border: 0; background: transparent; color: hsl(var(--foreground)); font: inherit; font-size: 16px; outline: none; -webkit-tap-highlight-color: transparent; }
+.ask-box-form input { position: relative; flex: 1; min-width: 0; height: 100%; padding: 0 4px; border: 0; background: transparent; color: hsl(var(--foreground)); font: inherit; font-size: var(--text-base); outline: none; -webkit-tap-highlight-color: transparent; }
 /* The prompt rests in the middle, and slides left to where the words go. Once a conversation has started, it stays there. */
 .ask-box-form[data-mic] { --lead: var(--side); }
-.ask-box-prompt { position: absolute; inset: 0 var(--side) 0 var(--lead); display: flex; align-items: center; justify-content: center; color: hsl(var(--foreground)); font-size: 16px; pointer-events: none; }
+.ask-box-prompt { position: absolute; inset: 0 var(--side) 0 var(--lead); display: flex; align-items: center; justify-content: center; color: hsl(var(--foreground)); font-size: var(--text-base); pointer-events: none; }
 .ask-box-prompt span { position: absolute; left: 50%; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; translate: -50% 0; animation: ask-appear var(--motion-reveal) var(--motion-ease) both; transition: left var(--motion-base) var(--motion-ease), translate var(--motion-base) var(--motion-ease); }
 .ask-box-form:is([data-talking], :has(input:focus)) .ask-box-prompt span { left: 4px; translate: 0 0; }
 .ask-box-form button { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--site-corner-inner); color: hsl(var(--foreground)); -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
@@ -27,14 +27,14 @@
 .ask-box-form input[data-spoken] { animation: ask-write 700ms cubic-bezier(.3, 0, .2, 1) both; }
 @keyframes ask-write { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 .ask-box-form input[data-spoken] { -webkit-mask: linear-gradient(90deg, #000 40%, transparent 60%) 0 0 / 300% 100% no-repeat; mask: linear-gradient(90deg, #000 40%, transparent 60%) 0 0 / 300% 100% no-repeat; }
-.ask-box-note { position: relative; z-index: 1; flex: none; margin-bottom: 12px; color: hsl(var(--foreground) / .7); font-size: 14px; line-height: 1.4; text-wrap: balance; }
+.ask-box-note { position: relative; z-index: 1; flex: none; margin-bottom: 12px; color: hsl(var(--foreground) / .7); font-size: var(--text-base); line-height: 1.4; text-wrap: balance; }
 .ask-box-note:empty { display: none; }
 
 /* The conversation, laid out like Messages: yours on the right in a lighter grey, replies on the left, a tail on the last of each run.
    The bubbles share the box's edges and its corners, and their tails hang just outside. It ends a clear gap above the box. */
 @property --fade-top { syntax: "<number>"; inherits: false; initial-value: 1; }
 @property --fade-foot { syntax: "<number>"; inherits: false; initial-value: 1; }
-.ask-thread { --yours: 0 0% 42%; --theirs: 0 0% 92%; --rise: cubic-bezier(.25, .9, .3, 1); --hang: 8px; position: relative; display: flex; flex-direction: column; min-height: 0; font-size: 16px; line-height: 1.35; letter-spacing: -.01em; margin: 0 calc(-1 * var(--hang)) 14px; transition: opacity var(--motion-base) var(--motion-ease), visibility var(--motion-base); }
+.ask-thread { --yours: 0 0% 42%; --theirs: 0 0% 92%; --rise: cubic-bezier(.25, .9, .3, 1); --hang: 8px; position: relative; display: flex; flex-direction: column; min-height: 0; font-size: var(--text-base); line-height: 1.35; letter-spacing: -.01em; margin: 0 calc(-1 * var(--hang)) 14px; transition: opacity var(--motion-base) var(--motion-ease), visibility var(--motion-base); }
 .dark .ask-thread { --yours: 0 0% 32%; --theirs: 0 0% 15%; }
 /* Each fade is a curve, not a line, so it has no edge to notice. They come in only where there is more to scroll to. */
 .ask-thread-scroll { --a: var(--fade-top); --b: var(--fade-foot); --top: 128px; --foot: 28px; display: flex; flex-direction: column-reverse; min-height: 0; padding: 12px var(--hang) 2px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; transition: --fade-top 260ms linear, --fade-foot 200ms linear;
@@ -44,7 +44,7 @@
 .ask-thread-scroll[data-above] { --fade-top: 0; }
 .ask-thread-scroll[data-below] { --fade-foot: 0; }
 .ask-thread-scroll::-webkit-scrollbar { display: none; }
-.ask-time { padding-bottom: 6px; color: hsl(var(--foreground) / .56); font-size: 12px; letter-spacing: 0; text-align: center; animation: ask-appear 400ms var(--motion-ease) both; }
+.ask-time { padding-bottom: 6px; color: hsl(var(--foreground) / .56); font-size: var(--text-small); letter-spacing: 0; text-align: center; animation: ask-appear 400ms var(--motion-ease) both; }
 .ask-time b { font-weight: 600; }
 /* A new row opens from nothing, which lifts everything above it. */
 .ask-row { display: grid; grid-template-rows: 1fr; animation: ask-row 460ms var(--rise) both; transition: grid-template-rows 240ms var(--motion-ease), opacity 160ms var(--motion-ease); }
@@ -84,8 +84,8 @@
 .ask-card-picture img[data-shown] { opacity: 1; }
 @media (hover: hover) { .ask-card:hover img { scale: 1.03; } }
 .ask-card-words { display: block; padding: 9px 13px 10px; }
-.ask-card-words b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 15px; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
-.ask-card-words span { display: block; margin-top: 2px; overflow: hidden; color: hsl(var(--foreground) / .56); font-size: 13px; line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; }
+.ask-card-words b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: var(--text-base); font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+.ask-card-words span { display: block; margin-top: 2px; overflow: hidden; color: hsl(var(--foreground) / .56); font-size: var(--text-small); line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; }
 
 /* The chat's reaction, on the corner of what was said. */
 .ask-tapback { position: absolute; top: -17px; left: -18px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: hsl(var(--theirs)); box-shadow: 0 0 0 2px hsl(var(--background)); color: hsl(var(--foreground)); font-size: 8.5px; line-height: 1; letter-spacing: 0; text-align: center; transform-origin: 80% 90%; animation: ask-tap 520ms cubic-bezier(.3, 1.5, .5, 1) both; }
@@ -100,8 +100,8 @@
 .ask-voice-bars { display: flex; flex: 1; align-items: center; justify-content: space-between; height: 26px; }
 .ask-voice-bars i { width: 2.5px; min-height: 3px; border-radius: 2px; background: currentColor; opacity: .45; transition: opacity 120ms linear; }
 .ask-voice-bars i[data-played] { opacity: 1; }
-.ask-voice time { min-width: 2.2em; font-size: 13px; text-align: right; opacity: .75; }
-.ask-bubble p[data-said] { padding-top: 2px; font-size: 14px; opacity: .85; }
+.ask-voice time { min-width: 2.2em; font-size: var(--text-small); text-align: right; opacity: .75; }
+.ask-bubble p[data-said] { padding-top: 2px; font-size: var(--text-base); opacity: .85; }
 
 /* Writing to Isaac happens inside the reply that offers it: three quiet lines, and an arrow once they are filled in. */
 .ask-bubble[data-kind="form"] { width: min(80%, 30em); }
@@ -115,13 +115,13 @@ form.ask-letter .ask-letter-last textarea { min-height: 41px; padding: 10px 48px
 .ask-letter-last button { position: absolute; right: 2px; bottom: -1px; display: grid; place-items: center; width: 44px; height: 44px; color: hsl(var(--foreground)); opacity: 0; scale: .6; pointer-events: none; transition: opacity 200ms var(--motion-ease), scale 320ms cubic-bezier(.3, 1.4, .5, 1); }
 .ask-letter-last button[data-ready] { opacity: 1; scale: 1; pointer-events: auto; }
 .ask-letter[data-state="sending"] button { opacity: .4; }
-.ask-letter .ask-letter-news { width: auto; padding: 4px 13px 5px; font-size: 14px; }
+.ask-letter .ask-letter-news { width: auto; padding: 4px 13px 5px; font-size: var(--text-base); }
 .ask-letter-news:not(:has(a)) { display: contents; }
 
 /* Pull the conversation left to see when each message was sent. */
 .ask-thread-scroll { touch-action: pan-y; }
 .ask-row > div { position: relative; }
-.ask-at { position: absolute; right: 0; bottom: 9px; color: hsl(var(--foreground) / .56); font-size: 11px; letter-spacing: 0; white-space: nowrap; opacity: var(--told, 0); translate: calc(68px - var(--pull, 0px)) 0; pointer-events: none; }
+.ask-at { position: absolute; right: 0; bottom: 9px; color: hsl(var(--foreground) / .56); font-size: var(--text-small); letter-spacing: 0; white-space: nowrap; opacity: var(--told, 0); translate: calc(68px - var(--pull, 0px)) 0; pointer-events: none; }
 .ask-row[data-from="visitor"] > div > :is(.ask-bubble, .ask-state) { translate: calc(-1 * var(--pull, 0px)) 0; }
 .ask-at, .ask-row[data-from="visitor"] > div > :is(.ask-bubble, .ask-state) { transition: translate 420ms var(--rise), opacity 260ms var(--motion-ease); }
 .ask-thread-scroll[data-pulling] { user-select: none; }
@@ -135,7 +135,7 @@ form.ask-letter .ask-letter-last textarea { min-height: 41px; padding: 10px 48px
 .ask-dots i { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--foreground)); opacity: .25; animation: ask-dot 1200ms ease-in-out infinite; }
 .ask-dots i:nth-child(2) { animation-delay: 200ms; }
 .ask-dots i:nth-child(3) { animation-delay: 400ms; }
-.ask-state { display: grid; grid-template-rows: 0fr; opacity: 0; color: hsl(var(--foreground) / .56); font-size: 11px; line-height: 1.3; letter-spacing: .01em; transition: grid-template-rows 320ms var(--rise), opacity var(--motion-base) var(--motion-ease); }
+.ask-state { display: grid; grid-template-rows: 0fr; opacity: 0; color: hsl(var(--foreground) / .56); font-size: var(--text-small); line-height: 1.3; letter-spacing: .01em; transition: grid-template-rows 320ms var(--rise), opacity var(--motion-base) var(--motion-ease); }
 .ask-state[data-shown] { grid-template-rows: 1fr; opacity: 1; }
 .ask-state > div { min-height: 0; padding-right: 1px; overflow: hidden; }
 .ask-state :is(span, button) { display: inline-block; padding-top: 5px; }
@@ -152,8 +152,7 @@ form.ask-letter .ask-letter-last textarea { min-height: 41px; padding: 10px 48px
 @keyframes ask-dot { 0%, 60%, 100% { opacity: .25; scale: .9; } 30% { opacity: .85; scale: 1.06; } }
 @keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
 
-@container home (max-width: 1160px) { .ask-box-form { --side: 48px; } .ask-box-prompt { font-size: 15px; } }
-@container home (max-width: 900px) { .ask-box-prompt { font-size: 14px; } }
+@container home (max-width: 1160px) { .ask-box-form { --side: 48px; } }
 
 /* On a phone, the conversation covers the foot of the page until it is put away. */
 @container home (max-width: 759px) {

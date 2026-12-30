@@ -69,7 +69,7 @@ const recommendations = [
 ];
 const scatter = ranked.map(state => ({ ...state, budget: Math.log10(state.budgetBillions) }));
 
-const axis = { tickLine: false, axisLine: false, tick: { fontSize: 12, fill: "hsl(var(--foreground) / .56)" } } as const;
+const axis = { tickLine: false, axisLine: false, tick: { fontSize: 13, fill: "hsl(var(--foreground) / .56)" } } as const;
 const GRID = "hsl(var(--foreground) / .1)";
 
 function Tip({ active, payload }: { active?: boolean; payload?: { payload?: Ranked }[] }) {

@@ -3,8 +3,15 @@ import { motionReduced } from "@/hooks/useMotionPreference";
 
 /** The menu's share of the window, and so what is left for the page. */
 const MENU = 0.37;
-const SCALE = 1 - MENU;
-const REST = `translate(${MENU * 100}%, 0px) scale(${SCALE})`;
+/** The page's own margin. Beside the menu it stays as wide as it was, though everything in it is smaller. */
+const EDGE = 24;
+/** What it is scaled to, and how far over it goes, to run from just past the menu to its usual right margin. */
+const place = () => {
+  const width = document.documentElement.clientWidth || window.innerWidth;
+  const scale = (width * (1 - MENU) - EDGE - 8) / (width - 2 * EDGE);
+  return { scale, left: width - EDGE - (width - EDGE) * scale };
+};
+const at = ({ scale, left }: ReturnType<typeof place>, down = 0) => `translate(${left}px, ${down}px) scale(${scale})`;
 const TIMING = { duration: 560, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "both" as const };
 
 const max = (height: number) => Math.max(0, height - window.innerHeight);
@@ -34,25 +41,28 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
       page.style.transform = page.style.transformOrigin = page.style.marginBottom = "";
       state.pushed = state.resting = false;
     };
-    const fit = () => { page.style.marginBottom = `${-MENU * page.offsetHeight}px`; };
+    const fit = () => {
+      const spot = place();
+      page.style.transform = at(spot);
+      page.style.marginBottom = `${(spot.scale - 1) * page.offsetHeight}px`;
+    };
     const rest = (scroll: number) => {
       motion.current?.cancel();
       motion.current = null;
       page.style.transformOrigin = "0 0";
-      page.style.transform = REST;
       fit();
       window.scrollTo({ top: scroll, behavior: "instant" });
       state.pushed = state.resting = true;
     };
     // The same place in the page, at the other size: the top stays the top and the end stays the end.
-    const small = (scroll: number) => { const tall = max(page.offsetHeight); return tall ? scroll / tall * max(page.offsetHeight * SCALE) : 0; };
-    const large = (scroll: number) => { const tall = max(page.offsetHeight * SCALE); return tall ? scroll / tall * max(page.offsetHeight) : 0; };
+    const small = (scroll: number) => { const tall = max(page.offsetHeight); return tall ? scroll / tall * max(page.offsetHeight * place().scale) : 0; };
+    const large = (scroll: number) => { const tall = max(page.offsetHeight * place().scale); return tall ? scroll / tall * max(page.offsetHeight) : 0; };
 
     if (arrived) {
       clear();
       if (push) rest(small(window.scrollY));
     } else if (push && !state.pushed) {
-      const from = motion.current ? getComputedStyle(page).transform : "translate(0%, 0px) scale(1)";
+      const from = motion.current ? getComputedStyle(page).transform : "translate(0px, 0px) scale(1)";
       const scroll = window.scrollY;
       const shift = scroll - small(scroll);
       state.pushed = true;
@@ -60,7 +70,7 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
       else {
         motion.current?.cancel();
         page.style.transformOrigin = "0 0";
-        const run = motion.current = page.animate([{ transform: from }, { transform: `translate(${MENU * 100}%, ${shift}px) scale(${SCALE})` }], TIMING);
+        const run = motion.current = page.animate([{ transform: from }, { transform: at(place(), shift) }], TIMING);
         run.onfinish = () => rest(window.scrollY - shift);
       }
     } else if (!push && state.pushed) {
@@ -70,14 +80,14 @@ export function usePushedPage(scene: RefObject<HTMLElement>, open: boolean, path
         const scroll = large(now);
         page.style.marginBottom = page.style.transform = "";
         window.scrollTo({ top: scroll, behavior: "instant" });
-        from = `translate(${MENU * 100}%, ${scroll - now}px) scale(${SCALE})`;
+        from = at(place(), scroll - now);
       }
       state.pushed = state.resting = false;
       motion.current?.cancel();
       motion.current = null;
       if (motionReduced() || !page.animate || !wide()) clear();
       else {
-        const run = motion.current = page.animate([{ transform: from }, { transform: "translate(0%, 0px) scale(1)" }], TIMING);
+        const run = motion.current = page.animate([{ transform: from }, { transform: "translate(0px, 0px) scale(1)" }], TIMING);
         run.onfinish = clear;
       }
     }

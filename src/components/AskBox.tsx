@@ -317,10 +317,10 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     setSpoken(true);
   };
   const clear = () => { setQuestion(""); setSuggested(false); };
-  // The cursor waits at the end of a question it was handed.
+  // All of it is selected, so typing replaces it and Send sends it.
   useLayoutEffect(() => {
     const input = field.current;
-    if (suggested && input) requestAnimationFrame(() => { input.setSelectionRange(input.value.length, input.value.length); input.scrollLeft = input.scrollWidth; });
+    if (suggested && input) requestAnimationFrame(() => input.select());
   }, [suggested]);
   const fieldKey = (event: KeyboardEvent) => {
     // Untouched, the whole question goes at once.

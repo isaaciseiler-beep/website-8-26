@@ -1,6 +1,6 @@
 /* The AI pane on the left, as everywhere, and the bio and résumé as plain text beside it. */
-.about-page { margin-left: var(--home-side); padding: calc(var(--home-top) - 6px) max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; font-size: 17px; line-height: 1.55; }
-.about-page h1 { font-size: clamp(30px, 3.3vw, 54px); font-weight: 400; line-height: 1.1; letter-spacing: -.035em; outline: none; }
+.about-page { margin-left: var(--home-side); padding: calc(var(--home-top) - 6px) max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; font-size: var(--text-base); line-height: 1.55; }
+.about-page h1 { font-size: var(--text-title); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; outline: none; }
 /* Words on the left, the photo on the right, both ending on the same edges as the lists below. */
 .about-bio { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: clamp(24px, 3.4vw, 64px); margin-top: 28px; }
 .about-bio > div { display: grid; gap: 1em; order: -1; margin-top: -.35em; line-height: 1.6; text-wrap: pretty; }

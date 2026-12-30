@@ -1,4 +1,5 @@
 import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Info } from "lucide-react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import ArrowButton, { ArrowLine } from "@/components/ArrowButton";
 import AskBox from "@/components/AskBox";
@@ -58,6 +59,32 @@ function Lines({ title, lines }: { title: string; lines: Line[] }) {
   );
 }
 
+/** The ocean picture's license asks for its authors, the license, and that it was changed. All of it is always in the page, folded into one small mark. */
+function GlobeCredit() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="home-credit" data-open={open || undefined} onKeyDown={event => { if (event.key === "Escape") setOpen(false); }}
+      onPointerEnter={event => { if (event.pointerType === "mouse") setOpen(true); }} onPointerLeave={event => { if (event.pointerType === "mouse") setOpen(false); }}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+      <button type="button" aria-label="Globe image credit" aria-expanded={open} aria-controls="globe-credit" onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setOpen(true); }}
+        onPointerUp={event => { if (event.pointerType !== "mouse") setOpen(shown => !shown); }}><Info strokeWidth={1.5} aria-hidden="true" /></button>
+      <p id="globe-credit">Globe: <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA</a>, Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p>
+    </div>
+  );
+}
+
+/** Tells the résumé its own height, so one taller than the window can wait with its top in view (home.css). */
+function useEndHeight() {
+  const end = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = end.current!;
+    const observer = new ResizeObserver(() => element.style.setProperty("--end-height", `${element.offsetHeight}px`));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return end;
+}
+
 /** The résumé waits underneath the page. Tabbing into it lifts the page off first. */
 const uncover = (event: FocusEvent) => {
   if (event.target.matches(":focus-visible")) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
@@ -70,6 +97,7 @@ export default function HomePage() {
   const offset = !useIsMobile() && sidebarOpen;
   const { body, topic } = useTopicInView();
   useLiftedHeader(body);
+  const end = useEndHeight();
   const [pointed, setPointed] = useState<string | null>(null);
   const project = homeProjects.find(card => card.key === (pointed ?? topic));
   const toggleSidebar = () => setSidebarOpen(open => !open);
@@ -82,12 +110,11 @@ export default function HomePage() {
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
       <main className="home-page">
         <h1 className="sr-only">Isaac Seiler</h1>
+        {/* The question box keeps its place beside everything, down to the last line of the résumé. */}
+        <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
+          <AskBox about={project?.key} prompt={project && `Ask about ${project.ask}`} question={project?.question} />
+        </div></div>
         <div ref={body} className="home-body">
-          {/* The question box stays beside everything, then leaves as the résumé is uncovered. */}
-          <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
-            <AskBox about={project?.key} prompt={project && `Ask about ${project.ask}`} question={project?.question} />
-          </div></div>
-
           <section className="home-work" aria-label="Work">
             <div className="home-column">
               <div className="home-cards">{homeProjects.map((card, index) => <Card key={card.key} card={card} first={index === 0} onPoint={setPointed} />)}</div>
@@ -103,8 +130,7 @@ export default function HomePage() {
             <div className="home-globe"><Suspense fallback={null}><PhotoGlobe whole /></Suspense></div>
             <div className="home-photos-foot">
               <ArrowButton to="/photos">Photos</ArrowButton>
-              {/* The ocean picture's license asks for its authors, the license, and that it was changed. */}
-              <p className="home-credit">Globe: <a href="https://svs.gsfc.nasa.gov/4439" target="_blank" rel="noopener noreferrer">NASA</a>, Reto Stöckli and Robert Simmon, adapted, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p>
+              <GlobeCredit />
             </div>
           </section>
 
@@ -116,7 +142,7 @@ export default function HomePage() {
           </section>
         </div>
 
-        <footer className="home-end" aria-label="Résumé" onFocus={uncover}>
+        <footer ref={end} className="home-end" aria-label="Résumé" onFocus={uncover}>
           <h2 className="sr-only">Résumé</h2>
           <Lines title="Experience" lines={roles} />
           <Lines title="Education" lines={education} />

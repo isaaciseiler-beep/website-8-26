@@ -2020,9 +2020,9 @@
     min-height: 30px;
     padding: 5px 8px;
     border-radius: var(--site-corner-radius);
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-size: var(--text-base);
+    font-weight: 400;
+    letter-spacing: 0;
     line-height: 1.1;
     color: hsl(var(--foreground) / 0.5);
     background: transparent;
@@ -4873,10 +4873,10 @@ body::-webkit-scrollbar,
 .sidebar-results section + section { margin-top: 24px; }
 .site-notice { display: grid; align-items: center; min-height: 100svh; padding: 112px max(24px, env(safe-area-inset-right)) 64px max(24px, env(safe-area-inset-left)); }
 .site-notice > section { width: 100%; max-width: 520px; margin-inline: auto; }
-.site-notice h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
+.site-notice h1 { font-size: var(--text-title); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
 .site-notice p { margin-top: 20px; font-size: 16px; line-height: 1.6; }
 .site-notice-actions { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; }
-.site-notice-actions > :is(a,button) { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.site-notice-actions > :is(a,button) { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-base); text-decoration: underline; text-underline-offset: 4px; }
 main h1[tabindex="-1"]:focus { outline: none; }
 .photo-preview-close { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 10; display: grid; place-items: center; width: 44px; height: 44px; color: white; }
 .photo-preview-close:focus-visible { outline: 2px solid white; outline-offset: 2px; }
@@ -4898,6 +4898,9 @@ img[data-image-state="error"] { visibility: hidden; }
 
 /* The grey shared by the AI box and the buttons beside it. */
 /* Cards, bars, buttons and photos all take --site-corner-radius. What sits inside a bar is a step tighter. */
+/* Every size of text on the site. Color, weight and space do the rest. The menu keeps its own. */
+:root { --text-title: 28px; --text-lead: 20px; --text-base: 16px; --text-small: 13px; }
+@media (max-width: 759px) { :root { --text-title: 24px; --text-lead: 18px; } }
 :root { --site-corner-inner: calc(var(--site-corner-radius) - 4px); --bar-height: 52px; --bar-fill: 0 0% 94%; --bar-fill-lit: 0 0% 90%; }
 @media (min-width: 768px) { :root { --bar-height: 56px; } }
 .dark { --bar-fill: 0 0% 13%; --bar-fill-lit: 0 0% 18%; }

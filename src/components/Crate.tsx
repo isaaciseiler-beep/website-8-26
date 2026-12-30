@@ -15,9 +15,8 @@ const tidalLink = ({ album, artist }: MusicAlbum) => `https://tidal.com/search?q
 
 /** TIDAL's full logo, drawn from its own artwork. Its guidelines ask for this version, in white on black, beside anything of theirs. */
 const TidalLogo = () => (
-  <svg viewBox="0 0 758 100" aria-hidden="true" fill="currentColor">
+  <svg viewBox="0 0 150 100" aria-hidden="true" fill="currentColor">
     <path transform="translate(0 -1.94) scale(4.722)" d="M21.1775 5.70464L15.8834 10.9992L10.589 5.70464L15.8834 .411743ZM21.1775 16.2936L15.8834 21.5882L10.589 16.2936L15.8834 10.9993ZM10.5886 5.70506L5.29417 10.9997L0 5.70506L5.29417 .411743ZM31.7655 5.70506L26.4715 10.9997L21.1769 5.70506L26.4715 .411743Z" />
-    <path fillRule="evenodd" transform="translate(-151.8 -66.5) scale(2.72)" d="M156.789 60.3781H149.624V35.3993H140.367V29.3612H166.045V35.3993H156.789V60.3781ZM194.671 60.3781H187.475V29.3612H194.68V60.3781ZM321.767 54.2605H334.222V60.3781H314.562V29.3612H321.767V54.2605ZM218.644 29.3612H230.308C238.918 29.3612 247.48 33.8421 247.48 44.7822C247.48 55.0947 239.088 60.3701 230.736 60.3701H218.644V29.3612ZM225.639 54.3002H230.106C236.115 54.3002 240.122 50.6138 240.122 44.7425C240.122 39.1652 236.075 35.3993 230.275 35.3993H225.639V54.3002ZM287.455 60.3781H295.37L282.382 29.3612H274.951L261.833 60.3781H269.539L271.865 54.2605H285.161L287.455 60.3781ZM273.788 48.7467L278.537 36.6149L283.246 48.7467H273.788Z" />
   </svg>
 );
 
@@ -291,7 +290,7 @@ export default function Crate() {
               {active ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
             </button>
           )}
-          <a href={current.url ?? tidalLink(release)} target="_blank" rel="noreferrer" aria-label={`Listen to ${release.album} on TIDAL`}><TidalLogo /></a>
+          <a href={current.url ?? tidalLink(release)} target="_blank" rel="noreferrer" aria-label={`Open ${release.album} on TIDAL`}><TidalLogo /></a>
         </div>
       </div>
     </div>

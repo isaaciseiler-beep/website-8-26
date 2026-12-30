@@ -1,6 +1,6 @@
-/* One continuous surface: a pane on the left, everything else scrolling on the right, and a résumé waiting underneath.
+/* One continuous surface: a pane on the left, everything else scrolling on the right, and a résumé waiting underneath it.
    Two text sizes, one left edge, and one distance between parts. */
-.home { --home-edge: 24px; --home-pane: 37%; --home-side: calc(var(--home-pane) + 8px); --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-space: clamp(112px, 12vw, 200px); --home-large: clamp(20px, 1.9vw, 30px); --home-small: 16px; min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: var(--home-small); }
+.home { --home-edge: 24px; --home-pane: 37%; --home-side: calc(var(--home-pane) + 8px); --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-space: clamp(112px, 12vw, 200px);  min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: var(--text-base); }
 .home-page { position: relative; container: home / inline-size; }
 .home-body { view-timeline: --home-body block; position: relative; z-index: 1; background: hsl(var(--background)); }
 
@@ -23,59 +23,70 @@
 .home-card img { width: 100%; height: 100%; object-fit: cover; }
 .home-card a:focus-visible { outline: 2px solid white; outline-offset: -6px; }
 /* Pointing at a card names it. Without a pointer, the name stays. */
-.home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 72px 20px 18px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); font-size: 15px; line-height: 1.35; text-wrap: balance; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 72px 20px 18px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); font-size: var(--text-base); line-height: 1.35; text-wrap: balance; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
 .home-card-caption span + span { flex: none; }
 .home-card a:is(:hover, :focus-visible) .home-card-caption { opacity: 1; }
 @media (hover: none) { .home-card-caption { opacity: 1; } }
 
-/* One line that opens the About page, in the largest type here. It breaks after the comma, or evenly when there is less room. */
+/* One line that opens the About page. It breaks after the comma, or evenly when there is less room. */
 .home-about { container-type: inline-size; }
-.home-intro { font-size: clamp(32px, 3.75cqw, 84px); line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
+.home-intro { font-size: var(--text-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
 @container home (min-width: 880px) { .home-intro .arrow-line-clause { display: block; white-space: nowrap; } }
 
 /* Off screen, the globe skips layout, so opening the menu never makes it redraw. The size is its usual height.
    Its place name rises into the space above, so that space is taken back. */
 .home-photos { container: photos / inline-size; margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
-.home-globe { --photo-globe-title-size: clamp(2.35rem, 4.4vw, 5rem); margin-top: calc(-.76 * var(--photo-globe-title-size) - 6px); content-visibility: auto; contain-intrinsic-height: auto 84svh; }
+.home-globe { --photo-globe-title-size: var(--text-title); margin-top: calc(-.76 * var(--photo-globe-title-size) - 6px); content-visibility: auto; contain-intrinsic-height: auto 84svh; }
 .home-globe .photo-globe-footer { --photo-globe-title-size: inherit; --photo-globe-diameter: min(100cqw, 84svh, 900px); padding-top: 0; }
 .home-photos-foot { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: var(--home-gap); pointer-events: none; }
 .home-photos-foot > * { pointer-events: auto; }
 .home-photos-foot .arrow-button { flex: none; }
-.home-credit { max-width: 17em; color: hsl(var(--foreground) / .45); font-size: 11px; line-height: 1.45; text-align: right; text-wrap: balance; }
+/* The credit is a small mark at the right margin. It unfolds to the left on one line, over nothing and moving nothing. */
+.home-credit { position: relative; display: flex; align-items: center; height: 16px; font-size: var(--text-small); line-height: 16px; }
+.home-credit button { position: relative; display: block; color: hsl(var(--foreground) / .4); transition: color var(--motion-fast) var(--motion-ease); }
+.home-credit button::before { content: ''; position: absolute; inset: -15px; }
+.home-credit svg { width: 14px; height: 14px; }
+.home-credit button:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 50%; }
+.home-credit[data-open] button { color: hsl(var(--foreground)); }
+.home-credit p { position: absolute; right: 100%; padding-right: 10px; color: hsl(var(--foreground) / .56); white-space: nowrap; visibility: hidden; opacity: 0; clip-path: inset(-8px 0 -8px 100%); transition: clip-path 420ms cubic-bezier(.3, .9, .3, 1), opacity 260ms var(--motion-ease), visibility 0s 420ms; }
+.home-credit[data-open] p { visibility: visible; opacity: 1; clip-path: inset(-8px 0 -8px 0); transition-delay: 0s; }
 .home-credit a { position: relative; transition: color var(--motion-fast) var(--motion-ease); }
 .home-credit a:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
 /* The globe narrows toward its foot, so the button rests in the corner on the same line as the globe's lowest edge. */
 @container photos (min-width: 640px) { .home-photos-foot { height: 0; margin-top: 0; } }
-/* As wide as a project card. At rest it shows two and a half covers. */
-.home-crate { container-type: inline-size; min-width: 0; }
+/* It starts where the page's column does and runs off the side of the window. At rest it shows two and a half covers. What is written under them stays in the column. */
+.home-crate { --bleed: max(var(--home-edge), env(safe-area-inset-right)); container-type: inline-size; min-width: 0; margin-right: calc(-1 * var(--bleed)); }
+.home-crate .crate-foot { padding-right: var(--bleed); }
 .home-crate .crate { --sleeve: calc((100cqw - 6px) / 2.5); }
 
-/* A plain table: one text size and one set of columns shared by every row. The left stays open. */
-.home-end { --row: clamp(4px, .75svh, 9px); position: sticky; bottom: 0; z-index: 0; display: grid; grid-template-columns: minmax(110px, calc(var(--home-pane) - .37 * var(--home-edge))) minmax(max-content, 5fr) minmax(max-content, 6fr) max-content; align-content: end; --between: clamp(24px, 4.4svh, 44px); row-gap: var(--between); min-height: 100svh; padding: 72px max(var(--home-edge), env(safe-area-inset-right)) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); line-height: 1.4; }
-.home-end-part, .home-resume, .home-resume li, .home-resume :is(a, div) { display: grid; grid-template-columns: subgrid; }
-.home-end-part { grid-column: 1 / -1; }
+/* It waits underneath the page. When it is taller than the window, its top shows first and the rest scrolls (useEndHeight).
+   A plain table in the same column as the page above it: one text size, each part's name over its rows, one set of columns for all of them. */
+.home-end { --row: clamp(3px, .68svh, 8px); --between: clamp(28px, 4.8svh, 48px); position: sticky; bottom: min(0px, 100svh - var(--end-height, 0px)); z-index: 0; display: grid; grid-template-columns: minmax(max-content, 9fr) minmax(max-content, 8fr) max-content; align-content: end; row-gap: var(--between); min-height: 100svh; padding: 40px max(var(--home-edge), env(safe-area-inset-right)) calc(max(var(--home-edge), env(safe-area-inset-bottom)) - var(--row)) var(--home-side); line-height: 1.4; }
+.home-end-part, .home-resume, .home-resume li, .home-resume :is(a, div) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
 /* A fine line between the parts, halfway across the space that separates them. */
 .home-end-part + .home-end-part { position: relative; }
 .home-end-part + .home-end-part::before { content: ''; position: absolute; inset: calc(var(--between) / -2) 0 auto; height: 1px; background: hsl(var(--foreground) / .16); }
-.home-resume { grid-column: 2 / -1; }
-.home-resume li, .home-resume :is(a, div) { grid-column: 1 / -1; }
-.home-end-part h3 { padding-block: var(--row); color: hsl(var(--foreground) / .56); font-size: inherit; font-weight: 400; }
+.home-end-part h3 { grid-column: 1 / -1; padding-block: var(--row); color: hsl(var(--foreground) / .56); font-size: inherit; font-weight: 400; }
 .home-resume :is(a, div) { padding-block: var(--row); white-space: nowrap; }
 .home-resume-role, .home-resume-years { padding-left: 24px; color: hsl(var(--foreground) / .56); transition: color var(--motion-fast) var(--motion-ease); }
-.home-resume-years { text-align: right; font-variant-numeric: tabular-nums; }
+.home-resume-years { text-align: right; }
 .home-resume a:is(:hover, :focus-visible) :is(.home-resume-role, .home-resume-years) { color: hsl(var(--foreground)); }
 .home :is(.home-credit a, .home-resume a):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 
-/* As the page lifts off the résumé, the logo goes with it, and so does the menu when it is open beside the page (useLiftedHeader where the browser can't). */
+/* As the page lifts off the résumé, the logo goes with it (useLiftedHeader where the browser can't). The chat, or the menu in its place, stays. */
 @supports (animation-timeline: view()) {
   body:has(.home-end) { timeline-scope: --home-body; }
-  body:has(.home-end) :is(.site-header-xray, .site-sidebar-panel), .home:has(.home-end)::after { animation: home-lift linear both !important; animation-timeline: --home-body !important; animation-range: exit 0% exit 100% !important; }
-  @media (max-width: 767px) { body:has(.home-end) .site-sidebar-panel, body:has(.site-sidebar-panel[data-shown]) .site-header-xray { animation: none !important; } }
+  body:has(.home-end) .site-header-xray, .home:has(.home-end)::after { animation: home-lift linear both !important; animation-timeline: --home-body !important; animation-range: exit 0% exit 100% !important; }
+  @media (max-width: 767px) { body:has(.site-sidebar-panel[data-shown]) .site-header-xray { animation: none !important; } }
 }
 @keyframes home-lift { to { translate: 0 -100vh; } }
 
-/* The résumé can only wait underneath when all of it fits on screen. */
-@media (max-height: 699px) { .home-end { position: relative; } }
+/* With less width, what each was goes under its name. */
+@container home (max-width: 1019px) {
+  .home-end { --row: 8px; --between: 44px; grid-template-columns: minmax(0, 1fr) max-content; min-height: 0; }
+  .home-resume-role { grid-area: 2 / 1; padding-left: 0; }
+  .home-resume-years { grid-area: 1 / 2; }
+}
 
 @container home (max-width: 759px) {
   /* No room for a pane, so the box shrinks to a pill at the foot of the screen, and the page fades out behind it. */
@@ -84,22 +95,21 @@
   /* The phone's keyboard lies over the page, so the box rides up on top of it (useKeyboardLift). */
   .home-pane-inner { translate: 0 calc(-1 * var(--keyboard, 0px)); transition: translate 220ms cubic-bezier(.2, .8, .3, 1); }
   .home-pane-inner[data-keyboard] { padding-bottom: 12px; }
-  /* The page fades out under the logo, so words never run through it. It ends where the first card starts. */
-  .home:not(:has(.project-bar))::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(72px + env(safe-area-inset-top)); background: linear-gradient(hsl(var(--background)) 40%, transparent); pointer-events: none; }
   .home-pane-inner::before { content: ''; position: absolute; inset: -56px 0 0; background: linear-gradient(transparent, hsl(var(--background) / .92) 60%); }
   .home-pane .ask-box { position: relative; }
   .home-column { margin-left: 0; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) max(var(--home-edge), env(safe-area-inset-right)); }
   .home-work .home-column { padding-top: 72px; }
   .home-card-caption { padding: 56px 14px 13px; }
-  .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: var(--home-large); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; }
+  .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: inherit; font-weight: 400; }
   .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
   .home-globe { margin-top: 0; }
-  /* On a phone the row runs off the right side of the screen, one and a half covers across. */
-  .home-crate { margin-right: calc(-1 * max(var(--home-edge), env(safe-area-inset-right))); }
+  /* On a phone, one and a half. */
   .home-crate .crate { --sleeve: calc((100cqw - 3px) / 1.5); }
-  .home-end { --row: 8px; grid-template-columns: minmax(0, 1fr) max-content; --between: 44px; min-height: 0; padding-block: 80px max(40px, env(safe-area-inset-bottom)); }
-  .home-end-part h3, .home-resume { grid-column: 1 / -1; }
-  .home-resume-role { grid-area: 2 / 1; padding-left: 0; }
-  .home-resume-years { grid-area: 1 / 2; }
-  .home-credits p { position: static; text-align: left; text-wrap: pretty; }
+  /* Its last line stops above the box, which stays over the foot of the screen. */
+  .home-end { padding: 80px max(var(--home-edge), env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + 100px) max(var(--home-edge), env(safe-area-inset-left)); }
+  .home-credit p { top: 28px; right: 0; width: max-content; max-width: 19em; padding: 0; text-align: right; white-space: normal; }
+}
+@media (max-width: 759px) {
+  /* The page fades out under the logo, so words never run through it. It ends where the first card starts. */
+  .home:not(:has(.project-bar))::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(72px + env(safe-area-inset-top)); background: linear-gradient(hsl(var(--background)) 40%, transparent); pointer-events: none; }
 }
