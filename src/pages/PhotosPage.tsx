@@ -13,7 +13,7 @@ import SiteHeader from "@/components/SiteHeader";
 import PhotoPreview from "@/components/PhotoPreview";
 import { preloadImage, preloadImages, isLowDataConnection } from "@/lib/imagePreload";
 import { albumOrder, prepareAlbum, shuffleArray } from "@/lib/albumOrder";
-import { albums, coverFor, type Album, type Continent } from "@/lib/photoAlbums";
+import { albumNamed, albums, coverFor, type Album, type Continent } from "@/lib/photoAlbums";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import { HEADER_SCROLL_OFFSET } from "@/lib/scroll";
 import { shouldRestoreInitialScrollFor } from "@/lib/navigationScroll";
@@ -159,7 +159,7 @@ const PhotosPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState("All");
-  const openAlbum = albums.find(album => album.folder === searchParams.get("album"))?.location ?? null;
+  const openAlbum = albumNamed(searchParams.get("album"))?.location ?? null;
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
 
   const filtered = albumsIn(filter);
