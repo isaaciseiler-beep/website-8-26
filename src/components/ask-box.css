@@ -169,26 +169,25 @@
 @keyframes ask-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: .85; } }
 @keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
 
-/* Three questions above the box, level with its right edge, drawn like the ones on About. Their outline is two layers cut to the same width, so it can change without moving anything around it.
-   --cut is how much of the left is hidden. Suggestions.tsx sets it, and moves the words, so add no transitions to either. */
-.ask-suggestions { display: flex; flex: none; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 8px; padding: 0 0 16px; }
+/* Three questions above the box, level with its right edge, in its grey and with its corners. The shape is cut from the left, so it can change width without moving anything around it.
+   --cut is how much is hidden. Suggestions.tsx sets it, and moves the words, so add no transitions to either. */
+.ask-suggestions { display: flex; flex: none; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 8px; padding: 0 0 8px; }
 .home-pane .ask-box > .ask-suggestions { pointer-events: none; }
-.ask-box .ask-suggestions button { --cut: 0px; --line: color-mix(in srgb, hsl(var(--foreground)) 16%, hsl(var(--background))); --fill: hsl(var(--background)); position: relative; flex: none; height: 37px; max-width: 100%; overflow: hidden; background: var(--line); clip-path: inset(0 0 0 var(--cut) round 18.5px); color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 21px; letter-spacing: -.005em; pointer-events: auto; -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
-.ask-suggestions button::before { content: ''; position: absolute; inset: 1px; background: var(--fill); clip-path: inset(0 0 0 var(--cut) round 17.5px); transition: background-color var(--motion-fast) var(--motion-ease); }
-/* The words fade out before they reach the outline, so it never cuts through them. */
-.ask-suggestions button > span { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent 1px, #000 9px, #000 calc(100% - 9px), transparent calc(100% - 1px)); mask-image: linear-gradient(transparent 1px, #000 9px, #000 calc(100% - 9px), transparent calc(100% - 1px)); }
+.ask-box .ask-suggestions button { --cut: 0px; position: relative; flex: none; height: 37px; max-width: 100%; overflow: hidden; background: hsl(var(--bar-fill)); clip-path: inset(0 0 0 var(--cut) round var(--site-corner-radius)); color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 21px; letter-spacing: -.005em; pointer-events: auto; -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
+/* The words fade out before they reach the edge, so it never cuts through them. */
+.ask-suggestions button > span { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent 2px, rgb(0 0 0 / .3) 6px, #000 12px, #000 calc(100% - 12px), rgb(0 0 0 / .3) calc(100% - 6px), transparent calc(100% - 2px)); mask-image: linear-gradient(transparent 2px, rgb(0 0 0 / .3) 6px, #000 12px, #000 calc(100% - 12px), rgb(0 0 0 / .3) calc(100% - 6px), transparent calc(100% - 2px)); }
 .ask-suggestions i { position: absolute; top: 0; right: 0; padding: 8px 13px; font-style: normal; white-space: nowrap; }
-@media (hover: hover) { .ask-box .ask-suggestions button:hover { --line: hsl(var(--bar-fill)); --fill: hsl(var(--bar-fill)); color: hsl(var(--foreground)); } }
-.ask-box .ask-suggestions button:focus-visible { --line: hsl(var(--bar-fill-lit)); --fill: hsl(var(--bar-fill-lit)); color: hsl(var(--foreground)); }
+@media (hover: hover) { .ask-box .ask-suggestions button:hover { background: hsl(var(--bar-fill-lit)); color: hsl(var(--foreground)); } }
+.ask-box .ask-suggestions button:focus-visible { background: hsl(var(--bar-fill-lit)); color: hsl(var(--foreground)); }
 /* Giving way takes no room, and they fade right where they were. */
-.home-pane .ask-suggestions[data-away] { height: 16px; margin-top: -16px; visibility: hidden; opacity: 0; transition: opacity 160ms linear, visibility 0s 160ms; }
+.home-pane .ask-suggestions[data-away] { height: 8px; margin-top: -8px; visibility: hidden; opacity: 0; transition: opacity 160ms linear, visibility 0s 160ms; }
 .ask-suggestions[data-away] button { pointer-events: none; }
 @media (min-width: 760px) and (max-height: 640px) { .ask-suggestions button:nth-child(n+2) { display: none; } }
 /* A narrow pane gets smaller words, so a question still fits on its line. */
 @media (min-width: 768px) and (max-width: 960px) { .ask-box .ask-suggestions button { font-size: var(--text-small); } .ask-suggestions i { padding-inline: 11px; } }
 /* A phone has room for one over the page. */
 @container home (max-width: 759px) { .ask-suggestions { padding-bottom: 0; } .ask-suggestions button:nth-child(n+2) { display: none; } .home-pane .ask-suggestions[data-away] { height: 0; margin-top: -8px; } }
-@media (pointer: coarse) { .ask-box .ask-suggestions button { height: 44px; clip-path: inset(0 0 0 var(--cut) round 22px); } .ask-suggestions button::before { clip-path: inset(0 0 0 var(--cut) round 21px); } .ask-suggestions i { padding-block: 11.5px; } }
+@media (pointer: coarse) { .ask-box .ask-suggestions button { height: 44px; } .ask-suggestions i { padding-block: 11.5px; } }
 /* A written answer of several paragraphs, or a list as wide as the box: the name and what it was, on one line where both fit, and the years on the right edge. */
 .ask-words > p + p { margin-top: .9em; }
 .ask-reply[data-list] { max-width: none; }

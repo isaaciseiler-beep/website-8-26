@@ -10,13 +10,15 @@ const rows = [...Array(ROWS).keys()];
 
 /**
  * Three questions above the chat box that belong to whatever is on screen. As one part of the page gives way to the next,
- * the words turn over inside their outlines by as much as the page has scrolled, and each outline eases to its new width.
+ * the words turn over inside their shapes by as much as the page has scrolled, and each shape eases to its new width.
  */
 export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSet[]; away: boolean; onPick: (ready: Ready) => void }) {
   const list = useRef<HTMLDivElement>(null);
   const reduced = useMotionPreference();
   const [shown, setShown] = useState(0);
   const key = sets.map(({ part }) => part).join("|");
+  // A question can give its place to another while the page stands still.
+  const asks = sets.flatMap(({ ready }) => ready.map(({ ask }) => ask)).join("|");
 
   useLayoutEffect(() => {
     const buttons = [...list.current?.querySelectorAll("button") ?? []];
@@ -39,7 +41,7 @@ export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSe
       buttons.forEach((button, row) => {
         const turn = low === high ? 0 : rowTurn(roll, row);
         const [before, after] = [widths[row][low], widths[row][high]];
-        // The button is as wide as the wider of the two, and only its outline moves. At rest it is exactly its words.
+        // The button is as wide as the wider of the two, and only its shape moves. At rest it is exactly its words.
         const room = Math.max(before, after);
         button.style.width = `${room}px`;
         button.style.setProperty("--cut", `${(room - before - (after - before) * turn).toFixed(2)}px`);
@@ -87,7 +89,7 @@ export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSe
     if (list.current) observer?.observe(list.current);
     window.addEventListener("scroll", follow, { passive: true });
     return () => { cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener("scroll", follow); };
-  }, [key, reduced]);
+  }, [key, asks, reduced]);
 
   // A set can be shorter on a page with fewer parts than the last one.
   const current = sets[Math.min(shown, sets.length - 1)].ready;
