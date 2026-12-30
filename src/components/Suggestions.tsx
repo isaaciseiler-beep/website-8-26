@@ -10,7 +10,7 @@ const rows = [...Array(ROWS).keys()];
 
 /**
  * Three questions above the chat box that belong to whatever is on screen. As one part of the page gives way to the next,
- * the words turn over inside their shapes by as much as the page has scrolled, and each shape eases to its new width.
+ * each line turns over by as much as the page has scrolled.
  */
 export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSet[]; away: boolean; onPick: (ready: Ready) => void }) {
   const list = useRef<HTMLDivElement>(null);
@@ -40,11 +40,8 @@ export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSe
       const high = Math.max(roll.from, roll.to);
       buttons.forEach((button, row) => {
         const turn = low === high ? 0 : rowTurn(roll, row);
-        const [before, after] = [widths[row][low], widths[row][high]];
-        // The button is as wide as the wider of the two, and only its shape moves. At rest it is exactly its words.
-        const room = Math.max(before, after);
-        button.style.width = `${room}px`;
-        button.style.setProperty("--cut", `${(room - before - (after - before) * turn).toFixed(2)}px`);
+        // Wide enough for both while they change places, and exactly its words at rest.
+        button.style.width = `${Math.max(widths[row][low], widths[row][high])}px`;
         words[row].forEach((word, set) => {
           const here = set === low ? 1 - turn : set === high ? turn : 0;
           word.style.visibility = here ? "" : "hidden";
