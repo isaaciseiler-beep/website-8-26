@@ -128,7 +128,7 @@ function NextProject({ after }: { after: string }) {
     <Link className="project-next" to={`/projects/${next.id}`}>
       <span className="project-next-words">
         <span>Next project</span>
-        <span>{next.title}<ChevronRight aria-hidden="true" strokeWidth={1.65} /></span>
+        <span>{next.title}<ChevronRight aria-hidden="true" strokeWidth={2.1} /></span>
       </span>
       <span className="project-next-picture loading-frame"><img src={sizedPhoto(next.image, "card")} alt="" loading="lazy" decoding="async" onError={event => showStoredPhoto(event.currentTarget, next.image)} /></span>
     </Link>

@@ -164,7 +164,12 @@
 .ask-state button::before { content: ''; position: absolute; inset: -14px -10px; }
 .ask-state button { position: relative; margin-left: 4px; color: hsl(var(--foreground)); font-weight: 600; }
 .ask-thread :is(a, button):focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; }
-.ask-thread .ask-fold { display: none; }
+/* Put away, it fades and leaves its room to the questions. */
+.ask-thread { transition: opacity var(--motion-fast) var(--motion-ease), visibility var(--motion-fast); }
+.ask-thread[data-folded] { visibility: hidden; opacity: 0; }
+/* Nothing to see until the keyboard reaches it. */
+.ask-thread .ask-fold { position: absolute; top: -28px; left: 0; opacity: 0; pointer-events: none; color: hsl(var(--foreground) / var(--quiet)); }
+.ask-thread .ask-fold:focus-visible { opacity: 1; }
 @keyframes ask-tap { from { scale: .8; opacity: 0; } to { scale: 1; opacity: 1; } }
 @keyframes ask-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: .85; } }
 @keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
@@ -204,12 +209,8 @@
 @container home (max-width: 759px) {
   .ask-box { gap: 8px; }
   .ask-box-note { margin: 0; padding: 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-  .ask-thread[data-folded] { visibility: hidden; opacity: 0; }
   .ask-thread-scroll { max-height: calc(min(56svh, var(--in-view, 100svh) - 190px)); transition: max-height var(--motion-fast) var(--motion-ease); }
   .home-pane-inner:has(.ask-thread:not([data-folded]))::before { background: linear-gradient(transparent, hsl(var(--background)) 72px); }
-  /* The way out sits above the messages, never on one. */
-  .ask-thread { padding-top: 40px; }
-  .ask-thread .ask-fold { position: absolute; top: 0; right: -6px; display: grid; place-items: center; width: 44px; height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

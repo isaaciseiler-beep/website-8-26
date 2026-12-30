@@ -1,4 +1,6 @@
-/** One row of photos that always fills its frame. One is open and the rest are slices. When another opens it takes its room from whatever is open, so one strip grows and the others only close. */
+import { openAt } from "./photoFade";
+
+/** One row of photos that always fills its frame. One is open and the rest are slices. Everything is drawn from a single number, the place in the row: 3 is the fourth photo open, and 3.5 is halfway from it to the next. */
 
 /** `shown` is how many fit in the frame at once. On a phone that is fewer than there are, and the row drifts along as it moves. */
 export interface RollSizes { width: number; count: number; shown: number; slim: number; gap: number }
@@ -34,32 +36,24 @@ export function layoutRoll(open: number[], sizes: RollSizes) {
   });
 }
 
-/** A photo opening. `from` is how open each one was when it began. `left` is how much of the way remains, from 1 to 0, and `ahead` holds two more counts that run before it, which make the start soft. */
-export interface Opening { to: number; from: number[]; left: number; ahead: [number, number] }
-/** Sets the pace: nearly open after 0.6 seconds, with a soft start, a long finish and no bounce. */
+/** The place in the row, how fast it is going, and how open each photo is. */
+export interface RollMotion { at: number; speed: number; open: number[] }
+/** The place eases to where it is going, critically damped, and the photos ease after the place. So the row leaves as gently as it lands, never overshoots, and turns around without a jolt. One photo along, only two trade room. Crossing many, each has time to open only a little, so a low swell runs across the row instead of every photo flashing by. Lands in about 0.7 seconds. */
 export const RATE = 13;
-/** How open each photo is. Only the one it is going to ever grows. */
-export const openNow = ({ to, from, left }: Opening) => from.map((share, index) => index === to ? 1 - (1 - share) * left : share * left);
-/** Starts opening a photo from wherever the row is. `pace` is how fast room was already changing hands, in whole photos a second, so a change of mind midway carries on without a stop. */
-export function startOpening(from: number[], to: number, pace = 0): Opening {
-  const first = Math.max(0, 1 - pace / Math.max(.05, 1 - from[to]) / RATE);
-  return { to, from, left: 1, ahead: [Math.max(0, 2 * first - 1), first] };
-}
-/** The speed to start the next photo at: whatever is already closing goes on closing. Turning back to a photo that was closing starts softly. */
-export function paceFor(opening: Opening, next: number) {
-  const { to, from, left, ahead } = opening, open = openNow(opening);
-  return open[next] > .001 ? 0 : (left - ahead[1]) * RATE * (1 - from[to]) * (1 - open[to]);
-}
-export function keepOpening(opening: Opening, seconds: number): Opening {
-  const keep = Math.exp(-RATE * seconds);
-  const first = opening.ahead[0] * keep;
-  const second = first + (opening.ahead[1] - first) * keep;
-  return { ...opening, left: second + (opening.left - second) * keep, ahead: [first, second] };
+export function glide({ at, speed, open }: RollMotion, to: number, seconds: number): RollMotion {
+  const decay = Math.exp(-RATE * seconds);
+  const push = speed + RATE * (at - to);
+  const next = to + (at - to + push * seconds) * decay;
+  const target = openAt(next, open.length);
+  return { at: next, speed: (speed - RATE * push * seconds) * decay, open: open.map((share, index) => target[index] + (share - target[index]) * decay) };
 }
 
-/** How long the pointer rests on a place before its photo opens, in milliseconds. A quick pass sets nothing off. While another is still opening it takes longer, until that one is mostly open, so they open one at a time. */
-const WAIT = 80;
-export const waitFor = ({ left }: Opening) => WAIT + Math.max(0, left - .25) * 270;
+/** Lets go of the row between two photos without a hitch: it carries on at the speed the finger had, and no faster than it can stop. */
+export function letGo(position: number, speed: number, to: number, count: number): RollMotion {
+  const toward = Math.sign(to - position), pace = Math.max(0, speed * toward);
+  const lead = Math.min(Math.abs(to - position), pace / RATE);
+  return { at: position + toward * lead, speed: toward * Math.min(pace, RATE * (Math.abs(to - position) - lead)), open: openAt(position, count) };
+}
 
 /** The photo for a pointer at x. The frame is split into as many equal parts as there are photos, and wherever the pointer is in a part, that photo covers it once open. A pointer has to go a little past an edge to leave the part it is in, so a hand resting on one doesn't flicker. */
 const HOLD = .08;
@@ -67,6 +61,14 @@ export function photoAt(x: number, current: number, { width, count }: RollSizes)
   const at = x / width * count;
   if (at > current - HOLD && at < current + 1 + HOLD) return current;
   return Math.max(0, Math.min(count - 1, Math.floor(at)));
+}
+
+/** How much of each name shows. It follows the photos, so the name is never behind the one that is open. Only the two widest are named, however many are still closing, and together they always make one whole name. */
+export function nameShares(open: number[]) {
+  const [first, second, third = 0] = [...open].sort((a, b) => b - a);
+  const whole = first + second - 2 * third;
+  if (whole < 1e-6) { const lead = open.indexOf(first); return open.map((_, index) => index === lead ? 1 : 0); }
+  return open.map(share => Math.max(0, share - third) / whole);
 }
 
 /** Which photo a swipe ends on. A flick always moves on by one. */

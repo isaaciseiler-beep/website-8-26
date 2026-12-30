@@ -426,7 +426,7 @@ export default function PhotoStrip() {
           {caption && <div className="strip-caption-content" key={caption.folder}>
             <span>{caption.location}</span>
             <Link ref={captionAction} className="photo-strip-action" to={albumHref(caption.folder)} aria-label={`View ${caption.location} album`}>
-              View album <ChevronRight size={16} strokeWidth={1.65} aria-hidden="true" />
+              View album <ChevronRight size={16} strokeWidth={2.1} aria-hidden="true" />
             </Link>
           </div>}
         </div>

@@ -25,7 +25,7 @@ const ProjectSourceLinks = ({ links }: ProjectSourceLinksProps) => (
           {outlet ? <span className="project-source-link-label project-source-link-press"><span>{outlet}<span className="sr-only">: </span></span><span>{headline}</span></span>
             : <span className="project-source-link-label">{link.label}</span>}
           <span className="project-source-link-action" aria-hidden="true">
-            <ChevronRight className="h-[18px] w-[18px]" strokeWidth={1.65} />
+            <ChevronRight className="h-[18px] w-[18px]" strokeWidth={2.1} />
           </span>
         </a>;
       })}

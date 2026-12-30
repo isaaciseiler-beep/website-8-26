@@ -2,16 +2,16 @@
 
 export const PHOTO = { src: "/images/about-street.jpg", width: 1024, height: 768, /** The middle of the face, which every crop keeps. */ face: { x: 545, y: 505 } };
 
-/** Every square is about this wide on screen. */
-const SQUARE = 10;
+/** This many squares cross the shorter side, whatever its size, so the face always reads. On screen they stay between these widths. */
+const ACROSS = 108, SMALLEST = 5, LARGEST = 11;
 /** The pointer's reach, as a part of the picture's shorter side. */
 const REACH = .24;
 /** How quickly squares clear for the pointer, and how slowly they fill again. */
 const OPEN = 6, CLOSE = 1.35, FOLLOW = 9;
 /** Each square's color comes from this many samples across. */
 const FINE = 8;
-/** How dark the hairline between squares is, as a part of the square's own color. */
-const LINE = "0.8";
+/** How much darker the hairline between squares is than the square itself. A whole pixel is twice as wide on an ordinary screen, so there it is half as dark. */
+const LINE = .1;
 
 /** The largest part of the photo with the frame's shape that keeps the face in view. */
 export function cropFor(aspect: number, { width, height, face } = PHOTO) {
@@ -25,7 +25,7 @@ in vec2 at; void main() { gl_Position = vec4(at, 0., 1.); }`;
 // Lines sit on whole screen pixels, so all of them are equally fine.
 const FRAGMENT = `#version 300 es
 precision highp float; precision highp sampler2D;
-uniform sampler2D colors, field, photo; uniform vec2 size, grid; uniform vec4 crop;
+uniform sampler2D colors, field, photo; uniform vec2 size, grid; uniform vec4 crop; uniform float line;
 out vec4 color;
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
@@ -33,8 +33,8 @@ void main() {
   vec3 plain = texelFetch(colors, square, 0).rgb;
   vec3 real = texture(photo, crop.xy + p / size * crop.zw).rgb;
   vec3 tone = mix(plain, real, smoothstep(.06, .8, texelFetch(field, square, 0).r));
-  bool line = min(p.x, p.y) > 1. && any(notEqual(ivec2((p - 1.) * grid / size), square));
-  color = vec4(line ? tone * ${LINE} : tone, 1.);
+  bool edge = min(p.x, p.y) > 1. && any(notEqual(ivec2((p - 1.) * grid / size), square));
+  color = vec4(edge ? tone * line : tone, 1.);
 }`;
 
 /** One color for each square, averaged in light rather than in stored values, so a lantern in a dark square still glows. */
@@ -50,7 +50,7 @@ export function averages(pixels: Uint8ClampedArray, columns: number, rows: numbe
 
 /** How many squares fill a frame. They are always whole, so none is ever cut at an edge. */
 export function gridFor(width: number, height: number) {
-  const columns = Math.max(1, Math.round(width / SQUARE));
+  const columns = Math.max(1, Math.round(width / Math.max(SMALLEST, Math.min(LARGEST, Math.min(width, height) / ACROSS))));
   return { columns, rows: Math.max(1, Math.round(height / (width / columns))) };
 }
 
@@ -78,7 +78,7 @@ export function startMosaic(canvas: HTMLCanvasElement, photo: HTMLImageElement, 
     gl.enableVertexAttribArray(0);
     gl.bindAttribLocation(program, 0, "at");
     gl.vertexAttribPointer(gl.getAttribLocation(program, "at"), 2, gl.FLOAT, false, 0, 0);
-    spots = Object.fromEntries(["colors", "field", "photo", "size", "grid", "crop"].map(name => [name, gl.getUniformLocation(program, name)]));
+    spots = Object.fromEntries(["colors", "field", "photo", "size", "grid", "crop", "line"].map(name => [name, gl.getUniformLocation(program, name)]));
     for (const [unit, name, filter] of [[0, "colors", gl.NEAREST], [1, "field", gl.NEAREST], [2, "photo", gl.LINEAR]] as const) {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -115,6 +115,7 @@ export function startMosaic(canvas: HTMLCanvasElement, photo: HTMLImageElement, 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(spots.size, canvas.width, canvas.height);
     gl.uniform2f(spots.grid, columns, rows);
+    gl.uniform1f(spots.line, 1 - LINE * ratio);
     gl.uniform4f(spots.crop, x / PHOTO.width, y / PHOTO.height, w / PHOTO.width, h / PHOTO.height);
     paint();
     if (!ready) { ready = true; onReady(); }

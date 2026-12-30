@@ -86,7 +86,7 @@ describe("the mosaic", () => {
   it.each([[1027, 1242], [860, 852], [342, 490], [2400, 1000]])("fills a frame of %s by %s with whole, equal squares", (width, height) => {
     const { columns, rows } = gridFor(width, height);
     expect(Number.isInteger(columns) && Number.isInteger(rows)).toBe(true);
-    expect(width / columns).toBeCloseTo(10, 0);
+    expect(width / columns).toBeGreaterThan(4.9); expect(width / columns).toBeLessThan(11.1);
     // Within a tenth of a pixel of square.
     expect(Math.abs(width / columns - height / rows)).toBeLessThan(.15);
   });
