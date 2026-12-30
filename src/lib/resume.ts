@@ -1,4 +1,4 @@
-/** The résumé. The homepage, About, and the chat all read it from here. */
+/** The résumé. About and the chat all read it from here. */
 export type Line = { name: string; detail?: string; years?: string; href?: string; /** The formal name, for search engines. */ full?: string };
 
 // These follow the owner's LinkedIn, plus two research roles the owner asked to keep: the state AI index and the WashU thesis.
