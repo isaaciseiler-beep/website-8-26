@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronUp, Heart, Mic, Square, ThumbsUp, X } from "lucide-react";
+import { ArrowUp, Heart, Mic, Square, ThumbsUp, X } from "lucide-react";
 import { useGlide } from "@/hooks/useGlide";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
@@ -474,7 +474,7 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
           {suggested && <button type="button" className="ask-box-clear" aria-label="Clear the question" onPointerDown={event => event.preventDefault()} onClick={() => { clear(); field.current?.focus({ preventScroll: true }); }}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button>}
           {canSpeak && <VoiceWave stage={voice} voice={sounding} />}
           <button type="submit" disabled={!question.trim()} aria-label="Send">
-            <ChevronUp size={20} strokeWidth={1.65} aria-hidden="true" />
+            <ArrowUp size={18} aria-hidden="true" />
           </button>
         </form>
       </div>
