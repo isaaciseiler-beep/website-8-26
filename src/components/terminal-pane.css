@@ -32,7 +32,9 @@ body[data-terminal-open] .home-pane .ask-thread { visibility: hidden; opacity: 0
 
 /* On a phone it has the screen to itself, as the menu does. */
 @container home (max-width: 759px) {
-  .terminal { inset: auto 0 var(--bar-height); height: calc(var(--in-view, 100svh) - var(--bar-height) - max(16px, env(safe-area-inset-bottom)) - 48px - env(safe-area-inset-top)); }
-  .terminal::before { content: ''; position: absolute; z-index: -1; inset: calc(-49px - env(safe-area-inset-top)) calc(-1 * var(--home-edge)) calc(-1 * var(--bar-height) - 40px); background: hsl(var(--background)); pointer-events: auto; touch-action: none; }
-  .terminal:not([data-open])::before { pointer-events: none; }
+  /* The backing stops at the foot of the screen. Any further and the page could scroll past its end. */
+  .terminal { --foot: max(16px, env(safe-area-inset-bottom)); inset: auto 0 var(--bar-height); height: calc(var(--in-view, 100svh) - var(--bar-height) - max(16px, env(safe-area-inset-bottom)) - 48px - env(safe-area-inset-top)); }
+  .terminal::before { content: ''; position: absolute; z-index: -1; inset: calc(-49px - env(safe-area-inset-top)) calc(-1 * var(--home-edge)) calc(-1 * var(--bar-height) - var(--foot)); background: hsl(var(--background)); pointer-events: auto; touch-action: none; transition: translate var(--move); }
+  .terminal:not([data-open])::before { pointer-events: none; translate: 0 -6px; }
 }
+@media (min-width: 560px) and (max-width: 767px) and (max-height: 480px) { .terminal { --foot: max(10px, env(safe-area-inset-bottom)); } }
