@@ -7,6 +7,7 @@ import BackArrow from "@/components/BackArrow";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { closeLine } from "@/lib/closeLine";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import useProjectReturn from "@/hooks/useProjectReturn";
 import { useSidebarState } from "@/lib/siteChrome";
@@ -137,17 +138,14 @@ function NextProject({ after }: { after: string }) {
   );
 }
 
-/** A section's text. One column, no wider than is comfortable to read. */
-export function ProjectText({ paragraphs, open, questions }: { paragraphs: string[]; open?: boolean; questions?: boolean }) {
-  const [first, ...rest] = paragraphs;
-  const last = questions ? rest.pop()! : "";
-  const running = open ? rest : [first, ...rest];
-  const [asked, ...lines] = last.split(/(?<=[.?]) /);
+/** A section's text, in one column as wide as the pictures. */
+export function ProjectText({ paragraphs, questions }: { paragraphs: string[]; questions?: boolean }) {
+  const [asked, ...lines] = questions ? paragraphs.at(-1)!.split(/(?<=[.?]) /) : [];
+  const running = asked ? [...paragraphs.slice(0, -1), asked] : paragraphs;
   return (
     <>
-      {open && <p className="project-lead">{first}</p>}
-      {running.length > 0 && <div className="project-text">{running.map(text => <p key={text}>{text}</p>)}</div>}
-      {questions && <div className="project-questions"><p>{asked}</p><ul>{lines.map(line => <li key={line}>{line}</li>)}</ul></div>}
+      <div className="project-text">{running.map(text => <p key={text}>{closeLine(text)}</p>)}</div>
+      {lines.length > 0 && <ul>{lines.map(line => <li key={line}>{closeLine(line)}</li>)}</ul>}
     </>
   );
 }

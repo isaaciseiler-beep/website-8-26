@@ -50,8 +50,6 @@ export interface ProjectSection {
   quoteBy?: string;
   /** Side by side only when each side has its own picture: a paragraph under each of two pictures, or a picture beside a post. Otherwise everything is one column. */
   layout?: "pair" | "post";
-  /** Its first paragraph is set larger. */
-  open?: boolean;
   /** The last paragraph asks questions, and each gets its own line. */
   questions?: boolean;
   stats?: {
@@ -218,7 +216,6 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "The child labor story",
-        open: true,
         paragraphs: [
           "Then reports emerged that children were working in dangerous conditions at facilities in West Michigan.",
           "The story was bigger than one company or one region. It raised questions about migrant children, corporate accountability, and weak federal penalties. I developed the office's message, planned the press strategy, pitched reporters, and prepared interviews, connecting what was happening at home to proposed federal action.",
@@ -648,7 +645,6 @@ export const projectItems: ProjectItem[] = [
     sections: [
       {
         heading: "Introduction",
-        open: true,
         hideHeading: true,
         paragraphs: [
           "In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.",
