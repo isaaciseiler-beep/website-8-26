@@ -196,7 +196,7 @@
 .ask-box .ask-suggestions button { position: relative; flex: none; height: 32px; max-width: 100%; overflow: hidden; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 24px; pointer-events: auto; -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease); }
 /* The words fade out before they reach the end of their line, so nothing cuts through them. */
 .ask-suggestions button > span { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 8px), transparent); mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 8px), transparent); }
-.ask-suggestions i { position: absolute; top: calc(50% - 12px); left: 0; padding: 0 12px 0 var(--lead); font-style: normal; white-space: nowrap; }
+.ask-suggestions i { position: absolute; top: 0; left: 0; display: flex; align-items: center; width: max-content; max-width: var(--room); height: 100%; padding: 0 12px 0 var(--lead); font-style: normal; text-align: left; }
 @media (hover: hover) { .ask-box .ask-suggestions button:hover { color: hsl(var(--foreground)); } }
 .ask-box .ask-suggestions button:active { color: hsl(var(--foreground)); }
 .ask-box .ask-suggestions button:focus-visible { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }
@@ -204,8 +204,10 @@
 .home-pane .ask-suggestions[data-away] { height: 12px; margin-top: -12px; visibility: hidden; opacity: 0; transition: opacity 160ms linear, visibility 0s 160ms; }
 .ask-suggestions[data-away] button { pointer-events: none; }
 @media (min-width: 760px) and (max-height: 640px) { .ask-suggestions button:nth-child(n+2) { display: none; } }
-/* A narrow pane gets smaller words, so a question still fits on its line. */
-@media (min-width: 768px) and (max-width: 960px) { .ask-box .ask-suggestions button { font-size: var(--text-small); } }
+/* A narrower pane gets smaller words, so a question still fits on its line. In the narrowest each has room for two. */
+@media (min-width: 961px) and (max-width: 1160px) { .ask-box .ask-suggestions button { font-size: 14px; } }
+@media (min-width: 768px) and (max-width: 960px), (max-width: 374px) { .ask-box .ask-suggestions button { height: 42px; font-size: 14px; line-height: 17px; } .ask-suggestions i { padding-right: 0; } }
+@media (min-width: 375px) and (max-width: 400px) { .ask-box .ask-suggestions button { font-size: 15px; } }
 /* A phone has room for one over the page, with the page faded out behind it so the words stay easy to read. */
 @container home (max-width: 759px) { .home-pane-inner:has(.ask-suggestions:not([data-away]))::before { background: linear-gradient(transparent, hsl(var(--background)) 58px); } .ask-suggestions { padding-bottom: 0; } .ask-suggestions button:nth-child(n+2) { display: none; } .home-pane .ask-suggestions[data-away] { height: 0; margin-top: -8px; } }
 @media (pointer: coarse) { .ask-box .ask-suggestions button { height: 44px; } }

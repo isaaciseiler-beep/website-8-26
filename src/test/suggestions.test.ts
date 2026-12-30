@@ -28,7 +28,9 @@ describe("the questions above the chat box", () => {
       const asked = sets.flatMap(({ ready }) => { expect(ready).toHaveLength(ROWS); return ready; });
       expect(new Set(asked.map(({ ask }) => ask)).size).toBe(asked.length);
       for (const { ask, text } of asked) {
-        expect(ask.length, ask).toBeLessThanOrEqual(31);
+        expect(ask.split(" ").length, ask).toBeLessThanOrEqual(7);
+        expect(ask).toMatch(/Isaac/);
+        expect(`${ask} ${text}`).not.toMatch(/hillary|scholten/i);
         expect(ask).toMatch(/\?$/);
         expect(text.replace(/“[^”]*”/g, "")).not.toMatch(/\b(?:I|my|he|him|his|she|her)\b|undefined|NaN/);
       }

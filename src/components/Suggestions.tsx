@@ -52,6 +52,7 @@ export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSe
       setShown(roll.part < .5 ? roll.from : roll.to);
     };
     const measure = () => {
+      list.current?.style.setProperty("--room", `${list.current.clientWidth}px`);
       widths = words.map(row => row.map(word => Math.ceil(word.getBoundingClientRect().width)));
       // Small windows show only the first.
       height = Math.max(0, ...buttons.map(button => button.offsetHeight));
