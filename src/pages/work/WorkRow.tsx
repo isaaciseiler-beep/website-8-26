@@ -51,7 +51,7 @@ export default function WorkRow({ project }: { project: WorkRowData }) {
         <motion.div className="work-item-stage" style={{ '--open': open } as MotionStyle}>
           <span className="work-photo" data-picture={project.id} data-closed={closed ? '' : undefined}>
             <span className="work-photo-window">
-              <span className="work-photo-picture" style={{ '--focus': project.focus[0] } as CSSProperties}>
+              <span className="work-photo-picture pulse-frame" style={{ '--focus': project.focus[0] } as CSSProperties}>
                 <img src={sizedPhoto(project.image, 'card')} onError={event => showStoredPhoto(event.currentTarget, project.image)} style={{ objectPosition: project.focus.map(at => `${at * 100}%`).join(' ') }} alt="" decoding="async" draggable={false} />
               </span>
             </span>

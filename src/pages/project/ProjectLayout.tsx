@@ -132,7 +132,7 @@ function NextProject({ after }: { after: string }) {
         <span>Next project</span>
         <span>{next.title}<ChevronRight aria-hidden="true" strokeWidth={1.65} /></span>
       </span>
-      <span className="project-next-picture" data-picture={next.id}><img src={sizedPhoto(next.image, "card")} alt="" loading="lazy" decoding="async" onError={event => showStoredPhoto(event.currentTarget, next.image)} /></span>
+      <span className="project-next-picture pulse-frame" data-picture={next.id}><img src={sizedPhoto(next.image, "card")} alt="" loading="lazy" decoding="async" onError={event => showStoredPhoto(event.currentTarget, next.image)} /></span>
     </Link>
   );
 }
@@ -168,7 +168,7 @@ export function ProjectPicture({ src, alt, natural, eager, picture, credit }: { 
   if (missing) return null;
   return (
     <figure className="project-picture">
-      <div data-picture={picture} data-natural={natural || undefined}>
+      <div className="pulse-frame" data-picture={picture} data-natural={natural || undefined}>
         <img src={sizedPhoto(src, "card")} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" {...(eager ? { fetchpriority: "high" } : {})} onError={event => { if (event.currentTarget.getAttribute("src") !== src) showStoredPhoto(event.currentTarget, src); else if (!eager) setMissing(true); }} />
       </div>
       {credit && <figcaption>{credit}</figcaption>}

@@ -69,7 +69,7 @@
 .project-next-words { display: grid; align-content: start; gap: 6px; font-size: var(--text-lead); line-height: 1.3; letter-spacing: -.02em; text-wrap: balance; }
 .project-next-words > span:first-child { color: var(--project-quiet); font-size: var(--text-base); letter-spacing: 0; }
 .project-next svg { display: inline-block; width: 20px; height: 20px; margin-left: 5px; vertical-align: -3px; transition: transform var(--motion-base) var(--motion-ease); }
-.project-next-picture { display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
+.project-next-picture { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
 .project-next-picture img { width: 100%; height: 100%; object-fit: cover; }
 @media (hover: hover) { .project-next:hover svg { transform: translateX(4px); } }
 

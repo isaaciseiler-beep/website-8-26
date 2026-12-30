@@ -85,7 +85,7 @@
 .ask-card { display: block; width: 62%; min-width: min(232px, 100%); max-width: 320px; overflow: hidden; border-radius: 18.5px; background: hsl(var(--bar-fill)); -webkit-tap-highlight-color: transparent; transition: scale var(--motion-base) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
 .ask-card-picture { display: grid; grid-template-rows: 1fr; overflow: hidden; transition: grid-template-rows var(--move); }
 .ask-card-picture[data-missing] { grid-template-rows: 0fr; }
-.ask-card-picture > span { display: block; min-height: 0; overflow: hidden; background: hsl(var(--foreground) / .05); }
+.ask-card-picture > span { position: relative; display: block; min-height: 0; overflow: hidden; background: hsl(var(--foreground) / .05); }
 .ask-card-picture img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: 0; transition: opacity var(--move), scale 700ms var(--motion-ease); }
 .ask-card-picture img[data-shown] { opacity: 1; }
 .ask-card-title { display: block; padding: 10px 14px 12px; line-height: 21px; text-wrap: balance; }

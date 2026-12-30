@@ -16,7 +16,10 @@ export default function ImagePreloader() {
       if (seen.has(image) || !image.src) return;
       seen.add(image);
       const animated = Boolean(image.style.opacity) || image.dataset.motionImage === 'true';
-      const ready = () => {
+      const asked = image.src;
+      const ready = (event?: Event) => {
+        // A copy that couldn't be made is swapped for the stored photo, which is still on its way.
+        if (event?.type === 'error' && image.src !== asked && !image.complete) { image.dataset.imageState = 'loading'; return; }
         if (image.naturalWidth === 0) { image.dataset.imageState = 'error'; return; }
         if (!animated && image.dataset.imageState === 'loading') image.dataset.imageReveal = 'true';
         image.dataset.imageState = 'ready';
