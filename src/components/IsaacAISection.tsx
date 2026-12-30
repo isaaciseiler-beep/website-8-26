@@ -1,7 +1,7 @@
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { ArrowUp } from "lucide-react";
+import { ChevronUp } from "lucide-react";
 import AnimatedText from "@/components/AnimatedText";
 import { CONTACT_EMAIL } from "@/lib/site";
 import {
@@ -477,7 +477,7 @@ const IsaacAISection = () => {
                   transition={{ duration: 0.18, ease: EASE }}
                   aria-label="Ask Isaac AI"
                 >
-                  <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.7} />
+                  <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.7} />
                 </motion.button>
               </div>
             </form>

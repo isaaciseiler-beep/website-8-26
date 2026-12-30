@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { experiencePrompts } from '@/lib/experiencePrompts';
 import { CONTACT_EMAIL } from '@/lib/site';
 
@@ -14,7 +14,7 @@ export default function ExploreGuide({ onExplore }: { onExplore: (question: stri
     </header>
     <ul className="home-guide-starters" aria-label="Questions to try">
       {starters.map(question => <li key={question.id}>
-        <button type="button" onClick={() => onExplore(question.text)}><span>{question.text}</span><ArrowUpRight size={20} aria-hidden="true" /></button>
+        <button type="button" onClick={() => onExplore(question.text)}><span>{question.text}</span><ChevronRight size={20} aria-hidden="true" /></button>
       </li>)}
     </ul>
     <section className="home-guide-technical" aria-label="How it works">
@@ -27,7 +27,7 @@ export default function ExploreGuide({ onExplore }: { onExplore: (question: stri
     </section>
     <div className="home-guide-feedback">
       <p>What could be better? Tell Isaac what felt useful, confusing, or missing.</p>
-      <a className="home-guide-feedback-button" href={feedbackHref}>Send feedback <ArrowUpRight size={16} aria-hidden="true" /></a>
+      <a className="home-guide-feedback-button" href={feedbackHref}>Send feedback <ChevronRight size={16} aria-hidden="true" /></a>
     </div>
   </section>;
 }

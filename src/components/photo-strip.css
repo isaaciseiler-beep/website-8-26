@@ -42,7 +42,7 @@
 .strip-caption-content { display: flex; align-items: center; justify-content: space-between; gap: 12px; animation: strip-caption-enter var(--motion-fast) var(--motion-ease) both; }
 @keyframes strip-caption-enter { from { opacity: 0; } to { opacity: 1; } }
 .photo-strip.is-reduced .strip-caption-content { animation: none; }
-.photo-strip-action { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; font-weight: 500; white-space: nowrap; }
+.photo-strip-action { display: inline-flex; flex: none; align-items: center; gap: 2px; min-height: 44px; font-weight: 500; white-space: nowrap; }
 .photo-strip-action:hover { text-decoration: underline; text-underline-offset: 3px; }
 .photo-strip-action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 

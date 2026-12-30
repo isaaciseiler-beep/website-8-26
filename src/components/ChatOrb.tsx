@@ -1,7 +1,7 @@
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUp, Check, ExternalLink, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ChevronUp, Check, ExternalLink, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { projectItems } from "@/lib/siteContent";
 import {
@@ -454,7 +454,7 @@ const ChatOrb = () => {
                     aria-label="Ask AI"
                   />
                   <button type="submit" className="ai-dock-send" disabled={!query.trim() || isLoading || limitReached} aria-label="Send">
-                    <ArrowUp aria-hidden="true" />
+                    <ChevronUp aria-hidden="true" />
                   </button>
                 </form>
               </div>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronRight, ChevronLeft, X } from "lucide-react";
 import type { ProjectItem } from "@/lib/siteContent";
 import { MOTION_DURATION, MOTION_EASE_ENTER } from "@/lib/motion";
 
@@ -123,7 +123,7 @@ const ProjectModal = ({ projects, currentIndex, onClose, onNavigate }: ProjectMo
                                 className="group flex items-center justify-between border-b border-foreground/10 py-2 text-sm text-foreground/72 transition-colors hover:text-foreground"
                               >
                                 <span>{link.label}</span>
-                                <ArrowUpRight className="h-4 w-4 text-foreground/32 transition-transform duration-200 group-hover:-translate-y-[1px] group-hover:translate-x-[1px] group-hover:text-foreground/75" />
+                                <ChevronRight className="h-4 w-4 text-foreground/32 transition-transform duration-200 group-hover:-translate-y-[1px] group-hover:translate-x-[1px] group-hover:text-foreground/75" />
                               </a>
                             ))}
                           </div>

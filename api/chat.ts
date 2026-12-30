@@ -14,7 +14,7 @@ import {
 } from "../server/assistant.js";
 import { BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
 import { asTapback, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
-import { linkPreviews } from "../server/link-previews.js";
+import { linkPreviews, pageAsked } from "../server/link-previews.js";
 import { visitorLimit } from "../server/visitor-limit.js";
 import {
   getAssistantGuidance,
@@ -77,8 +77,9 @@ const normalizeMessages = (messages: unknown): ChatMessage[] => {
     .filter((message) => message.content.length > 0);
 };
 
-const evidenceToText = (retrieved: RetrievedChunk[]) =>
-  retrieved.map((chunk) => {
+/** The closest matches go in whole. The rest are there in case. */
+const evidenceToText = (retrieved: RetrievedChunk[], whole = 0) =>
+  retrieved.map((chunk, index) => {
     const metadata = chunk.metadata;
     const details = [
       metadata?.role ? `Isaac's role: ${metadata.role}` : "",
@@ -93,7 +94,7 @@ const evidenceToText = (retrieved: RetrievedChunk[]) =>
       `Source: ${chunk.source}`,
       chunk.url ? `URL: ${chunk.url}` : "",
       details,
-      `Content: ${chunk.content.slice(0, 2600)}`,
+      `Content: ${chunk.content.slice(0, index < whole ? 9000 : 2600)}`,
       "</evidence>",
     ].filter(Boolean).join("\n");
   }).join("\n\n");
@@ -374,7 +375,9 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     ].filter(Boolean).join("\n");
     const retrieved = await retrieveEvidence(retrievalQuery, { limit: 7, pageContext });
     const validEvidenceIds = new Set(retrieved.map((chunk) => chunk.id));
-    const evidence = evidenceToText(retrieved);
+    const evidence = evidenceToText(retrieved, brief ? 3 : 0);
+    // Asking for a page always gets its link, whoever writes the reply.
+    const wanted = brief ? pageAsked(latestMessage.content, messages.slice(0, -1).reverse().map((message) => message.content), onScreen?.id) : undefined;
     const model = getEnvValue(process.env.MISTRAL_CHAT_MODEL) ?? DEFAULT_MODEL;
     const guidance = getAssistantGuidance();
     let draft = buildFallbackDraft(intent, retrieved, pageContext, latestMessage.content);
@@ -384,7 +387,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
 
     if (apiKey) {
       try {
-        const payload = await askMistral(apiKey, model, brief ? chatInstructions(evidence, onScreen?.title) : buildInstructions(intent, evidence, guidance), messages.slice(brief ? -(2 * MAX_TEXTS - 1) : -10), brief);
+        const payload = await askMistral(apiKey, model, brief ? chatInstructions(evidence, onScreen?.title, wanted && wanted !== "which" ? wanted.name : undefined) : buildInstructions(intent, evidence, guidance), messages.slice(brief ? -(2 * MAX_TEXTS - 1) : -10), brief);
         usage = payload.usage;
         const output = parseStructuredOutput(payload);
         const written = normalizeAssistantDraft(output, validEvidenceIds);
@@ -404,7 +407,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     draft.answer = sanitizeAnswerLinks(draft.answer, retrieved);
     let sources: Array<{ id: string; title: string; url?: string }> = brief && !draft.evidence_ids.length ? [] : sourcePayload(retrieved, draft.evidence_ids);
     if (brief && responseMode === "fallback") {
-      const published = buildBriefAnswer(latestMessage.content, intent, onScreen?.id, turn, messages.filter((message) => message.role === "assistant").map((message) => message.content).join(" "));
+      const published = buildBriefAnswer(latestMessage.content, intent, onScreen?.id, turn, messages.filter((message) => message.role === "assistant").map((message) => message.content).join(" "), wanted);
       draft.answer = published.answer;
       sources = published.source ? [published.source] : [];
     }
@@ -432,7 +435,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       ...(brief ? {
         parts: splitReply(draft.answer),
         reaction,
-        previews: contact === "form" ? [] : linkPreviews(latestMessage.content, draft.answer, sources.map((source) => source.url)),
+        previews: contact === "form" ? [] : linkPreviews(latestMessage.content, draft.answer, sources.map((source) => source.url), wanted),
       } : {}),
       confidence: draft.confidence,
       intent,

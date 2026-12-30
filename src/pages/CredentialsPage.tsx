@@ -1,7 +1,7 @@
 import { useSidebarState } from "@/lib/siteChrome";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
@@ -134,7 +134,7 @@ const CredentialCtas = ({ compact = false }: { compact?: boolean }) => {
       <span className="flex min-w-0 items-center justify-center">
         <span className="truncate">{label}</span>
         <span className="inline-flex max-w-0 overflow-hidden opacity-0 transition-all duration-300 ease-out group-hover:max-w-[2rem] group-hover:opacity-100 group-focus-visible:max-w-[2rem] group-focus-visible:opacity-100">
-          <ArrowUpRight className="ml-2 h-4 w-4 shrink-0" strokeWidth={1.5} />
+          <ChevronRight className="ml-2 h-4 w-4 shrink-0" strokeWidth={1.5} />
         </span>
       </span>
     </div>

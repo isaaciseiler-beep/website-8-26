@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { ProjectVisualMotion } from './ProjectVisualMotion';
 import { useEvidenceTransition } from '@/hooks/useEvidenceTransition';
-import { ChevronRight, ArrowUpRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { type Plan } from '@/lib/canvas';
 import { type Composition, type CanvasBlock } from '@/lib/genui';
 import { CONTACT_EMAIL, CONTACT_MAILTO, LINKEDIN_URL, GITHUB_URL } from '@/lib/site';
@@ -49,6 +49,6 @@ function CanvasModule(props:BlockProps&{plan:Plan;generation:GenerationInfo}) {
     case 'comparison':return <ProjectComparison {...props}/>;
     case 'timeline':return <CareerExplorer {...props}/>;
     case 'architecture':return <Architecture {...props}/>;
-    case 'contact':return <section className="portfolio-contact editorial-contact" aria-label="Contact"><h2 className="sr-only">Get in touch</h2><a href={CONTACT_MAILTO} aria-label="Email" title={CONTACT_EMAIL}><span>Email<small>{CONTACT_EMAIL}</small></span><ArrowUpRight size={18} aria-hidden="true"/></a><a href={LINKEDIN_URL}>LinkedIn<ArrowUpRight size={18} aria-hidden="true"/></a><a href={GITHUB_URL}>GitHub<ArrowUpRight size={18} aria-hidden="true"/></a></section>;
+    case 'contact':return <section className="portfolio-contact editorial-contact" aria-label="Contact"><h2 className="sr-only">Get in touch</h2><a href={CONTACT_MAILTO} aria-label="Email" title={CONTACT_EMAIL}><span>Email<small>{CONTACT_EMAIL}</small></span><ChevronRight size={18} aria-hidden="true"/></a><a href={LINKEDIN_URL}>LinkedIn<ChevronRight size={18} aria-hidden="true"/></a><a href={GITHUB_URL}>GitHub<ChevronRight size={18} aria-hidden="true"/></a></section>;
   }
 }

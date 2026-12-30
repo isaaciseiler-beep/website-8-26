@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ChevronRight, ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import AskBox from "@/components/AskBox";
@@ -130,7 +130,7 @@ function NextProject({ after }: { after: string }) {
     <Link className="project-next" to={`/projects/${next.id}`}>
       <span className="project-next-words">
         <span>Next project</span>
-        <span>{next.title}<ArrowRight aria-hidden="true" strokeWidth={1.5} /></span>
+        <span>{next.title}<ChevronRight aria-hidden="true" strokeWidth={1.65} /></span>
       </span>
       <span className="project-next-picture" data-picture={next.id}><img src={sizedPhoto(next.image, "card")} alt="" loading="lazy" decoding="async" onError={event => showStoredPhoto(event.currentTarget, next.image)} /></span>
     </Link>

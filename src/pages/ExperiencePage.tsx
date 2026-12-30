@@ -2,7 +2,7 @@ import { useSidebarState } from "@/lib/siteChrome";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useMotionValue, useScroll, useSpring } from "framer-motion";
-import { ArrowUpRight, Download, FileText } from "lucide-react";
+import { ChevronRight, Download, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 import AnimatedText from "@/components/AnimatedText";
 import ParallaxSection from "@/components/ParallaxSection";
@@ -134,7 +134,7 @@ const EmployerLink = ({
       <span className="relative after:absolute after:bottom-[-0.12em] after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-out group-hover/employer-link:after:scale-x-100">
         {group.organization}
       </span>
-      <ArrowUpRight
+      <ChevronRight
         className="h-3.5 w-3.5 shrink-0 opacity-45 transition duration-300 group-hover/employer-link:-translate-y-0.5 group-hover/employer-link:translate-x-0.5 group-hover/employer-link:opacity-100"
         strokeWidth={1.5}
       />
@@ -163,7 +163,7 @@ const RelatedLink = ({ item }: { item: RelatedItem }) => {
           {item.title}
         </span>
       </span>
-      <ArrowUpRight className="h-4 w-4 shrink-0 text-foreground/32 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground/80" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-foreground/32 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground/80" />
     </>
   );
 

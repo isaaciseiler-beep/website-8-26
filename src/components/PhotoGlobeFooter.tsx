@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, Info } from "lucide-react";
+import { ChevronRight, Info } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import type { Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
 import { photoMapEntries } from "@/lib/photoMap";
@@ -320,7 +320,7 @@ export default function PhotoGlobeFooter({ whole = false }: PhotoGlobeProps) {
   });
   const nativePins = layoutPhotoGlobePins(nativePoints, { ...viewport, sizes: pinSizes, horizon: whole ? 8 : 0, fraction });
   const active = locations.find(entry => entry.id === selected);
-  const title = active && <>{active.location}<ArrowUpRight aria-hidden="true" /></>;
+  const title = active && <>{active.location}<ChevronRight aria-hidden="true" /></>;
 
   return <footer ref={footer} id="photo-globe" className={`photo-globe-footer${whole ? " photo-globe-footer--whole" : ""}`} data-renderer={useMapbox && mapReady ? "mapbox" : "native"} aria-label="Photographs around the world">
     <div className="photo-globe-toolbar">

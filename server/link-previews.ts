@@ -5,7 +5,7 @@ import { hiddenProjectIds, newsItems, projectItems } from "../src/lib/siteConten
 import { profilePhotoUrl } from "../src/lib/tileImages.js";
 
 /** A card in the chat, the way Messages shows a link. Everything on it is already on the site: no address is ever fetched. */
-export interface LinkPreview { url: string; title: string; site: string; image?: string }
+export interface LinkPreview { url: string; title: string; site: string; image?: string; /** The visitor asked for this page, so it always shows. */ asked?: boolean }
 
 const HOME = "seiler.page";
 const MOST = 1;
@@ -77,11 +77,86 @@ const recordsIn = (text: string) => musicAlbums.filter(({ album, artist }) => ar
 
 export const recordAsked = (question: string) => recordsIn(plain(question))[0];
 
+/** The words people use to ask for a page. A slip of the finger still finds them. */
+const VOCABULARY = "work link links page pages show take open resume projects project portfolio photos photo pictures albums music records about experience linkedin github substack goodreads thesis fulbright taiwan congressional congress openai chatgpt benchmark boehringer homepage website".split(" ");
+const REAL_WORDS = new Set("works worn worm wore fork pork cork line lines like word words tale talk shoe shown slow snow stake make than photon pace paces age aged pager opens opened record music's muse links linked shows takes taken abort above".split(" "));
+/** One letter wrong, missing, extra, or swapped with its neighbour. */
+const nearly = (a: string, b: string) => {
+  if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i += 1;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1)
+    || a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+};
+const spelled = (text: string) => plain(text).replace(/[a-z]{4,}|lnk/g, word => VOCABULARY.includes(word) || REAL_WORDS.has(word) ? word : VOCABULARY.find(known => nearly(word, known)) ?? word);
+
+/** What each page is called, by the people asking for it. The closest match comes first. */
+const project = (id: string) => PAGES.get(`/projects/${id}`);
+const projectNames: Array<[RegExp, string]> = [
+  [/\bopen ?ai\b|\bchat ?gpt\b|\bproduct testing\b/, "openai-product-testing-and-feedback"],
+  [/\bcongress\w*\b|\b100[ -]day\b/, "congressional-office-setup-100-day-report"],
+  [/\b(?:ai )?(?:index|benchmark)\b|\bstate governments?\b/, "artificial-intelligence-in-state-government-index"],
+  [/\bfulbright\b|\btaiwan\b|\beducators?\b/, "fulbright-focus-group-sponsored-by-openai"],
+  [/\bthesis\b|\blocal journalism\b/, "senior-thesis-local-journalism"],
+  [/\bboehringer\b|\brebrand\b/, "boehringer-cares-foundation-rebrand-strategy-shift"],
+];
+const RESUME: LinkPreview = { url: "/about", title: "Isaac’s résumé", site: HOME, image: profilePhotoUrl };
+const MUSIC: LinkPreview = { url: "/#music", title: "Isaac’s favorite records", site: HOME };
+const FRONT: LinkPreview = { url: "/", title: "Isaac Seiler", site: HOME, image: profilePhotoUrl };
+const placeIn = (text: string): { card: LinkPreview; name: string } | undefined => {
+  const album = albumAsked(text);
+  if (album) return { card: albumCard(album), name: `the ${album.location} album` };
+  const account = ACCOUNTS.find(([pattern]) => pattern.test(text))?.[1];
+  if (account) return { card: account, name: account.title };
+  const named = NAMED.find(([pattern, , url]) => pattern.test(text) && linked.has(url));
+  if (named) return { card: { url: named[2], title: named[1], site: host(named[2]), image: PICTURES.get(named[2]) }, name: named[1] };
+  const article = articleAsked(text);
+  if (article) return { card: article, name: `the ${article.site} story` };
+  const known = projects.find(({ title }) => names(text, title))?.id ?? projectNames.find(([pattern]) => pattern.test(text))?.[1];
+  const page = known && project(known);
+  if (page) return { card: page, name: page.title };
+  if (/\bresumes?\b|\bcv\b|\bexperience\b|\bcredentials\b|\beducation\b|\bjob history\b|\bhonors\b/.test(text)) return { card: RESUME, name: "the résumé, on the About page" };
+  if (PHOTOS.test(text) && !/\bmusic\b/.test(text)) return { card: PAGES.get("/photos")!, name: "the Photos page" };
+  if (/\bmusic\b|\brecords\b|\bsongs?\b|\bplaylists?\b/.test(text)) return { card: MUSIC, name: "the music, on the homepage" };
+  if (/\b(?:work|projects?|portfolio|case stud\w+)\b/.test(text)) return { card: PAGES.get("/work")!, name: "the Work page" };
+  if (/\babout\W*$|\babout (?:me |us |him |isaac )?(?:page|section|link|url)\b|\bbio\w*\b|\bprofile\b/.test(text)) return { card: PAGES.get("/about")!, name: "the About page" };
+  if (/\bhome ?page\b|\b(?:home|main|front|landing) (?:page|screen)\b|\b(?:to|for|of) (?:the|this|your|isaac's|his|their) (?:web ?)?site\b/.test(text)) return { card: FRONT, name: "the homepage" };
+  return undefined;
+};
+
+const FOR_A_LINK = /\b(?:links?|lnk|url|web address)\b/;
+const PLAINLY = /\b(?:show me|let me see|(?:can|could|may) (?:i|we) (?:see|view|read|visit|open|get to)|(?:want|like|love|need) to (?:see|view|read|visit|open|go to)|(?:take|bring|send|direct|point|get|lead|walk) (?:me|us)|show us|(?:go|navigate|jump) (?:back )?to (?:the|his|their|isaac's|your)|how (?:do|can|would) i (?:get to|find|see|open)|open (?:up )?(?:the|his|their|isaac's|your)|pull up|(?:have|got) (?:you )?(?:a|an|any|the) (?:resume|cv|portfolio|page|website)|where (?:can|do|could|would|should) (?:i|we|you)|where(?:'s| is| are) (?:the|his|their|your|isaac's|all))\b|\bpage\W*$/;
+const ONLY_A_NAME = /^(?:(?:the|his|their|isaac's|your|see|view|open|show|go|please) )*(?:work|projects|portfolio|photos|photography|music|resume|cv|about|home|homepage|linkedin|github|substack|goodreads)(?: page)?(?: please)?\W*$/;
+/** "Link?" and "show me" on their own mean whatever was being talked about. */
+const POINTS_BACK = /^(?:(?:ok(?:ay)?|yes|yeah|sure|and|so|please|can|could|do|you|i|we|have|got|give|send|share|show|see|open|view|get|what's|whats|what|is|where's|where|where is|me|us|a|an|the|its|it's|it|that|this|them|one|to|for|link|links|url|page|project|there|here|take|drop|again|then)\W*)+$/;
+
+/**
+ * The page a visitor asks for, typos and all. Anyone who asks to see, open, or get a link to something here gets it.
+ * `earlier` is what was said before, newest first, for a bare "link?".
+ */
+export const pageAsked = (question: string, earlier: string[] = [], onScreen?: string): { card: LinkPreview; name: string } | "which" | undefined => {
+  const text = spelled(question).replace(/\s+/g, " ").trim();
+  const link = FOR_A_LINK.test(text);
+  if (!link && !PLAINLY.test(text) && !ONLY_A_NAME.test(text)) return undefined;
+  const place = placeIn(text);
+  if (place) return place;
+  if (!link && !/\b(?:it|that|this|there|them)\b/.test(text) || !POINTS_BACK.test(text)) return undefined;
+  const viewed = onScreen && project(onScreen);
+  if (viewed && /\bthis\b/.test(text)) return { card: viewed, name: viewed.title };
+  for (const line of earlier) {
+    const before = placeIn(plain(line));
+    if (before) return before;
+  }
+  if (viewed) return { card: viewed, name: viewed.title };
+  return link ? "which" : undefined;
+};
+
 /** Asking to see something. Without it, a general answer gets no card. */
 const WANTS_TO_SEE = /\b(?:show|see|look at|browse|open|view|link|links|page|portfolio|where can i)\b/;
 
 /** Most replies have no card. There is one, the closest, when a single project, album, or article is what the reply is about, or someone asks to see something, and only for pages that exist. */
-export function linkPreviews(question: string, answer: string, sources: Array<string | undefined>): LinkPreview[] {
+export function linkPreviews(question: string, answer: string, sources: Array<string | undefined>, wanted = pageAsked(question)): LinkPreview[] {
+  if (wanted && wanted !== "which") return [{ ...wanted.card, asked: true }];
   const asked = plain(question);
   const said = plain(answer);
   const found: Array<LinkPreview | undefined> = [];

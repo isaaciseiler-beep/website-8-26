@@ -1,5 +1,5 @@
 /* Only words and an arrow. What you can tap is still as tall as a button. */
-.arrow-button { position: relative; display: inline-flex; align-items: center; justify-self: start; gap: 10px; border-radius: 2px; color: hsl(var(--foreground)); font-size: var(--text-base); line-height: 1; }
+.arrow-button { position: relative; display: inline-flex; align-items: center; justify-self: start; gap: 5px; border-radius: 2px; color: hsl(var(--foreground)); font-size: var(--text-base); line-height: 1; }
 .arrow-button::before { content: ''; position: absolute; inset: -16px -14px; }
 .arrow-button:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .arrow-button-window { position: relative; width: 16px; height: 16px; overflow: hidden; }
@@ -15,5 +15,5 @@
 .arrow-line::before { inset: -20px -16px; }
 .arrow-line-end { white-space: nowrap; }
 .arrow-line .arrow-button-window, .arrow-line svg { width: .72em; height: .72em; }
-.arrow-line .arrow-button-window { display: inline-block; margin-left: .3em; vertical-align: -.04em; }
+.arrow-line .arrow-button-window { display: inline-block; margin-left: .12em; vertical-align: -.04em; }
 .arrow-line svg { stroke-width: 1.6; }

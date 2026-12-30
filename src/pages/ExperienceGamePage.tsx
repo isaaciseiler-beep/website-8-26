@@ -2,7 +2,7 @@ import { usePageVisible } from "@/hooks/useMotionPreference";
 import { useMotionPreference as useReducedMotion } from "@/hooks/useMotionPreference";
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Eye, Map as MapIcon, MousePointer2, Pause, Play, RotateCcw } from "lucide-react";
+import { ChevronLeft, Eye, Map as MapIcon, MousePointer2, Pause, Play, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   buildExperienceExplorerWorld,
@@ -737,7 +737,7 @@ const ExperienceGamePage = () => {
               title="Back to experience"
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-white/18 bg-white/[0.06] text-[#f2f0e8] transition hover:border-white/38 hover:bg-white/[0.1]"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" />
             </Link>
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#d7ff4f]">Hidden build</p>

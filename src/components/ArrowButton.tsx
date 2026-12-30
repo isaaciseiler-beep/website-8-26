@@ -1,8 +1,8 @@
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./arrow-button.css";
 
-const Arrows = () => <span className="arrow-button-window" aria-hidden="true"><ArrowRight strokeWidth={1.75} /><ArrowRight strokeWidth={1.75} /></span>;
+const Arrows = () => <span className="arrow-button-window" aria-hidden="true"><ChevronRight strokeWidth={1.65} /><ChevronRight strokeWidth={1.65} /></span>;
 
 /** Words and an arrow. Point at it and the arrow leaves as its twin arrives. */
 export default function ArrowButton({ to, children }: { to: string; children: string }) {

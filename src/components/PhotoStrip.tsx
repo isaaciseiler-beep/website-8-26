@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useMotionPreference as useReducedMotion, usePageVisible } from "@/hooks/useMotionPreference";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -426,7 +426,7 @@ export default function PhotoStrip() {
           {caption && <div className="strip-caption-content" key={caption.folder}>
             <span>{caption.location}</span>
             <Link ref={captionAction} className="photo-strip-action" to={albumHref(caption.folder)} aria-label={`View ${caption.location} album`}>
-              View album <ArrowRight size={14} aria-hidden="true" />
+              View album <ChevronRight size={16} strokeWidth={1.65} aria-hidden="true" />
             </Link>
           </div>}
         </div>

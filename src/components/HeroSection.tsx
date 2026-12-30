@@ -1,6 +1,6 @@
 import { useMotionPreference as useReducedMotion } from "@/hooks/useMotionPreference";
 import { motion } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { albums, coverFor } from "@/lib/photoAlbums";
 
@@ -39,8 +39,8 @@ const HeroSection = () => {
             public institutions, education, and everyday life.
           </p>
           <div className="home-photo-hero-links">
-            <a href="#projects">Selected work <ArrowDownRight aria-hidden="true" /></a>
-            <Link to="/experience">Experience <ArrowUpRight aria-hidden="true" /></Link>
+            <a href="#projects">Selected work <ChevronRight aria-hidden="true" /></a>
+            <Link to="/experience">Experience <ChevronRight aria-hidden="true" /></Link>
           </div>
         </div>
       </motion.div>

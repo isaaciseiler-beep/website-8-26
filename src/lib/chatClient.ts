@@ -32,7 +32,7 @@ export interface ChatPageContext {
 }
 
 /** A link shown as a card, built from what the site already knows about it. */
-export interface LinkPreview { url: string; title: string; site: string; image?: string }
+export interface LinkPreview { url: string; title: string; site: string; image?: string; /** The visitor asked for this page, so it shows even if it already has. */ asked?: boolean }
 export type Tapback = "heart" | "like" | "haha" | "wow";
 
 export interface ChatApiResponse {

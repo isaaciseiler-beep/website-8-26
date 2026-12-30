@@ -1,4 +1,4 @@
-import ArrowUpRight from "lucide-react/dist/esm/icons/arrow-up-right.js";
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right.js";
 
 export interface ProjectSourceLink {
   label: string;
@@ -25,7 +25,7 @@ const ProjectSourceLinks = ({ links }: ProjectSourceLinksProps) => (
           {outlet ? <span className="project-source-link-label project-source-link-press"><span>{outlet}<span className="sr-only">: </span></span><span>{headline}</span></span>
             : <span className="project-source-link-label">{link.label}</span>}
           <span className="project-source-link-action" aria-hidden="true">
-            <ArrowUpRight className="h-4 w-4" />
+            <ChevronRight className="h-[18px] w-[18px]" strokeWidth={1.65} />
           </span>
         </a>;
       })}

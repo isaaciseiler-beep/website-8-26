@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowDown, X } from 'lucide-react';
+import { ChevronUp, ChevronDown, X } from 'lucide-react';
 import { publicProjects } from '@/lib/canvas';
 import { AI_LAYOUTS, defaultLayout } from '@/lib/layouts';
 import type { Composition } from '@/lib/genui';
@@ -16,8 +16,8 @@ export default function ViewCompositionControls({ composition, onAction }: { com
           onAction({ type: 'update_module', index, changes: { layout, states } });
         }}>{AI_LAYOUTS.filter(layout => layout.kind === block.kind && (layout.id !== 'benchmark-compare' || block.states.length === 2) && (layout.id !== 'benchmark-scorecard' || block.states.length === 1)).map(layout => <option key={layout.id} value={layout.id}>{layout.name}</option>)}</select></label>
         {composition.blocks.length > 1 && <div className="canvas-arrangement-actions">
-          <button aria-label={`Move view ${index + 1} up`} disabled={index === 0} onClick={() => onAction({ type: 'move_module', from: index, to: index - 1 })}><ArrowUp size={14} /></button>
-          <button aria-label={`Move view ${index + 1} down`} disabled={index === composition.blocks.length - 1} onClick={() => onAction({ type: 'move_module', from: index, to: index + 1 })}><ArrowDown size={14} /></button>
+          <button aria-label={`Move view ${index + 1} up`} disabled={index === 0} onClick={() => onAction({ type: 'move_module', from: index, to: index - 1 })}><ChevronUp size={14} /></button>
+          <button aria-label={`Move view ${index + 1} down`} disabled={index === composition.blocks.length - 1} onClick={() => onAction({ type: 'move_module', from: index, to: index + 1 })}><ChevronDown size={14} /></button>
           <button aria-label={`Remove view ${index + 1}`} onClick={() => onAction({ type: 'remove_module', index })}><X size={14} /></button>
         </div>}
       </div>)}

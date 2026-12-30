@@ -1,11 +1,11 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUp, Heart, Mic, Square, ThumbsUp, X } from "lucide-react";
+import { ChevronUp, Heart, Mic, Square, ThumbsUp, X } from "lucide-react";
 import { useGlide } from "@/hooks/useGlide";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { useTimesDrag } from "@/hooks/useTimesDrag";
 import { askSiteAssistant, type LinkPreview, MAX_TEXTS, sendContactNote, type Tapback } from "@/lib/chatClient";
-import { type Spot, throwConfetti } from "@/lib/chatMotion";
+import { throwConfetti } from "@/lib/chatMotion";
 import { answerNote, changeNote, mailNote, movesOn, NOTE_HINTS, type NoteDraft, startNote, STOPPED } from "@/lib/noteToIsaac";
 import { listen, type Sound, VoiceError, voiceSupported, type VoiceProblem } from "@/lib/voice";
 import LinkCard from "@/components/LinkCard";
@@ -161,6 +161,8 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
   /** On a phone the thread covers the page, so it can be put away. It starts that way on the next page. */
   const [folded, setFolded] = useState(() => kept.thread.length > 0);
   const [busy, setBusy] = useState(false);
+  /** The words just sent, on their way out of the box. */
+  const [gone, setGone] = useState<{ id: number; text: string } | null>(null);
   const [voice, setVoice] = useState<VoiceStage>("off");
   const [spoken, setSpoken] = useState(false);
   /** The question in the box is the site's own, untouched so far. */
@@ -299,8 +301,8 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
       }
       await until(typing(parts[0]));
       if (over()) return;
-      // The link and the offer come with the last text, so there is one arrival and not three. The same link never shows twice.
-      const card = result.previews?.find(({ url }) => !latest.current.some(message => message.card?.url === url));
+      // The link and the offer come with the last text, so there is one arrival and not three. The same link never shows twice, unless they ask for it.
+      const card = result.previews?.find(({ url, asked }) => asked || !latest.current.some(message => message.card?.url === url));
       const extras = { card, choices: result.contact === "offer" ? "offer" as const : undefined };
       change(reply, { text: parts[0], at: Date.now(), ...(parts.length < 2 ? extras : {}) });
       for (const [index, part] of parts.slice(1).entries()) {
@@ -338,14 +340,14 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     setNote("");
     setFolded(false);
     const id = count.current += 1;
-    const box = field.current?.getBoundingClientRect();
     const note = draft && !movesOn(draft.step, content) ? draft : null;
     if (draft && !note) setDraft(null);
     if (busy) void drop(run.current.reply);
     const letGo = busy ? run.current.reply : 0;
     const next: Message[] = [...latest.current.map(message => message.id === letGo && !message.text ? { ...message, leaving: true } : message), { id, from: "visitor", text: content, state: "delivered", sound, personal: note ? true : undefined, at: Date.now() }];
-    // The words leave from exactly where they were typed: the bubble's own margin starts that far to the left.
-    glide(box && { left: box.left - 10, top: box.top, width: box.width, height: box.height });
+    // The words leave the box as their bubble rises from behind it.
+    if (!reduced) setGone({ id, text: content });
+    glide(true);
     setThread(next);
     if (note) { void answer(id, note, content); return; }
     if (CONGRATS.test(content) && !reduced) window.setTimeout(throwConfetti, 520);
@@ -467,11 +469,12 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
             autoCapitalize={step === "email" ? "none" : undefined}
             enterKeyHint="send"
           />
+          {gone && <span key={gone.id} className="ask-box-gone" aria-hidden="true" data-words={gone.text} onAnimationEnd={() => setGone(null)} />}
           {!question && <span className="ask-box-prompt" aria-hidden="true"><span key={hint}>{hint}</span></span>}
           {suggested && <button type="button" className="ask-box-clear" aria-label="Clear the question" onPointerDown={event => event.preventDefault()} onClick={() => { clear(); field.current?.focus({ preventScroll: true }); }}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button>}
           {canSpeak && <VoiceWave stage={voice} voice={sounding} />}
           <button type="submit" disabled={!question.trim()} aria-label="Send">
-            <ArrowUp size={18} aria-hidden="true" />
+            <ChevronUp size={20} strokeWidth={1.65} aria-hidden="true" />
           </button>
         </form>
       </div>

@@ -1,8 +1,5 @@
 /** The moments in the chat that move across more than one element. */
 
-/** Where something was on the screen. */
-export interface Spot { left: number; top: number; width: number; height: number }
-
 const PAPER = ["#f4f4f2", "#e8b44c", "#d9664f", "#5e93c9", "#6fa978", "#b48ac4"];
 
 /** One burst across the window, then gone. */

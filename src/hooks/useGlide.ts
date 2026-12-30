@@ -1,16 +1,17 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
-import type { Spot } from "@/lib/chatMotion";
 
 interface Row { /** Where it sits, measured up from the end of the conversation. */ at: number; /** How far it still has to rise, and how fast it is going. */ y: number; v: number }
-interface Flight { bubble: HTMLElement; copy: HTMLElement; from: Spot; start: number }
+interface Flight { bubble: HTMLElement; copy: HTMLElement; box: Element; start: number }
+/** A sent message shows this far below the top of the box at most. The box hides the rest until it comes out. */
+const TUCK = 14;
 
 /** How quickly things come to rest. There is no overshoot at any speed. */
 const PULL = 11.5;
-export const FLIGHT = 400;
+export const FLIGHT = 460;
 /** Scrolled further up than this, someone is reading. */
 const READING = 40;
-/** Leaves gently, arrives gently. */
-const eased = (part: number) => { const p = part ** .92; return p * p * p * (p * (p * 6 - 15) + 10); };
+/** Off at once, then a long, soft arrival. */
+const eased = (part: number) => 1 - (1 - part) ** 3.4;
 
 /**
  * One motion for the whole conversation. Whatever changes the layout, be it a message, a label, a taller reply or a link,
@@ -24,7 +25,7 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
   const frame = useRef(0);
   const last = useRef(0);
   const toEnd = useRef(false);
-  const takeoff = useRef<Spot>();
+  const takeoff = useRef(false);
   const moved = useRef(onMove);
   moved.current = onMove;
   const quiet = useRef(still);
@@ -34,15 +35,16 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
     let left = 0;
     rows.current.forEach(({ y }, row) => { row.style.transform = y ? `translateY(${y.toFixed(2)}px)` : ""; left = y; });
     moved.current(left);
-    flights.current = flights.current.filter(({ bubble, copy, from, start }) => {
+    flights.current = flights.current.filter(({ bubble, copy, box, start }) => {
       const part = Math.min(1, (now - start) / FLIGHT);
       if (part >= 1 || !bubble.isConnected) { bubble.style.visibility = ""; copy.remove(); return false; }
       const thread = copy.parentElement!.getBoundingClientRect();
       const end = bubble.getBoundingClientRect();
-      const share = eased(part);
-      const x = from.left + (end.left - from.left) * share - thread.left;
-      const y = from.top + from.height / 2 - end.height / 2;
-      copy.style.transform = `translate(${x.toFixed(2)}px, ${(y + (end.top - y) * share - thread.top).toFixed(2)}px)`;
+      // Straight up, out from behind the box, at the place it will stay.
+      const { top } = box.getBoundingClientRect();
+      const y = top + 4 + (end.top - top - 4) * eased(part);
+      copy.style.transform = `translate(${(end.left - thread.left).toFixed(2)}px, ${(y - thread.top).toFixed(2)}px)`;
+      copy.style.clipPath = `inset(-20px -20px ${Math.max(-20, y + end.height - top - TUCK).toFixed(2)}px)`;
       return true;
     });
   };
@@ -101,17 +103,17 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
     }
     rows.current = next;
     if (takeoff.current) {
-      const from = takeoff.current;
-      takeoff.current = undefined;
+      takeoff.current = false;
+      const box = element.closest(".ask-box")?.querySelector(".ask-box-card");
       const bubble = log.lastElementChild?.querySelector<HTMLElement>(".ask-bubble");
-      if (bubble?.offsetHeight && !quiet.current) {
+      if (box && bubble?.offsetHeight && !quiet.current) {
         const copy = bubble.cloneNode(true) as HTMLElement;
         copy.classList.add("ask-flying");
         copy.setAttribute("aria-hidden", "true");
         Object.assign(copy.style, { width: `${bubble.offsetWidth}px`, height: `${bubble.offsetHeight}px`, visibility: "" });
         element.parentElement!.append(copy);
         bubble.style.visibility = "hidden";
-        flights.current.push({ bubble, copy, from, start: performance.now() });
+        flights.current.push({ bubble, copy, box, start: performance.now() });
       }
     }
     go();
@@ -131,5 +133,5 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
   useEffect(() => () => { cancelAnimationFrame(frame.current); frame.current = 0; flights.current.forEach(({ copy }) => copy.remove()); }, []);
 
   /** The next change is the visitor's own message: the conversation returns to its end, and the bubble lifts out of the box. */
-  return (from?: Spot) => { toEnd.current = true; takeoff.current = from; };
+  return (sent = false) => { toEnd.current = true; takeoff.current = sent; };
 }

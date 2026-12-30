@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { CONTACT_EMAIL } from '@/lib/site';
 
 export function ExplorationHistory({ items, onSelect }: { items: { title: string; question: string }[]; onSelect: (index: number) => void }) {
@@ -31,6 +31,6 @@ export function ExplorationFeedback({ title, question, url }: { title: string; q
     </select>
     <label htmlFor={`${id}-detail`}>What did you expect? <span>(optional)</span></label>
     <textarea id={`${id}-detail`} value={detail} maxLength={1200} rows={3} onChange={event => setDetail(event.target.value)}/>
-    <a href={href}>Email this feedback <ArrowUpRight size={14} aria-hidden="true"/></a>
+    <a href={href}>Email this feedback <ChevronRight size={14} aria-hidden="true"/></a>
   </details>;
 }

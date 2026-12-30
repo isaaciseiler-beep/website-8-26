@@ -1,7 +1,7 @@
 import { useMotionPreference as useReducedMotion } from "@/hooks/useMotionPreference";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
-import { ArrowRight, CornerDownLeft } from 'lucide-react';
+import { ChevronRight, CornerDownLeft } from 'lucide-react';
 import { suggestExperiencePrompts, type SuggestionContext } from '@/lib/experiencePrompts';
 import { scrollExplorationControlIntoView } from '@/lib/explorationReadingState';
 import { MOTION_DURATION, MOTION_EASE_ENTER, MOTION_EASE_EXPLORE } from '@/lib/motion';
@@ -91,7 +91,7 @@ export default function ExperienceAutocomplete({context,value,open,immediateDism
     <AnimatePresence initial={false} custom={immediateDismiss}>{visible&&<SuggestionPanel key="suggestions">
       <ul ref={list} id={id} role="listbox" aria-label="Suggested questions">
         {items.map((item,index)=><li id={`${id}-${item.id}`} key={item.id} role="option" aria-selected={active===index} onClick={()=>select(item.text)}>
-          <span>{item.text}</span>{active===index?<CornerDownLeft size={14} aria-hidden="true"/>:<ArrowRight size={14} aria-hidden="true"/>}
+          <span>{item.text}</span>{active===index?<CornerDownLeft size={14} aria-hidden="true"/>:<ChevronRight size={14} aria-hidden="true"/>}
         </li>)}
         {shortcuts.length>0&&<li role="presentation" className="home-autocomplete-shortcuts"><div role="group" aria-label="Other ways to explore">
           {shortcuts.map((item,index)=><div key={item.id} id={`${id}-${item.id}`} role="option" aria-selected={active===items.length+index} onClick={()=>select(item.text)}>{item.label}</div>)}

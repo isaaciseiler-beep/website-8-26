@@ -60,7 +60,7 @@ describe("photo globe keyboard focus", () => {
     const link = screen.getByRole("link", { name: "Open Taiwan album" });
     expect(link).toHaveTextContent("Taiwan");
     expect(link).toHaveAttribute("href", "/photos?album=Taiwan");
-    expect(link.querySelector("svg")).toHaveClass("lucide-arrow-up-right");
+    expect(link.querySelector("svg")).toHaveClass("lucide-chevron-right");
     expect(taiwan).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByLabelText("Current route")).toHaveTextContent(/^\/$/);
 

@@ -5,7 +5,7 @@ import { useMotionPreference as useReducedMotion } from "@/hooks/useMotionPrefer
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
-import { ArrowUp, ArrowLeft, ArrowRight, Link, Check, LoaderCircle, X, Ellipsis } from 'lucide-react';
+import { ChevronUp, ChevronLeft, ChevronRight, Link, Check, LoaderCircle, X, Ellipsis } from 'lucide-react';
 import { initialPlan, publicProjects, albums, CONTENT_VERSION, type Plan } from '@/lib/canvas';
 import { isPhotographyRequest, explorationGuidance, isLocalCompositionRefinement, composeLocal, resolveCanvasPlan, validateComposition, presetComposition, type Composition } from '@/lib/genui';
 import ExperienceAutocomplete from './ExperienceAutocomplete';
@@ -418,7 +418,7 @@ export default function HomeExplore() {
         <form onSubmit={e=>{e.preventDefault();if(!composing&&query.trim())submit(query);}}>
         <motion.div className="home-composer-depth" aria-hidden="true" initial={false} animate={{opacity:!expandedSurface&&!settling&&recessActive ? .18 : 0}} transition={{duration:reduceMotion?0:MOTION_DURATION.base,ease:MOTION_EASE_ENTER}}/>
         <ExperienceAutocomplete context={suggestionContext} inputRef={input} value={query} open={autocompleteOpen} immediateDismiss={immediateDismiss} onOpenChange={open=>{if(open)setImmediateDismiss(false);setAutocompleteOpen(open);}} onSubmit={submit} onChange={value=>{cancel();setQuery(value);}} onCompositionStart={()=>{cancel();setComposing(true);}} onCompositionEnd={()=>{cancel();setComposing(false);}}/>
-        {(query.trim()||view||guidance)&&<button className="home-clear" type="button" onClick={clear} aria-label="Clear exploration"><X size={16}/></button>}{(query.trim()||view||guidance)&&<button className="home-submit" type="submit" disabled={composing||!query.trim()} aria-label="Explore" aria-busy={busy}>{busy?<LoaderCircle size={17} className="home-submit-spinner"/>:<ArrowUp size={17} aria-hidden="true"/>}</button>}
+        {(query.trim()||view||guidance)&&<button className="home-clear" type="button" onClick={clear} aria-label="Clear exploration"><X size={16}/></button>}{(query.trim()||view||guidance)&&<button className="home-submit" type="submit" disabled={composing||!query.trim()} aria-label="Explore" aria-busy={busy}>{busy?<LoaderCircle size={17} className="home-submit-spinner"/>:<ChevronUp size={17} aria-hidden="true"/>}</button>}
       </form><AnimatePresence initial={false}>{busy&&<RequestProgress key="request-status"><div className="home-request-state"><span>{phase}</span><button type="button" onClick={stopUpdating} aria-label="Stop updating this view">Stop</button></div></RequestProgress>}</AnimatePresence></div>
       {!busy&&!view&&!heldExpanded&&!settling&&!guidance&&!autocompleteOpen&&<motion.div className="home-idle-actions" initial={{opacity:0}} animate={{opacity:1}} transition={{duration:reduceMotion?0:MOTION_DURATION.instant,ease:MOTION_EASE_ENTER}}>
         <button className="home-guide-trigger" type="button" onClick={openGuide}>How to explore</button>
@@ -430,23 +430,23 @@ export default function HomeExplore() {
           <div ref={resultsRef} id="home-exploration-results" className="home-genui-stage" role="region" aria-label="Exploration results" aria-busy={busy} data-reading-restored={Boolean(view?.readingState)||view===restored?.view?'true':undefined}>
             {guidance==='help'?<ExploreGuide onExplore={submit}/>:guidance?<div className="home-entry" aria-label="Choose a starting point">
               <p>{guidance==='welcome'?'Hi. What would you like to explore?':guidance==='ambiguous'?'Which work would you like to explore?':recoveryQuestions.length?'Did you mean one of these questions?':'There isn’t published material to answer that question. You can explore the work or try another question.'}</p>
-              <div>{guidance==='ambiguous'?clarification?.choices.map(item=><button type="button" key={item.projectId} onClick={()=>chooseSubject(item.projectId)}>{item.label}<ArrowRight size={14} aria-hidden="true"/></button>):guidanceChoices.map(item=><button type="button" key={item.label} onClick={()=>submit(item.prompt)}>{item.label}<ArrowRight size={14} aria-hidden="true"/></button>)}<button type="button" onClick={openGuide}>How to explore<ArrowRight size={14} aria-hidden="true"/></button></div>
+              <div>{guidance==='ambiguous'?clarification?.choices.map(item=><button type="button" key={item.projectId} onClick={()=>chooseSubject(item.projectId)}>{item.label}<ChevronRight size={14} aria-hidden="true"/></button>):guidanceChoices.map(item=><button type="button" key={item.label} onClick={()=>submit(item.prompt)}>{item.label}<ChevronRight size={14} aria-hidden="true"/></button>)}<button type="button" onClick={openGuide}>How to explore<ChevronRight size={14} aria-hidden="true"/></button></div>
             </div>:view&&<>
               <ExplorationCanvas composition={view.composition} plan={view.plan} generation={view.generation} onChange={changeComposition}/>
             </>}
             <footer className="home-genui-footer">
             <div className={`home-genui-tools${!view&&!history.length?' is-empty':''}`}>
 
-              {view?.returnToExploration&&view.composition.blocks.length===1&&view.composition.blocks[0].kind==='story'&&<button aria-label={returnLabel(view.returnToExploration)} onClick={backToExploration}><ArrowLeft size={14} aria-hidden="true"/><span>{returnLabel(view.returnToExploration)}</span></button>}
-              {(view||guidance)&&history.length>0&&!view?.returnToExploration&&<button aria-label="Previous exploration" title={`Back to ${titleFor(history[history.length-1])}`} onClick={()=>navigateHistory('back')}><ArrowLeft size={14} aria-hidden="true"/><span>Back</span></button>}
+              {view?.returnToExploration&&view.composition.blocks.length===1&&view.composition.blocks[0].kind==='story'&&<button aria-label={returnLabel(view.returnToExploration)} onClick={backToExploration}><ChevronLeft size={14} aria-hidden="true"/><span>{returnLabel(view.returnToExploration)}</span></button>}
+              {(view||guidance)&&history.length>0&&!view?.returnToExploration&&<button aria-label="Previous exploration" title={`Back to ${titleFor(history[history.length-1])}`} onClick={()=>navigateHistory('back')}><ChevronLeft size={14} aria-hidden="true"/><span>Back</span></button>}
             </div>
             {view&&<details className="home-view-options"><summary aria-label="View options"><Ellipsis size={18} aria-hidden="true"/></summary><div className="home-view-options-content">
               <div className="home-view-option-actions">
-              {view&&future.length>0&&!view.returnToExploration&&<button aria-label="Next exploration" title={`Forward to ${titleFor(future[0])}`} onClick={()=>navigateHistory('forward')}><span>Forward</span><ArrowRight size={14} aria-hidden="true"/></button>}
+              {view&&future.length>0&&!view.returnToExploration&&<button aria-label="Next exploration" title={`Forward to ${titleFor(future[0])}`} onClick={()=>navigateHistory('forward')}><span>Forward</span><ChevronRight size={14} aria-hidden="true"/></button>}
               {view&&<button className="home-share-view" aria-label={shareStatus==='copied'?'Link copied':'Copy link to this view'} onClick={()=>void shareView()}>{shareStatus==='copied'?<Check size={14}/>:<Link size={14}/>}<span>{shareStatus==='copied'?'Copied':'Share'}</span></button>}
 
               </div>
-            {view&&nextQuestions.length>0&&<details className="home-next-questions"><summary>Explore further</summary><div>{nextQuestions.map(item=><button key={item.id} type="button" onClick={()=>submit(item.text)}>{item.text}<ArrowRight size={14} aria-hidden="true"/></button>)}<button type="button" onClick={openGuide}>How to explore<ArrowRight size={14} aria-hidden="true"/></button></div></details>}
+            {view&&nextQuestions.length>0&&<details className="home-next-questions"><summary>Explore further</summary><div>{nextQuestions.map(item=><button key={item.id} type="button" onClick={()=>submit(item.text)}>{item.text}<ChevronRight size={14} aria-hidden="true"/></button>)}<button type="button" onClick={openGuide}>How to explore<ChevronRight size={14} aria-hidden="true"/></button></div></details>}
             {view&&<ExplorationHistory items={history.map(item=>({title:titleFor(item),question:item.query}))} onSelect={selectHistory}/>}
             {view&&!busy&&<ExplorationFeedback key={view.query} title={titleFor(view)} question={view.query} url={feedbackUrl}/>}
             </div></details>}
