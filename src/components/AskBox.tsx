@@ -11,6 +11,7 @@ import { listen, type Sound, VoiceError, voiceSupported, type VoiceProblem } fro
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TerminalContext } from "@/lib/siteChrome";
 import { setupAsked, type SetupReply, tileReply } from "@/lib/siteSetup";
+import Suggestions, { type SuggestionSet } from "@/components/Suggestions";
 import SetupLine from "@/components/SetupLine";
 import { Paragraphs, Rows } from "@/components/AboutText";
 import { type Ready, readyFor } from "@/lib/aboutTalk";
@@ -169,10 +170,8 @@ function Reply({ message, newest, onBack }: { message: Message; newest: boolean;
 interface AskBoxProps {
   /** The project beside the box. A question that names nothing else is about it. */
   about?: string;
-  /** The quiet prompt inside the box. */
-  prompt?: string;
-  /** What the prompt turns into when the box is clicked: a real question, ready to send or change. */
-  question?: string;
+  /** Questions to tap above the box. They follow the part of the page on screen. */
+  suggestions?: SuggestionSet[];
   /** On About, the page itself is the conversation: what it opens with, what can be tapped next, and the one a link asked for. */
   talk?: { opening: Ready; ready: Ready[]; open?: string };
 }
@@ -188,7 +187,7 @@ const begin = (talk: AskBoxProps["talk"]) => {
   return [...kept.thread, { id: kept.count + 1, from: "visitor" as const, text: opening.ask, given: true, at }, { id: kept.count + 2, from: "site" as const, given: true, at, ...written(opening) }];
 };
 
-export default function AskBox({ about, prompt = "Ask about Isaac’s work", question: starter = "What has Isaac worked on?", talk }: AskBoxProps) {
+export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const [question, setQuestion] = useState("");
   const reduced = useMotionPreference();
   const [thread, setThread] = useState<Message[]>(() => begin(talk));
@@ -201,8 +200,6 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
   const [gone, setGone] = useState<{ id: number; text: string } | null>(null);
   const [voice, setVoice] = useState<VoiceStage>("off");
   const [spoken, setSpoken] = useState(false);
-  /** The question in the box is the site's own, untouched so far. */
-  const [suggested, setSuggested] = useState(false);
   /** A note to Isaac that is being written, one answer at a time. */
   const [draft, setDraft] = useState<NoteDraft | null>(() => kept.draft);
   const sounding = useRef<Voice>({ level: 0, tone: [0, 0, 0] });
@@ -426,6 +423,8 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     add({ from: "site", ...written(ready) });
     reveal();
   };
+  /** Every question here with a written answer. */
+  const answered = talk?.ready ?? suggestions?.flatMap(({ ready }) => ready) ?? [];
   const ask = (text: string, picked?: SetupReply | Ready) => {
     const content = text.trim();
     if (!content) return;
@@ -436,11 +435,10 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     const sound = said.current?.text === content ? said.current.sound : undefined;
     said.current = null;
     // Words waiting in the box stay when it was a tile that spoke.
-    if (!picked || suggested) setQuestion("");
-    setSuggested(false);
+    if (!picked) setQuestion("");
     setNote("");
     setFolded(false);
-    const ready = picked && "ask" in picked && talk?.ready.includes(picked as Ready) ? picked as Ready : talk && !draft ? readyFor(content, talk.ready) : undefined;
+    const ready = picked && "ask" in picked && answered.includes(picked as Ready) ? picked as Ready : !draft ? readyFor(content, answered) : undefined;
     const tile = ready ? undefined : picked?.id;
     const id = count.current += 1;
     const note = draft && !picked && !movesOn(draft.step, content) ? draft : null;
@@ -479,18 +477,6 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
     if (setup) void tell(message.id, setup, message.tile); else void send(message.id, next);
   };
 
-  /** Before anything is said, clicking the empty box turns its prompt into the question behind it. Typed words are never touched. */
-  const suggest = () => {
-    if (question || voice !== "off" || document.activeElement === field.current || thread.length) return;
-    setQuestion(starter);
-    setSuggested(true);
-  };
-  const clear = () => { setQuestion(""); setSuggested(false); };
-  // All of it is selected, so typing replaces it and Send sends it.
-  useLayoutEffect(() => {
-    const input = field.current;
-    if (suggested && input) requestAnimationFrame(() => input.select());
-  }, [suggested]);
   // The box grows with what is written, up to five lines, and closes again as it leaves.
   useLayoutEffect(() => {
     const input = field.current;
@@ -513,8 +499,6 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
   }, [question]);
   const fieldKey = (event: KeyboardEvent) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); ask(question); return; }
-    // Untouched, the whole question goes at once.
-    if (suggested && (event.key === "Backspace" || event.key === "Escape")) { event.preventDefault(); event.stopPropagation(); clear(); }
   };
   const submit = (event: FormEvent) => { event.preventDefault(); ask(question); };
 
@@ -549,8 +533,8 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
   const lastSent = thread.filter(message => message.from === "visitor").pop()?.id;
   // A tile can be tapped halfway through a note, and the note's choices stay.
   const last = thread.filter(({ tile }) => !tile).pop();
-  // Once a conversation starts, the prompt stops changing with the page.
-  const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : thread.length ? "Ask anything" : prompt;
+  // Only a note to Isaac changes the prompt. The page never does.
+  const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : "Ask anything";
   const step = draft?.step;
   const active = busy || voice !== "off" || Boolean(note) || Boolean(question) || thread.length > 0;
 
@@ -562,14 +546,11 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
             ref={field}
             rows={1}
             data-spoken={spoken || undefined}
-            data-suggested={suggested || undefined}
             onAnimationEnd={() => setSpoken(false)}
             value={question}
-            onChange={event => { setQuestion(event.target.value); setSuggested(false); setNote(""); }}
-            onPointerDown={suggest}
+            onChange={event => { setQuestion(event.target.value); setNote(""); }}
             onKeyDown={fieldKey}
             onFocus={() => { setFolded(false); if (mobile || thread.length) terminal?.close(); }}
-            onBlur={event => { if (suggested && !event.relatedTarget) clear(); }}
             aria-label={step && NOTE_HINTS[step] || "Ask about Isaac’s work"}
             maxLength={step === "message" ? 4000 : 500}
             autoComplete={step === "name" ? "name" : step === "email" ? "email" : "off"}
@@ -579,7 +560,6 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
           />
           {gone && <span key={gone.id} className="ask-box-gone" aria-hidden="true" data-words={gone.text} onAnimationEnd={() => setGone(null)} />}
           {!question && <span className="ask-box-prompt" aria-hidden="true"><span key={hint}>{hint}</span></span>}
-          {suggested && <button type="button" className="ask-box-clear" aria-label="Clear the question" onPointerDown={event => event.preventDefault()} onClick={() => { clear(); field.current?.focus({ preventScroll: true }); }}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button>}
           {canSpeak && <VoiceWave stage={voice} voice={sounding} />}
           <button type="submit" disabled={!question.trim()} aria-label="Send">
             <ArrowUp size={18} aria-hidden="true" />
@@ -594,6 +574,8 @@ export default function AskBox({ about, prompt = "Ask about Isaac’s work", que
       </div>
       <p className="ask-box-note" role="alert">{note}</p>
       <span className="sr-only" role="status">{voice === "asking" ? "Allow the microphone." : voice === "listening" ? "Listening. Pause to finish." : voice === "writing" ? "Writing that down." : ""}</span>
+      {/* They give way to the conversation, which has questions of its own. On a phone they come back once it is put away. */}
+      {suggestions && <Suggestions sets={suggestions} away={Boolean(draft) || thread.length > 0 && !(mobile && folded)} onPick={ready => ask(ready.ask, ready)} />}
       {offered.length > 0 && <div className="ask-ready" role="group" aria-label="Questions to ask" data-away={Boolean(draft) || undefined} {...(draft ? { inert: "" } : {})}>
         {offered.map(ready => <button key={ready.id} type="button" onClick={() => ask(ready.ask, ready)}>{ready.ask}</button>)}
       </div>}
