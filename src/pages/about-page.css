@@ -33,17 +33,19 @@
 @container home (max-width: 759px) { .about-page { --about-gap: 28px; min-height: 0; margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); } }
 @container home (max-width: 559px) { .about-bio { display: block; } .about-photo { margin-bottom: 24px; } .about-bio > div { max-width: none; margin-block: 0; } }
 
-/* The conversation in the pane and the mosaic in everything beside it, with the gaps every page has. The foot of the mosaic is level with the box. */
-.about-mosaic { box-sizing: border-box; height: 100svh; margin-left: var(--home-side); padding: var(--home-edge) max(var(--home-edge), env(safe-area-inset-right)) max(var(--home-edge), env(safe-area-inset-bottom)) 0; }
-.about-mosaic .mosaic { height: 100%; }
-/* Without room for both, the mosaic comes first and the conversation is the rest of the page. The box stays at the foot of the screen. */
+/* The conversation in the pane and four equal photos in everything beside it, with the gaps every page has. They are one block, like the homepage's cards: a hairline between them, and only the outer corners rounded. Their foot is level with the box. */
+.about-beside { box-sizing: border-box; height: 100svh; margin-left: var(--home-side); padding: var(--home-edge) max(var(--home-edge), env(safe-area-inset-right)) max(var(--home-edge), env(safe-area-inset-bottom)) 0; }
+.about-grid { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 3px; height: 100%; overflow: hidden; border-radius: var(--site-corner-radius); }
+.about-grid > span { position: relative; overflow: hidden; background: hsl(var(--bar-fill)); }
+.about-grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Without room for both, the photos come first and the conversation is the rest of the page. The box stays at the foot of the screen. */
 @container home (max-width: 759px) {
-  .about-mosaic { height: auto; margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) 0 max(var(--home-edge), env(safe-area-inset-left)); }
-  .about-mosaic .mosaic { height: min(112vw, 50svh); }
+  .about-beside { height: auto; margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) 0 max(var(--home-edge), env(safe-area-inset-left)); }
+  .about-grid { height: min(112vw, 50svh); }
 }
 @media (max-width: 759px) {
   [data-view="chat"] .home-page { display: flex; flex-direction: column; min-height: 100svh; }
-  [data-view="chat"] .about-mosaic { order: -1; }
+  [data-view="chat"] .about-beside { order: -1; }
   [data-view="chat"] .home-pane { position: relative; display: flex; flex: 1; align-items: stretch; }
   [data-view="chat"] .home-pane-inner { position: static; height: auto; padding-top: 28px; translate: none; justify-content: flex-start; }
   [data-view="chat"] .home-pane-inner::before { display: none; }

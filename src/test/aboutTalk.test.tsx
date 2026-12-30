@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AskBox, { forgetConversation } from "@/components/AskBox";
 import { OPENING, READY, readyFor } from "@/lib/aboutTalk";
-import { averages, cropFor, gridFor, PHOTO } from "@/lib/mosaic";
+import { ABOUT_PHOTOS } from "@/lib/aboutPhotos";
 import { education, honors, roles } from "@/lib/resume";
 import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
 
@@ -71,26 +71,9 @@ describe("About as a conversation", () => {
   });
 });
 
-describe("the mosaic", () => {
-  it.each([.45, .7, .82, 1, 1.33, 1.8, 2.6])("keeps the face in a frame of shape %s", aspect => {
-    const { x, y, w, h } = cropFor(aspect);
-    expect(w / h).toBeCloseTo(aspect, 5);
-    expect(x).toBeGreaterThanOrEqual(0); expect(y).toBeGreaterThanOrEqual(0);
-    expect(x + w).toBeLessThanOrEqual(PHOTO.width + .001); expect(y + h).toBeLessThanOrEqual(PHOTO.height + .001);
-    // From the hair to the chin, and ear to ear.
-    expect(x).toBeLessThanOrEqual(455); expect(x + w).toBeGreaterThanOrEqual(635);
-    expect(y).toBeLessThanOrEqual(370); expect(y + h).toBeGreaterThanOrEqual(635);
-  });
-  it.each([[1027, 1242], [860, 852], [342, 490], [2400, 1000]])("fills a frame of %s by %s with whole, equal squares", (width, height) => {
-    const { columns, rows } = gridFor(width, height);
-    expect(Number.isInteger(columns) && Number.isInteger(rows)).toBe(true);
-    expect(width / columns).toBeGreaterThan(4.9); expect(width / columns).toBeLessThan(11.1);
-    // Within a tenth of a pixel of square.
-    expect(Math.abs(width / columns - height / rows)).toBeLessThan(.15);
-  });
-  it("gives each square one color, averaged in light", () => {
-    // Two squares of 2 by 2 samples: one flat grey, one half black and half white.
-    const row = [90, 90, 0, 255].flatMap(value => [value, value, value, 255]);
-    expect([...averages(new Uint8ClampedArray([...row, ...row]), 2, 1, 2)]).toEqual([90, 90, 90, 255, 180, 180, 180, 255]);
+describe("the photos beside it", () => {
+  it("are four, each with a crop position, and a description once there is a file", () => {
+    expect(ABOUT_PHOTOS).toHaveLength(4);
+    ABOUT_PHOTOS.forEach(({ src, alt, focus }) => { expect(focus).toMatch(/^\d+% \d+%$/); if (src) expect(alt).not.toBe(""); });
   });
 });
