@@ -1,9 +1,9 @@
 {
   "images": {
     "sizes": [640, 1080, 1440, 1920, 2560],
-    "qualities": [80],
-    "formats": ["image/webp"],
-    "minimumCacheTTL": 2678400,
+    "qualities": [75],
+    "formats": ["image/avif", "image/webp"],
+    "minimumCacheTTL": 31536000,
     "remotePatterns": [
       { "protocol": "https", "hostname": "pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev" },
       { "protocol": "https", "hostname": "pub-5f3b061447bb446f9d4529f2affeb05d.r2.dev" },

@@ -11,7 +11,7 @@ export default function LinkCard({ card }: { card: LinkPreview }) {
   const inside = (
     <>
       {image && (
-        <span className="ask-card-picture" data-missing={missing || undefined}><span>
+        <span className="ask-card-picture" data-missing={missing || undefined}><span className="pulse-frame">
           <img src={sizedPhoto(image, "note")} alt="" decoding="async" draggable={false} data-shown={shown || undefined}
             onLoad={() => setShown(true)}
             onError={event => { if (event.currentTarget.src === new URL(image, window.location.href).href) setMissing(true); else showStoredPhoto(event.currentTarget, image); }} />

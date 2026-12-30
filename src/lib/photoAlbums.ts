@@ -13,6 +13,8 @@ export interface Album {
   baseUrl?: string;
   /** Include an HDR original when it is the only uploaded version. */
   includeHdr?: boolean;
+  /** The end of the cover's filename. Without one, the first photo is the cover. Covers are drawn large, so pick a full-size photo. */
+  cover?: string;
   /** Relative filenames or authored absolute HTTPS URLs for mixed-source albums. */
   photos: string[];
 }
@@ -37,6 +39,7 @@ export const albums: Album[] = [
   },
   {
     folder: "GranCanaria",
+    cover: "image_105.JPG",
     location: "Canary Islands",
     continent: "Europe",
     photos: [
@@ -56,6 +59,7 @@ export const albums: Album[] = [
   },
   {
     folder: "HongKong",
+    cover: "hk.JPG",
     location: "Hong Kong",
     continent: "Asia",
     photos: [
@@ -74,6 +78,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Iceland",
+    cover: "image_51.JPG",
     location: "Iceland",
     continent: "Europe",
     photos: [
@@ -121,6 +126,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Japan",
+    cover: "ADDA8E28-EBAA-4095-AD47-E75CF3860361_1_102_o.jpeg",
     location: "Japan",
     continent: "Asia",
     photos: [
@@ -155,6 +161,7 @@ export const albums: Album[] = [
   },
   {
     folder: "NewZealand",
+    cover: "photo_77.JPG",
     location: "New Zealand",
     continent: "Oceania",
     photos: [
@@ -214,6 +221,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Taiwan",
+    cover: "image_124.JPG",
     location: "Taiwan",
     continent: "Asia",
     includeHdr: true,
@@ -248,6 +256,7 @@ export const albums: Album[] = [
   },
   {
     folder: "TaiwanStrait",
+    cover: "pic_22.JPG",
     location: "Matsu",
     continent: "Asia",
     photos: [
@@ -267,6 +276,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Thailand",
+    cover: "50EB08B0-CE77-4DAF-B133-E52C47550CD4_1_102_o.jpeg",
     location: "Thailand",
     continent: "Asia",
     includeHdr: true,
@@ -419,8 +429,10 @@ export const albumPhotoFiles = (album: Album) => album.photos.filter((file) => a
 export const albumPhotos = (album: Album) =>
   albumPhotoFiles(album).map((f) => photoUrl(album.folder, f, album.baseUrl));
 
-export const coverFor = (album: Album) =>
-  photoUrl(album.folder, albumPhotoFiles(album)[0] ?? album.photos[0], album.baseUrl);
+export const coverFor = (album: Album) => {
+  const files = albumPhotoFiles(album);
+  return photoUrl(album.folder, files.find((file) => album.cover && file.endsWith(album.cover)) ?? files[0] ?? album.photos[0], album.baseUrl);
+};
 
 // Curated picks: one image per album for home preview & featured tiles.
 export const curatedPicks = albums.map((a) => ({
