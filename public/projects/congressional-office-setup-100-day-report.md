@@ -65,7 +65,7 @@ For the 2023 State of the Union, I organized a collaboration with the office of 
 
 
 
-- [See it on X](https://x.com/RepScholten/status/1623105756609355776)
+
 
 ## The 100 Day Report
 

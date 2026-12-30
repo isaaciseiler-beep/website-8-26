@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import AskBox from "@/components/AskBox";
 import BackArrow from "@/components/BackArrow";
@@ -9,6 +10,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import useProjectReturn from "@/hooks/useProjectReturn";
 import { useSidebarState } from "@/lib/siteChrome";
+import { nextProject } from "@/lib/siteContent";
 import "../home/home.css";
 import "./project.css";
 
@@ -113,6 +115,7 @@ export default function ProjectLayout({ id, title, ask, question, headings, chil
         <main className="project-page">
           <h1 className="starts-page">{title}</h1>
           {children}
+          <NextProject after={id} />
         </main>
       </div>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
@@ -120,10 +123,39 @@ export default function ProjectLayout({ id, title, ask, question, headings, chil
   );
 }
 
-export function ProjectSection({ heading, hideHeading, children }: { heading: string; hideHeading?: boolean; children: ReactNode }) {
+/** The way on, with the picture that opens the next page. */
+function NextProject({ after }: { after: string }) {
+  const next = nextProject(after);
+  return (
+    <Link className="project-next" to={`/projects/${next.id}`}>
+      <span className="project-next-words">
+        <span>Next project</span>
+        <span>{next.title}<ArrowRight aria-hidden="true" strokeWidth={1.5} /></span>
+      </span>
+      <span className="project-next-picture" data-picture={next.id}><img src={sizedPhoto(next.image, "card")} alt="" loading="lazy" decoding="async" onError={event => showStoredPhoto(event.currentTarget, next.image)} /></span>
+    </Link>
+  );
+}
+
+/** A section's text. It fills the page's width in two columns, or sits beside the heading when there is only one paragraph. */
+export function ProjectText({ paragraphs, open, questions }: { paragraphs: string[]; open?: boolean; questions?: boolean }) {
+  const [first, ...rest] = paragraphs;
+  const last = questions ? rest.pop()! : "";
+  const running = open ? rest : [first, ...rest];
+  const [asked, ...lines] = last.split(/(?<=[.?]) /);
+  return (
+    <>
+      {open && <p className="project-lead">{first}</p>}
+      {running.length > 0 && <div className="project-text">{running.map(text => <p key={text}>{text}</p>)}</div>}
+      {questions && <div className="project-questions"><p>{asked}</p><ul>{lines.map(line => <li key={line}>{line}</li>)}</ul></div>}
+    </>
+  );
+}
+
+export function ProjectSection({ heading, hideHeading, layout, children }: { heading: string; hideHeading?: boolean; layout?: "aside" | "split" | "flip" | "post"; children: ReactNode }) {
   const id = slugify(heading);
   return (
-    <section id={id} className="project-section" aria-labelledby={`${id}-heading`} tabIndex={-1}>
+    <section id={id} className="project-section" data-layout={layout} aria-labelledby={`${id}-heading`} tabIndex={-1}>
       <h2 id={`${id}-heading`} className={hideHeading ? "sr-only" : undefined}>{heading}</h2>
       {children}
     </section>
@@ -146,7 +178,7 @@ export function ProjectPicture({ src, alt, natural, eager, picture, credit }: { 
 
 export function ProjectStats({ stats }: { stats: { value: string; label: string }[] }) {
   return (
-    <dl className="project-stats">
+    <dl className="project-stats" data-count={stats.length}>
       {stats.map(({ value, label }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>
   );

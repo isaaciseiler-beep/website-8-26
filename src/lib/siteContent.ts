@@ -48,6 +48,12 @@ export interface ProjectSection {
   pullQuote?: string;
   /** Who said it. */
   quoteBy?: string;
+  /** How it is laid out: the picture on the left, on the right, or beside a post. Otherwise everything runs the full width. */
+  layout?: "split" | "flip" | "post";
+  /** Its first paragraph is set larger. */
+  open?: boolean;
+  /** The last paragraph asks questions, and each gets its own line. */
+  questions?: boolean;
   stats?: {
     value: string;
     label: string;
@@ -182,11 +188,13 @@ export const projectItems: ProjectItem[] = [
     summary:
       "How I helped launch a congressional office and build its press network, from West Michigan to Washington.",
     image: `${CAP_COMMS_ASSET_BASE}/0ch.jpeg`,
+    imageAlt: "Isaac standing with three others for a formal group photo",
     lead:
       "I joined the campaign as an intern. A year later, I was running communications for a new congressional office.",
     sections: [
       {
         heading: "From campaign to office",
+        layout: "split",
         paragraphs: [
           "During the 2022 race, I took over the campaign's digital strategy and operations, including its online presence, public content, and photography. After the election, I moved to Washington, D.C., as the office's first staff member.",
           "We started with no staff, no communications system, and no set way of working. I helped hire the first team, negotiate leases, plan the early strategy, and set goals for the first 100 days. In less than two months, we had staffed offices in Washington and West Michigan.",
@@ -196,6 +204,7 @@ export const projectItems: ProjectItem[] = [
             type: "image",
             src: `${CAP_COMMS_ASSET_BASE}/1ch.jpeg`,
             alt: "Isaac at a congressional campaign event during the 2022 race.",
+            caption: "At a campaign event during the 2022 race.",
             placement: "top",
           },
         ],
@@ -210,6 +219,7 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "The child labor story",
+        open: true,
         paragraphs: [
           "Then reports emerged that children were working in dangerous conditions at facilities in West Michigan.",
           "The story was bigger than one company or one region. It raised questions about migrant children, corporate accountability, and weak federal penalties. I developed the office's message, planned the press strategy, pitched reporters, and prepared interviews, connecting what was happening at home to proposed federal action.",
@@ -239,17 +249,16 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "State of the Union",
+        layout: "post",
         paragraphs: [
           "For the 2023 State of the Union, I organized a collaboration with the office of John James, a fellow Michigan freshman from the other party. What we made got more than 100,000 views across platforms.",
-        ],
-        links: [
-          { label: "See it on X", href: "https://x.com/RepScholten/status/1623105756609355776" },
         ],
         media: [
           {
             type: "image",
             src: `${CAP_COMMS_ASSET_BASE}/3ch.jpeg`,
             alt: "Isaac documenting the press scrum at the 2023 State of the Union.",
+            caption: "The press scrum at the 2023 State of the Union.",
             placement: "top",
           },
           {
@@ -279,6 +288,7 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "Recognition",
+        layout: "flip",
         paragraphs: [
           "My work was later recognized in the Congressional Record. The entry cites establishing the office, producing newsletters, securing media appearances, answering difficult questions, and helping people understand what the office was doing.",
         ],
@@ -498,6 +508,7 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "The conference",
+        layout: "split",
         paragraphs: [
           "After the program, I built a workshop on LLM fundamentals and alignment for an international education conference in Taiwan with more than 250 attendees.",
           "I focused on the questions that had come up most often: how language models work, and how educators can use them without handing over their own judgment. The examples came from people in the Lab.",
@@ -640,6 +651,7 @@ export const projectItems: ProjectItem[] = [
     sections: [
       {
         heading: "Introduction",
+        open: true,
         hideHeading: true,
         paragraphs: [
           "In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.",
@@ -658,21 +670,13 @@ export const projectItems: ProjectItem[] = [
         ],
         media: [
           {
-            type: "image",
-            layout: "full",
+            type: "gallery",
+            layout: "two-up",
             placement: "top",
-            src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-cover.png`,
-            width: 2000,
-            height: 1125,
-            alt: "Cover artwork for the ChatGPT 100 Chats project",
-          },
-          {
-            type: "image",
-            layout: "full",
-            placement: "before-links",
-            src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-chat-4.png`,
-            natural: true,
-            alt: "One of Isaac's contributed chats in the 100 Chats project",
+            images: [
+              { src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-cover.png`, width: 2000, height: 1125, alt: "Cover of the 100 Chats book" },
+              { src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-chat-4.png`, width: 2000, height: 1125, alt: "The 100 Chats book open to one of its chats" },
+            ],
           },
         ],
       },
@@ -734,6 +738,7 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "Atlas",
+        layout: "split",
         paragraphs: [
           "Atlas is OpenAI's browser, where the assistant understands the page you are on. I used early builds to research travel, translate pages from Mandarin, compare options, and turn what I found into an itinerary or a map.",
           "I kept coming back to the seam between browsing and chatting. I wanted the two to feel less like separate products, more control over the model doing the work, and recommendations that didn't look like ads.",
@@ -756,6 +761,7 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "Group Chats",
+        layout: "flip",
         paragraphs: [
           "The early idea was direct messages inside ChatGPT, and I couldn't say why I would use them. It got more interesting when several people and the assistant shared one room.",
           "I tested it as the person running the group. The assistant often said too little or sounded canned. I wanted people to be able to set how active it was, so it could help without taking over.",
@@ -777,6 +783,7 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "What I learned",
+        questions: true,
         paragraphs: [
           "Before the Lab, I thought product feedback mostly meant finding bugs or asking for features. The more useful part was connecting what a team built to the messy way people learn, plan, and make decisions.",
           "I kept asking the same questions. Does this make someone more capable? Can they see where the answer came from? Do they know what to do next? Does the launch story match the real experience?",
@@ -814,6 +821,12 @@ export const orderProjectItemsForWork = (items: ProjectItem[]) => {
   return [...items].sort((left, right) => rank(left) - rank(right));
 };
 
+
+/** The project after this one, in the order of the work page, and back to the first after the last. */
+export const nextProject = (id: string) => {
+  const shown = orderProjectItemsForWork(projectItems).filter(project => !hiddenProjectIds.has(project.id));
+  return shown[(shown.findIndex(project => project.id === id) + 1) % shown.length];
+};
 
 export const featuredProjectIds = [
   "artificial-intelligence-in-state-government-index",

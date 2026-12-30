@@ -4,7 +4,7 @@ import ProjectSourceLinks from "@/components/ProjectSourceLinks";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { aiIndexCriteria, aiIndexStates, type AiIndexCriterionKey, type AiIndexParty, type AiIndexRegion } from "@/lib/aiStateGovIndex";
 import { projectItems } from "@/lib/siteContent";
-import ProjectLayout, { ProjectPicture, ProjectSection, ProjectStats } from "./project/ProjectLayout";
+import ProjectLayout, { ProjectPicture, ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
 import "./project/ai-index.css";
 
 const project = projectItems.find(item => item.id === "artificial-intelligence-in-state-government-index")!;
@@ -137,7 +137,6 @@ function Rankings() {
   );
 }
 
-const credit = (name: string, href: string) => <>Photo: <a href={href} target="_blank" rel="noopener noreferrer">{name}</a></>;
 
 export default function AIStateGovernmentIndexPage() {
   const animate = !useMotionPreference();
@@ -147,18 +146,17 @@ export default function AIStateGovernmentIndexPage() {
       <div className="project-hero"><ProjectPicture src={project.image} alt="Pennsylvania Governor Josh Shapiro speaking at Carnegie Mellon University" picture={project.id} eager /></div>
 
       <ProjectSection heading={HEADINGS[0]}>
-        {overview.paragraphs!.map(text => <p key={text}>{text}</p>)}
+        <ProjectText paragraphs={overview.paragraphs!} />
         <ProjectStats stats={stats} />
       </ProjectSection>
 
-      <ProjectSection heading={HEADINGS[1]}>
-        <p>Choose a government to see its details.</p>
+      <ProjectSection heading={HEADINGS[1]} layout="aside">
+        <div className="project-text"><p>Choose a government to see its details.</p></div>
         <Rankings />
       </ProjectSection>
 
-      <ProjectSection heading={HEADINGS[2]}>
-        <ProjectPicture src="/ai-state-index/california-capitol.jpg" alt="California State Capitol in Sacramento" credit={credit("PPIC", "https://www.ppic.org/")} />
-        <p>The leaders have public plans, employee resources, and enough transparency for anyone to check what they are doing. Each bar is one government, from highest score to lowest.</p>
+      <ProjectSection heading={HEADINGS[2]} layout="aside">
+        <div className="project-text"><p>The leaders have public plans, employee resources, and enough transparency for anyone to check what they are doing. Each bar is one government, from highest score to lowest.</p></div>
         <div className="index-chart" role="img" aria-label={`Scores for all ${ranked.length} governments, from ${score(ranked[0].compositeScore)} down to ${score(ranked.at(-1)!.compositeScore)}`}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={ranked} margin={{ top: 8, right: 0, left: -32, bottom: 0 }} barCategoryGap="18%">
@@ -175,14 +173,15 @@ export default function AIStateGovernmentIndexPage() {
         <ProjectStats stats={counts.map(({ label, count }) => ({ label, value: String(count) }))} />
       </ProjectSection>
 
-      <ProjectSection heading={HEADINGS[3]}>
-        <p>Public guidance is fairly common. Training, action plans, and enterprise pilots are much rarer. Governments are writing rules faster than they are preparing people to use the tools.</p>
-        <ProjectStats stats={gaps} />
+      <ProjectSection heading={HEADINGS[3]} layout="aside">
+        <div className="project-text"><p>Public guidance is fairly common. Training, action plans, and enterprise pilots are much rarer. Governments are writing rules faster than they are preparing people to use the tools.</p></div>
+        <dl className="index-gaps">
+          {gaps.map(({ value, label }) => <div key={label}><dt>{label}</dt><dd>{value}</dd><span className="index-track" aria-hidden="true"><span style={{ width: value }} /></span></div>)}
+        </dl>
       </ProjectSection>
 
-      <ProjectSection heading={HEADINGS[4]}>
-        <ProjectPicture src="/ai-state-index/state-affairs-openai.jpg" alt="A speaker at an OpenAI state government event" credit={credit("State Affairs", "https://stateaffairs.com/")} />
-        <p>Smaller governments can still score well. {leader.state} came sixth with a budget of {money(leader.budgetBillions)}.</p>
+      <ProjectSection heading={HEADINGS[4]} layout="aside">
+        <div className="project-text"><p>Smaller governments can still score well. {leader.state} came sixth with a budget of {money(leader.budgetBillions)}.</p></div>
         <ProjectStats stats={budgets} />
         <div className="index-chart index-chart--tall" role="img" aria-label="Each government’s score against its budget.">
           <ResponsiveContainer width="100%" height="100%">
@@ -204,13 +203,14 @@ export default function AIStateGovernmentIndexPage() {
       </ProjectSection>
 
       <ProjectSection heading={HEADINGS[5]}>
-        <ProjectPicture src="/ai-state-index/wisconsin-capitol.jpg" alt="Wisconsin State Capitol in Madison at night" credit={credit("American Ghost Walks", "https://www.americanghostwalks.com/wisconsin/milwaukee")} />
         <dl className="index-steps">{recommendations.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
       </ProjectSection>
 
       <ProjectSection heading={HEADINGS[6]}>
-        <p>There are 15 criteria worth 20 points, covering adoption, infrastructure, and employee policy in the executive branch. The composite score then adjusts for each government’s resources.</p>
-        <p>Only public evidence about generative AI counts. Internal tools, private memos, and other kinds of machine learning do not. The data is from August 2025 and is not updated live.</p>
+        <div className="project-text">
+          <p>There are 15 criteria worth 20 points, covering adoption, infrastructure, and employee policy in the executive branch. The composite score then adjusts for each government’s resources.</p>
+          <p>Only public evidence about generative AI counts. Internal tools, private memos, and other kinds of machine learning do not. The data is from August 2025 and is not updated live.</p>
+        </div>
         <ProjectSourceLinks links={sources} />
       </ProjectSection>
     </ProjectLayout>
