@@ -1,5 +1,6 @@
 import { useSidebarState } from "@/lib/siteChrome";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { lazyPart } from "@/lib/lazyPart";
 import { useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import Sidebar, { sitemapItems } from "@/components/Sidebar";
@@ -10,10 +11,10 @@ import { HEADER_SCROLL_OFFSET } from "@/lib/scroll";
 import { shouldRestoreInitialScrollFor } from "@/lib/navigationScroll";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 
-const ProjectsSection = lazy(() => import("@/components/ProjectsSection"));
-const AboutSection = lazy(() => import("@/components/AboutSection"));
-const PhotoSection = lazy(() => import("@/components/PhotoSection"));
-const SkullHome = lazy(() => import("@/components/SkullHome"));
+const ProjectsSection = lazyPart(() => import("@/components/ProjectsSection"));
+const AboutSection = lazyPart(() => import("@/components/AboutSection"));
+const PhotoSection = lazyPart(() => import("@/components/PhotoSection"));
+const SkullHome = lazyPart(() => import("@/components/SkullHome"));
 
 
 const sectionIds = sitemapItems

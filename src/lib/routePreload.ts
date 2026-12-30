@@ -5,7 +5,6 @@ const loaders: Record<string, () => Promise<unknown>> = {
   '/fulbrightmap': () => import('@/pages/FulbrightMapPage'),
   '/strike-tracker': () => import('@/pages/StrikeTrackerPage'),
   '/404': () => import('@/pages/NotFound'),
-  '/agents': () => import('@/components/TerminalPane'),
   '/work': () => import('@/pages/WorkPage'),
   '/writing': () => import('@/pages/WritingPage'),
   '/photos': () => import('@/pages/PhotosPage'),
@@ -16,7 +15,7 @@ export function warmRoute(path: string) {
   const pathname = path.split(/[?#]/)[0];
   // A file isn't a page, so there is no code to fetch.
   if (/\.\w+$/.test(pathname)) return Promise.resolve();
-  const eager = ['/', '/about', '/classic', '/projects/adaptive-portfolio', '/photos/map', '/photos/locations', '/projects', '/credentials', '/experience', '/latest'].includes(pathname) || pathname.startsWith('/writing/') || pathname.startsWith('/latest/');
+  const eager = ['/', '/agents', '/about', '/classic', '/projects/adaptive-portfolio', '/photos/map', '/photos/locations', '/projects', '/credentials', '/experience', '/latest'].includes(pathname) || pathname.startsWith('/writing/') || pathname.startsWith('/latest/');
   const key = loaders[pathname] ? pathname : eager ? '' : pathname.startsWith('/projects/') ? '/projects/:id' : '/404';
   if (!key) return Promise.resolve();
   if (pending.has(key)) return pending.get(key)!;

@@ -11,6 +11,7 @@ import { closeLine } from "@/lib/closeLine";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import useProjectReturn from "@/hooks/useProjectReturn";
 import { useSidebarState } from "@/lib/siteChrome";
+import { projectSets } from "@/lib/suggestions";
 import { nextProject } from "@/lib/siteContent";
 import "../home/home.css";
 import "./project.css";
@@ -72,17 +73,13 @@ function Contents({ headings, current, onChoose }: { headings: string[]; current
 interface ProjectLayoutProps {
   id: string;
   title: string;
-  /** Completes "Ask about …". */
-  ask?: string;
-  /** What the question box asks when it is clicked. */
-  question?: string;
   /** The page's sections, in order. */
   headings: string[];
   children: ReactNode;
 }
 
 /** Every project page: where you are and the AI pane on the left, the story on the right. */
-export default function ProjectLayout({ id, title, ask, question, headings, children }: ProjectLayoutProps) {
+export default function ProjectLayout({ id, title, headings, children }: ProjectLayoutProps) {
   const { back, label } = useProjectReturn();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
@@ -111,7 +108,7 @@ export default function ProjectLayout({ id, title, ask, question, headings, chil
             <Contents headings={headings} current={current} />
           </nav>
           </div>
-          <AskBox about={id} prompt={`Ask about ${ask ?? "this project"}`} question={question} />
+          <AskBox about={id} suggestions={projectSets(id)} />
         </div></div>
         <main className="project-page">
           <h1 className="starts-page">{title}</h1>
@@ -131,7 +128,7 @@ function NextProject({ after }: { after: string }) {
     <Link className="project-next" to={`/projects/${next.id}`}>
       <span className="project-next-words">
         <span>Next project</span>
-        <span>{next.title}<ChevronRight aria-hidden="true" strokeWidth={1.65} /></span>
+        <span>{next.title}<ChevronRight aria-hidden="true" strokeWidth={2.1} /></span>
       </span>
       <span className="project-next-picture loading-frame"><img src={sizedPhoto(next.image, "card")} alt="" loading="lazy" decoding="async" onError={event => showStoredPhoto(event.currentTarget, next.image)} /></span>
     </Link>

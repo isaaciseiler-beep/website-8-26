@@ -4,7 +4,12 @@
 .arrow-button, .site-header-xray { font-size: var(--text-base); font-weight: 400; line-height: 1; }
 .arrow-button { gap: 5px; }
 .site-nav-toggle-xray { padding-left: 5px; }
-.site-nav-toggle-xray svg { width: 16px; height: 16px; }
+/* The chevron beside the logo and the X across from it are one size. */
+.site-header-xray, .corner-close { --mark: 16px; }
+:is(.site-nav-toggle-xray, .corner-close) svg { width: var(--mark); height: var(--mark); }
+/* The X itself, not the room around it, ends where the page does. Its lines reach .285 of its size from the middle. */
+.corner-close { z-index: 45; top: calc(var(--row) - 22px); right: calc(max(24px, env(safe-area-inset-right)) - 22px + .285 * var(--mark)); display: grid; place-items: center; width: 44px; height: 44px; color: #fff; }
+.corner-close:focus-visible { outline: 1px solid currentColor; outline-offset: -8px; }
 .arrow-button::before { content: ''; position: absolute; inset: -16px -14px; }
 .arrow-button:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .arrow-button-window { position: relative; width: 16px; height: 16px; overflow: hidden; }
@@ -21,4 +26,4 @@
 .arrow-line-end { white-space: nowrap; }
 .arrow-line .arrow-button-window, .arrow-line svg { width: .72em; height: .72em; }
 .arrow-line .arrow-button-window { display: inline-block; margin-left: .12em; vertical-align: -.04em; }
-.arrow-line svg { stroke-width: 1.6; }
+.arrow-line svg { stroke-width: 2; }

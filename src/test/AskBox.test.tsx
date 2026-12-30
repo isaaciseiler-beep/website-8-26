@@ -1,3 +1,4 @@
+import { WORK_SETS } from "@/lib/suggestions";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
@@ -84,15 +85,18 @@ it("puts spoken words in the field to check, and explains a blocked microphone",
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("The microphone is blocked"));
 });
 
-it("fills in a real question when clicked, and never over someone's own words", () => {
-  render(<MemoryRouter><AskBox prompt="Ask about testing for OpenAI" question="What did Isaac test for OpenAI?" /></MemoryRouter>);
+it("sends a tapped suggestion and answers it without the AI, then gives way", async () => {
+  const fetcher = vi.fn();
+  vi.stubGlobal("fetch", fetcher);
+  render(<MemoryRouter><AskBox suggestions={WORK_SETS} /></MemoryRouter>);
+  const [first] = WORK_SETS[0].ready;
+  expect(screen.getByText("Ask anything")).toBeInTheDocument();
   fireEvent.pointerDown(input());
-  expect(input()).toHaveValue("What did Isaac test for OpenAI?");
-  fireEvent.keyDown(input(), { key: "Backspace" });
   expect(input()).toHaveValue("");
-  fireEvent.change(input(), { target: { value: "Hi" } });
-  fireEvent.pointerDown(input());
-  expect(input()).toHaveValue("Hi");
+  fireEvent.click(screen.getByRole("button", { name: first.ask }));
+  expect(await screen.findByText(first.text)).toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "Questions to ask", hidden: true })).toHaveAttribute("data-away");
+  expect(fetcher).not.toHaveBeenCalled();
 });
 
 it("takes a note to Isaac one question at a time, and keeps it when sending fails", async () => {

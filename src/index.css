@@ -1453,7 +1453,7 @@
     filter: none;
     text-shadow: none;
   }
-  .site-logo-xray { -webkit-text-stroke: 0; text-rendering: geometricPrecision; }
+  /* No text-rendering here: on a Mac, geometricPrecision draws the same weight thinner than the words around it. */
   /* The room to press lies to the right of the chevron, so it never covers the logo. */
   .site-nav-toggle-xray { display: flex; align-items: center; min-width: 28px; height: 20px; }
   .site-home-link { display: flex; align-items: center; }
@@ -3130,6 +3130,8 @@ html:not(.skull) *:not(.mapboxgl-ctrl *) {
 
 /* ============ Theme change ============ */
 /* themeFade eases the color variables themselves, so nothing follows with a transition of its own. The switch still slides. */
+/* Each photo is a layer of its own, so a new color behind it never makes the browser unpack the photo again, which froze long albums. */
+:is(.photo-tile, .home-card, .project-picture) img { will-change: transform; }
 html[data-theme-fading] :is(*, *::before, *::after):not(img, .sidebar-bar-theme span) { transition-property: none !important; }
 
 /* ============ Scroll reveal ============ */
@@ -4755,7 +4757,7 @@ body::-webkit-scrollbar,
 }
 /* The menu and the AI pane trade places in one crossfade. The pane's words ease back a few pixels as the menu's ease in, on the same curve,
    and the grey bar at the foot is one bar throughout: only what is in it changes. Everything here is a transition, so changing your mind halfway turns it around from where it is.
-   Photos has no pane, so it fades to a smaller size that fits beside the menu (usePushedPage). On a phone it covers the screen. */
+   Photos has no pane, so the page scales down to fit beside the menu (usePushedPage). On a phone it covers the screen. */
 .site-sidebar-panel {
   width: 100%;
   padding: calc(64px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
@@ -4772,8 +4774,8 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 @media (min-width: 768px) {
   .site-sidebar-panel { width: var(--pane); padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); background: transparent !important; }
   body:has(.home-pane) .sidebar-bar { background: transparent; }
-  .home-pane :is(.project-side, .ask-thread, .ask-box-form, .ask-box-note, .terminal) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
-  body[data-site-sidebar-open] .home-pane :is(.project-side, .ask-thread, .ask-box-form, .ask-box-note, .terminal), body[data-terminal-open] .home-pane .project-side { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
+  .home-pane :is(.project-side, .ask-thread, .ask-ready, .ask-suggestions, .ask-box-form, .ask-box-note, .terminal) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
+  body[data-site-sidebar-open] .home-pane :is(.project-side, .ask-thread, .ask-ready, .ask-suggestions, .ask-box-form, .ask-box-note, .terminal), body[data-terminal-open] .home-pane .project-side { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
   body[data-site-sidebar-open] .home-pane :is(.ask-thread, .terminal) { translate: 0 6px; }
   body[data-site-sidebar-open] .home-pane .ask-box-form textarea { height: var(--bar-height) !important; }
 }
@@ -4797,7 +4799,7 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 .sidebar-bar :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .sidebar-bar svg { display: block; width: auto; height: var(--icon); }
 /* A circle looks smaller than a square of the same height, so it reaches half a pixel past the line on each side. */
-.sidebar-bar svg[data-round] { height: calc(var(--icon) + 1px); transform: translateY(-.6px); }
+.sidebar-bar svg[data-round] { height: calc(var(--icon) + 1px); margin-left: -1px; transform: translateY(-.6px); }
 @media (min-width: 768px) and (max-width: 960px) { .sidebar-bar { --between: 18px; } }
 /* A phone on its side: the same menu, closer together, so nothing falls off the foot. */
 @media (min-width: 640px) and (max-height: 480px) {
@@ -4892,8 +4894,6 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 .site-notice-actions { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; }
 .site-notice-actions > :is(a,button) { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-base); text-decoration: underline; text-underline-offset: 4px; }
 main h1[tabindex="-1"]:focus { outline: none; }
-.photo-preview-close { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 10; display: grid; place-items: center; width: 44px; height: 44px; color: white; }
-.photo-preview-close:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 
 
 img[data-image-state="error"] { visibility: hidden; }
@@ -4929,6 +4929,9 @@ img[data-image-state="error"] { visibility: hidden; }
 .dark { --quiet: .56; }
 /* Every page ends as far from the bottom of the window as the chat box sits. Where the box is a pill over the page, the page ends just above it.
    One space sits above every section title. */
+/* The foot of a letter's tail ("g", "y"), measured on the font itself, below the middle of a line of capitals. As the bottom margin of a page's last line,
+   it puts those tails on the page's bottom line, level with the foot of the chat box. */
+:root { --tail: .25em; --text-foot: calc((1cap - 1lh) / 2 + var(--tail)); }
 :root { --page-end: max(24px, env(safe-area-inset-bottom)); --page-end-pill: calc(max(16px, env(safe-area-inset-bottom)) + var(--bar-height) + 56px); --section-space: clamp(40px, 3.4vw, 52px); }
 @media (max-width: 767px) { :root { --page-end: max(16px, env(safe-area-inset-bottom)); } }
 :root { --pane: 37%; --page-start: 24px; --page-side: calc(var(--pane) + 8px); }

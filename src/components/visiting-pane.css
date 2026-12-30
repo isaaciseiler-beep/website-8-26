@@ -1,0 +1,7 @@
+/* The AI pane beside a page that has none of its own. The page moves over for it as it does for the menu (usePushedPage). */
+.visiting { position: fixed; z-index: 44; inset: 0; min-height: 0; background: none; pointer-events: none; }
+.visiting .home-page { height: 100%; }
+.visiting { transition: opacity var(--arrive); }
+.visiting[data-leaving] { opacity: 0; transition: opacity var(--leave); }
+/* Out of the menu, its bar is already where the menu's was. From anywhere else, all of it comes in. */
+@starting-style { body:not([data-site-sidebar-open]) .visiting { opacity: 0; } }

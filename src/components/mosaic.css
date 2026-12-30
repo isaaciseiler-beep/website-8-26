@@ -1,0 +1,5 @@
+.mosaic { position: relative; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
+.mosaic :is(canvas, img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.mosaic img { object-fit: cover; object-position: 53% 80%; }
+.mosaic canvas { opacity: 0; transition: opacity 480ms var(--motion-ease); }
+.mosaic canvas[data-ready] { opacity: 1; }

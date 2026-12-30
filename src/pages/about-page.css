@@ -15,8 +15,8 @@
 .about-page h2, .about-detail, .about-years { color: hsl(var(--foreground) / var(--quiet)); }
 .about-page ul { display: grid; gap: var(--row); }
 .about-page li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 24px; }
-/* The last line stands on the page's bottom line, level with the foot of the chat box. */
-.about-page section:last-child { margin-bottom: var(--trim); }
+/* The tails of the last line reach the page's bottom line, level with the foot of the chat box. */
+.about-page section:last-child { margin-bottom: var(--text-foot); }
 .about-detail { grid-area: 2 / 1; }
 .about-years { grid-area: 1 / 2; }
 /* With room, each entry is one line, and the roles start on the line where the photo does. */
@@ -32,3 +32,26 @@
 @container home (max-width: 999px) { .about-bio { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .about-photo { align-self: start; aspect-ratio: 1; } .about-photo img { object-position: center; } }
 @container home (max-width: 759px) { .about-page { --about-gap: 28px; min-height: 0; margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); } }
 @container home (max-width: 559px) { .about-bio { display: block; } .about-photo { margin-bottom: 24px; } .about-bio > div { max-width: none; margin-block: 0; } }
+
+/* The conversation in the pane and the mosaic in everything beside it, with the gaps every page has. The foot of the mosaic is level with the box. */
+.about-mosaic { box-sizing: border-box; height: 100svh; margin-left: var(--home-side); padding: var(--home-edge) max(var(--home-edge), env(safe-area-inset-right)) max(var(--home-edge), env(safe-area-inset-bottom)) 0; }
+.about-mosaic .mosaic { height: 100%; }
+/* Without room for both, the mosaic comes first and the conversation is the rest of the page. The box stays at the foot of the screen. */
+@container home (max-width: 759px) {
+  .about-mosaic { height: auto; margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) 0 max(var(--home-edge), env(safe-area-inset-left)); }
+  .about-mosaic .mosaic { height: min(112vw, 58svh); }
+}
+@media (max-width: 759px) {
+  [data-view="chat"] .home-page { display: flex; flex-direction: column; min-height: 100svh; }
+  [data-view="chat"] .about-mosaic { order: -1; }
+  [data-view="chat"] .home-pane { position: relative; display: flex; flex: 1; align-items: stretch; }
+  [data-view="chat"] .home-pane-inner { position: static; height: auto; padding-top: 28px; translate: none; justify-content: flex-start; }
+  [data-view="chat"] .home-pane-inner::before { display: none; }
+  [data-view="chat"] .ask-box { flex: 1; justify-content: flex-end; }
+  [data-view="chat"] .ask-box-card { position: sticky; bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--keyboard, 0px)); }
+  [data-view="chat"] .ask-box-card { background: none; }
+  [data-view="chat"] .ask-box-form { background: hsl(var(--bar-fill)); }
+  [data-view="chat"] .ask-box-card::before { content: ''; position: absolute; inset: -40px calc(-1 * var(--home-edge)) -20px; z-index: -1; background: linear-gradient(transparent, hsl(var(--background) / .94) 40px); pointer-events: none; }
+  [data-view="chat"] .ask-thread { padding-top: 0; }
+  [data-view="chat"] .ask-thread-scroll { max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+}

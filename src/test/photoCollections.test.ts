@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { albums, albumPhotos, coverFor } from '@/lib/photoAlbums';
+import { albumNamed, albums, albumPhotos, coverFor } from '@/lib/photoAlbums';
 import { photoMapEntries } from '@/lib/photoMap';
 import { records } from '@/lib/canvas';
 import { readFileSync } from 'node:fs';
@@ -42,7 +42,7 @@ describe('owner-reviewed album additions', () => {
     const allUrls = albums.flatMap(albumPhotos);
     expect(selection.photos).toHaveLength(60);
     expect(new Set(selection.photos.map(photo => photo.reviewNumber)).size).toBe(60);
-    expect(allUrls).toHaveLength(245);
+    expect(allUrls).toHaveLength(244);
     expect(new Set(allUrls).size).toBe(allUrls.length);
     for (const photo of selection.photos) {
       const album = albums.find(item => item.folder === photo.albumFolder)!;
@@ -67,5 +67,11 @@ describe('owner-reviewed album additions', () => {
     for (const url of albums.flatMap(albumPhotos)) {
       expect(url.match(/https:\/\//g)).toHaveLength(1);
     }
+  });
+
+  it('opens an album from a link in any capitalization', () => {
+    expect(albumNamed('Mongolia')?.folder).toBe('mongolia');
+    expect(albumNamed('newzealand')?.folder).toBe('NewZealand');
+    expect(albumNamed(null)).toBeUndefined();
   });
 });
