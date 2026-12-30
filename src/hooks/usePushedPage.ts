@@ -2,16 +2,16 @@ import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { motionReduced } from "@/hooks/useMotionPreference";
 
 /** The menu's share of the window, and so what is left for the page. It is wider on a phone folded like a book. */
-const share = (width: number) => (document.querySelector<HTMLElement>(".site-sidebar-panel")?.offsetWidth || width * .37) / width;
+const share = (width: number) => (document.querySelector<HTMLElement>(".site-sidebar-panel")?.getBoundingClientRect().width || width * .3515) / width;
 /** The page's own margin. Beside the menu it stays as wide as it was, though everything in it is smaller. */
 const EDGE = 24;
-/** What it is scaled to, and how far over it goes, to run from just past the menu to its usual right margin. */
+/** What it is scaled to, and how far over it goes, to run from where the menu ends to its usual right margin. */
 const place = (page: HTMLElement) => {
   const width = document.documentElement.clientWidth || window.innerWidth;
-  // An album's strip already fits, so it keeps its size and moves to the middle of the space from just past the menu to the usual right margin, which it fills
+  // An album's strip already fits, so it keeps its size and moves to the middle of the space from where the menu ends to the usual right margin, which it fills
   // unless the window is low.
-  if (page.querySelector(".album-photo-grid")) return { scale: 1, left: (width * share(width) + 8 - EDGE) / 2 };
-  const scale = (width * (1 - share(width)) - EDGE - 8) / (width - 2 * EDGE);
+  if (page.querySelector(".album-photo-grid")) return { scale: 1, left: (width * share(width) - EDGE) / 2 };
+  const scale = (width * (1 - share(width)) - EDGE) / (width - 2 * EDGE);
   return { scale, left: width - EDGE - (width - EDGE) * scale };
 };
 const at = ({ scale, left }: ReturnType<typeof place>, down = 0) => `translate(${left}px, ${down}px) scale(${scale})`;
