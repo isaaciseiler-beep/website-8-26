@@ -16,6 +16,7 @@ import {
   priorityImages,
   projectPriorityOrder,
   projectSeo,
+  projectYear,
   redirectTargets,
   rssProjectIds,
   topLevelPages,
@@ -24,10 +25,10 @@ import {
 const root = process.cwd();
 // The pages' own content, so the plain HTML says what the visible page says.
 const bundle = await build({
-  stdin: { contents: `export * from "@/pages/home/homeContent"; export { musicAlbums } from "@/lib/musicAlbums"; export { albums, coverFor } from "@/lib/photoAlbums"; export { photoStart, photoWidth } from "@/lib/photoSize";`, resolveDir: root, loader: "ts" },
+  stdin: { contents: `export * from "@/pages/home/homeContent"; export { musicAlbums } from "@/lib/musicAlbums"; export { albums, coverFor } from "@/lib/photoAlbums"; export { photoStart, photoWidth } from "@/lib/photoSize"; export * as aiIndex from "@/lib/aiIndexFindings";`, resolveDir: root, loader: "ts" },
   alias: { "@": path.join(root, "src") }, bundle: true, write: false, format: "esm", platform: "node", logLevel: "error",
 });
-const { albums, coverFor, photoStart, photoWidth, homeProjects, honors, education, musicAlbums, roles } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`);
+const { aiIndex, albums, coverFor, photoStart, photoWidth, homeProjects, honors, education, musicAlbums, roles } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`);
 const siteContentPath = path.join(root, "src/lib/siteContent.ts");
 const publicDir = path.join(root, "public");
 const distDir = path.join(root, "dist");
@@ -267,31 +268,36 @@ const sectionLinks = (project) =>
     .flatMap((section) => section.links ?? [])
     .filter((link) => link.href && link.label);
 
-const sectionHeadings = (project) =>
-  textList((project.sections ?? []).filter((section) => !section.hideHeading).map((section) => section.heading));
-
 const projectKeywords = (project) =>
   textList([
-    project.title,
-    project.source,
-    project.year,
-    project.summary,
     ...(projectSeo[project.id]?.keywords ?? []),
     ...(projectSeo[project.id]?.about ?? []),
   ]);
+
+/** The index has its own page, so its sections come from the same findings that page draws. */
+const aiIndexSections = ({ sections }) => {
+  const { HEADINGS, budgets, counts, gaps, leader, method, missing, money, ranked, recommendations, score, stats } = aiIndex;
+  return [
+    { ...sections[0], stats },
+    { heading: HEADINGS[1], paragraphs: ["Scores are out of 100, from August 2025."], table: { columns: ["Rank", "Government", "Score", "Annual budget"], rows: ranked.map((state) => [state.rank, state.state, score(state.compositeScore), money(state.budgetBillions)]) } },
+    { heading: HEADINGS[2], stats: counts.map(({ label, count }) => ({ label, value: String(count) })) },
+    { heading: HEADINGS[3], paragraphs: [missing], stats: gaps },
+    { heading: HEADINGS[4], paragraphs: [`Smaller governments can still score well. ${leader.state} came sixth with a budget of ${money(leader.budgetBillions)}.`], stats: budgets },
+    { heading: HEADINGS[5], bullets: recommendations.map(([title, text]) => `${title}. ${text}`) },
+    { heading: HEADINGS[6], paragraphs: method, links: sections.find((section) => section.links).links },
+  ];
+};
 
 const enrichedProject = (project) => {
   const override = projectSeo[project.id] ?? {};
   return {
     ...project,
+    sections: project.id === "artificial-intelligence-in-state-government-index" ? aiIndexSections(project) : project.sections,
     seoTitle: override.title ?? `${project.title} | Isaac Seiler`,
     seoDescription: override.description ?? project.summary,
-    searchIntent: override.searchIntent ?? override.description ?? project.summary,
-    proofPoints: textList(override.proofPoints ?? []),
     seoImage: projectPrimaryImage(project),
     keywords: projectKeywords(project),
     about: override.about ?? [project.source, "Isaac Seiler project"],
-    sameAs: textList(override.sameAs ?? []),
   };
 };
 
@@ -386,24 +392,17 @@ const projectStructuredData = (project) => ({
       name: project.title,
       headline: project.title,
       description: project.seoDescription,
-      abstract: project.searchIntent,
       image: {
         "@id": `${project.seoImage.url}#image`,
       },
       thumbnailUrl: project.seoImage.url,
-      dateCreated: project.year,
+      dateCreated: projectYear(project.year),
+      ...projectSeo[project.id]?.schema,
       author: { "@id": `${SITE_URL}/#person` },
       creator: { "@id": `${SITE_URL}/#person` },
       keywords: project.keywords.join(", "),
       about: project.about.map((name) => ({ "@type": "Thing", name })),
-      hasPart: sectionHeadings(project).map((heading, index) => ({
-        "@type": "CreativeWork",
-        position: index + 1,
-        name: heading,
-        isPartOf: { "@id": `${projectUrl(project)}#creativework` },
-      })),
       mainEntityOfPage: `${projectUrl(project)}#webpage`,
-      sameAs: unique(project.sameAs),
       citation: sectionLinks(project).map((link) => ({ "@type": "CreativeWork", name: link.label, url: link.href })),
       isAccessibleForFree: true,
     },
@@ -675,14 +674,17 @@ const renderProjectFallback = (project) => `
       <article>
         <h1>${escapeHtml(project.title)}</h1>
         <p>${escapeHtml(project.seoDescription)}</p>
-        <p>${escapeHtml(project.source)}, ${escapeHtml(project.year)}</p>
+        <p>By Isaac Seiler, ${projectYear(project.year)}</p>
         <img src="${escapeHtml(htmlImageSrc(project.seoImage.url))}" alt="${escapeHtml(project.seoImage.alt)}" width="${project.seoImage.width}" height="${project.seoImage.height}" loading="eager" decoding="async" fetchpriority="high" />
+        ${project.lead ? `<p>${escapeHtml(project.lead)}</p>` : ""}
         ${(project.sections ?? [])
           .map(
             (section) => `
         <section>
           ${section.hideHeading ? "" : `<h2>${escapeHtml(section.heading)}</h2>`}
+          ${section.pullQuote ? `<blockquote><p>“${escapeHtml(section.pullQuote)}”</p>${section.quoteBy ? `<footer>${escapeHtml(section.quoteBy)}</footer>` : ""}</blockquote>` : ""}
           ${(section.paragraphs ?? []).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+          ${section.table ? `<table><thead><tr>${section.table.columns.map((name) => `<th scope="col">${name}</th>`).join("")}</tr></thead><tbody>${section.table.rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : ""}
           ${section.stats?.length ? `<dl>${section.stats.map(stat => `<div><dt>${escapeHtml(stat.label)}</dt><dd>${escapeHtml(stat.value)}</dd></div>`).join("")}</dl>` : ""}
           ${
             section.bullets?.length
@@ -914,8 +916,16 @@ writeGeneratedPublicFile("photos.md", `# Photos by Isaac Seiler\n\nCanonical: ${
 writeGeneratedPublicFile("work.md", `# Work by Isaac Seiler\n\nCanonical: ${SITE_URL}/work\n\n${topPageByPath.get("/work").description}\n\n${enrichedProjects.map((project) => `## ${project.title}\n\n${project.year} · ${project.source}\n\n${project.seoDescription}\n\n[Case study](${projectUrl(project)}) · [Full text](${projectUrl(project)}.md)`).join("\n\n")}\n`);
 writeGeneratedPublicFile("llms.txt", llmsText(enrichedProjects.map((project) => ({ title: project.title, url: projectUrl(project), description: project.seoDescription }))));
 enrichedProjects.forEach((project) => {
-  const sections = (project.sections ?? []).map((section) => `${section.hideHeading ? "" : `## ${section.heading}\n\n`}${(section.paragraphs ?? []).join("\n\n")}\n\n${(section.bullets ?? []).map((bullet) => `- ${bullet}`).join("\n")}${section.stats?.length ? "\n\n" + section.stats.map(stat => `- ${stat.label}: ${stat.value}`).join("\n") : ""}\n\n${(section.links ?? []).map((link) => `- [${link.label}](${link.href})`).join("\n")}`).join("\n\n");
-  writeGeneratedPublicFile(`projects/${project.id}.md`, `# ${project.title}\n\nCanonical: ${projectUrl(project)}\nYear: ${project.year}\nAuthor: Isaac Seiler\n\n${project.seoDescription}\n\n${sections}\n`);
+  const sections = (project.sections ?? []).map((section) => [
+    !section.hideHeading && `## ${section.heading}`,
+    section.pullQuote && `> “${section.pullQuote}”${section.quoteBy ? `\n>\n> ${section.quoteBy}` : ""}`,
+    ...(section.paragraphs ?? []),
+    section.table && [section.table.columns, section.table.columns.map(() => "---"), ...section.table.rows].map((row) => `| ${row.join(" | ")} |`).join("\n"),
+    section.bullets?.map((bullet) => `- ${bullet}`).join("\n"),
+    section.stats?.map((stat) => `- ${stat.label}: ${stat.value}`).join("\n"),
+    section.links?.map((link) => `- [${link.label}](${link.href})`).join("\n"),
+  ].filter(Boolean).join("\n\n")).join("\n\n");
+  writeGeneratedPublicFile(`projects/${project.id}.md`, `# ${project.title}\n\nCanonical: ${projectUrl(project)}\nYear: ${project.year}\nAuthor: Isaac Seiler\n\n${[project.seoDescription, project.lead, sections].filter(Boolean).join("\n\n")}\n`);
 });
 
 const agentPage = { path: "/agents", navTitle: "For agents", title: "Public Content and Sources | Isaac Seiler", description: "Read Isaac Seiler's public profile, published projects, source links, and machine-readable content.", keywords: [], image: PREVIEW_IMAGE };

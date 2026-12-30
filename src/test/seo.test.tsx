@@ -49,6 +49,16 @@ describe("search and answer engine identity", () => {
     }
   });
 
+  it("leaves a built page's own description in place", () => {
+    document.head.innerHTML = '<link rel="canonical" href="https://seiler.page/about"><script type="application/ld+json" data-site-structured-data>{"built":true}</script>';
+    render(<MemoryRouter initialEntries={["/about"]}><SiteMetadata /><Link to="/work">Work</Link></MemoryRouter>);
+    expect(document.head.querySelector('script[type="application/ld+json"]')?.textContent).toBe('{"built":true}');
+    fireEvent.click(screen.getByRole("link", { name: "Work" }));
+    expect(document.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(1);
+    expect(document.head.querySelector('script[type="application/ld+json"]')?.textContent).toContain("seiler.page/work");
+    document.head.innerHTML = "";
+  });
+
   it("updates the head on internal navigation without overwriting feed discovery", () => {
     const feed = document.createElement("link");
     feed.rel = "alternate";

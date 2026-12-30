@@ -14,20 +14,12 @@ My team focused on immigrant and refugee support, evaluating organizations by co
 
 The course awarded $70,900 to 22 local nonprofits at its April 2025 closing ceremony, with additional course grants bringing the 2025 total to $133,400.
 
-
-
-
-
 ## Organizations Reviewed and Funded
-
-
 
 - Casa de Salud: medical care, mental health services, case management, and financial assistance for underinsured and uninsured immigrant and refugee families.
 - International Institute of St. Louis: refugee resettlement, medical and legal support, employment, housing, and cultural integration services.
 - IHELP: personalized English tutoring, citizenship preparation, life skills, and in-home or virtual support that reduces barriers like transportation and childcare.
 - Monarch Immigrant Services: long-standing social and legal services for immigrant and refugee communities across the region.
-
-
 
 ## Decision
 
@@ -37,15 +29,7 @@ The class ultimately awarded Casa de Salud $17,100, the largest single grant of 
 
 We also recommended support for IHELP and Monarch Immigrant Services because families settling in St. Louis need language, legal, and social services.
 
-
-
-
-
 ## References
-
-
-
-
 
 - [WashU Philanthropy Lab Course Grants $71K to STL Orgs](https://gephardtinstitute.wustl.edu/washu-philanthropy-lab-course-grants-71k-to-stl-orgs/)
 - [The Philanthropy Lab at Washington University in St. Louis](https://thephilanthropylab.org/washington-university-in-st-louis/)

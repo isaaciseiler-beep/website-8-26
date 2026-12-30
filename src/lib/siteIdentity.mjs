@@ -20,6 +20,12 @@ export const PROFILE_BIO = [
   "I’m based in Seattle, WA.",
 ];
 
+/** Independent pages about Isaac that the site already links to. They back up the honors and the House role. */
+const PRESS = [
+  ["Seniors Darden, Seiler were Rhodes Scholars finalists", "Washington University in St. Louis", "https://source.washu.edu/2024/11/seniors-darden-seiler-were-rhodes-scholars-finalists/"],
+  ["Congressional Record, May 30, 2023, page E504", "U.S. Congress", "https://www.congress.gov/118/crec/2023/05/30/169/92/CREC-2023-05-30-pt1-PgE504-3.pdf"],
+];
+
 /** One description of the person for search engines, shared by the app and the built pages. */
 export const personNode = (sameAs) => ({
   "@type": "Person", "@id": `${SITE_URL}/#person`, name: SITE_NAME, url: `${SITE_URL}/`,
@@ -28,7 +34,7 @@ export const personNode = (sameAs) => ({
   homeLocation: { "@type": "Place", name: "Seattle, WA", address: { "@type": "PostalAddress", addressLocality: "Seattle", addressRegion: "WA", addressCountry: "US" } },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Washington University in St. Louis", url: "https://washu.edu/" },
   award: ["Fulbright Scholar, 2025", "Rhodes Scholarship Finalist, 2025", "Truman Scholarship, 2024"],
-  knowsAbout: PROFILE_EXPERTISE, sameAs, mainEntityOfPage: { "@id": `${SITE_URL}/about#webpage` },
+  knowsAbout: PROFILE_EXPERTISE, subjectOf: PRESS.map(([name, publisher, url]) => ({ "@type": "CreativeWork", name, url, publisher: { "@type": "Organization", name: publisher } })), sameAs, mainEntityOfPage: { "@id": `${SITE_URL}/about#webpage` },
 });
 
 /** The directory for AI tools, served at /llms.txt. */
