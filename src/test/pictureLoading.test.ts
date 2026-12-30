@@ -17,10 +17,17 @@ it("puts the light at one place in the window, whichever frame it is seen throug
   expect(first.dataset.held).toBeUndefined();
 });
 
-it("keeps the panel until the picture has faded in, then clears it", () => {
+it("keeps the panel until the picture has faded in, then clears it", async () => {
   vi.useFakeTimers();
   const frame = frameAt(0);
-  arrive(frame);
+  const [cover, later] = [new Image(), new Image()];
+  frame.append(cover, later);
+  void arrive(later);
+  expect(frame.dataset.held).toBeUndefined();
+  void arrive(cover);
+  expect(frame.dataset.held).toBe("");
+  await vi.advanceTimersByTimeAsync(500);
+  expect(frame.dataset.held).toBeUndefined();
   expect(frame.dataset.arriving).toBe("");
   vi.advanceTimersByTime(1000);
   expect(frame.dataset.arriving).toBeUndefined();
