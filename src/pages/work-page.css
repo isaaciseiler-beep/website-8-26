@@ -1,11 +1,14 @@
 /* The AI pane on the left, as everywhere, and one row per project in the room beside it. Nothing else.
-   The list settles at the foot of the page and ends level with the chat box, so both sides share the open space above. */
-.work-page { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; }
+   The rows share the window's height exactly, from the page's top line to the bottom of the chat box, and scroll only when the window is too short. */
+.work-page { min-height: 100svh; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; }
 .work-list {
   /* The corners at the photo column's top and bottom, and the free corners of an open photo. */
   --photo-corners: var(--site-corner-radius);
-  --square: clamp(72px, 9svh, 104px);
-  --wide: calc(var(--square) * 2.6);
+  --rows: 6;
+  --tall: max(80px, (100svh - var(--page-start) - var(--page-end) - 3px * (var(--rows) - 1)) / var(--rows));
+  /* How wide a photo is at rest, and open. An open one stops short of the longest title on one line. */
+  --shut-width: min(var(--tall), 12cqi);
+  --wide: min(var(--tall) * 2.2, max(63cqi - 652px, 18cqi));
   --gap: 32px;
   margin: 0; padding: 0; list-style: none;
 }
@@ -29,17 +32,18 @@
 .work-list li { --top: 0px; --end: 0px; }
 .work-list li:first-child { --top: var(--photo-corners); }
 .work-list li:last-child { --end: var(--photo-corners); }
-.work-photo { position: relative; justify-self: end; display: block; width: var(--wide); height: var(--square); overflow: hidden; border-radius: 0 var(--top) var(--end) 0; }
+.work-photo { position: relative; justify-self: end; display: block; width: var(--wide); height: var(--tall); overflow: hidden; border-radius: 0 var(--top) var(--end) 0; }
 .work-photo-window, .work-photo-picture { position: absolute; inset: 0 0 0 auto; width: var(--wide); will-change: transform; }
-.work-photo-window { --free: calc(var(--photo-corners) * min(1, var(--open) * 2)); --shut: calc((var(--wide) - var(--square)) * (1 - var(--open))); overflow: hidden; border-radius: max(var(--top), var(--free)) 0 0 max(var(--end), var(--free)); transform: translate3d(var(--shut), 0, 0); }
+.work-photo-window { --free: calc(var(--photo-corners) * min(1, var(--open) * 2)); --shut: calc((var(--wide) - var(--shut-width)) * (1 - var(--open))); overflow: hidden; border-radius: max(var(--top), var(--free)) 0 0 max(var(--end), var(--free)); transform: translate3d(var(--shut), 0, 0); }
 .work-photo-picture { background: hsl(var(--muted)); transform: translate3d(calc(var(--shut) * var(--focus) * -1), 0, 0); }
 .work-photo img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 
 @container home (max-width: 1019px) { .work-list { --gap: 20px; } }
-@container home (max-width: 879px) { .work-list { --wide: calc(var(--square) * 2.2); } .work-item-words { font-size: var(--text-base); } .work-item-year { font-size: 14px; } }
+@container home (max-width: 879px) { .work-list { --shut-width: min(var(--tall), 13cqi); } .work-item-words { font-size: var(--text-base); } .work-item-year { font-size: 14px; } }
 @container home (max-width: 759px) {
-  .work-page { justify-content: flex-start; margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
-  .work-list { --square: 84px; --gap: 16px; }
+  .work-page { margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
+  .work-list { --tall: 84px; --shut-width: 84px; --wide: 218.4px; --gap: 16px; }
+  .work-photo-picture { --focus: var(--focus-phone) !important; }
 }
-/* Photos don't open by touch, so the words can have that room. The picture keeps its size, and only the square shows. */
-@media (hover: none) { .work-item { grid-template-columns: minmax(0, 1fr) var(--square); } .work-item-words { padding-right: 0; } }
+/* Photos don't open by touch, so the words can have that room. The picture keeps its size, and only the closed part shows. */
+@media (hover: none) { .work-item { grid-template-columns: minmax(0, 1fr) var(--shut-width); } .work-item-words { padding-right: 0; } }

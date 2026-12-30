@@ -7,9 +7,11 @@ export interface NoteDraft { step: NoteStep; name: string; email: string; messag
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `note-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 export const startNote = (): NoteDraft => ({ step: "name", name: "", email: "", message: "", id: newId(), since: Date.now() });
 
-export const NOTE_HINTS: Partial<Record<NoteStep, string>> = { name: "Your name", email: "Your email", message: "Your message" };
+export const NOTE_HINTS: Partial<Record<NoteStep, string>> = { name: "Your name", email: "Your email", message: "Your message", change: "Name, email, or message" };
 export const REVIEW = "Here’s your note. Ready to send?";
 export const STOPPED = "No problem. Nothing was sent.";
+
+export const CHANGE = "What should change: your name, your email, or the message?";
 
 const EMAIL = /[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]{2,}/;
 const first = (name: string) => name.split(" ")[0];
@@ -51,7 +53,7 @@ export function answerNote(draft: NoteDraft, typed: string): NoteReply {
     }
     default:
       if (/^\W*(?:yes|yep|yeah|yup|sure|send(?: it)?|go(?: ahead)?|ok(?:ay)?|looks good|perfect|do it|try again|please(?: do)?)\W*$/i.test(text)) return { draft, say: "", send: true };
-      if (/^\W*(?:no|edit|change|wait|fix)\b/i.test(text)) return { draft: { ...draft, step: "change" }, say: "What should change?" };
+      if (/^\W*(?:no|edit|change|wait|fix)\b/i.test(text)) return { draft: { ...draft, step: "change" }, say: CHANGE };
       return { draft, say: "Send it when you’re ready, or edit it first." };
   }
 }

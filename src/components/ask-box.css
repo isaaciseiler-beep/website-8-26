@@ -94,23 +94,23 @@
 @media (hover: hover) { .ask-copy:hover { background: hsl(var(--bar-fill-lit)); } }
 .ask-thread .ask-copy:focus-visible { background: hsl(var(--bar-fill-lit)); text-decoration: none; }
 
-/* What can be done next, as plain words. They close up once the conversation moves on. */
+/* What can be done next: few, and each in a bar of the box's own grey. They close up once the conversation moves on. */
 .ask-choices { height: 0; visibility: hidden; opacity: 0; transition: opacity 140ms linear, visibility 0s 140ms; }
 .ask-choices[data-shown] { height: auto; visibility: visible; opacity: 1; animation: ask-appear 340ms cubic-bezier(.4, 0, .4, 1) 130ms backwards; transition: none; }
-.ask-choices > div { display: flex; flex-wrap: wrap; column-gap: 24px; }
-.ask-choices :is(a, button) { display: inline-flex; align-items: flex-end; min-height: 36px; color: hsl(var(--foreground)); font-weight: 500; line-height: 26px; transition: opacity var(--motion-fast) var(--motion-ease); }
-.ask-choices [data-quiet] { color: hsl(var(--foreground) / var(--quiet)); font-weight: 400; }
-@media (hover: hover) { .ask-choices :is(a, button):hover { opacity: .7; } }
-@media (pointer: coarse) { .ask-choices :is(a, button) { min-height: 44px; padding-bottom: 5px; } }
+.ask-choices > div { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+.ask-choices :is(a, button), .ask-state button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); font-weight: 400; line-height: 24px; -webkit-tap-highlight-color: transparent; transition: background-color var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) { .ask-choices :is(a, button):hover, .ask-state button:hover { background: hsl(var(--bar-fill-lit)); } }
+.ask-thread :is(.ask-choices, .ask-state) :is(a, button):is(:active, :focus-visible) { background: hsl(var(--bar-fill-lit)); text-decoration: none; }
+@media (pointer: coarse) { .ask-choices :is(a, button), .ask-state button { min-height: 44px; } }
 /* Under something to copy, the next steps are icons in one grey. Each one's name comes in after the last, on hover or keyboard focus. */
-.ask-next > div { --mark: 19px; position: relative; flex-wrap: nowrap; column-gap: 0; width: fit-content; margin: 4px 0 0 -8px; }
-.ask-next :is(a, button) { align-items: center; justify-content: center; width: 36px; min-height: 36px; padding: 0; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
+.ask-next > div { --mark: 19px; position: relative; flex-wrap: nowrap; width: fit-content; }
+.ask-next :is(a, button) { width: 40px; padding: 0; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
 .ask-next .terminal-mark { color: inherit; }
 .ask-next :is(a, button) > span { position: absolute; left: 100%; padding-left: 8px; font-size: var(--text-small); font-weight: 400; white-space: nowrap; color: hsl(var(--foreground) / var(--quiet)); opacity: 0; pointer-events: none; transition: opacity var(--motion-fast) var(--motion-ease); }
-.ask-next :is(a, button):focus-visible { color: hsl(var(--foreground)); text-decoration: none; outline: 2px solid currentColor; outline-offset: -4px; }
+.ask-next :is(a, button):focus-visible { color: hsl(var(--foreground)); }
 .ask-next :is(a, button):focus-visible > span { opacity: 1; }
-@media (hover: hover) { .ask-next :is(a, button):hover { color: hsl(var(--foreground)); opacity: 1; } .ask-next :is(a, button):hover > span { opacity: 1; } .ask-next > div:hover :is(a, button):not(:hover) > span { opacity: 0; } }
-@media (pointer: coarse) { .ask-next > div { margin-left: -12px; } .ask-next :is(a, button) { width: 44px; min-height: 44px; } }
+@media (hover: hover) { .ask-next :is(a, button):hover { color: hsl(var(--foreground)); } .ask-next :is(a, button):hover > span { opacity: 1; } .ask-next > div:hover :is(a, button):not(:hover) > span { opacity: 0; } }
+@media (pointer: coarse) { .ask-next :is(a, button) { width: 44px; } }
 /* The note, set apart by one fine line, to look over before it goes. */
 .ask-letter { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding: 2px 0 2px 16px; box-shadow: inset 1px 0 hsl(var(--foreground) / .24); }
 .ask-letter p { text-wrap: pretty; white-space: pre-line; }
@@ -160,8 +160,7 @@
 .ask-state [data-state] span { grid-area: 1 / 1; transition: opacity var(--move); }
 .ask-state [data-state="read"] span:first-child, .ask-state [data-state]:not([data-state="read"]) span:last-child { opacity: 0; }
 .ask-state:not([data-shown]) button { visibility: hidden; }
-.ask-state button::before { content: ''; position: absolute; inset: -14px -10px; }
-.ask-state button { position: relative; margin-left: 4px; color: hsl(var(--foreground)); font-weight: 600; }
+.ask-state button { margin-left: 8px; }
 .ask-thread :is(a, button):focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; }
 /* Put away, it fades and leaves its room to the questions. */
 .ask-thread { transition: opacity var(--motion-fast) var(--motion-ease), visibility var(--motion-fast); }
@@ -214,7 +213,11 @@
   .ask-box { gap: 8px; }
   .ask-box-note { margin: 0; padding: 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
   .ask-thread-scroll { max-height: calc(min(56svh, var(--in-view, 100svh) - 190px)); transition: max-height var(--motion-fast) var(--motion-ease); }
-  .home-pane-inner:has(.ask-thread:not([data-folded]))::before { background: linear-gradient(transparent, hsl(var(--background)) 72px); }
+  /* The shade behind the conversation is part of it, so the two fade together. Put away, it takes no room, and only the box's own shade is left. */
+  .ask-thread { isolation: isolate; }
+  .ask-thread::before { content: ''; position: absolute; inset: -56px calc(-1 * var(--home-edge)) calc(-1 * var(--bar-height) - 28px); z-index: -1; background: linear-gradient(transparent, hsl(var(--background)) 72px); pointer-events: none; }
+  .ask-thread[data-folded] { position: absolute; inset: auto 0 calc(var(--bar-height) + 8px); }
+  .home-pane-inner:has(.ask-thread)::before { inset: auto 0 0; height: calc(var(--bar-height) + 124px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

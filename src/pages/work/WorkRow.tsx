@@ -43,8 +43,8 @@ export default function WorkRow({ project }: { project: WorkRowData }) {
         </div>
         <span className="work-photo">
           <span className="work-photo-window">
-            <span className="work-photo-picture loading-frame" style={{ '--focus': project.focus[0] } as CSSProperties}>
-              <img src={sizedPhoto(project.image, 'card')} onError={event => showStoredPhoto(event.currentTarget, project.image)} style={{ objectPosition: project.focus.map(at => `${at * 100}%`).join(' ') }} alt="" decoding="async" draggable={false} />
+            <span className="work-photo-picture loading-frame" style={{ '--focus': project.focus[0], '--focus-phone': project.focus[2] ?? project.focus[0] } as CSSProperties}>
+              <img src={sizedPhoto(project.image, 'card')} onError={event => showStoredPhoto(event.currentTarget, project.image)} style={{ objectPosition: project.focus.slice(0, 2).map(at => `${at * 100}%`).join(' ') }} alt="" decoding="async" draggable={false} />
             </span>
           </span>
         </span>
