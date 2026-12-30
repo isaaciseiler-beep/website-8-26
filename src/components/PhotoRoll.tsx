@@ -52,7 +52,7 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
     const { open: shares, speed } = roll.current;
     setNamed(shown => nameAt(shown, shares));
     track.current!.style.transform = `translate3d(${-driftOf(shares, sizes.current).toFixed(2)}px, 0, 0)`;
-    layoutRoll(widen(shares, speed), sizes.current).forEach(({ x, width }, index) => {
+    layoutRoll(widen(shares, speed, sizes.current), sizes.current).forEach(({ x, width }, index) => {
       const slide = slides.current[index];
       if (!slide) return;
       const left = x - homeOf(index, sizes.current);

@@ -15,20 +15,24 @@ export function rollSizes(width: number, count: number): RollSizes {
 /** The width of the open photo: whatever the slim ones leave. */
 export const openWidth = ({ width, shown, slim, gap }: RollSizes) => Math.max(slim, width - (shown - 1) * (slim + gap));
 
+/** The first photo in view while the row rests on `open`. Always a whole one, so no part of another shows at the edge. */
+const firstSeen = (open: number, { count, shown }: RollSizes) => Math.round(open / Math.max(1, count - 1) * (count - shown));
+
 /** How far the row has drifted to the left: not at all at the first photo, and all the way at the last. */
-export const driftOf = (open: number[], { count, shown, slim, gap }: RollSizes) => open.reduce((sum, share, index) => sum + share * index, 0) / Math.max(1, count - 1) * (count - shown) * (slim + gap);
+export const driftOf = (open: number[], sizes: RollSizes) => open.reduce((sum, share, index) => sum + share * firstSeen(index, sizes), 0) * (sizes.slim + sizes.gap);
 
 /** Where a photo lies when it is open. It never leaves this place: closed, it shows whichever of its own edges is there. */
 export const homeOf = (index: number, { slim, gap }: RollSizes) => index * (slim + gap);
 
-/** Spreads each photo's share over the ones around it, by how far away they are. What would fall off an end stays with the photo itself. */
-const spread = (open: number[], weights: number[]) => {
+/** Spreads each photo's share over the ones around it, by how far away they are. What would fall off an end, or out of view, stays with the photo itself. */
+const spread = (open: number[], weights: number[], sizes: RollSizes) => {
   const seen = open.map(() => 0);
   open.forEach((share, index) => {
     if (!share) return;
     let left = share;
+    const first = firstSeen(index, sizes);
     for (let away = 1; away < weights.length; away++) for (const near of [index - away, index + away]) {
-      if (near < 0 || near >= open.length) continue;
+      if (near < first || near >= first + sizes.shown) continue;
       seen[near] += share * weights[away];
       left -= share * weights[away];
     }
@@ -37,16 +41,16 @@ const spread = (open: number[], weights: number[]) => {
   return seen;
 };
 /** Beside the open photo the slices ease down to the slim ones over three steps, so it stands among its neighbors and not in a row of bars. */
-const REST = [0, .05, .022, .009];
+const REST = [0, .04, .022, .009];
 /** A quick pass has no photo to show, only ones going by. The row evens out for it: a wide, shallow swell that no single photo stands out of. */
 const PASSING = Array.from({ length: 8 }, (_, away) => (1 + Math.cos(Math.PI * away / 8)) / 16);
 /** From calm to quick, in photos a second. One step along stays well under it. */
 const QUICK = [5, 18];
-export function widen(open: number[], speed: number) {
+export function widen(open: number[], speed: number, sizes: RollSizes) {
   const pace = Math.max(0, Math.min(1, (Math.abs(speed) - QUICK[0]) / (QUICK[1] - QUICK[0])));
-  const quick = pace * pace * (3 - 2 * pace), calm = spread(open, REST);
+  const quick = pace * pace * (3 - 2 * pace), calm = spread(open, REST, sizes);
   if (!quick) return calm;
-  const even = spread(open, PASSING);
+  const even = spread(open, PASSING, sizes);
   return calm.map((share, index) => share + (even[index] - share) * quick);
 }
 

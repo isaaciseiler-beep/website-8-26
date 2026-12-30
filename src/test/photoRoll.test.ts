@@ -19,7 +19,7 @@ it("opens the photo for wherever the pointer is, always under the pointer", () =
     const at = rollSizes(width, 19);
     for (let from = 0; from < 19; from++) for (let x = 0; x <= width; x += 3) {
       const picked = photoAt(x, from, at);
-      const shares = openAt(picked, 19), slot = layoutRoll(widen(shares, 0), at)[picked], left = slot.x - driftOf(shares, at);
+      const shares = openAt(picked, 19), slot = layoutRoll(widen(shares, 0, at), at)[picked], left = slot.x - driftOf(shares, at);
       expect(x).toBeGreaterThanOrEqual(left - .01);
       expect(x).toBeLessThanOrEqual(left + slot.width + .01);
       expect(photoAt(x, picked, at)).toBe(picked);
@@ -64,7 +64,7 @@ it("crosses the row in one glide that flashes no photo, and every window stays o
       expect(shares.reduce((sum, share) => sum + share)).toBeCloseTo(1, 6);
       // No photo gains or loses more than a fifth of the frame between two frames of the screen.
       if (frame) shares.forEach((share, index) => expect(Math.abs(share - steps[frame - 1].shares[index])).toBeLessThan(.2));
-      const slots = layoutRoll(widen(shares, speed), at);
+      const slots = layoutRoll(widen(shares, speed, at), at);
       expect(slots[18].x + slots[18].width).toBeCloseTo(at.width, 6);
       slots.forEach(({ x, width }, index) => {
         const left = x - homeOf(index, at);
@@ -106,12 +106,12 @@ it("never leaves the name line blank, even when names change midway", () => {
 });
 
 it("eases the slices down beside the open photo, and evens out while it passes many", () => {
-  const at = rollSizes(875, 19), widths = (shares: number[], speed: number) => layoutRoll(widen(shares, speed), at).map(({ width }) => width);
+  const at = rollSizes(875, 19), widths = (shares: number[], speed: number) => layoutRoll(widen(shares, speed, at), at).map(({ width }) => width);
   const rest = widths(openAt(9, 19), 0);
   expect(rest[9]).toBeGreaterThan(at.width * .6);
   for (let away = 1; away < 9; away++) for (const side of [-1, 1]) expect(rest[9 + side * away]).toBeLessThanOrEqual(rest[9 + side * (away - 1)]);
   expect(Math.max(...widths(openAt(9, 19), 30))).toBeLessThan(at.width * .15);
-  for (const speed of [0, 9, 30]) for (const place of [0, .4, 9.5, 18]) expect(widen(openAt(place, 19), speed).reduce((sum, share) => sum + share)).toBeCloseTo(1, 9);
+  for (const speed of [0, 9, 30]) for (const place of [0, .4, 9.5, 18]) expect(widen(openAt(place, 19), speed, at).reduce((sum, share) => sum + share)).toBeCloseTo(1, 9);
 });
 
 it("shows one photo from every place", () => {
@@ -124,7 +124,11 @@ it("fits them all on a wide screen, and drifts through them on a phone", () => {
   expect(driftOf(openAt(18, 19), wide)).toBe(0);
   expect(openWidth(phone)).toBeGreaterThan(phone.width * .6);
   for (let at = 0; at <= 18; at++) {
-    const slot = layoutRoll(widen(openAt(at, 19), 0), phone)[at], x = slot.x - driftOf(openAt(at, 19), phone);
+    const slot = layoutRoll(widen(openAt(at, 19), 0, phone), phone)[at], x = slot.x - driftOf(openAt(at, 19), phone);
+    // Whole slices from edge to edge.
+    const slots = layoutRoll(widen(openAt(at, 19), 0, phone), phone), drift = driftOf(openAt(at, 19), phone);
+    expect(slots.some(({ x }) => Math.abs(x - drift) < .01)).toBe(true);
+    expect(slots.some(({ x, width }) => Math.abs(x + width - drift - phone.width) < .01)).toBe(true);
     expect(x).toBeGreaterThan(-.01);
     expect(x + slot.width).toBeLessThan(phone.width + .01);
   }
