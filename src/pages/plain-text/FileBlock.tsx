@@ -91,7 +91,8 @@ export const FileBlock = memo(function FileBlock({ block, index, on, width }: { 
     });
     places.forEach((place, at) => {
       if (!place) return;
-      to[at].style.setProperty('--from', `translate(${place[0]}px, ${place[1]}px) scale(${place[2].toFixed(3)})`);
+      // A word that lands on another line would cross the ones between, so it fades in where it belongs.
+      to[at].style.setProperty('--from', Math.abs(place[1]) > 14 ? 'none' : `translate(${place[0]}px, ${place[1]}px) scale(${place[2].toFixed(3)})`);
       to[at].style.setProperty('--wait', `${Math.min(at * 5, 110)}ms`);
     });
   }, [drawn, width, block]);
