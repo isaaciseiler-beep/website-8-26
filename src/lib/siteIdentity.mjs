@@ -45,7 +45,7 @@ export const llmsText = (projects) => `# Isaac Seiler
 > ${PROFILE_SUMMARY}
 
 ## Main pages
-- [Home](${SITE_URL}/): Selected projects, a short bio, photographs, music, and a résumé
+- [Home](${SITE_URL}/): Selected projects, a short bio, photographs, and music
 - [About](${SITE_URL}/about.md): Bio, experience, education, and honors
 - [Work](${SITE_URL}/work.md): Every project, with links to its evidence
 - [Photos](${SITE_URL}/photos.md): Albums from around the world

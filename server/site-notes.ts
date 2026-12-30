@@ -15,7 +15,7 @@ const places = [...new Set(albums.map(({ continent }) => continent))].map((conti
  * Everything on the site in short, always in front of the chat. It is built from the same data the pages use,
  * so a new project, role, album, or record is known here the moment it is on the site.
  */
-export const SITE_NOTES = `Pages on this site: the homepage (selected projects, photos, music, and a short résumé), Work (every project), Photos (every album), About (bio and full résumé), Plain Text (the whole site as one file, at /site.md), and Terminal (ways for AI agents to use this site, which opens beside any page, at /agents). ${WRITING_OPEN ? "Writing has Isaac's posts." : "There is no writing page yet."}
+export const SITE_NOTES = `Pages on this site: the homepage (selected projects, photos, and music), Work (every project), Photos (every album), About (bio and résumé), Plain Text (the whole site as one file, at /site.md), and Terminal (ways for AI agents to use this site, which opens beside any page, at /agents). ${WRITING_OPEN ? "Writing has Isaac's posts." : "There is no writing page yet."}
 
 Projects on the Work page
 ${projects.map(({ title, year, summary }) => `- ${title} (${year}): ${summary}`).join("\n")}

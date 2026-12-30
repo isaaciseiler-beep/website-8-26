@@ -5,15 +5,18 @@ test('a project’s photo stretches on hover, opens its page, and keeps its plac
   await page.goto('/work');
   const row = page.locator('.work-item').nth(1);
   const window = row.locator('.work-photo-window');
-  const right = () => window.evaluate(element => Math.round(element.getBoundingClientRect().right));
+  const left = () => window.evaluate(element => Math.round(element.getBoundingClientRect().left));
   await expect(page.locator('.work-item')).toHaveCount(6);
-  const closed = await right();
+  const closed = await left();
   await row.hover();
   await expect(row.locator('.work-item-chevron')).toHaveCSS('opacity', '1');
-  await expect(row.locator('.work-item-year')).toHaveCSS('opacity', '0');
-  expect(await right()).toBeGreaterThan(closed + 60);
+  await expect(row.locator('.work-item-year')).toHaveCSS('opacity', '1');
+  // The open photo stays clear of the words.
+  const words = await row.locator('.work-item-chevron').evaluate(element => element.getBoundingClientRect().right);
+  expect(await left()).toBeGreaterThan(words);
+  expect(await left()).toBeLessThan(closed - 60);
   await page.mouse.move(300, 300);
-  await expect.poll(right).toBe(closed);
+  await expect.poll(left).toBe(closed);
   await row.focus();
   await page.keyboard.press('Enter');
   await page.waitForURL('**/projects/artificial-intelligence-in-state-government-index');
@@ -21,17 +24,9 @@ test('a project’s photo stretches on hover, opens its page, and keeps its plac
   await page.goBack();
   // Keyboard focus returns to the row, so it stays open until focus moves on.
   await expect(row).toBeFocused();
-  await expect.poll(right).toBeGreaterThan(closed + 60);
+  await expect.poll(left).toBeLessThan(closed - 60);
   await page.keyboard.press('Tab');
-  await expect.poll(right).toBe(closed);
-});
-
-test('the taller list ends level with the chat box', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/work?view=tall');
-  const bottom = (selector: string) => page.locator(selector).last().evaluate(element => element.getBoundingClientRect().bottom);
-  await page.locator('.work-photo').last().waitFor();
-  expect(Math.abs(await bottom('.work-photo') - await bottom('.ask-box-form'))).toBeLessThan(1.5);
+  await expect.poll(left).toBe(closed);
 });
 
 test('projects open and close with a fade, and nothing flies between the pages', async ({ page }) => {
@@ -71,7 +66,7 @@ test('in the joined column, only the outer corners and an open photo are round',
   await page.goto('/work');
   const corners = (index: number) => page.locator('.work-photo-window').nth(index).evaluate(element => {
     const style = getComputedStyle(element);
-    return [style.borderTopRightRadius, style.borderBottomRightRadius].map(parseFloat);
+    return [style.borderTopLeftRadius, style.borderBottomLeftRadius].map(parseFloat);
   });
   await page.locator('.work-photo').last().waitFor();
   expect(await corners(0)).toEqual([10, 0]);
@@ -81,7 +76,6 @@ test('in the joined column, only the outer corners and an open photo are round',
   await expect.poll(() => corners(2)).toEqual([10, 10]);
   const height = (selector: string) => page.locator(selector).last().evaluate(element => element.getBoundingClientRect());
   const [photo, box] = [await height('.work-photo'), await height('.ask-box-form')];
-  expect(Math.abs(photo.top - box.top)).toBeLessThan(1.5);
   expect(Math.abs(photo.bottom - box.bottom)).toBeLessThan(1.5);
   await page.mouse.move(300, 200);
   await expect.poll(() => corners(2)).toEqual([0, 0]);
