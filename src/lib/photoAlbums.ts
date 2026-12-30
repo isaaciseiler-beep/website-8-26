@@ -482,5 +482,6 @@ export const featuredPhotos = FEATURED.flatMap(([folder, file, ratio], index) =>
   const album = albums.find((a) => a.folder === folder);
   if (!album || !albumPhotoFiles(album).some((f) => f === file || f.endsWith(`/${file}`))) return [];
   const id = String(index).padStart(2, "0");
-  return [{ folder, location: album.location, ratio, slice: `/photo-strip/${id}-c.webp`, small: `/photo-strip/${id}-s.jpg`, large: `/photo-strip/${id}-l.jpg` }];
+  const photo = albumPhotos(album).find(src => src.endsWith(`/${file}`));
+  return [{ folder, location: album.location, photo, ratio, slice: `/photo-strip/${id}-c.webp`, small: `/photo-strip/${id}-s.jpg`, large: `/photo-strip/${id}-l.jpg` }];
 });

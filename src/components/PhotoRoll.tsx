@@ -1,8 +1,8 @@
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { featuredPhotos } from "@/lib/photoAlbums";
-import { layoutRoll, openWidth, rollAt, rollRest, type RollSizes } from "@/lib/photoRoll";
+import { layoutRoll, openWidth, photoAt, rollRest, type RollSizes } from "@/lib/photoRoll";
 import { spring } from "@/lib/photoStripMotion";
 import "./photo-roll.css";
 
@@ -11,20 +11,25 @@ const PICKS = ["22", "26", "15", "31", "13", "11", "03", "33", "32", "41"];
 const PHOTOS = PICKS.flatMap(id => featuredPhotos.filter(({ large }) => large.endsWith(`/${id}-l.jpg`)));
 const START = 2;
 const GAP = 3;
+const albumLink = ({ folder }: { folder: string }) => `/photos?album=${encodeURIComponent(folder)}`;
+/** Where it was left, so coming back from an album finds that photo open. */
+let rested: number | null = null;
 
-/** A roller of photos: one is open, the rest are slices, and moving across it rolls them open one after another. The photos themselves never stretch. Each is only uncovered. */
+/** A roller of photos: one is open, the rest are slices. Pointing at a slice rolls it open, and a click opens its album. The photos themselves never stretch. Each is only uncovered. */
 export default function PhotoRoll() {
   const reduced = useMotionPreference();
+  const navigate = useNavigate();
+  const [start] = useState(() => rested ?? START);
   const frame = useRef<HTMLDivElement>(null);
   const slides = useRef<(HTMLAnchorElement | null)[]>([]);
   const sizes = useRef<RollSizes>({ width: 0, count: PHOTOS.length, slim: 24, gap: GAP });
-  const roll = useRef({ at: START, speed: 0, to: START });
+  const roll = useRef({ at: start, speed: 0, to: start });
   const running = useRef(0);
   const drag = useRef<{ id: number; x: number; from: number; at: number; time: number; last: number; speed: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const [count, setCount] = useState(PHOTOS.length);
-  const [near, setNear] = useState(false);
-  const [open, setOpen] = useState(START);
+  const [near, setNear] = useState(rested !== null);
+  const [open, setOpen] = useState(start);
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
 
   const draw = useCallback(() => {
@@ -43,6 +48,7 @@ export default function PhotoRoll() {
   }, []);
   const go = useCallback((to: number) => {
     roll.current.to = Math.max(0, Math.min(sizes.current.count - 1, to));
+    rested = Math.round(roll.current.to);
     if (reduced) { roll.current = { at: Math.round(roll.current.to), speed: 0, to: roll.current.to }; draw(); return; }
     if (running.current) return;
     let last = performance.now();
@@ -88,14 +94,29 @@ export default function PhotoRoll() {
     return () => observer.disconnect();
   }, []);
 
-  const place = (event: PointerEvent) => event.clientX - frame.current!.getBoundingClientRect().left;
+  // Scrolling and rolling also send pointer events, from a pointer that hasn't moved. Only a hand on it counts.
+  const still = useRef(false);
+  useEffect(() => {
+    let x = NaN, y = NaN;
+    const watch = (event: globalThis.PointerEvent) => { still.current = event.clientX === x && event.clientY === y; x = event.clientX; y = event.clientY; };
+    window.addEventListener("pointermove", watch, { capture: true, passive: true });
+    return () => window.removeEventListener("pointermove", watch, { capture: true });
+  }, []);
+  /** Opens the photo that is pointed at, judged by where the row will rest and not by what is passing underneath. */
+  const point = (event: PointerEvent) => {
+    const index = photoAt(event.clientX - frame.current!.getBoundingClientRect().left, Math.round(roll.current.to), sizes.current);
+    if (index !== null && index !== roll.current.to) go(index);
+  };
+  const mouse = useRef(false);
   const press = (event: PointerEvent) => {
     suppressClick.current = false;
-    if (event.pointerType === "mouse" || !event.isPrimary) return;
+    mouse.current = event.pointerType === "mouse";
+    if (mouse.current) { if (event.button === 0) point(event); return; }
+    if (!event.isPrimary) return;
     drag.current = { id: event.pointerId, x: event.clientX, from: Math.round(roll.current.to), at: roll.current.at, time: event.timeStamp, last: event.clientX, speed: 0, moved: false };
   };
   const move = (event: PointerEvent) => {
-    if (event.pointerType === "mouse") { go(rollAt(place(event), sizes.current)); return; }
+    if (event.pointerType === "mouse") { if (!still.current) point(event); return; }
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
     if (!current.moved) {
@@ -125,10 +146,17 @@ export default function PhotoRoll() {
     roll.current.speed = Math.max(-6, Math.min(6, speed));
     go(rollRest(roll.current.at, speed, current.from, sizes.current.count));
   };
-  /** Leaving lets it come to rest on the photo it was closest to. */
-  const leave = (event: PointerEvent) => { if (event.pointerType === "mouse") go(Math.round(roll.current.to)); };
   const click = (event: MouseEvent) => {
-    if (!suppressClick.current || event.detail === 0) return;
+    if (event.detail === 0) return;
+    // With a mouse, one click opens the album of the photo that was pointed at, even while it is still rolling open.
+    if (mouse.current && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      event.stopPropagation();
+      const photo = PHOTOS[Math.round(roll.current.to)];
+      navigate(albumLink(photo), { state: { lead: photo.photo } });
+      return;
+    }
+    if (!suppressClick.current) return;
     suppressClick.current = false;
     event.preventDefault();
     event.stopPropagation();
@@ -146,16 +174,16 @@ export default function PhotoRoll() {
 
   return (
     <div ref={frame} className="photo-roll" role="group" aria-label="Photo albums. Use the arrow keys to move through them." onKeyDown={key} onClickCapture={click} onDragStart={event => event.preventDefault()}
-      onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift} onPointerLeave={leave}>
-      {PHOTOS.slice(0, count).map(({ folder, location, large, small }, index) => (
-        <Link key={large} ref={node => { slides.current[index] = node; }} to={`/photos?album=${encodeURIComponent(folder)}`} draggable={false} aria-label={`${location} photos`} tabIndex={index === open ? 0 : -1}
+      onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift}>
+      {PHOTOS.slice(0, count).map(({ folder, location, large, small, photo }, index) => (
+        <Link key={large} ref={node => { slides.current[index] = node; }} to={albumLink({ folder })} state={{ lead: photo }} data-picture={`album:${folder}`} draggable={false} aria-label={`${location} photos`} tabIndex={index === open ? 0 : -1}
           onClick={event => {
             // A tap on a slice opens it. A tap on the open photo opens its album.
-            if (event.detail === 0 || Math.round(roll.current.to) === index) return;
+            if (event.detail === 0 || mouse.current || Math.round(roll.current.to) === index) return;
             event.preventDefault();
             go(index);
           }}>
-          {near && <img src={failed.has(large) ? small : large} alt="" decoding="async" draggable={false} {...(index === START ? {} : { fetchpriority: "low" })}
+          {near && <img src={failed.has(large) ? small : large} alt="" decoding="async" draggable={false} {...(index === start ? {} : { fetchpriority: "low" })}
             onLoad={event => { event.currentTarget.dataset.loaded = ""; }} onError={() => setFailed(known => new Set(known).add(large))} />}
           <span className="photo-roll-name" aria-hidden="true">{location}</span>
         </Link>

@@ -144,7 +144,7 @@ function OnArrival({ run }: { run: () => void }) {
   return null;
 }
 
-const PhotoPreview = ({ images, currentIndex, onClose: closed, onNavigate }: PhotoPreviewProps) => {
+const PhotoPreview = ({ images, currentIndex, onClose, onNavigate }: PhotoPreviewProps) => {
   const reduceMotion=useReducedMotion();
   const flight = useRef<(() => void) | null>(null);
   const last = useRef(0);
@@ -161,8 +161,13 @@ const PhotoPreview = ({ images, currentIndex, onClose: closed, onNavigate }: Pho
   }, []);
   useEffect(() => () => flight.current?.(), []);
 
-  // And shrinks back into its place, wherever that is by now.
-  const onClose = () => {
+  // And shrinks back into its place, wherever that is by now, however it was closed.
+  const isOpen = currentIndex !== null;
+  const wasOpen = useRef(isOpen);
+  useLayoutEffect(() => {
+    if (wasOpen.current === isOpen) return;
+    wasOpen.current = isOpen;
+    if (isOpen) return;
     flight.current?.();
     flight.current = null;
     const tile = tileFor(last.current);
@@ -172,8 +177,7 @@ const PhotoPreview = ({ images, currentIndex, onClose: closed, onNavigate }: Pho
       flight.current = from && flyPicture(from, tile, { duration: GROW, over: true });
       if (flight.current) photo()!.style.visibility = "hidden";
     }
-    closed();
-  };
+  }, [isOpen]);
   const [touch] = useState(() => typeof window.matchMedia === "function" && Boolean(window.matchMedia("(hover: none) and (pointer: coarse)")?.matches));
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (currentIndex === null) return;

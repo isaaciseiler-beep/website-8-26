@@ -155,12 +155,23 @@ const PhotosPage = () => {
   const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState("All");
   const openAlbum = albums.find(album => album.folder === searchParams.get("album"))?.location ?? null;
-  const [previewIdx, setPreviewIdx] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
 
   const filtered = filter === "All" ? shuffledAlbums : shuffledAlbums.filter(album => album.continent === filter);
   const currentAlbum = openAlbum ? albums.find((a) => a.location === openAlbum) : null;
-  const currentAlbumPhotos = useMemo(() => (currentAlbum ? shuffledPhotos.get(currentAlbum.folder) ?? [] : []), [currentAlbum]);
+  // The photo that was clicked on Home comes first, so it grows into its place here.
+  const lead = location.state?.lead;
+  const currentAlbumPhotos = useMemo(() => {
+    const photos = currentAlbum ? shuffledPhotos.get(currentAlbum.folder) ?? [] : [];
+    return photos.includes(lead) ? [lead as string, ...photos.filter(photo => photo !== lead)] : photos;
+  }, [currentAlbum, lead]);
+  // A full-screen photo is a step in the browser's history, so Back puts it away and stays in the album.
+  const shown = currentAlbumPhotos.indexOf(location.state?.photograph);
+  const previewIdx = shown < 0 ? null : shown;
+  const show = (index: number) => navigate(location.pathname + location.search, { replace: previewIdx !== null, state: { ...location.state, photograph: currentAlbumPhotos[index] } });
+  const closing = useRef(false);
+  useEffect(() => { closing.current = false; }, [location.key]);
+  const closePhoto = () => { if (closing.current || previewIdx === null) return; closing.current = true; navigate(-1); };
   const previewImages = currentAlbumPhotos;
 
   const selectLocation = (location: string) => {
@@ -214,7 +225,7 @@ const PhotosPage = () => {
                       const index = row * 2 + column;
                       return <button type="button" key={photo} data-photo={index} data-picture={index ? undefined : `album:${currentAlbum.folder}`}
                         className={`photo-tile album-photo-tile${column === (row % 2 ? 0 : 1) ? ' album-photo-tile--square' : ''}`}
-                        aria-label={`Open ${currentAlbum.location} photograph ${index + 1}`} onClick={() => setPreviewIdx(index)}>
+                        aria-label={`Open ${currentAlbum.location} photograph ${index + 1}`} onClick={() => show(index)}>
                         <img src={sizedPhoto(photo, "tile")} onLoad={event => { event.currentTarget.dataset.loaded = ""; }} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding="async" fetchpriority={index < 2 ? "high" : "auto"}/>
                       </button>;
                     })}
@@ -267,8 +278,8 @@ const PhotosPage = () => {
       <PhotoPreview
         images={previewImages}
         currentIndex={previewIdx}
-        onClose={() => setPreviewIdx(null)}
-        onNavigate={setPreviewIdx}
+        onClose={closePhoto}
+        onNavigate={show}
       />
 
       <SiteHeader

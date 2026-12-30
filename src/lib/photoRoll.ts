@@ -5,15 +5,6 @@ export interface RollSizes { width: number; count: number; slim: number; gap: nu
 /** The width of the open photo: whatever the slim ones leave. */
 export const openWidth = ({ width, count, slim, gap }: RollSizes) => Math.max(slim, width - (count - 1) * (slim + gap));
 
-const smooth = (part: number) => part * part * (3 - 2 * part);
-
-/** Where the roller should be for a pointer at x. Each photo has its own stretch of the frame, so the photo under the pointer is always the open one. It rests in the middle of a stretch and rolls between two. */
-export function rollAt(x: number, { width, count }: RollSizes) {
-  const at = Math.max(0, Math.min(count - 1, x / width * count - .5));
-  const whole = Math.floor(at), rest = at - whole;
-  return whole + smooth(Math.max(0, Math.min(1, (rest - .3) / .4)));
-}
-
 /** Left edge, width, and how open each photo is. */
 export function layoutRoll(position: number, sizes: RollSizes) {
   const { count, slim, gap } = sizes;
@@ -26,6 +17,12 @@ export function layoutRoll(position: number, sizes: RollSizes) {
     x += width + gap;
     return slot;
   });
+}
+
+/** The photo at x while the roller rests on `open`, or null between two. That photo still covers x once it opens, so a still pointer never picks a second one. */
+export function photoAt(x: number, open: number, sizes: RollSizes) {
+  const index = layoutRoll(open, sizes).findIndex(slot => x >= slot.x && x <= slot.x + slot.width);
+  return index < 0 ? null : index;
 }
 
 /** Which photo a swipe ends on. A flick always moves on by one. */

@@ -2,7 +2,7 @@ import { MOTION_EASE_FOLD } from "@/lib/motion";
 
 /** A picture frame marked with `data-picture` flies to the frame with the same name on the next page. */
 export type Box = { left: number; top: number; width: number; height: number };
-export type Framing = { frame: Box; radius: number; focus: [number, number] };
+export type Framing = { frame: Box; radius: number; focus: [number, number]; /** How much of each side is cut away. */ cut?: number };
 type Held = Framing & { name: string; src: string; natural: [number, number] };
 
 const DURATION = 640;
@@ -14,16 +14,18 @@ function framing(element: HTMLElement): Framing {
   const { left, top, width, height } = element.getBoundingClientRect();
   const image = element instanceof HTMLImageElement ? element : element.querySelector("img");
   const focus = image ? getComputedStyle(image).objectPosition.split(" ").map(part => part.endsWith("%") ? parseFloat(part) / 100 : 0.5) : [];
-  return { frame: { left, top, width, height }, radius: parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, focus: [focus[0] ?? 0.5, focus[1] ?? 0.5] };
+  // The photo roller uncovers its photos with a clip, so the box is wider than what shows.
+  const cut = Number(/^inset\(0px ([\d.]+)px\)$/.exec(getComputedStyle(element).clipPath)?.[1] ?? 0);
+  return { cut, frame: { left, top, width, height }, radius: parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, focus: [focus[0] ?? 0.5, focus[1] ?? 0.5] };
 }
 
 /** Where a covering image is drawn, and how much of each side its frame hides. All in the image's own pixels. */
-export function placePicture({ frame, focus }: Framing, [width, height]: [number, number]) {
+export function placePicture({ frame, focus, cut = 0 }: Framing, [width, height]: [number, number]) {
   const scale = Math.max(frame.width / width, frame.height / height);
   const hiddenX = width - frame.width / scale;
   const hiddenY = height - frame.height / scale;
   const [left, top] = [hiddenX * focus[0], hiddenY * focus[1]];
-  return { scale, x: frame.left - left * scale, y: frame.top - top * scale, hidden: [top, hiddenX - left, hiddenY - top, left] as const };
+  return { scale, x: frame.left - left * scale, y: frame.top - top * scale, hidden: [top, hiddenX - left + cut / scale, hiddenY - top, left + cut / scale] as const };
 }
 
 /** Remembers a picture as it is on screen now. */

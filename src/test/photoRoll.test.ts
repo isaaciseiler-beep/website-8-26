@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { layoutRoll, openWidth, rollAt, rollRest } from "@/lib/photoRoll";
+import { layoutRoll, openWidth, photoAt, rollRest } from "@/lib/photoRoll";
 
 const sizes = { width: 880, count: 10, slim: 24, gap: 3 };
 
@@ -11,11 +11,16 @@ it("fills the frame exactly, wherever it is", () => {
   expect(layoutRoll(4, sizes)[4].width).toBe(openWidth(sizes));
 });
 
-it("always opens the photo under the pointer", () => {
-  for (let x = 1; x < sizes.width; x += 7) {
-    const slots = layoutRoll(rollAt(x, sizes), sizes);
-    const widest = slots.reduce((a, b) => b.width > a.width ? b : a);
-    if (widest.open > .95) expect(x >= widest.x && x <= widest.x + widest.width).toBe(true);
+it("opens the slice that is pointed at, and a still pointer stays on it", () => {
+  for (const width of [366, 623, 880, 1200]) {
+    const at = { ...sizes, width };
+    for (let from = 0; from < 10; from++) for (let x = 1; x < width; x += 3) {
+      const picked = photoAt(x, from, at);
+      if (picked === null) continue;
+      const seen = layoutRoll(from, at)[picked];
+      expect(x >= seen.x && x <= seen.x + seen.width).toBe(true);
+      expect(photoAt(x, picked, at)).toBe(picked);
+    }
   }
 });
 
