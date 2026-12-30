@@ -11,8 +11,8 @@ const SPRING = { stiffness: 144, damping: 24, restDelta: 0.001, restSpeed: 0.001
 
 const canHover = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches;
 
-/** Title, photo, year. Pointing at the row stretches its photo to the right and turns the year into a chevron. */
-export default function WorkRow({ project, focus = project.focus }: { project: WorkRowData; focus?: [number, number] }) {
+/** Title, year, photo. Pointing at the row stretches its photo to the left and brings a chevron in after the year. */
+export default function WorkRow({ project }: { project: WorkRowData }) {
   const reduced = useMotionPreference();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -25,7 +25,7 @@ export default function WorkRow({ project, focus = project.focus }: { project: W
   }, [open, reduced, target]);
 
   return (
-    <li>
+    <motion.li style={{ '--open': open } as MotionStyle}>
       <Link
         className="work-item"
         to={project.href}
@@ -36,19 +36,19 @@ export default function WorkRow({ project, focus = project.focus }: { project: W
         onFocus={event => setFocused(canHover() && event.currentTarget.matches(':focus-visible'))}
         onBlur={() => setFocused(false)}
       >
-        <h2 className="work-item-title">{project.title}</h2>
-        <motion.div className="work-item-stage" style={{ '--open': open } as MotionStyle}>
-          <span className="work-photo">
-            <span className="work-photo-window">
-              <span className="work-photo-picture loading-frame" style={{ '--focus': focus[0] } as CSSProperties}>
-                <img src={sizedPhoto(project.image, 'card')} onError={event => showStoredPhoto(event.currentTarget, project.image)} style={{ objectPosition: focus.map(at => `${at * 100}%`).join(' ') }} alt="" decoding="async" draggable={false} />
-              </span>
+        <div className="work-item-words">
+          <h2 className="work-item-title">{project.title}</h2>
+          <span className="work-item-space"> </span>
+          <span className="work-item-year">{project.year}<ChevronRight className="work-item-chevron" strokeWidth={1.65} aria-hidden="true" /></span>
+        </div>
+        <span className="work-photo">
+          <span className="work-photo-window">
+            <span className="work-photo-picture loading-frame" style={{ '--focus': project.focus[0] } as CSSProperties}>
+              <img src={sizedPhoto(project.image, 'card')} onError={event => showStoredPhoto(event.currentTarget, project.image)} style={{ objectPosition: project.focus.map(at => `${at * 100}%`).join(' ') }} alt="" decoding="async" draggable={false} />
             </span>
           </span>
-          <span className="work-item-year">{project.year}</span>
-          <ChevronRight className="work-item-chevron" strokeWidth={1.65} aria-hidden="true" />
-        </motion.div>
+        </span>
       </Link>
-    </li>
+    </motion.li>
   );
 }
