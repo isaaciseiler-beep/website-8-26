@@ -1,6 +1,7 @@
 import { flushSync } from "react-dom";
 import { motionReduced } from "@/hooks/useMotionPreference";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { fadeTheme } from "@/lib/themeFade";
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 
 export type Theme = "dark" | "light" | "system" | "skull";
 type ResolvedTheme = "dark" | "light";
@@ -42,24 +43,13 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     return () => media.removeEventListener("change", updateSystemTheme);
   }, []);
 
-  const themeTransition = useRef<{ skipTransition: () => void; finished: Promise<void> } | null>(null);
-  useEffect(() => () => themeTransition.current?.skipTransition(), []);
   const applyTheme = (requested: Theme) => {
     const next = requested === "skull" ? "light" : requested;
     window.localStorage.setItem(STORAGE_KEY, next);
 
-    themeTransition.current?.skipTransition();
     const commit = () => flushSync(() => setTheme(next));
-    const start = (document as Document & {
-      startViewTransition?: (cb: () => void) => { skipTransition: () => void; finished: Promise<void> };
-    }).startViewTransition;
-    if (!motionReduced() && typeof start === "function") {
-      const transition = start.call(document, commit);
-      themeTransition.current = transition;
-      void transition.finished.catch(() => {}).finally(() => {
-        if (themeTransition.current === transition) themeTransition.current = null;
-      });
-    } else commit();
+    if (motionReduced()) commit();
+    else fadeTheme(commit);
   };
 
   const exitSkullMode = () => {
