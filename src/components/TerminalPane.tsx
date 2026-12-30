@@ -14,7 +14,7 @@ export default function TerminalPane({ open, onClose, onPick }: { open: boolean;
   const { hash, pathname } = useLocation();
   const [phone] = useState(onPhone);
   const [note, setNote] = useState('');
-  /** The tile under the pointer or the keyboard. Its name shows above the tiles. */
+  /** The tile under the pointer or the keyboard. Its name shows under the tiles, on the left. */
   const [named, setNamed] = useState('');
   const box = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -68,7 +68,7 @@ export default function TerminalPane({ open, onClose, onPick }: { open: boolean;
       <div className="terminal-block">
         <header>
           <h2 ref={title} tabIndex={-1} className="sr-only">{TERMINAL.label}</h2>
-          <p aria-hidden="true"><span key={note || named}>{note || named}</span></p>
+          <p aria-hidden="true">{[...apps, ...details].map(({ id, name }) => <span key={id} data-on={!note && named === name || undefined}>{name}</span>)}{note && <span data-on="" key={note}>{note}</span>}</p>
           {/* For the keyboard and screen readers. It shows only while it has the focus. */}
           <button type="button" aria-label="Close Terminal" onClick={onClose}>Close</button>
         </header>
