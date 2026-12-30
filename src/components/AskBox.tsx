@@ -565,8 +565,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const lastSent = thread.filter(message => message.from === "visitor").pop()?.id;
   // A tile can be tapped halfway through a note, and the note's choices stay.
   const last = thread.filter(({ tile }) => !tile).pop();
-  // Only a note to Isaac changes the prompt. The page never does.
-  const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : "Ask anything";
+  // The box is empty, except while a note to Isaac needs a name, an address or a message.
+  const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : "";
   const step = draft?.step;
   const active = busy || voice !== "off" || Boolean(note) || Boolean(question) || thread.length > 0;
 
@@ -574,6 +574,12 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     <section className="ask-box" data-active={active || undefined} aria-label="Ask about Isaac">
       <div className="ask-box-card">
         <form className="ask-box-form" data-voice={voice} data-mic={canSpeak || undefined} data-talking={thread.length > 0 || undefined} data-busy={busy || undefined} onSubmit={submit}>
+          {canSpeak && (
+            <button type="button" className="ask-box-mic" data-voice={voice} disabled={voice === "writing"} onClick={() => void speak()}
+              aria-label={voice === "off" ? "Ask out loud" : voice === "writing" ? "Writing down what you said" : "Stop listening"}>
+              {voice === "listening" ? <Square className="ask-box-stop" size={12} aria-hidden="true" /> : <Mic size={18} strokeWidth={1.75} aria-hidden="true" />}
+            </button>
+          )}
           <textarea
             ref={field}
             rows={1}
@@ -583,7 +589,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
             onChange={event => { setQuestion(event.target.value); setNote(""); }}
             onKeyDown={fieldKey}
             onFocus={() => { setFolded(false); if (mobile || thread.length) terminal?.close(); }}
-            aria-label={step && NOTE_HINTS[step] || "Ask about Isaac’s work"}
+            aria-label={step && NOTE_HINTS[step] || "Ask anything about Isaac"}
             maxLength={step === "message" ? 4000 : 500}
             autoComplete={step === "name" ? "name" : step === "email" ? "email" : "off"}
             inputMode={step === "email" ? "email" : undefined}
@@ -591,17 +597,11 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
             enterKeyHint="send"
           />
           {gone && <span key={gone.id} className="ask-box-gone" aria-hidden="true" data-words={gone.text} onAnimationEnd={() => setGone(null)} />}
-          {!question && <span className="ask-box-prompt" aria-hidden="true"><span key={hint}>{hint}</span></span>}
+          {hint && !question && <span className="ask-box-prompt" aria-hidden="true"><span key={hint}>{hint}</span></span>}
           {canSpeak && <VoiceWave stage={voice} voice={sounding} />}
           <button type="submit" disabled={!question.trim()} aria-label="Send">
             <ArrowUp size={18} aria-hidden="true" />
           </button>
-          {canSpeak && (
-            <button type="button" className="ask-box-mic" data-voice={voice} disabled={voice === "writing"} onClick={() => void speak()}
-              aria-label={voice === "off" ? "Ask out loud" : voice === "writing" ? "Writing down what you said" : "Stop listening"}>
-              {voice === "listening" ? <Square className="ask-box-stop" size={12} aria-hidden="true" /> : <Mic size={18} strokeWidth={1.75} aria-hidden="true" />}
-            </button>
-          )}
         </form>
       </div>
       <p className="ask-box-note" role="alert">{note}</p>

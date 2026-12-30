@@ -90,7 +90,8 @@ it("sends a tapped suggestion and answers it without the AI, then gives way", as
   vi.stubGlobal("fetch", fetcher);
   render(<MemoryRouter><AskBox suggestions={WORK_SETS} /></MemoryRouter>);
   const [first] = WORK_SETS[0].ready;
-  expect(screen.getByText("Ask anything")).toBeInTheDocument();
+  expect(document.querySelector(".ask-box-prompt")).toBeNull();
+  expect(input()).toHaveAccessibleName("Ask anything about Isaac");
   fireEvent.pointerDown(input());
   expect(input()).toHaveValue("");
   fireEvent.click(screen.getByRole("button", { name: first.ask }));

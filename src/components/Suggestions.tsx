@@ -1,102 +1,60 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { useMotionPreference } from "@/hooks/useMotionPreference";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { Ready } from "@/lib/aboutTalk";
-import { placeOf, rowTurn, ROWS, scrollRoll, startRoll, stepRoll } from "@/lib/suggestionRoll";
+import { partOnScreen, ROWS } from "@/lib/suggestionPlace";
 
 /** Three questions, and the part of the page they belong to. The first set needs no `part`. */
 export interface SuggestionSet { part?: string; ready: Ready[] }
 
 const rows = [...Array(ROWS).keys()];
+/** The old words are gone before the new ones come. Matches the fade out in ask-box.css. */
+const GONE = 220;
+
+const useIsoEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
- * Three questions above the chat box that belong to whatever is on screen. As one part of the page gives way to the next,
- * each line turns over by as much as the page has scrolled.
+ * Three questions above the chat box that belong to whatever is on screen. When the page moves on to another part,
+ * the words blur and fade out where they are, and the next ones fade in and sharpen in the same place.
  */
 export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSet[]; away: boolean; onPick: (ready: Ready) => void }) {
-  const list = useRef<HTMLDivElement>(null);
-  const reduced = useMotionPreference();
-  const [shown, setShown] = useState(0);
-  const key = sets.map(({ part }) => part).join("|");
-  // A question can give its place to another while the page stands still.
-  const asks = sets.flatMap(({ ready }) => ready.map(({ ask }) => ask)).join("|");
+  const [part, setPart] = useState(0);
+  const next = sets[Math.min(part, sets.length - 1)].ready;
+  const [shown, setShown] = useState(next);
+  const key = sets.map(({ part: at }) => at).join("|");
+  const asks = next.map(({ ask }) => ask).join("|");
+  const settled = asks === shown.map(({ ask }) => ask).join("|");
 
-  useLayoutEffect(() => {
-    const buttons = [...list.current?.querySelectorAll("button") ?? []];
-    const words = buttons.map(button => [...button.querySelectorAll<HTMLElement>("i")]);
+  useIsoEffect(() => {
     const parts = key.split("|").slice(1);
-    let widths: number[][] = [];
-    let height = 0;
-    let frame = 0;
-    let last = 0;
+    if (!parts.length) { setPart(0); return; }
     const read = () => {
-      // A part that isn't there keeps its place in the count without ever arriving.
-      const tops = parts.map(part => document.querySelector(part)?.getBoundingClientRect().top ?? Infinity);
-      return placeOf(tops, window.innerHeight, document.documentElement.scrollHeight - window.innerHeight - window.scrollY);
+      // A part that isn't there never arrives.
+      const tops = parts.map(at => document.querySelector(at)?.getBoundingClientRect().top ?? Infinity);
+      return partOnScreen(tops, window.innerHeight, document.documentElement.scrollHeight - window.innerHeight - window.scrollY);
     };
-    const roll = startRoll(read(), performance.now());
-
-    const paint = () => {
-      const low = Math.min(roll.from, roll.to);
-      const high = Math.max(roll.from, roll.to);
-      buttons.forEach((button, row) => {
-        const turn = low === high ? 0 : rowTurn(roll, row);
-        // Wide enough for both while they change places, and exactly its words at rest.
-        button.style.width = `${Math.max(widths[row][low], widths[row][high])}px`;
-        words[row].forEach((word, set) => {
-          const here = set === low ? 1 - turn : set === high ? turn : 0;
-          word.style.visibility = here ? "" : "hidden";
-          word.style.opacity = `${here}`;
-          word.style.transform = here ? `translateY(${((set === low ? -turn : 1 - turn) * height).toFixed(2)}px)` : "";
-        });
-      });
-      setShown(roll.part < .5 ? roll.from : roll.to);
-    };
-    const measure = () => {
-      list.current?.style.setProperty("--room", `${list.current.clientWidth}px`);
-      widths = words.map(row => row.map(word => Math.ceil(word.getBoundingClientRect().width)));
-      // Small windows show only the first.
-      height = Math.max(0, ...buttons.map(button => button.offsetHeight));
-      paint();
-    };
-    const step = (now: number) => {
-      const time = Math.min(.034, Math.max(0, now - last) / 1000);
-      last = now;
-      const going = stepRoll(roll, now, time);
-      paint();
-      frame = going ? requestAnimationFrame(step) : 0;
-    };
-    const follow = () => {
-      const place = read();
-      if (reduced) {
-        const near = Math.round(place);
-        if (near !== roll.from) { Object.assign(roll, startRoll(place)); paint(); }
-        return;
-      }
-      const now = performance.now();
-      scrollRoll(roll, place, now);
-      if (!frame && (roll.from !== roll.to || roll.near !== roll.from)) { last = now; frame = requestAnimationFrame(step); }
-    };
-    measure();
-    void document.fonts?.ready.then(measure);
+    const follow = () => setPart(read());
+    // Opened partway down, the page starts with the right ones and nothing fades.
+    const first = read();
+    setPart(first);
+    setShown(sets[first].ready);
     // Pictures and fonts can move the parts without a scroll.
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(entries => {
-      if (entries.some(({ target }) => target === list.current)) measure();
-      follow();
-    });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(follow);
     observer?.observe(document.documentElement);
-    if (list.current) observer?.observe(list.current);
     window.addEventListener("scroll", follow, { passive: true });
-    return () => { cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener("scroll", follow); };
-  }, [key, asks, reduced]);
+    return () => { observer?.disconnect(); window.removeEventListener("scroll", follow); };
+  }, [key]);
 
-  // A set can be shorter on a page with fewer parts than the last one.
-  const current = sets[Math.min(shown, sets.length - 1)].ready;
+  // Every new part starts the wait again, so a fast scroll stays quiet until it lands. Scrolling straight back brings the same words back.
+  useEffect(() => {
+    if (settled) return;
+    const timer = window.setTimeout(() => setShown(next), GONE);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asks, settled]);
+
   return (
-    <div ref={list} className="ask-suggestions" role="group" aria-label="Questions to ask" data-away={away || undefined} {...(away ? { inert: "" } : {})}>
-      {rows.map(row => (
-        <button key={row} type="button" aria-label={current[row].ask} onClick={() => onPick(current[row])}>
-          <span aria-hidden="true">{sets.map(({ ready }, set) => <i key={set}>{ready[row].ask}</i>)}</span>
-        </button>
+    <div className="ask-suggestions" role="group" aria-label="Questions to ask" data-away={away || undefined} {...(away ? { inert: "" } : {})}>
+      {rows.map(row => shown[row] && (
+        <button key={row} type="button" data-leaving={shown[row].ask !== next[row]?.ask || undefined} onClick={() => onPick(shown[row])}><span>{shown[row].ask}</span></button>
       ))}
     </div>
   );

@@ -2,16 +2,15 @@
    Its greys are solid, because the page scrolls underneath. */
 .ask-box { display: flex; flex-direction: column-reverse; width: 100%; min-height: 0; }
 .ask-box-card { position: relative; z-index: 1; flex: none; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-/* One quiet bar: the words from the left, then send, then the mic at the far right. The words start where the menu's first icon does,
-   and the two icons sit as far apart as the menu's. --lead is the words' left edge and --side is the room the buttons take. */
+/* One quiet bar: the mic on the left, send on the right, and the words between them. It is empty at rest.
+   --lead is the words' left edge and --side is the room a button takes. */
 .ask-box-form { --side: 50px; --lead: calc((var(--bar-height) - 16px) / 2); position: relative; display: flex; align-items: flex-end; overflow: hidden; min-height: var(--bar-height); padding: 0 6px 0 0; border-radius: var(--site-corner-radius); }
 /* Never an outline. The blinking cursor shows where typing goes, and a button brightens. */
 .ask-box :is(textarea, button):is(:focus, :focus-visible) { outline: none; box-shadow: none; }
 .ask-box-form textarea { position: relative; flex: 1; min-width: 0; height: var(--bar-height); min-height: var(--bar-height); padding: calc((var(--bar-height) - 24px) / 2) 4px calc((var(--bar-height) - 24px) / 2) var(--lead); line-height: 24px; resize: none; overflow: hidden; scrollbar-width: none; border: 0; border-radius: 0; background: transparent; color: hsl(var(--foreground)); font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; font-size: var(--text-base); outline: none; -webkit-tap-highlight-color: transparent; }
 /* The prompt rests where the words go, a hair after the cursor, so nothing moves when the box is clicked. */
-.ask-box-form[data-mic] { --side: 94px; }
-/* A narrow pane sets them closer, as the menu does. */
-@media (min-width: 768px) and (max-width: 960px) { .ask-box-form[data-mic] { --side: 86px; } .ask-box-form .ask-box-mic { margin-left: -8px; } }
+.ask-box-form[data-mic] { --lead: 54px; padding-left: 6px; }
+.ask-box-form[data-mic] textarea { padding-left: 4px; }
 .ask-box-prompt { position: absolute; inset: 0 var(--side) 0 var(--lead); display: flex; align-items: center; color: hsl(var(--foreground)); font-size: var(--text-base); pointer-events: none; }
 .ask-box-prompt span { margin: 0 4px 0 2px; font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 24px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
 .ask-box-form textarea::selection { background: hsl(var(--foreground) / .14); color: inherit; }
@@ -26,7 +25,7 @@
 @keyframes ask-gone { to { opacity: 0; transform: translateY(-10px); } }
 .ask-box-form[data-busy] .ask-box-prompt span { animation-delay: 200ms; }
 .ask-box-form[data-talking] .ask-box-prompt { color: hsl(var(--foreground) / var(--quiet)); }
-/* While it listens, the bar is the voice: strands drawn from where the words start to the arrow. */
+/* While it listens, the bar is the voice: strands drawn from the mic to the arrow. */
 .ask-box-wave { position: absolute; inset: 0 var(--side) 0 var(--lead); width: calc(100% - var(--side) - var(--lead)); height: 100%; opacity: 0; transition: opacity 320ms var(--motion-ease); pointer-events: none; }
 .ask-box-wave[data-on] { opacity: 1; }
 .ask-box-form textarea, .ask-box-prompt { transition: opacity 180ms var(--motion-ease), height var(--motion-base) var(--motion-ease); }
@@ -189,14 +188,16 @@
 @container home (min-width: 760px) and (max-width: 1160px) { .ask-ready button:nth-child(n+4) { display: none; } }
 @media (min-width: 760px) and (max-height: 760px) { .ask-ready button:nth-child(n+4) { display: none; } }
 @media (pointer: coarse) { .ask-box .ask-ready button { padding-block: 11px; border-radius: 22px; } }
-/* Three questions above the box, in plain words that start where the box's own do. Nothing is drawn around them.
-   Suggestions.tsx moves the words and sets each button's width, so add no transitions to either. */
-.ask-suggestions { --lead: calc((var(--bar-height) - 16px) / 2 + 2px); display: flex; flex: none; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 0 0 12px; }
+/* Three questions above the box, in plain words that start at the box's own left edge, on the site's margin. Nothing is drawn around them.
+   They never move. The old words blur and fade out, and only then do the new ones fade in and sharpen. */
+.ask-suggestions { display: flex; flex: none; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 0 0 12px; }
 .home-pane .ask-box > .ask-suggestions { pointer-events: none; }
-.ask-box .ask-suggestions button { position: relative; flex: none; height: 32px; max-width: 100%; overflow: hidden; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 24px; pointer-events: auto; -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease); }
-/* The words fade out before they reach the end of their line, so nothing cuts through them. */
-.ask-suggestions button > span { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 8px), transparent); mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 8px), transparent); }
-.ask-suggestions i { position: absolute; top: 0; left: 0; display: flex; align-items: center; width: max-content; max-width: var(--room); height: 100%; padding: 0 12px 0 var(--lead); font-style: normal; text-align: left; }
+.ask-box .ask-suggestions button { flex: none; height: 32px; max-width: 100%; padding: 0 12px 0 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 24px; text-align: left; pointer-events: auto; -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease); }
+.ask-suggestions span { display: block; transition: opacity 420ms cubic-bezier(.3, 0, .3, 1), filter 420ms cubic-bezier(.3, 0, .3, 1); }
+.ask-suggestions [data-leaving] span { opacity: 0; filter: blur(5px); transition: opacity 170ms cubic-bezier(.4, 0, .6, 1), filter 170ms cubic-bezier(.4, 0, .6, 1); }
+.ask-box .ask-suggestions [data-leaving] { pointer-events: none; }
+/* With less motion it is a plain fade, which the site's own rule would otherwise cut to nothing. */
+@media (prefers-reduced-motion: reduce) { .ask-box .ask-suggestions span { transition: opacity 300ms linear !important; } .ask-box .ask-suggestions [data-leaving] span { filter: none; transition: opacity 170ms linear !important; } }
 @media (hover: hover) { .ask-box .ask-suggestions button:hover { color: hsl(var(--foreground)); } }
 .ask-box .ask-suggestions button:active { color: hsl(var(--foreground)); }
 .ask-box .ask-suggestions button:focus-visible { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }
@@ -206,7 +207,7 @@
 @media (min-width: 760px) and (max-height: 640px) { .ask-suggestions button:nth-child(n+2) { display: none; } }
 /* A narrower pane gets smaller words, so a question still fits on its line. In the narrowest each has room for two. */
 @media (min-width: 961px) and (max-width: 1160px) { .ask-box .ask-suggestions button { font-size: 14px; } }
-@media (min-width: 768px) and (max-width: 960px), (max-width: 374px) { .ask-box .ask-suggestions button { height: 42px; font-size: 14px; line-height: 17px; } .ask-suggestions i { padding-right: 0; } }
+@media (min-width: 768px) and (max-width: 960px), (max-width: 374px) { .ask-box .ask-suggestions button { height: 42px; font-size: 14px; line-height: 17px; padding-right: 0; } }
 @media (min-width: 375px) and (max-width: 400px) { .ask-box .ask-suggestions button { font-size: 15px; } }
 /* A phone has room for one over the page, with the page faded out behind it so the words stay easy to read. */
 @container home (max-width: 759px) { .home-pane-inner:has(.ask-suggestions:not([data-away]))::before { background: linear-gradient(transparent, hsl(var(--background)) 58px); } .ask-suggestions { padding-bottom: 0; } .ask-suggestions button:nth-child(n+2) { display: none; } .home-pane .ask-suggestions[data-away] { height: 0; margin-top: -8px; } }
