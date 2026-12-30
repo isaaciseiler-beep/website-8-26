@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, type Location } from 'react-router-dom';
 import { readNavigationPosition, saveNavigationPosition, shouldRestoreInitialScrollFor } from '@/lib/navigationScroll';
+import { ANY_LINK, linkAddress } from '@/lib/quietLinks';
 
 type Props = { location?: Location; sequence?: number; restoring?: boolean; onReady?: () => void };
 export default function ScrollManager({ location: presented, sequence, restoring = false, onReady }: Props) {
@@ -29,7 +30,7 @@ export default function ScrollManager({ location: presented, sequence, restoring
     const stop = () => { stopped = true; observer?.disconnect(); window.clearTimeout(timer); reportReady(); };
     const place = () => {
       if (stopped) return;
-      const link = saved?.href ? [...document.querySelectorAll<HTMLAnchorElement>('main a[href]')].find(el => el.getAttribute('href') === saved.href) : null;
+      const link = saved?.href ? [...document.querySelectorAll<HTMLAnchorElement>(`main ${ANY_LINK}`)].find(el => linkAddress(el) === saved.href) : null;
       // Restore the disclosure that held the link the visitor actually followed.
       for (let details = link?.closest('details'); details; details = details.parentElement?.closest('details')) details.open = true;
       const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);

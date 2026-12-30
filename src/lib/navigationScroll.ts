@@ -1,3 +1,5 @@
+import { ANY_LINK, linkAddress } from './quietLinks';
+
 type NavigationKind = PerformanceNavigationTiming['type'];
 const initialUrl = typeof window === 'undefined' ? '' : `${window.location.pathname}${window.location.search}`;
 const initialNavigationKind: NavigationKind = (() => {
@@ -15,8 +17,8 @@ const urlFor = (entry: Entry) => entry.pathname + entry.search;
 /** Capture BEFORE replacing the document, which may clamp scroll on shorter pages. */
 export function saveNavigationPosition(entry: Entry) {
   const active = document.activeElement;
-  const link = active instanceof Element ? active.closest<HTMLAnchorElement>('main a[href]') : null;
-  const position: NavigationPosition = { y: window.scrollY, ...(link ? { href: link.getAttribute('href')! } : {}) };
+  const link = active instanceof Element ? active.closest<HTMLAnchorElement>(`main ${ANY_LINK}`) : null;
+  const position: NavigationPosition = { y: window.scrollY, ...(link ? { href: linkAddress(link)! } : {}) };
   positions.delete(entry.key);
   positions.set(entry.key, position);
   if (positions.size > 40) positions.delete(positions.keys().next().value!);
