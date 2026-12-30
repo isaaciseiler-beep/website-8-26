@@ -8,10 +8,9 @@ import { usePushedPage } from '@/hooks/usePushedPage';
 import { useSidebarState } from '@/lib/siteChrome';
 import { MOTION_DURATION, MOTION_EASE_NAVIGATION } from '@/lib/motion';
 import ScrollManager from './ScrollManager';
-import { holdPicture, keepLeaving, landPicture } from '@/lib/pictureFlight';
+import { keepLeaving } from '@/lib/pictureFlight';
+import { fadeAway, fadeIn, touchesProject } from '@/lib/projectFade';
 import RouteLoader from './RouteLoader';
-
-const address = ({ pathname, search }: Location) => pathname + search;
 
 type Frame = { location: Location; restoring: boolean; arrival: number };
 
@@ -25,38 +24,43 @@ export default function PageTransitions({ children }: { children: (location: Loc
   const serial = useRef(0);
   const scene = useRef<HTMLDivElement>(null);
   const animation = useRef<Animation | null>(null);
-  const picture = useRef<ReturnType<typeof holdPicture>>(null);
   const leaving = useRef<(() => void) | null>(null);
-  const flight = useRef<(() => void) | null>(null);
+  /** The arrival that uses the project fade. */
+  const project = useRef(0);
+  const stopFade = useRef<(() => void) | null>(null);
   useLayoutEffect(() => { current.current = frame; }, [frame]);
   usePushedPage(scene, useSidebarState()[0], frame.location.pathname);
 
   const committed = useCallback((ticket: number) => {
     if (ticket !== serial.current) return;
     window.dispatchEvent(new CustomEvent('site-page-ready'));
-    const held = picture.current;
-    picture.current = null;
     const left = leaving.current;
     leaving.current = null;
     if (motionReduced() || !scene.current?.animate) return;
     left?.();
     animation.current?.cancel();
-    flight.current = held && landPicture(held);
-    // Behind a flying picture the rest of the page starts from nothing.
-    // Between Photos and an album, one set of photographs simply fades over the other.
-    if (left) return;
-    animation.current = scene.current.animate([{ opacity: flight.current ? 0 : 0.72 }, { opacity: 1 }], {
+    // Projects have a fade of their own, below. Between Photos and an album, one set of photographs simply fades over the other.
+    if (project.current === ticket || left) return;
+    animation.current = scene.current.animate([{ opacity: 0.72 }, { opacity: 1 }], {
       duration: MOTION_DURATION.panel * 1000,
       easing: `cubic-bezier(${MOTION_EASE_NAVIGATION.join(',')})`,
     });
   }, []);
 
-  useEffect(() => { if (reduced) animation.current?.cancel(); }, [reduced]);
+  // The new page is here, still unpainted, so it starts from nothing.
+  useLayoutEffect(() => {
+    if (!frame.arrival || project.current !== frame.arrival || !scene.current) return;
+    stopFade.current?.();
+    stopFade.current = fadeIn(scene.current);
+  }, [frame.arrival]);
+
+  useEffect(() => { if (reduced) { animation.current?.cancel(); stopFade.current?.(); } }, [reduced]);
   useLayoutEffect(() => {
     const ticket = ++serial.current;
     animation.current?.cancel();
-    flight.current?.();
-    flight.current = null;
+    // A new destination takes over. If the page on screen had begun to fade, it comes back.
+    stopFade.current?.();
+    stopFade.current = null;
     if (requested === current.current.location) return;
     const previous = current.current.location;
     const fullMenu = window.innerWidth < 768 && document.body.hasAttribute('data-site-sidebar-open');
@@ -71,10 +75,16 @@ export default function PageTransitions({ children }: { children: (location: Loc
     const restoring = navigationType === 'POP' || requested.state?.restoreWork === true || requested.state?.restoreGallery === true;
     let cancelled = false;
     const album = requested.pathname === '/photos' ? new URLSearchParams(requested.search).get('album') : null;
-    void Promise.all([warmRoute(requested.pathname), album && import('@/lib/albumOrder').then(({ albumReady }) => albumReady(album, requested.state?.lead)).catch(() => {})]).then(() => {
+    void Promise.all([warmRoute(requested.pathname), album && import('@/lib/albumOrder').then(({ albumReady }) => albumReady(album, requested.state?.lead)).catch(() => {})]).then(async () => {
       if (cancelled || ticket !== serial.current) return;
+      if (scene.current && !fullMenu && !motionReduced() && touchesProject(current.current.location.pathname, requested.pathname)) {
+        project.current = ticket;
+        const { undo, done } = fadeAway(scene.current);
+        stopFade.current = undo;
+        await done;
+        if (cancelled || ticket !== serial.current) return;
+      }
       saveNavigationPosition(current.current.location);
-      picture.current = fullMenu || motionReduced() ? null : holdPicture(address(current.current.location), address(requested));
       leaving.current = albumChanged && !fullMenu && !motionReduced() ? keepLeaving(document.querySelector<HTMLElement>('.album-photo-grid, .photo-album-gallery')) : null;
       const next: Frame = { location: requested, restoring, arrival: ticket };
       // Suspense retains the outgoing page until the destination commits. No
@@ -84,7 +94,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
     return () => { cancelled = true; };
   }, [requested, navigationType]);
 
-  useEffect(() => () => { serial.current++; animation.current?.cancel(); flight.current?.(); }, []);
+  useEffect(() => () => { serial.current++; animation.current?.cancel(); stopFade.current?.(); }, []);
 
   return <RouteNavigationContext.Provider value={{ key: frame.location.key, restoring: frame.restoring }}>
     <Suspense fallback={<RouteLoader />}>

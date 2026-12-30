@@ -49,7 +49,7 @@ export default function ProjectDetailPage() {
   return (
     <ProjectLayout key={project.id} id={project.id} title={project.title} ask={project.ask} question={project.question} headings={project.sections.map(section => section.heading)}>
       <p className="project-summary">{project.summary}</p>
-      <div className="project-hero"><ProjectPicture src={project.image} alt={project.imageAlt ?? project.title} picture={project.id} eager /></div>
+      <div className="project-hero"><ProjectPicture src={project.image} alt={project.imageAlt ?? project.title} eager /></div>
       {project.lead && <p className="project-lead">{project.lead}</p>}
       {project.sections.map(section => {
         const media = (top: boolean) => section.media?.filter(item => (item.placement === "top") === top).map((item, index) => <Media key={index} media={item} />);
