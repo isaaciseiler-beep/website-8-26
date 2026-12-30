@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
-import { fadeNames, openAt } from "@/lib/photoRoll";
+import { fadeNames, openAt } from "@/lib/photoFade";
 import "./swap-text.css";
 
 /** How long a choice has to hold before its name shows, so a fast run through many shows only the last one. */

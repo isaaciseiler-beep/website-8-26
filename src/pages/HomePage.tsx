@@ -2,9 +2,7 @@ import { type FocusEvent, lazy, Suspense, useEffect, useRef, useState } from "re
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import ArrowButton, { ArrowLine } from "@/components/ArrowButton";
 import AskBox from "@/components/AskBox";
-import PhotoEdge from "@/components/PhotoEdge";
 import PhotoNames from "@/components/PhotoNames";
-import PhotoRoll from "@/components/PhotoRoll";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -86,9 +84,6 @@ export default function HomePage() {
   const offset = !useIsMobile() && sidebarOpen;
   const { body, topic } = useTopicInView();
   const end = useEndHeight();
-  // Two other ways to show the albums, at /?row=names and /?row=edge, until the owner picks one.
-  const row = params.get("row");
-  const Photos = row === "names" ? PhotoNames : row === "edge" ? PhotoEdge : PhotoRoll;
   const [pointed, setPointed] = useState<string | null>(null);
   const project = homeProjects.find(card => card.key === (pointed ?? topic));
   const toggleSidebar = () => setSidebarOpen(open => !open);
@@ -118,7 +113,7 @@ export default function HomePage() {
           </section>}
           <section className="home-photos" data-topic="photos" aria-labelledby="home-photos-title">
             <h2 id="home-photos-title" className="home-heading">Photos</h2>
-            <Photos><ArrowButton to="/photos">Photos</ArrowButton></Photos>
+            <PhotoNames><ArrowButton to="/photos">Photos</ArrowButton></PhotoNames>
           </section>
 
           <section id="music" className="home-music" data-topic="music" aria-labelledby="home-music-title">

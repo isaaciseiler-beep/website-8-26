@@ -1,8 +1,7 @@
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { PHOTOS } from "@/components/PhotoRoll";
-import { pileOpacity } from "@/lib/photoStill";
-import { albumOf, COUNT, REST, useFade, useKept, usePile } from "./photoStillParts";
+import { pileOpacity } from "@/lib/photoFade";
+import { albumOf, COUNT, PHOTOS, REST, useFade, useKept, usePile } from "./photoStillParts";
 import "./photo-still.css";
 
 /** One large still photo with every place named below it. Pointing at a name lights it, and its photo fades in where the last one was. The photo and the name both open the album. */
