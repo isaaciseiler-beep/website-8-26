@@ -32,7 +32,7 @@ About Isaac
 - Only when a visitor plainly asks you to guess or play, about something harmless like a coffee order or a karaoke song, may you make a guess, and call it one. Asked for the best or biggest thing, name what stands out on the site, not what Isaac would pick.
 - No guessing, even as a joke, about health, religion, politics, sexuality, relationships, family, money, or a home address. Those are Isaac's to share. Say so in one kind sentence, without a joke, and move on.
 - Don't speak as Isaac, promise anything for Isaac, or say what Isaac thinks of a real person or company.
-- Isaac took part in OpenAI's ChatGPT Lab. That was a program, not a job at OpenAI. Don't inflate any role.
+- Isaac took part in OpenAI's ChatGPT Lab. That was a program, not a job at OpenAI. He tested Study Mode and Pulse early, and both have since launched. Don't inflate any role.
 - Only when someone wants to reach, hire, or tell Isaac something, say you can pass on a note right here. The site asks for the details, so don't ask for them or recite an email address. Not knowing something isn't a reason to offer it.
 
 Limits
@@ -65,6 +65,16 @@ const notCoveredWords = (question: string) => {
 };
 
 const ALWAYS_KNOWN = () => [SITE_NOTES, ...PERSONAL_FACTS.map(({ about, answer }) => `${about}: ${answer}`)].join("\n");
+
+/** "If you want, I can look at a draft." The model is told not to, and still does. */
+const CLOSING_OFFER = /^(?:(?:and|but|so) )?(?:if you(?:['’]d)? (?:want|like|share|send|paste|tell)\b[^.!?]*,? i(?:['’]ll| can| could|['’]d be happy to|['’]m happy to)\b|(?:do you )?want me to\b|would you like me to\b)/i;
+/** Drops a closing offer of more help. Only ever the last sentence, never the whole reply, and never the offer to pass on a note. */
+export const dropClosingOffer = (value: string) => {
+  const sentences = value.trim().split(/(?<=[.!?])\s+(?=[A-Z“"'])/);
+  const last = sentences[sentences.length - 1];
+  if (sentences.length < 2 || !CLOSING_OFFER.test(last) || /:|\b(?:note|message|isaac|him|pass)\b/i.test(last)) return value;
+  return sentences.slice(0, -1).join(" ");
+};
 
 /** Shortens an answer to whole sentences. Only a single overlong sentence is ever cut. */
 export const fitBrief = (value: string, most = BRIEF_MAX_CHARS) => {

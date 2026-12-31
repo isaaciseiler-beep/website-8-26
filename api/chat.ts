@@ -12,7 +12,7 @@ import {
   type AssistantIntent,
   type NormalizedPageContext,
 } from "../server/assistant.js";
-import { BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
+import { BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, dropClosingOffer, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
 import { asTapback, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
 import { linkPreviews, pageAsked } from "../server/link-previews.js";
 import { ANSWER_CHOICES } from "../src/lib/answerChoices.js";
@@ -448,7 +448,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     }
     // The page shows the written answer itself. Only a tab from before that answer existed shows these words.
     if (answer) { draft.answer = `There’s an answer for that. Ask “${ANSWER_CHOICES[answer].ask}”`; sources = []; }
-    if (brief) draft.answer = fitBrief(draft.answer, responseMode === "reasoning" ? CHAT_MAX_CHARS : BRIEF_MAX_CHARS);
+    if (brief) draft.answer = fitBrief(responseMode === "reasoning" ? dropClosingOffer(draft.answer) : draft.answer, responseMode === "reasoning" ? CHAT_MAX_CHARS : BRIEF_MAX_CHARS);
     // Asking to write starts a note, one question at a time. It is offered only to someone who wants to reach Isaac.
     const contact = !brief ? undefined : wantsToWrite(latestMessage.content) ? "form"
       : intent === "availability" || /\b(?:send|leave|drop|write|pass on|pass along) (?:Isaac |them |him )?(?:a |an )?(?:note|message|email)\b/i.test(draft.answer) ? "offer" : undefined;
