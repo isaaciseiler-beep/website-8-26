@@ -3,6 +3,7 @@ import { getKnowledgeChunks } from "./knowledge.js";
 import { albumAsked, articleAsked, pageAsked, recordAsked } from "./link-previews.js";
 import { PERSONAL_FACTS } from "./personal-facts.js";
 import { SITE_NOTES } from "./site-notes.js";
+import { wantsToWrite } from "../src/lib/wantsToWrite.js";
 
 /** A set reply is a text message, so it stays about that long. */
 export const BRIEF_MAX_CHARS = 320;
@@ -115,12 +116,7 @@ export const smallTalk = (question: string, turn = 0): string | null => {
   return match ? pick(match[1], turn) : null;
 };
 
-/** The visitor wants to write to Isaac, so the chat brings out its email form. */
-export const wantsToWrite = (question: string) => {
-  const text = question.toLowerCase().replace(/[’]/g, "'");
-  if (/\b(?:linkedin|github|substack|goodreads|newsletter)\b/.test(text)) return false;
-  return /\b(?:contact|get in touch|reach out)\b|\breach (?:isaac|him|them)\b|\b(?:e-?mail|message|text|dm|call|write|talk|speak|chat)(?: (?:to|with))? (?:isaac|him|them)\b|\b(?:isaac's|his|their) (?:contact|e-?mail)\b|\bsend (?:isaac |him |them )?(?:an? |my )?(?:note|message|e-?mail)\b|^(?:e-?mail|email (?:address|form))\W*$|\b(?:hire|work with|collaborate with|meet with|interview) (?:isaac|him|them)\b/.test(text);
-};
+export { wantsToWrite };
 
 export const PUBLISHED_BRIEFS: Record<string, string> = {
   bio: "Isaac works in operations at Summation, an AI company, and has also worked in public policy, education, research, and journalism. Isaac is based in Seattle, WA.",

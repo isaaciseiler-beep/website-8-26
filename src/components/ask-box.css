@@ -39,6 +39,27 @@
 .ask-box-note { position: relative; z-index: 1; flex: none; margin-bottom: 12px; color: hsl(var(--foreground) / .7); font-size: var(--text-base); line-height: 1.4; text-wrap: balance; }
 .ask-box-note:empty { display: none; }
 
+/* Where the AI lives. One dot on one line: it sits in the cloud, travels as the download comes in, and lands on this computer.
+   It is there before the first message, and the box itself never moves. */
+.ask-mind { position: relative; z-index: 1; display: flex; flex: none; flex-wrap: wrap-reverse; align-items: center; column-gap: 20px; margin-bottom: 8px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 28px; }
+.ask-mind[data-looking] { height: 28px; }
+.ask-mind-words { display: flex; align-items: center; column-gap: 20px; white-space: nowrap; }
+.ask-mind-way { display: flex; align-items: center; gap: 10px; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
+.ask-mind button { min-height: 28px; color: hsl(var(--foreground)); transition: color var(--motion-base) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
+.ask-mind-way button[aria-pressed="false"] { color: hsl(var(--foreground) / var(--quiet)); }
+.ask-mind-track { position: relative; width: 56px; height: 7px; background: linear-gradient(hsl(var(--foreground) / .24) 0 0) center / 100% 1px no-repeat; }
+.ask-mind-track i { position: absolute; inset: 0 auto 0 0; width: 7px; border-radius: 50%; background: hsl(var(--foreground)); translate: calc(var(--at) * 49px) 0; transition: translate 700ms var(--motion-ease); }
+.ask-mind-way[data-moving] .ask-mind-track i { animation: ask-mind-breathe 1800ms ease-in-out infinite; }
+@keyframes ask-mind-breathe { 50% { opacity: .45; } }
+.ask-mind-words > * { animation: ask-appear var(--motion-base) var(--motion-ease) both; }
+.ask-mind-bell { display: grid; place-items: center; width: 28px; }
+.ask-mind-bell:disabled { color: hsl(var(--foreground) / var(--quiet)); }
+.ask-mind button:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.ask-mind .ask-mind-bell:focus-visible { border-radius: 50%; background: hsl(var(--foreground) / .12); }
+@media (hover: hover) { .ask-mind button:not(:disabled):hover { color: hsl(var(--foreground)); opacity: .8; } }
+@media (pointer: coarse) { .ask-mind button { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ask-mind-track i { transition: none; animation: none !important; } }
+
 /* The conversation. Replies are plain words on the page, starting at the box's left edge. What the visitor says is in the box's own grey, so a sent message reads as the box's words lifting out.
    It runs right down to the box, and rests a clear gap above it. */
 .ask-thread { position: relative; display: flex; flex-direction: column; min-height: 0; font-size: var(--text-base); line-height: 1.5; letter-spacing: -.005em; }
@@ -249,11 +270,14 @@
 /* On a phone the chat is one sheet over the whole page, in the page's own color. useChatSheet slides it in from the left and back out, and only its transform ever changes.
    The box and the strip it stands on never move. From the bottom: the page, the question on its strip, the sheet, the box. */
 @container home (max-width: 759px) {
-  .home-pane .ask-box { position: relative; display: grid; flex: 1; grid-template: minmax(0, 1fr) auto auto auto / minmax(0, 1fr); min-height: 0; }
-  .ask-box-card { grid-area: 4 / 1; z-index: 2; background: none; }
+  .home-pane .ask-box { position: relative; display: grid; flex: 1; grid-template: minmax(0, 1fr) auto auto auto auto / minmax(0, 1fr); min-height: 0; }
+  .ask-box-card { grid-area: 5 / 1; z-index: 2; background: none; }
   .ask-box-form { background: hsl(var(--bar-fill)); }
   .ask-box-card::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--home-edge)) -160px; z-index: -1; background: hsl(var(--background)); }
   .ask-box-note { grid-area: 3 / 1; z-index: 2; margin: 0 0 8px; padding: 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+  /* A narrow window on a computer. It stands on the box's own strip. */
+  .ask-mind { grid-area: 4 / 1; z-index: 2; }
+  .ask-mind::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--home-edge)) -8px; z-index: -1; background: hsl(var(--background)); }
   .ask-suggestions { position: relative; grid-area: 2 / 1; isolation: isolate; }
   .ask-suggestions::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--home-edge)); z-index: -1; background: hsl(var(--background)); }
   .home-pane .ask-box > .ask-sheet { position: relative; z-index: 1; display: block; grid-area: 1 / 1 / 3 / 2; min-height: 0; margin-inline: calc(-1 * var(--home-edge)); will-change: transform; }

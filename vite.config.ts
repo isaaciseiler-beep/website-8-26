@@ -64,7 +64,7 @@ const localApiPlugin = (mode: string): Plugin => ({
       }
       if (url.pathname === "/ask") {
         const env = loadEnv(mode, process.cwd(), "");
-        for (const key of ["MISTRAL_API_KEY", "MISTRAL_CHAT_MODEL", "CHAT_DAILY_CALL_LIMIT", "ASK_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
+        for (const key of ["TINKER_API_KEY", "INKLING_MODEL", "MISTRAL_API_KEY", "MISTRAL_CHAT_MODEL", "CHAT_DAILY_CALL_LIMIT", "ASK_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
         void askHandler(request, response); return;
       }
       // Written by the build, so they are served as they are.
@@ -90,7 +90,7 @@ const localApiPlugin = (mode: string): Plugin => ({
     });
     server.middlewares.use("/api/chat", (request, response) => {
       const env = loadEnv(mode, process.cwd(), "");
-      for (const key of ["MISTRAL_API_KEY", "MISTRAL_CHAT_MODEL", "CHAT_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
+      for (const key of ["TINKER_API_KEY", "INKLING_MODEL", "MISTRAL_API_KEY", "MISTRAL_CHAT_MODEL", "CHAT_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
       void chatHandler(request, response);
     });
     server.middlewares.use("/api/contact", (request, response) => {
