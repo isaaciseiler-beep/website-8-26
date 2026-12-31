@@ -1,0 +1,16 @@
+/* Photos cut to the shape of a mouse pointer (src/lib/pointers.ts) in the room beside the chat, over one line that stands level with the foot of its box. */
+.not-found { display: flex; flex-direction: column; gap: var(--home-edge); height: 100svh; min-height: 420px; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; }
+/* pointers.ts gives the pointers these corners. It is the tighter of the site's two, since a sharp tip looks rounder than a square corner. */
+.not-found canvas { flex: 1; min-height: 0; width: 100%; border-radius: var(--site-corner-inner); touch-action: none; user-select: none; -webkit-user-select: none; }
+.not-found-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px 24px; margin-bottom: var(--text-foot); font-size: var(--text-base); line-height: 1.35; white-space: nowrap; }
+.not-found-foot h1 { font-size: inherit; font-weight: 400; }
+.not-found-foot nav { display: flex; gap: 20px; }
+.not-found-foot a { position: relative; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease); }
+.not-found-foot a::before { content: ''; position: absolute; inset: -12px -10px; }
+.not-found-foot a:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
+.not-found-foot a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: var(--site-corner-inner); }
+@media (max-width: 767px) {
+  .not-found { padding-inline: var(--home-side) max(var(--home-edge), env(safe-area-inset-right)); margin-left: 0; padding-bottom: var(--page-end-pill); }
+  /* No room for one line. */
+  .not-found-foot { flex-direction: column; gap: 6px; }
+}

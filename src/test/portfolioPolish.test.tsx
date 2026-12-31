@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { within, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SiteHeader from '@/components/SiteHeader';
@@ -57,7 +57,9 @@ describe('portfolio navigation and recovery', () => {
   it('exposes a Home recovery link within the normal site shell', () => {
     render(<MemoryRouter><ThemeProvider><NotFound /></ThemeProvider></MemoryRouter>);
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Return home' })).toHaveAttribute('href', '/');
+    const pages = within(screen.getByRole('navigation', { name: 'Main pages' }));
+    expect(pages.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    for (const [name, href] of [['Work', '/work'], ['Photos', '/photos'], ['About', '/about']]) expect(pages.getByRole('link', { name })).toHaveAttribute('href', href);
     expect(screen.getByRole('button', { name: 'Toggle menu' })).toBeInTheDocument();
   });
 });
