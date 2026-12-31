@@ -120,3 +120,14 @@ it("answers both of two written questions asked in a row", async () => {
   await screen.findByText(two.text);
   expect([...container.querySelectorAll(".ask-bubble, .ask-words")].map(line => line.textContent)).toEqual([one.ask, one.text, two.ask, two.text]);
 });
+
+it("shows the typing dots before a written answer, after Read", async () => {
+  const { container } = render(page());
+  fireEvent.click(screen.getAllByRole("button", { name: first.ask })[0]);
+  const dots = await screen.findByRole("img", { name: "Writing a reply" });
+  expect(dots).toBeInTheDocument();
+  expect(container.querySelector("[data-state]")).toHaveAttribute("data-state", "read");
+  expect(screen.queryByText(first.text)).toBeNull();
+  await screen.findByText(first.text);
+  expect(screen.queryByRole("img", { name: "Writing a reply" })).toBeNull();
+});
