@@ -5,7 +5,7 @@ import { isPhone } from "@/lib/localPossible";
 export type Turn = { role: "user" | "assistant"; content: string };
 export interface LocalEngine { ask: (instructions: string, turns: Turn[], signal: AbortSignal) => Promise<string>; close: () => void }
 /** What this computer could do. `size` is a download the visitor has to agree to first. */
-export interface LocalOffer { kind: "chrome" | "webgpu"; name: string; size?: string; model?: string }
+export interface LocalOffer { kind: "chrome" | "webgpu"; name: string; size?: string; model?: string; /** The download is already here from an earlier visit. */ saved?: boolean }
 
 interface Session { prompt: (text: string, options?: { signal?: AbortSignal }) => Promise<string>; destroy: () => void }
 interface BuiltIn {
@@ -17,6 +17,19 @@ const ENGLISH = { expectedInputs: [{ type: "text", languages: ["en"] }], expecte
 
 interface Gpu { requestAdapter: () => Promise<{ features: { has: (name: string) => boolean } } | null> }
 
+/** Whether every file of the model is already in this browser, looked up where WebLLM keeps them. Asking WebLLM itself would load all of it. */
+export const isSaved = async ({ model }: LocalOffer) => {
+  try {
+    if (!await caches.has("webllm/model") || !(await (await caches.open("webllm/wasm")).keys()).length) return false;
+    const files = await caches.open("webllm/model");
+    const home = `https://huggingface.co/mlc-ai/${model}/resolve/main/`;
+    const list = await (await files.match(`${home}tensor-cache.json`))?.json() as { records: Array<{ dataPath: string }> } | undefined;
+    if (!list?.records.length) return false;
+    const here = new Set((await files.keys()).map(({ url }) => url));
+    return list.records.every(({ dataPath }) => here.has(new URL(dataPath, home).href));
+  } catch { return false; }
+};
+
 /** Looks without downloading anything. */
 export async function findLocal(): Promise<LocalOffer | null> {
   const device = navigator as Navigator & { gpu?: Gpu; deviceMemory?: number };
@@ -25,9 +38,10 @@ export async function findLocal(): Promise<LocalOffer | null> {
   if (chrome === "available") return { kind: "chrome", name: "Gemini Nano" };
   if ((device.deviceMemory ?? 8) >= 8) {
     const adapter = await device.gpu?.requestAdapter().catch(() => null);
-    if (adapter) return adapter.features.has("shader-f16")
-      ? { kind: "webgpu", name: "LFM2.5", size: "about 700 MB", model: "LFM2.5-1.2B-Instruct-q4f16_1-MLC" }
-      : { kind: "webgpu", name: "LFM2.5", size: "about 700 MB", model: "LFM2.5-1.2B-Instruct-q4f32_1-MLC" };
+    if (adapter) {
+      const offer: LocalOffer = { kind: "webgpu", name: "LFM2.5", size: "about 700 MB", model: `LFM2.5-1.2B-Instruct-${adapter.features.has("shader-f16") ? "q4f16_1" : "q4f32_1"}-MLC` };
+      return { ...offer, saved: await isSaved(offer) };
+    }
   }
   return null;
 }

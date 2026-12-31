@@ -58,3 +58,15 @@ it("lets a test skip Inkling on a preview, and never on the live site", async ()
   vi.stubEnv("VERCEL_ENV", "production");
   expect((await ask(undefined, { mind: "mistral" })).message).toBe("Inkling here.");
 });
+
+it("logs why an account was refused, without the key or the question", async () => {
+  vi.stubEnv("TINKER_API_KEY", "tinker-key"); vi.stubEnv("MISTRAL_API_KEY", "");
+  const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const refuse = (text: string, status = 403) => vi.stubGlobal("fetch", vi.fn(async () => new Response(text, { status })));
+  refuse("Accept the addendum first. Key: tinker-key"); await ask();
+  expect(warned.mock.calls[0][0]).toContain("Inkling returned 403: Accept the addendum first. Key: [key]");
+  refuse("Can't answer: What did Isaac do in Taiwan?"); await ask();
+  refuse("Bad request: secret", 400); await ask();
+  expect(warned.mock.calls.slice(1).join(" ")).not.toMatch(/Taiwan|secret/);
+  warned.mockRestore();
+});
