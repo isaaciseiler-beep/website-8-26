@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import chatHandler from "../../api/chat";
-import { BRIEF_MAX_CHARS, buildBriefAnswer, chatInstructions, fitBrief, isPuzzled, isUnknown, PUBLISHED_BRIEFS, smallTalk, wantsToWrite } from "../../server/brief";
+import { BRIEF_MAX_CHARS, buildBriefAnswer, chatInstructions, dropClosingOffer, fitBrief, isPuzzled, isUnknown, PUBLISHED_BRIEFS, smallTalk, wantsToWrite } from "../../server/brief";
 import { projectItems } from "../../src/lib/siteContent";
 import { getKnowledgeChunks } from "../../server/knowledge";
 import type { ApiRequest, ApiResponse } from "../../server/http";
@@ -194,4 +194,10 @@ it("says it is the site's chat when someone asks who this is", async () => {
   for (const question of ["hey, who is this?", "who’s this", "who am I talking to?"]) expect((await post(question)).message).toMatch(/^I’m the chat on Isaac’s site/);
   expect(smallTalk("Who is Isaac?")).toBeNull();
   expect(smallTalk("who is this guy")).toBeNull();
+});
+
+it("drops a closing offer of more help, and nothing else", () => {
+  const advice = "Lead with results. Cut anything a stranger wouldn't care about.";
+  for (const offer of ["If you want, I can look at a draft, but I'm not a career coach and this is just my take.", "If you’d like, I’ll look it over.", "If you paste it here, I can take a look.", "Want me to try a rewrite?", "Would you like me to go on?"]) expect(dropClosingOffer(`${advice} ${offer}`)).toBe(advice);
+  for (const kept of [advice, "Want me to guess? Black coffee.", "If you want, I can guess: black coffee.", `${advice} If you want results, start with verbs.`, "The site doesn't say. If you want, I can pass on a note to Isaac."]) expect(dropClosingOffer(kept)).toBe(kept);
 });
