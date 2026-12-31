@@ -9,6 +9,8 @@ import { ABOUT_SETS } from "@/lib/suggestions";
 import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
 
 const talk = (open?: string) => <MemoryRouter><AskBox talk={{ opening: OPENING, ready: READY, open }} /></MemoryRouter>;
+/** Everything in the newest answer. A list is written word by word, so no one element holds a whole name. */
+const said = () => [...document.querySelectorAll(".ask-reply")].at(-1)!.textContent;
 const settle = () => act(async () => { await vi.advanceTimersByTimeAsync(1900); });
 
 describe("About as a conversation", () => {
@@ -48,7 +50,7 @@ describe("About as a conversation", () => {
     fireEvent.change(box, { target: { value: "what honors has isaac received" } });
     fireEvent.keyDown(box, { key: "Enter" });
     await settle();
-    expect(screen.getByText("Truman Scholarship")).toBeTruthy();
+    expect(said()).toContain("Truman Scholarship");
     expect(fetching).not.toHaveBeenCalled();
   });
 
@@ -68,6 +70,18 @@ describe("About as a conversation", () => {
     expect(box().hasAttribute("data-opening")).toBe(false);
   });
 
+  it("writes the résumé out in order, one word after another", async () => {
+    render(talk("experience"));
+    // The dots come first, and the list takes their place.
+    for (let step = 0; step < 20; step += 1) await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+    const list = [...document.querySelectorAll(".ask-reply[data-list]")].at(-1)!;
+    expect(list.hasAttribute("data-words")).toBe(true);
+    const turns = [...list.querySelectorAll<HTMLElement>(".ask-word")].map(word => Number(word.style.getPropertyValue("--turn")));
+    expect(turns.length).toBeGreaterThan(roles.length * 3);
+    expect(turns).toEqual([...new Set(turns)].sort((a, b) => a - b));
+    expect(list.querySelectorAll("li")).toHaveLength(roles.length);
+  });
+
   it("finishes at once when the visitor starts typing or tapping", async () => {
     render(talk());
     await act(async () => { await vi.advanceTimersByTimeAsync(400); });
@@ -79,7 +93,7 @@ describe("About as a conversation", () => {
   it("opens the answer a link asks for", async () => {
     render(talk("experience"));
     await settle();
-    expect(screen.getByText("Boehringer Ingelheim")).toBeTruthy();
+    expect(said()).toContain("Boehringer Ingelheim");
   });
 
   it("keeps About's opening off other pages until the visitor speaks", async () => {
@@ -116,7 +130,7 @@ describe("About on a phone", () => {
   it("opens the answer a link asks for, even one that isn't on show", async () => {
     render(phone("honors"));
     await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
-    expect(screen.getByText("Truman Scholarship")).toBeTruthy();
+    expect(said()).toContain("Truman Scholarship");
     expect(asked()).toHaveLength(0);
   });
 });

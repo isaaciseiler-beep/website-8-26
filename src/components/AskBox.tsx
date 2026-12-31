@@ -168,9 +168,9 @@ function Reply({ message, newest, opening, onBack }: { message: Message; newest:
   const { text, card, letter, setup, paragraphs, rows } = message;
   const [waited] = useState(!text && !card);
   return (
-    <div className="ask-reply" data-list={rows && ""} data-waited={waited || undefined}>
+    <div className="ask-reply" data-list={rows && ""} data-waited={waited || undefined} data-words={waited && (rows || paragraphs) ? "" : undefined}>
       {text && <div className="ask-words">
-        {rows ? <Rows lines={rows} /> : paragraphs ? <Paragraphs lines={paragraphs} writing={Boolean(opening)} /> : <p>{withAddresses(text)}</p>}
+        {rows ? <Rows lines={rows} writing={waited} /> : paragraphs ? <Paragraphs lines={paragraphs} writing={waited || Boolean(opening)} /> : <p>{withAddresses(text)}</p>}
         {letter && <div className="ask-letter"><p>{letter.message}</p><p>{letter.name}, {letter.email}</p></div>}
         {setup && <SetupLine setup={setup} open={newest} onBack={onBack} />}
       </div>}
@@ -565,7 +565,11 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     if (!element || !from || !talk) return;
     const behavior = reduced || arriving ? "auto" as const : "smooth" as const;
     const tall = element.firstElementChild!.getBoundingClientRect().height - from.offsetTop;
-    if (tall <= element.clientHeight - parseFloat(getComputedStyle(element).paddingBottom)) return;
+    const space = element.clientHeight - parseFloat(getComputedStyle(element).paddingBottom);
+    if (tall <= space) return;
+    // A list that fits without its question is better whole.
+    const list = element.querySelector<HTMLElement>(".ask-row:last-child .ask-reply[data-list]");
+    if (list && list.offsetHeight <= space - 28) return;
     const room = element.clientHeight - 40;
     // It ends between two lines, and never halfway through one.
     const start = from.getBoundingClientRect().top;

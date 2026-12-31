@@ -82,6 +82,12 @@
 /* The words are written out from the place the dots draw together in, first to last. */
 .ask-reply[data-waited] > .ask-words > p { animation: ask-written 560ms cubic-bezier(.35, .3, .5, 1) backwards; }
 .ask-reply[data-waited] > .ask-card, .ask-reply[data-waited] > .ask-words > :not(p) { animation: ask-appear 340ms cubic-bezier(.3, 0, .4, 1) 260ms backwards; }
+/* A list and the bio are written word by word, the way About opens, once the conversation has made room. */
+.ask-reply[data-words] > .ask-words.ask-words > * { animation: none; }
+.ask-reply[data-words] .ask-word { animation: ask-appear 420ms cubic-bezier(.3, 0, .4, 1) calc(180ms + var(--turn) * 22ms) backwards; }
+/* The next question waits until the words are all there. */
+@media (prefers-reduced-motion: no-preference) { .ask-row:has(.ask-reply[data-words]) + .ask-row.ask-after > div { animation-delay: 2.1s; } }
+@media (prefers-reduced-motion: reduce) { .ask-reply[data-words] .ask-word { animation: none; } }
 .ask-words + .ask-card { margin-top: 16px; }
 
 /* A message on its way from the box to the thread. It starts as the words that were typed, in the box's own grey, so it reads as a piece of the box lifting off. */
@@ -216,7 +222,7 @@
 /* A phone has room for one, over the page. */
 @container home (max-width: 759px) { .ask-suggestions { padding-bottom: 8px; } .ask-suggestions button:nth-child(n+2) { display: none; } }
 @media (pointer: coarse) { .ask-box .ask-suggestions button { height: 44px; } }
-/* A written answer of several paragraphs, or a list as wide as the box: the name and what it was, on one line where both fit, and the years on the right edge. */
+/* A written answer of several paragraphs, or a list as wide as the box. Every entry has the same shape at any width: the name on its own line, then what it was and the years in the quiet small type. */
 .ask-words > p + p { margin-top: 1em; }
 /* On About the questions are a group of their own, well below the answer. */
 @media (min-width: 760px) and (max-height: 740px) { .ask-box[data-talk] .ask-suggestions button:nth-child(n+3) { display: none; } }
@@ -229,11 +235,13 @@
 .ask-box[data-opening] .ask-suggestions button { pointer-events: none; }
 .ask-box[data-opening] .ask-suggestions span { opacity: 0; filter: blur(5px); }
 .ask-reply[data-list] { max-width: none; }
-.ask-words li { position: relative; display: flex; flex-wrap: wrap; column-gap: 10px; }
-.ask-words li:has(.about-years) { padding-right: 88px; }
-.ask-words li + li { margin-top: clamp(10px, 1.3svh, 16px); }
-.ask-words li > :is(.about-detail, .about-years) { color: hsl(var(--foreground) / var(--quiet)); }
-.ask-words .about-years { position: absolute; top: 0; right: 0; }
+/* The questions here are short enough to stay on one line. */
+.ask-box[data-talk] .ask-bubble { max-width: min(94%, 30em); }
+.ask-words li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; line-height: 21px; text-wrap: balance; }
+.ask-words li + li { margin-top: clamp(8px, 1.3svh, 14px); }
+.ask-words li > :first-child { grid-column: 1 / -1; }
+.ask-words li > :is(.about-detail, .about-years) { color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 18px; letter-spacing: 0; }
+.ask-words .about-years { white-space: nowrap; }
 .ask-words li a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
 .ask-words li a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .ask-words .about-whole { white-space: nowrap; }
