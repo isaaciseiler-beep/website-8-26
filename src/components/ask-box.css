@@ -181,15 +181,15 @@
 @keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
 
 /* Three questions above the box, in plain words that start at the box's own left edge, on the site's margin. Nothing is drawn around them.
-   They never move. The old words blur and fade out, and only then do the new ones fade in and sharpen. */
+   When they change, the old words and the new share a line and cross. Suggestions.tsx draws that, so words on the move take no transition. */
 .ask-suggestions { display: flex; flex: none; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 0 0 12px; }
 .home-pane .ask-box > .ask-suggestions { pointer-events: none; }
 .ask-box .ask-suggestions button { touch-action: manipulation; flex: none; height: 32px; max-width: 100%; padding: 0 12px 0 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 24px; text-align: left; pointer-events: auto; -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease); }
-.ask-suggestions span { display: block; transition: opacity 420ms cubic-bezier(.3, 0, .3, 1), filter 420ms cubic-bezier(.3, 0, .3, 1); }
-.ask-suggestions [data-leaving] span { opacity: 0; filter: blur(5px); transition: opacity 170ms cubic-bezier(.4, 0, .6, 1), filter 170ms cubic-bezier(.4, 0, .6, 1); }
-.ask-box .ask-suggestions [data-leaving] { pointer-events: none; }
-/* With less motion it is a plain fade, which the site's own rule would otherwise cut to nothing. */
-@media (prefers-reduced-motion: reduce) { .ask-box .ask-suggestions span { transition: opacity 300ms linear !important; } .ask-box .ask-suggestions [data-leaving] span { filter: none; transition: opacity 170ms linear !important; } }
+.ask-box .ask-suggestions button { display: grid; grid-template-columns: minmax(0, auto); align-items: center; }
+.ask-suggestions span { grid-area: 1 / 1; }
+/* For About's opening. With less motion it is a plain fade, which the site's own rule would otherwise cut to nothing. */
+.ask-suggestions span:not([data-row]) { transition: opacity 420ms cubic-bezier(.3, 0, .3, 1), filter 420ms cubic-bezier(.3, 0, .3, 1); }
+@media (prefers-reduced-motion: reduce) { .ask-box .ask-suggestions span:not([data-row]) { transition: opacity 300ms linear !important; } }
 @media (hover: hover) { .ask-box .ask-suggestions button:hover { color: hsl(var(--foreground)); } }
 .ask-box .ask-suggestions button:active { color: hsl(var(--foreground)); transition-duration: 0s; }
 .ask-box .ask-suggestions button:focus-visible { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }

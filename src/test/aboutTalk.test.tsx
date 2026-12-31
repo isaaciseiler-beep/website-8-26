@@ -8,7 +8,7 @@ import { education, honors, roles } from "@/lib/resume";
 import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
 
 const talk = (open?: string) => <MemoryRouter><AskBox talk={{ opening: OPENING, ready: READY, open }} /></MemoryRouter>;
-const settle = () => act(async () => { await vi.advanceTimersByTimeAsync(600); });
+const settle = () => act(async () => { await vi.advanceTimersByTimeAsync(900); });
 
 describe("About as a conversation", () => {
   const fetching = vi.fn();
