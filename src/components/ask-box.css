@@ -170,7 +170,7 @@
 .ask-state { height: 0; opacity: 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 1.4; letter-spacing: 0; transition: opacity 140ms linear, translate var(--move); }
 .ask-state[data-shown] { height: auto; opacity: 1; }
 /* Its room is there from the start, and it says Delivered as the message lands. */
-.ask-state[data-shown][data-landing] { animation: ask-appear 160ms linear 300ms backwards; }
+.ask-state[data-shown][data-landing] { animation: ask-appear 160ms linear 360ms backwards; }
 .ask-state p { display: grid; justify-items: end; padding-top: 8px; }
 .ask-state p:not([data-state]) { display: block; animation: ask-appear var(--move) backwards; }
 /* Delivered becomes Read in the same spot. */

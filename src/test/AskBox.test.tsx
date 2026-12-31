@@ -1,10 +1,13 @@
 import { WORK_SETS } from "@/lib/suggestions";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, configure } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import AskBox, { forgetConversation } from "@/components/AskBox";
 import { answerNote, movesOn, startNote } from "@/lib/noteToIsaac";
 import * as voice from "@/lib/voice";
+
+// An answer comes about a second after its question.
+configure({ asyncUtilTimeout: 4000 });
 
 afterEach(() => { cleanup(); forgetConversation(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 

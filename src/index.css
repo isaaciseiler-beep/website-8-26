@@ -4770,6 +4770,8 @@ body::-webkit-scrollbar,
 .site-sidebar-panel:not([data-shown]), .site-sidebar-panel:is([data-handoff="fade"], [data-handoff="park"]) { opacity: 0; }
 .site-sidebar-panel[data-shown] { visibility: visible; transition: opacity var(--arrive); }
 /* On the way to Photos it goes with the old page. */
+/* On a phone Terminal slides in over the page, so the menu's words are out of its way first. */
+@media (max-width: 759px) { body[data-terminal-open] .site-sidebar-panel:not([data-shown]) { transition: opacity 90ms linear, visibility 0s 90ms; } }
 body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition: opacity 160ms ease-in; }
 .menu-block { display: flex; flex: 1; flex-direction: column; }
 .sidebar-stage { translate: 0 -6px; transition: translate var(--move); }

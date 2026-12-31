@@ -1,10 +1,13 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, configure } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AskBox, { forgetConversation } from "@/components/AskBox";
 import { WORK_SETS } from "@/lib/suggestions";
 import { READY } from "@/lib/aboutTalk";
 import { spring } from "@/lib/spring";
+
+// An answer comes about a second after its question.
+configure({ asyncUtilTimeout: 4000 });
 
 const wide = window.innerWidth;
 const size = (width: number) => { window.innerWidth = width; };
@@ -105,4 +108,15 @@ it("offers one more question after an answer, and none once it is tapped until t
   expect([...container.querySelectorAll(".ask-bubble")].map(bubble => bubble.textContent)).toEqual([first.ask, ask]);
   // The same project is linked once.
   expect(container.querySelectorAll(".ask-card")).toHaveLength(1);
+});
+
+it("answers both of two written questions asked in a row", async () => {
+  const { container } = render(page());
+  const [one, two] = WORK_SETS[0].ready;
+  for (const { ask } of [one, two]) {
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: ask } });
+    fireEvent.submit(screen.getByRole("textbox").closest("form")!);
+  }
+  await screen.findByText(two.text);
+  expect([...container.querySelectorAll(".ask-bubble, .ask-words")].map(line => line.textContent)).toEqual([one.ask, one.text, two.ask, two.text]);
 });

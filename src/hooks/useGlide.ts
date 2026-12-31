@@ -9,8 +9,13 @@ export interface Takeoff { x: number; y: number; /** They were in plain sight th
 /** How quickly things come to rest. The conversation never overshoots. */
 const PULL = 13;
 /** What was just sent is a touch livelier, and settles into its place. */
-const FLIGHT_PULL = 15.5;
-const FLIGHT_GIVE = .8;
+const FLIGHT_PULL = 15;
+const FLIGHT_GIVE = .85;
+/** It rises ahead of going across, so the way there is one curve. */
+const RISE_PULL = 19;
+/** With little or no way up to go, it is thrown up a bit, in pixels a second, and comes down into its place. */
+const TOSS = 950;
+const TOSS_UNDER = 60;
 /** Scrolled further up than this, someone is reading. */
 const READING = 40;
 /**
@@ -57,7 +62,7 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
     });
     flights.current.forEach(flight => {
       flight.x = spring(flight.x, time, FLIGHT_PULL, FLIGHT_GIVE);
-      flight.y = spring(flight.y, time, FLIGHT_PULL, FLIGHT_GIVE);
+      flight.y = spring(flight.y, time, RISE_PULL);
       if (Math.hypot(flight.x.at, flight.y.at) < .3 && Math.hypot(flight.x.speed, flight.y.speed) < 8) flight.x = flight.y = { at: 0, speed: 0 };
     });
     place();
@@ -88,7 +93,7 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
       copy.animate?.([{ backgroundColor: "transparent", color: from.bare }, { backgroundColor, color }], { duration: 200, easing: "ease-out" });
     }
     bubble.style.visibility = "hidden";
-    flights.current.push({ bubble, copy, box, x: { at: x, speed: 0 }, y: { at: y, speed: 0 } });
+    flights.current.push({ bubble, copy, box, x: { at: x, speed: 0 }, y: { at: y, speed: -TOSS * Math.min(1, Math.max(0, 1 - y / TOSS_UNDER)) } });
   };
   /** Whatever is still rising is simply there. */
   const land = () => { flights.current.forEach(({ bubble, copy }) => { bubble.style.visibility = ""; copy.remove(); }); flights.current = []; };

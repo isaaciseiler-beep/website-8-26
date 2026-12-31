@@ -13,7 +13,7 @@ import { throwConfetti } from "@/lib/chatMotion";
 import { answerNote, BY_EMAIL, CHANGE, mailNote, movesOn, NOTE_HINTS, type NoteDraft, OWN_MAIL, startNote, STOPPED } from "@/lib/noteToIsaac";
 import { listen, type Sound, VoiceError, voiceSupported, type VoiceProblem } from "@/lib/voice";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { TerminalContext, useSidebarState } from "@/lib/siteChrome";
+import { TerminalContext } from "@/lib/siteChrome";
 import { isSiteOverlayOpen } from "@/lib/siteOverlay";
 import { setupAsked, type SetupReply, tileReply } from "@/lib/siteSetup";
 import TerminalPane from "@/components/TerminalPane";
@@ -63,10 +63,10 @@ interface Message {
   leaving?: boolean;
 }
 
-/** Nothing waits for show. A reply comes as soon as it is there, once the message it answers has landed. */
-const LANDED = 420;
-/** Only a reply that isn't there by now gets the dots, and with them Delivered turns to Read. */
-const DOTS_AFTER = 650;
+/** Every message goes the same calm way in about a second: it lands, says Delivered long enough to read, then Read, then the answer. */
+const READ_AFTER = 960;
+/** Read has taken Delivered's place. An answer that is there by now comes straight in, and only one that isn't gets the dots. */
+const ANSWER_AFTER = 1160;
 /** Dots that did appear stay at least this long, so they never flash by. */
 const DOTS_STAY = 500;
 /** Two texts are two arrivals. */
@@ -258,7 +258,6 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
 
   // Terminal and the conversation share the space above the box, so talking puts Terminal away.
   const terminal = useContext(TerminalContext);
-  const [menu] = useSidebarState();
   /** On a phone, the conversation and Terminal are one sheet over the page. */
   const sheet = useRef<HTMLDivElement>(null);
   /** Nothing said yet, but the box was tapped, so the chat is open with three questions to start from. */
@@ -267,11 +266,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   /** What the sheet shows. On its way out it keeps showing what it had. */
   const showing = useRef<"terminal" | "chat">("chat");
   if (up) showing.current = terminal?.open ? "terminal" : "chat";
-  // Opened from the menu, it is already in place when the menu fades.
   const atOnce = useRef(false);
-  const underMenu = useRef(menu);
-  if (up && underMenu.current && !menu) atOnce.current = true;
-  useEffect(() => { underMenu.current = menu; }, [menu]);
   const leave = () => {
     const focused = document.activeElement as HTMLElement | null;
     if (focused?.closest(".ask-box")) focused.blur();
@@ -337,7 +332,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   /** The last thing said out loud, until it is sent or changed. */
   const said = useRef<{ text: string; sound: Sound } | null>(null);
 
-  const keep = () => { kept = { thread: settled(latest.current), count: count.current, draft: writing.current?.step === "sending" ? { ...writing.current, step: "review" } : writing.current, folded: away.current }; };
+  const keep = () => { kept = { thread: settled(due.current ? [...latest.current, due.current] : latest.current), count: count.current, draft: writing.current?.step === "sending" ? { ...writing.current, step: "review" } : writing.current, folded: away.current }; };
   // The next page reads this before this one is gone, so it is always up to date.
   useLayoutEffect(keep, [thread, draft, folded]);
   useEffect(() => {
@@ -367,10 +362,10 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   };
   const choicesFor = (next: NoteDraft | null): Choices | undefined => !next ? undefined : next.step === "review" ? "review" : undefined;
   /** Shows a new line and moves the note along with it. Changing something puts it back in the box. */
-  const nextLine = async (next: NoteDraft | null, line: string, after = LANDED) => {
+  const nextLine = async (next: NoteDraft | null, line: string, after = 0) => {
     setBusy(true);
     const { current: turn } = noteTurn;
-    await wait(after);
+    if (after) await wait(after);
     if (!mounted.current || turn !== noteTurn.current) return;
     add({ from: "site", personal: true, text: line, choices: choicesFor(next), letter: next?.step === "review" ? { name: next.name, email: next.email, message: next.message } : undefined });
     setDraft(next);
@@ -404,20 +399,28 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     if (pick === "send") void mail(note);
     else void nextLine({ ...note, step: "change" }, CHANGE, LEAVE);
   };
+  /** Delivered, then Read, then it is time for an answer that needs no waiting for. True once something else has taken over. */
+  const reads = async (id: number, over: () => boolean) => {
+    await wait(READ_AFTER);
+    if (!mounted.current || over()) return true;
+    change(id, { state: "read" });
+    await wait(ANSWER_AFTER - READ_AFTER);
+    return !mounted.current || over();
+  };
   const answer = async (id: number, note: NoteDraft, text: string) => {
     setBusy(true);
     const { draft: next, say: line, send: go } = answerNote(note, text);
     const { current: turn } = noteTurn;
-    if (go) await wait(LANDED); else await nextLine(next, line);
-    if (!mounted.current || turn !== noteTurn.current) return;
-    change(id, { state: "read" });
-    if (go) void mail(note);
+    if (await reads(id, () => turn !== noteTurn.current)) return;
+    if (go) void mail(note); else void nextLine(next, line);
   };
 
   /** The reply being waited for. Saying something else in the meantime lets go of it, and the next one answers both. */
   const run = useRef({ number: 0, reply: 0 });
   /** A note's next question can't be skipped, so words sent too early wait for it. */
   const early = useRef(false);
+  /** A written answer whose question was only just sent. */
+  const due = useRef<Message | null>(null);
   const send = async (id: number, said: Message[]) => {
     const { number } = run.current = { number: run.current.number + 1, reply: count.current += 1 };
     const { reply } = run.current;
@@ -426,14 +429,14 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     const sent = Date.now();
     const until = (time: number) => wait(time - Date.now());
     let since = 0;
+    const read = window.setTimeout(() => change(id, { state: "read" }), READ_AFTER);
     const dots = window.setTimeout(() => {
       if (over()) return;
       since = Date.now();
-      change(id, { state: "read" });
       setThread(messages => [...messages, { id: reply, from: "site", at: since }]);
-    }, DOTS_AFTER);
+    }, ANSWER_AFTER);
     /** The answer is here: straight in, or in place of the dots. */
-    const here = () => { window.clearTimeout(dots); return until(since ? since + DOTS_STAY : sent + LANDED); };
+    const here = () => { window.clearTimeout(dots); return until(since ? since + DOTS_STAY : sent + ANSWER_AFTER); };
     const put = (message: Omit<Message, "id" | "at" | "from">, tapback?: Tapback) => setThread(messages => {
       const words: Message = { ...message, id: reply, from: "site", at: Date.now() };
       const all = messages.map(one => one.id === id ? { ...one, state: "read" as const, ...(tapback && { tapback }) } : one.id === reply ? words : one);
@@ -477,6 +480,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
         add({ from: "site", text: part, ...(index === parts.length - 2 ? extras : {}) });
       }
     } catch {
+      window.clearTimeout(read);
       await here();
       if (over()) return;
       change(id, { state: "failed" });
@@ -539,9 +543,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     const { number } = run.current = { number: run.current.number + 1, reply: 0 };
     const over = () => !mounted.current || run.current.number !== number;
     setBusy(true);
-    await wait(LANDED);
-    if (over()) return;
-    change(id, { state: "read" });
+    if (await reads(id, over)) return;
     add({ from: "site", tile, text: setup.text, setup });
     setBusy(false);
   };
@@ -565,19 +567,22 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     const cut = [...range.getClientRects?.() ?? []].filter(({ top, bottom, height }) => height < 40 && top < foot && bottom > foot).map(({ top }) => top);
     element.scrollTo({ top: room - tall - (cut.length ? foot - Math.min(...cut) : 0), behavior });
   });
-  /** A written answer is simply there once its question has landed. */
-  const answerReady = async (ready: Ready) => {
+  /** A written answer needs no waiting for, so the box stays free. */
+  const answerReady = async (id: number, ready: Ready) => {
     const { number } = run.current = { number: run.current.number + 1, reply: 0 };
     setBusy(false);
     setOffered(shown => {
       const next = shownFirst([...latest.current, { id: 0, from: "visitor", text: ready.ask, at: 0 }]).find(({ id }) => !shown.some(other => other.id === id));
       return shown.map(one => one.id !== ready.id ? one : next ?? one);
     });
-    const [way] = await Promise.all([ready.offer ? wayToWrite() : undefined, wait(reduced ? 0 : 280)]);
-    if (!mounted.current || run.current.number !== number) return;
+    due.current = { id: count.current += 1, from: "site", ...written(ready), choices: undefined, at: Date.now() };
+    const [way, late] = await Promise.all([ready.offer ? wayToWrite() : undefined, reads(id, () => run.current.number !== number)]);
+    if (late || !due.current || run.current.number !== number) return;
+    const { id: reply } = due.current;
+    due.current = null;
     // The same link never shows twice.
     const card = latest.current.some(message => message.card && message.card.url === ready.card?.url) ? undefined : ready.card;
-    add({ from: "site", ...written(ready), card, ...(way === "mail" && ready.mail ? { text: ready.mail } : {}), choices: way });
+    setThread(messages => [...messages, { id: reply, from: "site", at: Date.now(), ...written(ready), card, ...(way === "mail" && ready.mail ? { text: ready.mail } : {}), choices: way }]);
     reveal();
   };
   /** Every question here with a written answer. */
@@ -635,13 +640,16 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     if (draft && !picked && !note) setDraft(null);
     if (busy) void drop(run.current.reply);
     const letGo = busy ? run.current.reply : 0;
-    const next: Message[] = [...latest.current.filter(message => !tile || message.tile !== tile).map(message => message.id === letGo && !message.text ? { ...message, leaving: true } : message), { id, from: "visitor", text: content, state: ready ? undefined : "delivered", sound, personal: note ? true : undefined, tile, at: Date.now() }];
+    // A written answer still on its way is there at once, so no question is passed over.
+    const before = due.current ? [...latest.current, due.current] : latest.current;
+    due.current = null;
+    const next: Message[] = [...before.filter(message => !tile || message.tile !== tile).map(message => message.id === letGo && !message.text ? { ...message, leaving: true } : message), { id, from: "visitor", text: content, state: "delivered", sound, personal: note ? true : undefined, tile, at: Date.now() }];
     glide(from ?? { x: 18, y: -26 });
     if (!picked) fadeAfter();
     setThread(next);
     if (note) { void answer(id, note, content); return; }
     if (CONGRATS.test(content) && !reduced) window.setTimeout(throwConfetti, 520);
-    if (ready) { void answerReady(ready); return; }
+    if (ready) { void answerReady(id, ready); return; }
     const setup = picked as SetupReply | undefined ?? setupAsked(content, latest.current.filter(message => message.setup).pop()?.setup);
     if (setup) void tell(id, setup, tile); else void send(id, next);
   };
@@ -662,8 +670,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     // It goes again as the newest message, the way Messages does it.
     const next: Message[] = [...thread.filter(({ id }) => id !== message.id), { ...message, state: "delivered", at: Date.now() }];
     setThread(next);
-    const setup = setupAsked(message.text ?? "");
-    if (setup) void tell(message.id, setup, message.tile); else void send(message.id, next);
+    const setup = setupAsked(message.text ?? ""), ready = readyFor(message.text ?? "", answered);
+    if (ready) void answerReady(message.id, ready); else if (setup) void tell(message.id, setup, message.tile); else void send(message.id, next);
   };
 
   // The box grows with what is written, up to five lines, and closes again as it leaves.
