@@ -10,11 +10,14 @@ import { chatInUse } from './AskBox';
 import { TerminalContext, useSidebarState } from '@/lib/siteChrome';
 import ScrollManager from './ScrollManager';
 import { coversMenu, fadeAway, fadeIn, paneChanges } from '@/lib/projectFade';
+import { blend, canBlend } from '@/lib/pageChange';
 import RouteLoader from './RouteLoader';
+import './page-change.css';
 
+const HOLD_MS = 700;
 type Frame = { location: Location; restoring: boolean; arrival: number };
 
-/** Retain the live page while loading; navigation chrome keeps folding independently. */
+/** Retain the live page while loading, then blend it into the next one (pageChange.ts). Browsers that can't blend fade instead (projectFade.ts). */
 export default function PageTransitions({ children }: { children: (location: Location) => ReactNode }) {
   const requested = useLocation();
   const navigationType = useNavigationType();
@@ -26,6 +29,8 @@ export default function PageTransitions({ children }: { children: (location: Loc
   /** The arrival that fades in from nothing, and whether the chat box fades with it. On a phone the full-screen menu does the fading instead. */
   const faded = useRef({ ticket: 0, pane: false });
   const stopFade = useRef<(() => void) | null>(null);
+  /** Tells the change under way that its page is in place, scrolled and all. */
+  const inPlace = useRef<(() => void) | null>(null);
   useLayoutEffect(() => { current.current = frame; }, [frame]);
   // An album sits beside the menu differently from the rest of Photos, so it counts as a page of its own.
   const besidePane = useContext(TerminalContext)?.visiting ?? false;
@@ -36,7 +41,9 @@ export default function PageTransitions({ children }: { children: (location: Loc
     window.dispatchEvent(new CustomEvent('site-page-ready'));
   }, []);
 
-  // The new page is here, still unpainted, so it starts from nothing.
+  useLayoutEffect(() => { inPlace.current?.(); inPlace.current = null; }, [frame.arrival]);
+
+  // Without blending, the new page is here, still unpainted, so it starts from nothing.
   useLayoutEffect(() => {
     if (!frame.arrival || faded.current.ticket !== frame.arrival || !scene.current) return;
     stopFade.current?.();
@@ -49,6 +56,8 @@ export default function PageTransitions({ children }: { children: (location: Loc
     // A new destination takes over. If the page on screen had begun to fade, it comes back.
     stopFade.current?.();
     stopFade.current = null;
+    inPlace.current?.();
+    inPlace.current = null;
     document.body.removeAttribute('data-menu-leaving');
     if (requested === current.current.location) return;
     const previous = current.current.location;
@@ -72,6 +81,22 @@ export default function PageTransitions({ children }: { children: (location: Loc
     const album = requested.pathname === '/photos' ? new URLSearchParams(requested.search).get('album') : null;
     void Promise.all([warmRoute(requested.pathname), album && import('@/lib/albumOrder').then(({ albumReady }) => albumReady(album, requested.state?.lead)).catch(() => {})]).then(async () => {
       if (cancelled || ticket !== serial.current) return;
+      const next: Frame = { location: requested, restoring, arrival: ticket };
+      // Suspense retains the outgoing page until the destination commits.
+      const arrive = () => startTransition(() => setFrame(() => ticket === serial.current ? next : current.current));
+      const back = navigationType === 'POP';
+      if (canBlend(back)) {
+        const wanted = () => !cancelled && ticket === serial.current;
+        await blend(() => new Promise<void>(resolve => {
+          if (!wanted()) { resolve(); return; }
+          saveNavigationPosition(current.current.location);
+          inPlace.current = resolve;
+          // The screen holds still meanwhile, so never for long.
+          window.setTimeout(resolve, HOLD_MS);
+          arrive();
+        }), { back, wanted });
+        return;
+      }
       if (scene.current && !fullMenu && !motionReduced()) {
         const pane = paneChanges(current.current.location.pathname, requested.pathname);
         faded.current = { ticket, pane };
@@ -83,10 +108,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
         if (cancelled || ticket !== serial.current) return;
       }
       saveNavigationPosition(current.current.location);
-      const next: Frame = { location: requested, restoring, arrival: ticket };
-      // Suspense retains the outgoing page until the destination commits. No
-      // viewport snapshot can freeze the sidebar or cover its closing motion.
-      startTransition(() => setFrame(() => ticket === serial.current ? next : current.current));
+      arrive();
     });
     return () => { cancelled = true; };
   }, [requested, navigationType]);

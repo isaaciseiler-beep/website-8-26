@@ -23,7 +23,7 @@ function Harness() {
     <Route path="/" element={<Page name="Home" />} /><Route path="/work" element={<Page name="Work index" />} /><Route path="/writing" element={<Page name="Writing page" />} />
   </Routes>}</PageTransitions></MemoryRouter>;
 }
-beforeEach(() => { warm.mockReset().mockResolvedValue(undefined); });
+beforeEach(() => { warm.mockReset().mockResolvedValue(undefined); document.getAnimations ??= () => []; });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); delete (document as Document & {startViewTransition?:unknown}).startViewTransition; });
 
 describe('route handoff', () => {
@@ -42,15 +42,48 @@ describe('route handoff', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Work index' })).toBeInTheDocument());
   });
 
-  it('keeps navigation live instead of snapshotting forward and back', async () => {
-    const start = vi.fn();
+  it('blends the old page into the new one, forward and back, and tidies up after', async () => {
+    let end!: () => void;
+    const start = vi.fn((update: () => Promise<void>) => {
+      expect(document.documentElement).toHaveAttribute('data-page-change', 'blur');
+      const updateCallbackDone = Promise.resolve(update());
+      const finished = new Promise<void>(resolve => { end = resolve; });
+      return { updateCallbackDone, ready: updateCallbackDone, finished };
+    });
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start });
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('link', { name: 'Work' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Work index' })).toBeInTheDocument());
+    // The next change waits for this one to end, so nothing cuts.
+    fireEvent.click(screen.getByRole('button', { name: 'Browser back' }));
+    await act(async () => {});
+    expect(start).toHaveBeenCalledTimes(1);
+    await act(async () => { end(); });
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument());
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(document.documentElement).toHaveAttribute('data-page-back');
+    await act(async () => { end(); });
+    expect(document.documentElement).not.toHaveAttribute('data-page-change');
+    expect(document.documentElement).not.toHaveAttribute('data-page-back');
+  });
+
+  it('goes straight to the last page asked for while a change is under way', async () => {
+    const ends: (() => void)[] = [];
+    const start = vi.fn((update: () => Promise<void>) => {
+      const updateCallbackDone = Promise.resolve(update());
+      return { updateCallbackDone, ready: updateCallbackDone, finished: new Promise<void>(resolve => ends.push(resolve)) };
+    });
     Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start });
     render(<Harness />);
     fireEvent.click(screen.getByRole('link', { name: 'Work' }));
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Work index' })).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'Browser back' }));
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument());
-    expect(start).not.toHaveBeenCalled();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('link', { name: 'Writing' }));
+    await act(async () => { ends[0](); });
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Writing page' })).toBeInTheDocument());
+    expect(start).toHaveBeenCalledTimes(2);
+    await act(async () => { ends[1](); });
   });
 });
 
