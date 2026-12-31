@@ -28,7 +28,8 @@ it("shows only TIDAL's covers, and a plain titled sleeve for a record it lacks",
 it("keeps the site's own covers when TIDAL is off", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => reply({}, 503)));
   render(<Crate />);
-  await waitFor(() => expect(images().length).toBe(25));
+  // Only the ones near the front, so a phone never loads the whole row at once.
+  await waitFor(() => expect(images().length).toBe(9));
   expect(images().some(src => src.includes("tidal"))).toBe(false);
   // Nothing to play, but still the way to the album.
   expect(document.querySelector(".crate-sound button")).toBeNull();

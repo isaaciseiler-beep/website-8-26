@@ -23,8 +23,9 @@ await Promise.all([mkdir(out, { recursive: true }), mkdir(cache, { recursive: tr
 /** These two have three stray rows of pixels along the bottom. */
 const TRIM = new Set(["7BE8EA00-0432-4CE4-BD5D-43C00FC31ADC", "C0499536-625B-47BE-B6D3-38CD853AEA17"]);
 
-/** One copy close to the stored size for phones, one enlarged for sharp screens. Tall photos stop at the height. */
+/** A light one for the homepage's row on a phone, one close to the stored size for phones, one enlarged for sharp screens. Tall photos stop at the height. */
 const SIZES = [
+  { width: 640, height: 960, sharpen: { sigma: 0.5, m1: 0.3, m2: 1 }, quality: 75 },
   { width: 1080, height: 1620, sharpen: { sigma: 0.6, m1: 0.3, m2: 1 }, quality: 82 },
   { width: 2048, height: 2400, sharpen: { sigma: 1.1, m1: 0.4, m2: 1.6 }, quality: 75 },
 ];

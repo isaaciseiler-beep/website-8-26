@@ -1,7 +1,7 @@
 import { SITE_URL } from "./siteIdentity.mjs";
 export { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, PROFILE_SUMMARY, PROFILE_EXPERTISE } from "./siteIdentity.mjs";
 export const PREVIEW_IMAGE_URL =
-  `${SITE_URL}/webpreview-linkedin.png`;
+  `${SITE_URL}/share-isaac-seiler.jpg`;
 export const PREVIEW_IMAGE_URLS = [PREVIEW_IMAGE_URL];
 
 export const CONTACT_EMAIL = "isaaciseiler@gmail.com";
