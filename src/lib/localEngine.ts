@@ -1,3 +1,4 @@
+import { type Arriving, makeProgress } from "@/lib/localProgress";
 import { isPhone } from "@/lib/localPossible";
 
 /** Two ways to run a model on the visitor's computer: the one Chrome already has, or one this page downloads. */
@@ -45,6 +46,9 @@ const openChrome = async (signal: AbortSignal): Promise<LocalEngine> => {
   };
 };
 
+/** The size of the model's own files, the same for both number formats. */
+const WEIGHTS = 658_503_168;
+
 const openWebGpu = async (id: string, onProgress: (done: number) => void, signal: AbortSignal): Promise<LocalEngine> => {
   const { CreateWebWorkerMLCEngine } = await import("@mlc-ai/web-llm");
   signal.throwIfAborted();
@@ -53,8 +57,15 @@ const openWebGpu = async (id: string, onProgress: (done: number) => void, signal
     signal.addEventListener("abort", () => reject(signal.reason), { once: true });
     worker.addEventListener("error", () => reject(new Error("The model could not start")), { once: true });
   });
+  const progress = makeProgress(WEIGHTS, onProgress);
+  // Heard first and kept from WebLLM, which throws on a message it doesn't know.
+  worker.addEventListener("message", event => {
+    if ((event.data as Arriving | undefined)?.kind !== "arriving") return;
+    event.stopImmediatePropagation();
+    progress.arrived((event.data as Arriving).bytes);
+  });
   try {
-    const engine = await Promise.race([stopped, CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: ({ progress }) => onProgress(progress) }, { context_window_size: 4096 })]);
+    const engine = await Promise.race([stopped, CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: report => progress.reported(report.progress) }, { context_window_size: 4096 })]);
     /** One question at a time: a new one waits for the last to let go. */
     let before: Promise<unknown> = Promise.resolve();
     return {
