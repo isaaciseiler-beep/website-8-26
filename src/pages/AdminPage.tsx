@@ -104,7 +104,7 @@ function Visitors({ numbers, onRange }: { numbers: Numbers; onRange: (days: numb
       <div><dt>Visitors</dt><dd>{totals.visitors.toLocaleString()}</dd></div>
       <div><dt>Came back</dt><dd>{totals.returning.toLocaleString()}</dd></div>
     </dl>
-    <p className="admin-quiet">Page views count everyone. Visitors, people who came back, and tapped questions only count people with cookies on.</p>
+    <p className="admin-quiet">Page views count everyone. The people counts and tapped questions need cookies on.</p>
     <Days daily={daily} />
     <div className="admin-lists">
       <List title="Top pages" counts={numbers.pages} name={pageName} />
