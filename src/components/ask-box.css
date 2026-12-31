@@ -252,8 +252,8 @@
   /* On About the next question stays with the box. */
   .ask-box[data-talk] .ask-suggestions { z-index: 2; }
   .ask-box[data-talk] > .ask-sheet { grid-area: 1 / 1 / 2 / 2; }
-  /* It runs on behind the box, and its edge is a fine line that rests just off the side of the screen. */
-  .ask-sheet::before { content: ''; position: absolute; inset: 0 0 -240px; background: hsl(var(--background)); box-shadow: 1px 0 hsl(var(--foreground) / .14); }
+  /* It runs on behind the box and above the screen, so the page never shows while the keyboard moves things about, and its edge is a fine line that rests just off the side of the screen. */
+  .ask-sheet::before { content: ''; position: absolute; inset: -100lvh 0; background: hsl(var(--background)); box-shadow: 1px 0 hsl(var(--foreground) / .14); }
   .ask-sheet .ask-thread { position: absolute; inset: calc(56px + env(safe-area-inset-top)) var(--home-edge) 0; justify-content: flex-end; }
   .ask-sheet[data-showing="terminal"] .ask-thread, .home-pane .ask-sheet:not([data-showing="terminal"]) .terminal { visibility: hidden; opacity: 0; transition: opacity 180ms linear, visibility 0s 180ms; }
   /* Opened with nothing said yet, it has room for all three questions. They come in with it, right over the page's one. */

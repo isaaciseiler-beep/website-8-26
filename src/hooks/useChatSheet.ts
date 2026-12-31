@@ -10,6 +10,8 @@ const LOWER_KEYBOARD = 24;
 /** Let go of, it lands wherever this much more of the same movement would have taken it. */
 const CARRY = .18;
 const FADE_MS = 220;
+/** A swipe that starts this close to the left edge is the phone's own Back. */
+const EDGE = 32;
 
 interface Sheet {
   /** Only a phone has one. Beside the page, the chat stays where it is. */
@@ -124,7 +126,9 @@ export function useChatSheet(sheet: RefObject<HTMLElement>, options: Sheet) {
         if (!steep && (across < 0 || now.current.at > 0)) { touch.does = "push"; touch.x = finger.clientX; stop(); }
         else touch.does = steep && scrolls(event.target) ? "scroll" : "nothing";
       }
-      if (touch.does !== "scroll" && event.cancelable) event.preventDefault();
+      // The browser takes Back only from a movement nobody else has claimed.
+      const back = touch.does === "nothing" && touch.x < EDGE && across > Math.abs(down);
+      if (touch.does !== "scroll" && !back && event.cancelable) event.preventDefault();
       if (touch.does === "push") {
         touch.trail = [...touch.trail.filter(({ time }) => event.timeStamp - time < 90), { x: finger.clientX, time: event.timeStamp }];
         now.current = { at: Math.max(0, touch.from + touch.x - finger.clientX), speed: 0 };

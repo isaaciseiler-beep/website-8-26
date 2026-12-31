@@ -4758,6 +4758,8 @@ body::-webkit-scrollbar,
   padding-left: max(24px, env(safe-area-inset-left));
   padding-top: calc(16px + env(safe-area-inset-top));
 }
+/* A phone's keyboard may push the whole page up. The logo stays in sight (useKeyboardLift). */
+@media (max-width: 759px) { .site-header-xray { translate: 0 var(--view-slid, 0px); } }
 /* The menu and the AI pane trade places in one crossfade. The pane's words ease back a few pixels as the menu's ease in, on the same curve,
    and the grey bar at the foot is one bar throughout: only what is in it changes. Everything here is a transition, so changing your mind halfway turns it around from where it is.
    Photos has no pane, so the page scales down to fit beside the menu (usePushedPage). On a phone it covers the screen. */

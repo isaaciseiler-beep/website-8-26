@@ -131,3 +131,31 @@ it("shows the typing dots before a written answer, after Read", async () => {
   await screen.findByText(first.text);
   expect(screen.queryByRole("img", { name: "Writing a reply" })).toBeNull();
 });
+
+describe("with a phone's keyboard", () => {
+  let scrolled = 0;
+  beforeEach(() => {
+    size(390);
+    vi.stubGlobal("visualViewport", Object.assign(new EventTarget(), { height: 800, offsetTop: 0, scale: 1 }));
+    scrolled = 300;
+    vi.spyOn(window, "scrollY", "get").mockImplementation(() => scrolled);
+    vi.spyOn(window, "scrollTo").mockImplementation(((to: ScrollToOptions) => { scrolled = to.top!; }) as typeof window.scrollTo);
+  });
+
+  it("keeps the page's place when the browser scrolls it to show the box, and lets go when a finger scrolls", () => {
+    render(<div className="home-pane-inner">{page()}</div>);
+    const field = screen.getByRole("textbox");
+    act(() => field.focus());
+    scrolled = 780;
+    fireEvent.scroll(window);
+    expect(scrolled).toBe(300);
+    act(() => field.blur());
+    scrolled = 780;
+    fireEvent.scroll(window);
+    expect(scrolled).toBe(300);
+    fireEvent.touchStart(document.body, { touches: [{ clientX: 9, clientY: 9 }] });
+    scrolled = 420;
+    fireEvent.scroll(window);
+    expect(scrolled).toBe(420);
+  });
+});
