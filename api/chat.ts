@@ -15,6 +15,7 @@ import {
 import { BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
 import { asTapback, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
 import { linkPreviews, pageAsked } from "../server/link-previews.js";
+import { jevAnswer } from "../server/jev-answer.js";
 import { askInkling, inklingModel } from "../server/inkling.js";
 import { visitorLimit } from "../server/visitor-limit.js";
 import {
@@ -337,6 +338,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       pageContext?: unknown;
       brief?: unknown;
       about?: unknown;
+      /** The written answers already in the conversation. */
+      shown?: unknown;
     };
     const messages = normalizeMessages(body.messages);
     const userMessages = messages.filter((message) => message.role === "user");
@@ -399,7 +402,9 @@ export default async function handler(request: ApiRequest, response: ApiResponse
         return { output: parseStructuredOutput(payload), usage: payload.usage };
       } }] : []),
     ];
-    for (const mind of minds) {
+    // A loosely worded question can still be one with a written answer, which the page already has.
+    const answer = brief && allowed && !wanted && !wantsToWrite(latestMessage.content) ? await jevAnswer(latestMessage.content, userMessages[turn - 1]?.content, body.shown) : undefined;
+    for (const mind of answer ? [] : minds) {
       try {
         const { output, usage: spent } = await mind.ask();
         const written = normalizeAssistantDraft(output, validEvidenceIds);
@@ -448,6 +453,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
 
     sendJson(response, 200, {
       message: draft.answer,
+      answer,
       ...(brief ? {
         parts: splitReply(draft.answer),
         reaction,

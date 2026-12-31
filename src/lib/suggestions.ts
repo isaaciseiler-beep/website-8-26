@@ -1,5 +1,6 @@
 import type { SuggestionSet } from "@/components/Suggestions";
 import { OPENING, READY, type Ready } from "./aboutTalk";
+import { ANSWER_CHOICES } from "./answerChoices";
 import { counts, leader, medianScore, ranked, score } from "./aiIndexFindings";
 import type { LinkPreview } from "./chatClient";
 import type { LiveName } from "./live";
@@ -241,14 +242,24 @@ const ASKED: [RegExp, Ready][] = [
   [topic("openai|chatgpt lab|openai work"), lab],
 ];
 const NAMED = ranked.map(({ state }) => [state.toLowerCase().replace(/[^a-z ]/g, ""), state] as const).concat([["washington dc", "District of Columbia"]]).sort((a, b) => b[0].length - a[0].length);
+const stateIn = (words: string) => NAMED.find(([name]) => ` ${words} `.includes(` ${name} `));
+const atState = (state: string): Ready => {
+  const one = ranked.find(entry => entry.state === state)!;
+  return { ...byAsk("How did Isaac score each state?"), text: `${state === "District of Columbia" ? "Washington, D.C." : state} scored ${Math.round(one.compositeScore)} out of 100, number ${one.rank} of ${ranked.length}.`, pick: state };
+};
 /** "How did Ohio score?" opens the map at Ohio. Every other word has to be about the scores. */
 const stateAsked = (words: string): Ready | undefined => {
-  const [said, state] = NAMED.find(([name]) => ` ${words} `.includes(` ${name} `)) ?? [];
+  const [said, state] = stateIn(words) ?? [];
   if (!said) return;
   const rest = ` ${words} `.replace(` ${said} `, " ").trim();
   if (!/\b(?:scored?|rank(?:ed|ing)?|index|benchmark|ready|readiness)\b/.test(rest) || !/^(?:(?:how|what|whats|where|is|was|did|does|do|the|in|on|for|of|at|with|its|state|ai|isaac|and|scored?|rank|ranked|ranking|index|benchmark|ready|readiness) ?)+$/.test(rest)) return;
-  const one = ranked.find(entry => entry.state === state)!;
-  return { ...byAsk("How did Isaac score each state?"), text: `${state === "District of Columbia" ? "Washington, D.C." : state} scored ${Math.round(one.compositeScore)} out of 100, number ${one.rank} of ${ranked.length}.`, pick: state };
+  return atState(state!);
+};
+/** The written answer the server recognized in a question. A state it names is where the map starts. */
+export const namedAnswer = (name: string, question: string): Ready | undefined => {
+  const ask = Object.hasOwn(ANSWER_CHOICES, name) ? ANSWER_CHOICES[name].ask : undefined;
+  const state = name === "one_state" ? stateIn(question.toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim())?.[1] : undefined;
+  return state ? atState(state) : ask ? byAsk(ask) ?? READY.find(one => one.ask === ask) : undefined;
 };
 /** A typed question with a written answer, wherever it is asked. It never leaves the page, whichever AI the chat has. */
 export const typedAnswer = (question: string): Ready | undefined => {
