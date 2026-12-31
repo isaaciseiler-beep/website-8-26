@@ -33,7 +33,7 @@
 @media (hover: none), (max-width: 759px) {
   .home-cards { gap: 20px; container-type: inline-size; margin-bottom: 10px; }
   .home-card a { color: inherit; }
-  .home-card .home-card-picture { border-radius: var(--site-corner-radius); }
+  .home-card .home-card-picture { border-radius: var(--site-corner-radius); aspect-ratio: 2 / 1; }
   .home-card-caption { position: static; padding: 8px 0 0; background: none; font-size: clamp(12px, 4cqw, var(--text-base)); white-space: nowrap; opacity: 1; }
   .home-card-caption span + span { color: hsl(var(--foreground) / var(--quiet)); }
   /* The year has no room beside the longest name. The Projects page has it. */

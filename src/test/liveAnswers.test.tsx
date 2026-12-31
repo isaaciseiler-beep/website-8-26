@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import Career from "@/components/live/Career";
+import Figures from "@/components/live/Figures";
 import Guess from "@/components/live/Guess";
 import { LIVE } from "@/components/live/liveAnswers";
 import StateBars from "@/components/live/StateBars";
@@ -36,6 +37,17 @@ describe("answers to touch", () => {
     const jobs = screen.getByRole("slider");
     fireEvent.keyDown(jobs, { key: "End" });
     expect(jobs).toHaveAttribute("aria-valuetext", "Institute for Nonprofit News, Digital Ecosystems Research, 2021–2022");
+  });
+  it("shows one number at a time, and a tap goes on", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    render(<Figures {...props} />);
+    const numbers = screen.getByRole("slider");
+    expect(numbers).toHaveAttribute("aria-valuetext", "$4M+ returned to constituents");
+    fireEvent.keyDown(numbers, { key: "ArrowRight" });
+    expect(numbers).toHaveAttribute("aria-valuetext", "550 constituent cases opened");
+    fireEvent.keyDown(numbers, { key: "End" });
+    expect(numbers).toHaveAttribute("aria-valuetext", "51 bills cosponsored");
+    vi.unstubAllGlobals();
   });
   it("counts the right guesses and starts over", () => {
     render(<Guess {...props} />);

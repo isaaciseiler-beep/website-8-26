@@ -13,7 +13,7 @@ const bars: Ready = { id: "live-bars", ask: "What did Isaac’s state AI index f
 const table: Ready = { id: "live-table", ask: "Which states lead Isaac’s AI index?", text: "Maryland came first.", view: StateTable };
 const career: Ready = { id: "live-career", ask: "What does Isaac’s career look like?", text: "Journalism, then Congress, then AI.", view: Career };
 const photos: Ready = { id: "live-photos", ask: "Where has Isaac taken photos?", text: "Swipe through a few places.", view: PhotoStack };
-const figures: Ready = { id: "live-figures", ask: "What did Isaac’s 100 Day Report show?", text: "The numbers belong to the whole team. Isaac checked them, and wrote and designed the report.", view: Figures };
+const figures: Ready = { id: "live-figures", ask: "What did Isaac’s 100 Day Report show?", text: "The team’s first 100 days. Isaac checked the numbers and made the report.", view: Figures };
 const guess: Ready = { id: "live-guess", ask: "Can I guess Isaac’s top states?", text: "Which one scored higher?", view: Guess };
 const start: Ready = {
   id: "live-start", ask: "Where should I start with Isaac?", text: "Pick one.",

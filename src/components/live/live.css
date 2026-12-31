@@ -6,6 +6,7 @@
 .ask-live :is(button, [data-held]) { -webkit-touch-callout: none; }
 .ask-live [data-held]:focus-visible { outline: 1px solid hsl(var(--foreground) / .5); outline-offset: 6px; border-radius: 2px; }
 .live-line { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 24px; margin-top: 10px; white-space: nowrap; }
+.ask-live .live-line { text-wrap: nowrap; }
 .live-line > span:first-child { overflow: hidden; text-overflow: ellipsis; }
 .live-line > span + span { flex: none; color: hsl(var(--foreground) / var(--quiet)); }
 
@@ -37,17 +38,25 @@
 .live-rows .live-row[aria-hidden] { visibility: hidden; opacity: 0; transition-delay: 0s, 0s, 520ms; }
 
 /* A job is a bar of whole years. */
-.live-career-plot > span { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); height: 21px; align-items: center; }
-.live-career-plot i { height: 13px; margin-right: 2px; border-radius: 3px; background: hsl(var(--foreground)); opacity: .26; transition: opacity 260ms linear; }
-.live-career-plot i[data-on] { opacity: 1; transition-duration: 0s; }
+.live-career-plot > span { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); height: 22px; align-items: center; }
+.live-career-plot i { height: 16px; margin-right: 3px; border-radius: 4px; background: hsl(var(--foreground)); opacity: var(--near); transition: opacity 140ms linear; }
+/* This one is still going. */
+.live-career-plot i[data-now] { margin-right: 0; background: linear-gradient(90deg, hsl(var(--foreground)) 45%, transparent); }
 .ask-reply[data-waited] .live-career:not([data-old]) i { animation: live-reach 560ms var(--motion-ease) calc(300ms + var(--turn) * 50ms) backwards; transform-origin: left; }
 @keyframes live-reach { from { transform: scaleX(0); } }
+.live-years span { transition: color 140ms linear; }
 .live-years { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); padding-top: 6px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); }
 .live-years [data-on] { color: hsl(var(--foreground)); }
 
-/* A pile of photos. */
-.live-pile { position: relative; width: min(100% - 34px, 320px); aspect-ratio: 3 / 2; }
-.live-pile > span { position: absolute; inset: 0; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); transform-origin: right center; will-change: transform; }
+/* A job has the résumé’s shape: its name, then what it was, small and quiet. */
+.live-line.live-job { display: block; }
+.live-job > span { display: block; }
+.live-job > span + span { font-size: var(--text-small); line-height: 18px; }
+
+/* A pile of photos. A thrown one leaves by the side of the window, not at the edge of the words. */
+.ask-thread-scroll:has(.ask-live) { margin-inline: calc(-1 * var(--home-edge, 0px)); padding-inline: var(--home-edge, 0px); }
+.live-pile { position: relative; width: min(100% - 36px, 340px); aspect-ratio: 3 / 2; }
+.live-pile > span { position: absolute; inset: 0; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); will-change: transform; }
 .live-pile > span::after { content: ''; position: absolute; inset: 0; background: hsl(var(--background)); opacity: var(--shade, 0); }
 .live-pile img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
@@ -62,13 +71,11 @@
 @media (hover: hover) { .live-doors button:hover img { scale: 1.04; } .live-doors button:hover [data-name] { color: hsl(var(--foreground)); } }
 .live-doors button:active img { scale: .97; transition-duration: 90ms, 200ms; }
 
-/* Big numbers, and small words under them. */
-.live-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
-.live-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.live-figures > div:first-child { grid-column: 1 / -1; }
-.live-figures dd { margin: 0; font-size: 30px; line-height: 1.1; letter-spacing: -.03em; }
-.live-figures > div:first-child dd { font-size: 68px; line-height: 1; letter-spacing: -.045em; }
-.live-figures dt { padding-top: 4px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 18px; }
+/* One huge number, and the next one waiting beside it, past the edge. */
+.live-figures { container-type: inline-size; }
+.live-figures-frame { overflow: hidden; margin-inline: calc(-1 * var(--home-edge, 0px)); padding-left: var(--home-edge, 0px); font-variant-numeric: normal; }
+.live-figures-frame > div { position: relative; display: flex; gap: 32px; width: max-content; will-change: transform; }
+.live-figures-frame span { font-size: clamp(88px, 33cqw, 152px); line-height: 1; letter-spacing: -.06em; white-space: nowrap; }
 
 /* A poll. */
 .live-guess-pair { display: grid; gap: 6px; animation: ask-appear 260ms linear; }
