@@ -2,6 +2,7 @@ import { bioLines } from "@/lib/siteContent";
 import { publicProjects } from "@/lib/canvas";
 import { education, roles, type Line } from "@/lib/resume";
 import { PROFILE_SUMMARY } from "@/lib/site";
+import { aiIndexStates } from "@/lib/aiStateGovIndex";
 
 /** What the small model on the visitor's computer gets to read. It can't hold the whole site, so it gets an outline and the passages closest to the question. */
 const PASSAGE = 1100;
@@ -9,8 +10,12 @@ const MOST = 3;
 const COMMON = new Set("a about an and are as at be by can did do does for from has have he her him his how i in is isaac isaac's it me more of on or she tell that the their them they this to was what when where which who why with work you your".split(" "));
 const words = (text: string) => (text.toLowerCase().replace(/[’]/g, "'").match(/[a-z0-9][a-z0-9'-]*/g) ?? []).filter(word => !COMMON.has(word) && (word.length > 2 || word === "ai"));
 
+const RANKING = `States ranked by AI score out of 100, from highest scored to lowest: ${[...aiIndexStates].sort((a, b) => b.compositeScore - a.compositeScore).map(({ state, compositeScore }) => `${state} ${Math.round(compositeScore)}`).join(", ")}.`;
+
 const passages = publicProjects.flatMap(project => [
   { project, text: [project.summary, project.lead].filter(Boolean).join(" ") },
+  // The page draws these as a chart, so its words don't have them.
+  ...(project.id === "artificial-intelligence-in-state-government-index" ? [{ project, text: RANKING }] : []),
   ...project.sections.map(section => ({ project, text: [section.heading, ...(section.paragraphs ?? []), ...(section.bullets ?? []), ...(section.stats ?? []).map(({ value, label }) => `${value} ${label}`)].filter(Boolean).join(" ") })),
 ]).filter(({ text }) => text.trim()).map(passage => ({ ...passage, title: new Set(words(passage.project.title)), words: words(passage.text) }));
 
