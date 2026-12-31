@@ -108,8 +108,6 @@ const AssistantAnswer = ({
         model: message.model,
         latencyMs: message.latencyMs,
         sourceIds: (message.sources ?? []).map((source) => source.id),
-        question: message.question ?? "",
-        answer: message.content,
       });
       setFeedbackState("sent");
     } catch {

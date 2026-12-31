@@ -67,20 +67,11 @@ export const countUserMessages = (messages: ChatRequestMessage[]) =>
 export const isChatLimitReached = (messages: ChatRequestMessage[]) =>
   countUserMessages(messages) >= MAX_CHAT_USER_MESSAGES;
 
-const getAssistantSessionId = () => {
-  const key = "isaac-assistant-session";
-  const existing = window.sessionStorage.getItem(key);
-  if (existing) return existing;
-  const created = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  window.sessionStorage.setItem(key, created);
-  return created;
-};
-
 export const askSiteAssistant = async (messages: ChatRequestMessage[], pageContext?: ChatPageContext, options: { brief?: boolean; about?: string; shown?: string[] } = {}) => {
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages, pageContext, sessionId: getAssistantSessionId(), ...options }),
+    body: JSON.stringify({ messages, pageContext, ...options }),
   });
 
   const text = await response.text();
@@ -114,13 +105,11 @@ export const sendAssistantFeedback = async (feedback: {
   model?: string;
   latencyMs?: number;
   sourceIds: string[];
-  question: string;
-  answer: string;
 }) => {
   const response = await fetch("/api/chat-feedback", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...feedback, sessionId: getAssistantSessionId() }),
+    body: JSON.stringify(feedback),
   });
   if (!response.ok) throw new Error("Feedback could not be recorded.");
 };

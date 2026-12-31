@@ -42,7 +42,11 @@ type Payload = { choices?: { finish_reason?: string; message?: { content?: strin
 const whyRefused = async (response: Response, apiKey: string, messages: { content: string }[]) => {
   if (![401, 402, 403].includes(response.status)) return "";
   const text = (await response.text().catch(() => "")).split(apiKey).join("[key]").replace(/\s+/g, " ").trim();
-  return !text || messages.some(({ content }) => content.trim() && text.includes(content.trim())) ? "" : `: ${text.slice(0, 300)}`;
+  const plain = (words: string) => words.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const told = ` ${plain(text).join(" ")} `;
+  // Three words in a row from the conversation is a quote.
+  const quotes = ({ content }: { content: string }) => { const words = plain(content); const run = Math.min(3, words.length); return run > 0 && words.some((_, at) => at + run <= words.length && told.includes(` ${words.slice(at, at + run).join(" ")} `)); };
+  return !text || messages.some(quotes) ? "" : `: ${text.slice(0, 300)}`;
 };
 
 export const askInkling = async (apiKey: string, instructions: string, messages: { role: string; content: string }[], brief: boolean) => {
@@ -60,7 +64,7 @@ export const askInkling = async (apiKey: string, instructions: string, messages:
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`Inkling returned ${response.status}${await whyRefused(response, apiKey, messages)}`);
-  const payload = await response.json() as Payload;
+  const payload = await response.json().catch(() => { throw new Error("Inkling's reply was not JSON"); }) as Payload;
   const choice = payload.choices?.[0];
   if (choice?.finish_reason === "length") throw new Error("Inkling ran out of room");
   return { output: readInkling(choice?.message?.content ?? ""), usage: payload.usage };

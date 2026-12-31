@@ -9,6 +9,7 @@ import { interpretPortfolioRequest } from '../src/lib/portfolioIntent.js';
 import { COMPOSITION_POLICY_VERSION, providerCallLimit, providerFailure } from '../server/composition-policy.js';
 import { compositionLogEvidence, providerHealth, providerRequest, recordProviderResult } from '../server/provider-observability.js';
 import { readProviderJson, waitForProvider } from '../server/provider-response.js';
+import { takeAiCall } from '../server/ai-budget.js';
 import { sendJson, type ApiRequest, type ApiResponse } from '../server/http.js';
 
 const input=z.object({
@@ -74,6 +75,9 @@ export default async function intentHandler(req:ApiRequest,res:ApiResponse){
     const timer=setTimeout(()=>abort.abort(Object.assign(new Error('Routing deadline exceeded'),{name:'TimeoutError'})),5000);
     res.on('close',disconnect);
     try{
+      const paid=await takeAiCall();
+      if(disconnected||res.destroyed)return;
+      if(!paid)return fallbackResponse('daily_limit');
       const response=await waitForProvider(fetch('https://api.typesafe.ai/v1/systemone',{
         method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},signal:abort.signal,
         body:JSON.stringify({model,state:JSON.stringify({visitorRequest:data.draft,currentView:data.composition??null}),questions:{

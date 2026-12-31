@@ -109,7 +109,7 @@ SUPABASE_ANON_KEY=your_anon_key
 
 The Strike Tracker uses `api/strike-tracker.ts` for shared reads and writes. The page falls back to device-local counts when server storage is unavailable.
 
-Assistant feedback can use the same Supabase project. Run `supabase/assistant_feedback.sql`, set `SUPABASE_SERVICE_ROLE_KEY`, and leave `ASSISTANT_STORE_CONTENT=false` to store hashes and operational metadata without raw questions or answers.
+Assistant feedback can use the same Supabase project. Run `supabase/assistant_feedback.sql`, set `SUPABASE_SERVICE_ROLE_KEY`. It keeps the rating and how the answer was made, never the question, the answer, or who asked.
 
 ## Scripts
 

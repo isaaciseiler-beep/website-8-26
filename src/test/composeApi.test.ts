@@ -12,6 +12,7 @@ vi.mock('../../server/jev-composition-advice',()=>({jevCompositionAdvice:advice}
 import { clearCompositionCache } from '../../server/composition-policy';
 import { providerHealth } from '../../server/provider-observability';
 import handler from '../../api/compose';
+import { resetBudget } from '../../server/ai-budget';
 import { Readable } from 'node:stream';
 const spec={blocks:[{...blankBlock('benchmark'),layout:'benchmark-compare' as const,states:['Michigan','California']}]};
 let requestNumber=0;
@@ -23,7 +24,7 @@ async function call(body:unknown,origin?:string,setup?:(response:EventEmitter)=>
 }
 const request=()=>({draft:'Compare Michigan and California',revision:7,contentVersion:CONTENT_VERSION,current:spec,proposed:spec});
 describe('composition API',()=>{
-  beforeEach(()=>{vi.stubEnv('MISTRAL_API_KEY','test-only-key');vi.stubEnv('MISTRAL_MODEL',undefined);stream.mockReset();advice.mockReset();advice.mockResolvedValue(null);clearCompositionCache();});
+  beforeEach(()=>{vi.stubEnv('MISTRAL_API_KEY','test-only-key');vi.stubEnv('MISTRAL_MODEL',undefined);stream.mockReset();advice.mockReset();advice.mockResolvedValue(null);clearCompositionCache();resetBudget();});
   afterEach(()=>{vi.unstubAllEnvs();vi.useRealTimers();});
   it('rejects excess active generations but continues to serve cache and local controls',async()=>{
     vi.stubEnv('COMPOSE_CONCURRENT_CALL_LIMIT','1');
@@ -65,7 +66,8 @@ describe('composition API',()=>{
     advice.mockReturnValueOnce(outcome==='failure'?Promise.resolve(null):new Promise(()=>{}));
     stream.mockImplementationOnce(()=>{throw new Error('Provider unavailable');});
     const active=call(request(),undefined,value=>{response=value;});
-    if(outcome==='disconnect')response.emit('close');
+    // The day's budget is asked first, so the visitor leaves while the model is being asked.
+    if(outcome==='disconnect'){await vi.advanceTimersByTimeAsync(0);response.emit('close');}
     if(outcome==='deadline')await vi.advanceTimersByTimeAsync(35001);
     await active;
     stream.mockReset();

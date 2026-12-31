@@ -17,6 +17,10 @@ export default function PrivacyPage() {
     <main className="privacy-page beside-menu">
       <h1 className="starts-page">Privacy</h1>
       <p>I like knowing which parts of this site people enjoy, and whether they come back. Here’s what that takes.</p>
+      <h2>The chat</h2>
+      <p>When the chat runs in the cloud, your messages are encrypted in transit, and the AI reads them to answer. That’s Thinking Machines, with Mistral as backup. TypeSafe sometimes looks first, to see if I’ve already written the answer. I don’t save or log what you type, and the conversation is gone when you close the tab. Those companies may keep messages for a while under their own rules, so leave out anything secret.</p>
+      <p>When it runs on your computer, new messages never leave it. The one-time download comes from Hugging Face.</p>
+      <p>If you use the mic, Mistral turns the recording into text, and I don’t keep it. If you send me a note, it reaches my email through Resend.</p>
       <h2>The cookie</h2>
       <p>It holds one random number, so I can tell that two visits came from the same browser. With it I keep the pages you open, the suggested questions you tap, the site that sent you here, your country, and whether you’re on a phone or a computer.</p>
       <p>I don’t store your name or IP address with it, or anything you type. Once the chat’s AI has moved to your computer, nothing from the chat is counted.</p>

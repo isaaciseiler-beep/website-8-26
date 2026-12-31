@@ -133,6 +133,7 @@ describe('provider interpretation boundaries',()=>{
     const fetcher=vi.fn(()=>new Promise<Response>(resolve=>{release=resolve;}));vi.stubGlobal('fetch',fetcher);
     const before=providerHealth('jev');
     const pending=call('Explain the Taiwan community learning program',undefined,{},response=>{disconnect=()=>response.emit('close');});
+    await vi.waitFor(()=>expect(fetcher).toHaveBeenCalled());
     disconnect();
     expect((await pending).data).toBeNull();
     release(new Response(JSON.stringify({answers:{}})));
