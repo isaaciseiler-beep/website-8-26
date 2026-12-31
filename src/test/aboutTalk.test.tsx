@@ -5,6 +5,7 @@ import AskBox, { forgetConversation } from "@/components/AskBox";
 import { OPENING, READY, readyFor } from "@/lib/aboutTalk";
 import { ABOUT_PHOTOS } from "@/lib/aboutPhotos";
 import { education, honors, roles } from "@/lib/resume";
+import { ABOUT_SETS } from "@/lib/suggestions";
 import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
 
 const talk = (open?: string) => <MemoryRouter><AskBox talk={{ opening: OPENING, ready: READY, open }} /></MemoryRouter>;
@@ -93,6 +94,30 @@ describe("About as a conversation", () => {
     cleanup();
     render(<MemoryRouter><AskBox /></MemoryRouter>);
     expect(screen.getByText(READY[1].text)).toBeTruthy();
+  });
+});
+
+describe("About on a phone", () => {
+  const fetching = vi.fn();
+  const phone = (open?: string) => <MemoryRouter><AskBox suggestions={ABOUT_SETS} more={{ ready: READY, open }} /></MemoryRouter>;
+  beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal("fetch", fetching); });
+  afterEach(() => { cleanup(); forgetConversation(); fetching.mockReset(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+  const asked = () => fetching.mock.calls.filter(([url]) => !String(url).includes("/api/contact"));
+
+  it("shows no conversation until the first question is tapped, and then answers with the bio", async () => {
+    render(phone());
+    expect(document.querySelector(".ask-row")).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { name: OPENING.ask })[0]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
+    expect(document.querySelector(".ask-words")!.textContent).toBe(PROFILE_BIO.join(""));
+    expect(asked()).toHaveLength(0);
+  });
+
+  it("opens the answer a link asks for, even one that isn't on show", async () => {
+    render(phone("honors"));
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
+    expect(screen.getByText("Truman Scholarship")).toBeTruthy();
+    expect(asked()).toHaveLength(0);
   });
 });
 

@@ -1,5 +1,5 @@
 import type { SuggestionSet } from "@/components/Suggestions";
-import type { Ready } from "./aboutTalk";
+import { OPENING, READY, type Ready } from "./aboutTalk";
 import { counts, leader, medianScore, ranked, score } from "./aiIndexFindings";
 import type { LinkPreview } from "./chatClient";
 import { projectItems } from "./siteContent";
@@ -160,19 +160,8 @@ export const HOME_SETS: SuggestionSet[] = [
 /** One set for the whole list of projects. */
 export const WORK_SETS: SuggestionSet[] = [{ ready: [story, benchmark, taiwan] }];
 
-export const ABOUT_SETS: SuggestionSet[] = [
-  { ready: [
-    say("What does Isaac do at Summation?", "Isaac works in operations. Summation is an AI company led by a co-founder of Opendoor and backed by Benchmark and Kleiner Perkins."),
-    linked(CONGRESS, "How did Isaac launch a House office?"),
-    lab,
-  ] },
-  { part: "#experience", ready: [taiwan, linked(STATES, "How did Isaac score state AI readiness?"), rebrand] },
-  { part: "#education", ready: [
-    say("What honors has Isaac earned?", "A Fulbright to Taiwan and a Truman Scholarship. Isaac was also a Rhodes Scholarship finalist and graduated summa cum laude from WashU."),
-    thesis,
-    linked(THESIS, "How did Isaac research local news?"),
-  ] },
-];
+/** On a phone, where About is its photos and the conversation opens from the box. */
+export const ABOUT_SETS: SuggestionSet[] = [{ ready: [OPENING, ...READY.slice(0, 2)] }];
 
 export const projectSets = (id: string): SuggestionSet[] | undefined => PROJECT_SETS[id];
 

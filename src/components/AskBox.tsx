@@ -190,12 +190,14 @@ interface AskBoxProps {
   suggestions?: SuggestionSet[];
   /** On About, the page itself is the conversation: what it opens with, what can be tapped next, and the one a link asked for. */
   talk?: { opening: Ready; ready: Ready[]; open?: string };
+  /** More questions with written answers than fit above the box, in the order they are offered next, and the one a link asked for. */
+  more?: { ready: Ready[]; open?: string };
 }
 
 /** How About's opening arrives: an empty pane, the question on its way up, the dots, then the words. */
 type Opening = "empty" | "sent" | "thinking" | "writing";
 /** When each part starts, and when all of it is there. The questions come in after that. */
-const OPENS: [Opening | null, number][] = [["sent", 300], ["thinking", 780], ["writing", 1400], [null, 3750]];
+const OPENS: [Opening | null, number][] = [["sent", 300], ["thinking", 780], ["writing", 1480], [null, 3830]];
 const written = ({ text, paragraphs, rows, card, offer }: Ready) => ({ text, paragraphs, rows, card, choices: offer ? "offer" as const : undefined });
 /** Words that offer to take a note, which only hold while notes can be sent. */
 const OFFERS_NOTE = /\b(?:notes?|pass (?:it|that|this|something) (?:on|along))\b/i;
@@ -213,7 +215,7 @@ const begin = (talk: AskBoxProps["talk"]) => {
   return [...kept.thread, { id: kept.count + 1, from: "visitor" as const, text: opening.ask, given: true, at }, { id: kept.count + 2, from: "site" as const, given: true, at, ...written(opening) }];
 };
 
-export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
+export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) {
   const [question, setQuestion] = useState("");
   const reduced = useMotionPreference();
   const [thread, setThread] = useState<Message[]>(() => begin(talk));
@@ -592,7 +594,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     reveal();
   };
   /** Every question here with a written answer. */
-  const answered = talk?.ready ?? suggestions?.flatMap(({ ready }) => ready) ?? [];
+  const answered = talk?.ready ?? [...suggestions?.flatMap(({ ready }) => ready) ?? [], ...more?.ready ?? []];
   /** Where the typed words are, so their bubble can start as them. */
   const typedAt = (): Takeoff | undefined => {
     const input = field.current, foot = input?.closest(".ask-box-card")?.getBoundingClientRect();
@@ -667,9 +669,9 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   }, [busy]);
   useEffect(() => { if (talk) void document.fonts?.ready.then(() => { if (mounted.current && !run.current.number) reveal(true); }); }, []);
   // A link such as /about#experience opens with that one answered.
-  const wanted = talk?.open;
+  const wanted = (talk ?? more)?.open;
   useEffect(() => {
-    const ready = talk?.ready.find(({ id }) => id === wanted);
+    const ready = answered.find(({ id }) => id === wanted);
     if (ready && latest.current.filter(({ from }) => from === "visitor").at(-1)?.text !== ready.ask) ask(ready.ask, ready);
   }, [wanted]);
   const retry = (message: Message) => {
@@ -745,7 +747,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const newest = thread.at(-1);
   const answeredLast = !talk && !busy && !draft && newest?.from === "site" && newest.text && !newest.leaving && !newest.choices && !newest.setup && !newest.personal;
   // A thank-you that got a heart back wasn't a question.
-  const next = answeredLast && !thread.find(({ id }) => id === lastSent)?.tapback ? followUp(thread, about) : undefined;
+  const next = answeredLast && !thread.find(({ id }) => id === lastSent)?.tapback ? more?.ready.find(({ ask: question }) => !thread.some(({ text }) => text === question)) ?? followUp(thread, about) : undefined;
   const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : "";
   const step = draft?.step;
   const active = busy || voice !== "off" || Boolean(note) || Boolean(question) || thread.length > 0;
@@ -793,7 +795,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       {thread.length > 0 && <div className="ask-thread" data-folded={folded || undefined}>
         <div ref={scroller} className="ask-thread-scroll" onScroll={() => measure()}>
           <div role="log" aria-label="Conversation" aria-live={quiet ? "off" : undefined} aria-busy={busy}>
-            <div className="ask-time" data-old={old.size > 0 && !opening || undefined}><p>{day(thread[0].at)} {hour(thread[0].at)}</p></div>
+            {/* Nobody sent the opening, so it has no time. */}
+            {!thread[0].given && <div className="ask-time" data-old={old.size > 0 && !opening || undefined}><p>{day(thread[0].at)} {hour(thread[0].at)}</p></div>}
             {thread.map((message, index) => {
               const { state, choices } = message;
               // A line on its way out no longer counts as a neighbour, so nothing shifts again once it is gone.

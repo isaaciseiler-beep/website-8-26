@@ -8,6 +8,9 @@ import { ABOUT_SETS, HOME_SETS, projectSets, WORK_SETS } from "@/lib/suggestions
 
 afterEach(() => { cleanup(); forgetConversation(); vi.unstubAllGlobals(); });
 
+/** Lists and paragraphs show their words without the commas and spaces between them. */
+const words = (text?: string | null) => text?.replace(/[\s,;]+/g, "");
+
 const pages: [string, SuggestionSet[]][] = [["home", HOME_SETS], ["work", WORK_SETS], ["about", ABOUT_SETS], ...projectItems.filter(({ id }) => !hiddenProjectIds.has(id)).map(({ id }): [string, SuggestionSet[]] => [id, projectSets(id)!])];
 
 it.each(pages)("answers every question on %s with its own words, tapped or typed, and never asks the AI", async (_, sets) => {
@@ -22,7 +25,7 @@ it.each(pages)("answers every question on %s with its own words, tapped or typed
       fireEvent.change(input, { target: { value: ready.ask } });
       fireEvent.submit(input.closest("form")!);
     }
-    await vi.waitFor(() => expect(container.querySelector(".ask-reply")?.textContent).toContain(ready.text), { timeout: 4000 });
+    await vi.waitFor(() => expect(words(container.querySelector(".ask-reply")?.textContent)).toContain(words(ready.text)), { timeout: 4000 });
     expect(container.querySelector(".ask-bubble")?.textContent).toBe(ready.ask);
   }))));
   expect(fetcher).not.toHaveBeenCalled();

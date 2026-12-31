@@ -1,41 +1,9 @@
-/* The AI pane on the left, as everywhere, and the bio and résumé as plain text beside it. */
-.about-page { margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; font-size: var(--text-base); line-height: 1.55; }
-.about-page h1 { outline: none; }
-/* Words on the left, the photo on the right, starting and ending level with them whatever their length. */
-.about-page { --about-gap: clamp(24px, 3.4vw, 64px); --trim: calc((1cap - 1lh) / 2); --row: clamp(14px, 1.5svh, 18px); display: flex; flex-direction: column; justify-content: space-between; gap: var(--section-space); min-height: 100svh; }
-.about-bio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--about-gap); }
-.about-bio > div { display: grid; gap: 1em; max-width: 30em; margin-block: var(--trim); line-height: 1.6; text-wrap: balance; }
-.about-whole { white-space: nowrap; }
-.about-photo { grid-area: 1 / 2; align-self: stretch; position: relative; display: block; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
-.about-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% 70%; }
-.about-bio a { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: hsl(var(--foreground) / .35); text-underline-offset: .18em; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
-.about-bio a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-.about-page section { container: about-lines / inline-size; }
-.about-page h2 { margin-bottom: var(--row); font-weight: 400; }
-.about-page h2, .about-detail, .about-years { color: hsl(var(--foreground) / var(--quiet)); }
-.about-page ul { display: grid; gap: var(--row); }
-.about-page li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 24px; }
-/* The tails of the last line reach the page's bottom line, level with the foot of the chat box. */
-.about-page section:last-child { margin-bottom: var(--text-foot); }
-.about-detail { grid-area: 2 / 1; }
-.about-years { grid-area: 1 / 2; }
-/* With room, each entry is one line, and the roles start on the line where the photo does. */
-@container about-lines (min-width: 680px) {
-  .about-page li { grid-template-columns: calc(50% + var(--about-gap) / 2) minmax(0, 1fr) auto; column-gap: 0; }
-  .about-detail { grid-area: 1 / 2; }
-  .about-years { grid-area: 1 / 3; }
-}
-.about-page li a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
-@media (pointer: coarse) { .about-page li a { position: relative; } .about-page li a::before { content: ''; position: absolute; inset: -12px 0; } }
-.about-page li a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-/* Too narrow for the photo to match the words, so it keeps its own square. */
-@container home (max-width: 999px) { .about-bio { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .about-photo { align-self: start; aspect-ratio: 1; } .about-photo img { object-position: center; } }
-@container home (max-width: 759px) { .about-page { --about-gap: 28px; min-height: 0; margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); } }
-@container home (max-width: 559px) { .about-bio { display: block; } .about-photo { margin-bottom: 24px; } .about-bio > div { max-width: none; margin-block: 0; } }
-
 /* The conversation in the pane and four equal photos in everything beside it, with the gaps every page has. They are one block, like the homepage's cards: a hairline between them, and only the outer corners rounded. Their foot is level with the box. */
 .about-beside { box-sizing: border-box; height: 100svh; margin-left: var(--home-side); padding: var(--home-edge) max(var(--home-edge), env(safe-area-inset-right)) max(var(--home-edge), env(safe-area-inset-bottom)) 0; }
 .about-grid { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 3px; height: 100%; overflow: hidden; border-radius: var(--site-corner-radius); }
 .about-grid > span { position: relative; overflow: hidden; background: hsl(var(--bar-fill)); }
 .about-grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* On a phone the conversation has the screen, over the ordinary About page. */
+/* On a phone the photos have the screen, from under the logo to just above the question, and nothing scrolls. */
+@container home (max-width: 759px) {
+  .about-beside { height: 100svh; min-height: 420px; margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end-pill) max(var(--home-edge), env(safe-area-inset-left)); }
+}
