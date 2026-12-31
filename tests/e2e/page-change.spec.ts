@@ -33,7 +33,7 @@ for (const width of [390, 1280]) test(`every page change wipes to its end at ${w
   await expect.poll(async () => (await seen(page)).ran.length).toBe(5);
   const { ran, refused } = await seen(page);
   expect(refused).toEqual([]);
-  for (const time of ran) expect(time).toBeGreaterThan(600);
+  for (const time of ran) expect(time).toBeGreaterThan(280);
 });
 
 test('a click during a wipe still counts, and a double click opens one page', async ({ page }) => {
@@ -77,7 +77,7 @@ test('a press at any moment of a wipe counts exactly once', async ({ page }) => 
     Object.assign(window, { clicks: 0 });
     document.addEventListener('click', event => { if ((event.target as Element).closest?.('.photo-location-ticker')) (window as unknown as { clicks: number }).clicks++; });
   });
-  for (const wait of [0, 5, 20, 60, 200, 500]) {
+  for (const wait of [0, 5, 20, 60, 150, 280]) {
     await page.mouse.click(...all);
     await page.waitForTimeout(1000);
     await page.evaluate(() => Object.assign(window, { clicks: 0 }));

@@ -2,8 +2,8 @@ import { phoneLayout } from "@/hooks/usePhoneLayout";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { sweptBack } from "@/lib/edgeSwipe";
 
-/** The one way anything changes places: a soft wipe. The new page is uncovered from the top along an edge as tall as the window, or from
- * the bottom going back, a little out of focus where the two meet. The screen is never blank, and nothing on a page moves or grows. Every change of page and the regions on Photos use it.
+/** The one way anything changes places: a soft wipe. The new page is uncovered from the top along an edge taller than the window, or from
+ * the bottom going back, quick enough to read as a fade with a direction. The screen is never blank, and nothing on a page moves or grows. Every change of page and the regions on Photos use it.
  * The look is in page-change.css. */
 
 let swept = false;
@@ -43,7 +43,7 @@ let lastTap = { x: 0, y: 0, time: -Infinity };
 /** Whether the new page is the one that shows at this height. Before the wipe starts, it shows nowhere. */
 function uncovered(y: number) {
   const wipe = document.getAnimations().find(({ effect }) => (effect as KeyframeEffect | null)?.pseudoElement === "::view-transition-image-pair(page-new)");
-  const edge = 2 * (wipe?.effect?.getComputedTiming().progress ?? 0) - .5;
+  const edge = 3 * (wipe?.effect?.getComputedTiming().progress ?? 0) - 1.26;
   const down = y / window.innerHeight;
   return root().hasAttribute("data-page-back") ? 1 - down < edge : down < edge;
 }
@@ -96,7 +96,7 @@ export async function blend(update: () => void | Promise<void>, { back = false, 
   root().toggleAttribute("data-same-page", samePage);
   // The menu goes with the old page, in the same motion.
   root().toggleAttribute("data-from-menu", document.body.hasAttribute("data-site-sidebar-open"));
-  // Something for the blur to belong to (page-change.css).
+  // Something for the veil to belong to (page-change.css).
   const edge = document.createElement("div");
   edge.className = "page-edge";
   document.body.append(edge);
