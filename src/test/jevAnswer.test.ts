@@ -38,6 +38,12 @@ describe("matching a loose question to a written answer", () => {
     fetcher.mockImplementation(async () => picks("press_story", .6, { something_else: .4 }));
     expect(await jevAnswer("did newspapers write about any of this")).toBeUndefined();
   });
+  it("takes the odds real questions got, and leaves a coin toss to the AI", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => picks("state_gaps", .68, { something_else: .31 })));
+    expect(await jevAnswer("where are governments dropping the ball on this")).toBe("state_gaps");
+    vi.stubGlobal("fetch", vi.fn(async () => picks("state_gaps", .55, { something_else: .45 })));
+    expect(await jevAnswer("where are governments dropping the ball on this")).toBeUndefined();
+  });
   it("leaves out what was already shown, and turns down invented names", async () => {
     const fetcher = vi.fn(async (_url: string, _init: RequestInit) => picks("photos"));
     vi.stubGlobal("fetch", fetcher);
