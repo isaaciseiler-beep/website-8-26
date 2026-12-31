@@ -4,10 +4,10 @@ import type { ApiRequest, ApiResponse } from "../../server/http";
 import { readInkling } from "../../server/inkling";
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
-const ask = async (content = "What did Isaac do in Taiwan?") => {
+const ask = async (content = "What did Isaac do in Taiwan?", extra: Record<string, unknown> = {}) => {
   let body = "";
   const response = { statusCode: 0, setHeader: vi.fn(), end: (text: string) => { body = text; } } as unknown as ApiResponse;
-  await chatHandler({ method: "POST", body: { brief: true, messages: [{ role: "user", content }] } } as ApiRequest, response);
+  await chatHandler({ method: "POST", body: { brief: true, messages: [{ role: "user", content }], ...extra } } as ApiRequest, response);
   return JSON.parse(body);
 };
 const said = (content: string, finish_reason = "stop") => new Response(JSON.stringify({ choices: [{ finish_reason, message: { content } }] }));
@@ -45,4 +45,16 @@ it("falls back to published words when Inkling is alone and down", async () => {
   vi.stubEnv("TINKER_API_KEY", "tinker-key"); vi.stubEnv("MISTRAL_API_KEY", "");
   vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("timeout"); }));
   expect(await ask()).toMatchObject({ mode: "fallback", model: "retrieval-only" });
+});
+
+it("lets a test skip Inkling on a preview, and never on the live site", async () => {
+  vi.stubEnv("TINKER_API_KEY", "tinker-key"); vi.stubEnv("MISTRAL_API_KEY", "mistral-key");
+  const fetcher = vi.fn(async (url: string) => url.includes("thinkingmachines") ? said("Inkling here.") : said(JSON.stringify({ answer: "Mistral here.", confidence: "high", evidence_ids: [], suggested_questions: [], reaction: "none" })));
+  vi.stubGlobal("fetch", fetcher);
+  vi.stubEnv("VERCEL_ENV", "preview");
+  expect((await ask(undefined, { mind: "mistral" })).message).toBe("Mistral here.");
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect((await ask()).message).toBe("Inkling here.");
+  vi.stubEnv("VERCEL_ENV", "production");
+  expect((await ask(undefined, { mind: "mistral" })).message).toBe("Inkling here.");
 });

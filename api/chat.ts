@@ -337,6 +337,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       pageContext?: unknown;
       brief?: unknown;
       about?: unknown;
+      mind?: unknown;
     };
     const messages = normalizeMessages(body.messages);
     const userMessages = messages.filter((message) => message.role === "user");
@@ -356,7 +357,9 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const configuredInkling = getEnvValue(process.env.TINKER_API_KEY);
     const allowed = Boolean(configuredKey || configuredInkling) && allowModelCall(request);
     const apiKey = allowed ? configuredKey : undefined;
-    const inklingKey = allowed ? configuredInkling : undefined;
+    // On a preview, a test can skip Inkling to hear from Mistral. The live site ignores it.
+    const skipInkling = process.env.VERCEL_ENV === "preview" && body.mind === "mistral" && Boolean(configuredKey);
+    const inklingKey = allowed && !skipInkling ? configuredInkling : undefined;
     // In the chat the AI handles hellos itself. The set replies are for when it is off, and for the older assistant.
     const greeting = brief && (apiKey || inklingKey) ? null : smallTalk(latestMessage.content, turn);
     if (greeting) {
