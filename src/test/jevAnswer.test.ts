@@ -10,7 +10,7 @@ const post = async (question: string, body = {}) => {
   let sent = "";
   await chatHandler({ method: "POST", body: { brief: true, messages: [{ role: "user", content: question }], ...body } } as ApiRequest,
     { statusCode: 0, setHeader: () => undefined, end: (text: string) => { sent = text; } } as unknown as ApiResponse);
-  return JSON.parse(sent) as { message: string; answer?: string };
+  return JSON.parse(sent) as { message: string; answer?: string; model: string };
 };
 beforeEach(() => { vi.stubEnv("TYPESAFE_API_KEY", "test-only"); vi.stubEnv("MISTRAL_API_KEY", "test-only"); vi.stubEnv("TINKER_API_KEY", ""); vi.spyOn(console, "warn").mockImplementation(() => undefined); vi.spyOn(console, "info").mockImplementation(() => undefined); });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -24,7 +24,7 @@ describe("matching a loose question to a written answer", () => {
   it("takes the AI's place only when it is sure", async () => {
     const fetcher = vi.fn(async (_url: string, _init: RequestInit) => picks("state_gaps"));
     vi.stubGlobal("fetch", fetcher);
-    expect((await post("where are governments dropping the ball")).answer).toBe("state_gaps");
+    expect(await post("where are governments dropping the ball")).toMatchObject({ answer: "state_gaps", model: "jev" });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(String(fetcher.mock.calls[0][0])).toContain("typesafe.ai");
     fetcher.mockImplementation(async url => url.includes("typesafe") ? picks("state_gaps", .5) : new Response("{}", { status: 500 }));
@@ -46,6 +46,13 @@ describe("matching a loose question to a written answer", () => {
     vi.stubEnv("TYPESAFE_API_KEY", "");
     await post("where are governments dropping the ball");
     expect(fetcher.mock.calls.some(([url]) => url.includes("typesafe"))).toBe(false);
+  });
+  it("stays out of tests that ask for one AI by name", async () => {
+    const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response("{}", { status: 500 }));
+    vi.stubGlobal("fetch", fetcher);
+    vi.stubEnv("VERCEL_ENV", "preview");
+    await post("where are governments dropping the ball", { mind: "mistral" });
+    expect(fetcher.mock.calls.map(([url]) => url).join()).not.toContain("typesafe");
   });
   it("gives up on a slow or broken service", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("private", { status: 429 })));

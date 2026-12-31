@@ -1,4 +1,5 @@
 import type { AssistantIntent } from "./assistant.js";
+import { aiIndexStates } from "../src/lib/aiStateGovIndex.js";
 import { getKnowledgeChunks } from "./knowledge.js";
 import { albumAsked, articleAsked, pageAsked, recordAsked } from "./link-previews.js";
 import { PERSONAL_FACTS } from "./personal-facts.js";
@@ -103,7 +104,7 @@ const CHAT: Array<[pattern: RegExp, replies: string[]]> = [
   [/^(?:what|huh|what do you mean|what does that mean|what are you (?:saying|talking about)|i don't (?:get it|understand))$/, ["Sorry, that wasn’t clear. Ask me another way? I know Isaac’s work, photos, and music best."]],
   [/^(?:thanks|thank you|thx|ty|cheers)(?: (?:so much|a lot|very much|again))?$/, ["Any time!", "Of course."]],
   [/^(?:help|what can (?:you do|i ask)(?: you)?)$/, ["Ask about Isaac’s work, photos, or music, or just say hi. You can also send Isaac a note from here."]],
-  [/\b(?:who are you|what are you|are you (?:a |an )?(?:bot|ai|real|human|person|robot|isaac|chatgpt))\b/, ["I’m the chat on Isaac’s site. Not Isaac, not human, but I’ve read everything here."]],
+  [/\bwho(?:'s| is) this$|\bwho am i (?:talking|speaking|chatting) (?:to|with)\b|\b(?:who are you|what are you|are you (?:a |an )?(?:bot|ai|real|human|person|robot|isaac|chatgpt))\b/, ["I’m the chat on Isaac’s site. Not Isaac, not human, but I’ve read everything here."]],
   [/\b(?:tell me|know|got) (?:me )?(?:a |any )?(?:good )?jokes?\b/, ["I asked a records shop for something with no filler. They sold me a very short album.", "Why did the playlist see a therapist? Too much history with its old tracks."]],
   [/^(?:lol|haha+|ha|nice|cool|wow|awesome|neat|great|amazing|love (?:it|this|that))$/, ["Right?", "I thought so too."]],
   [/\bcongrat\w*|\bmazel tov\b/, ["Thank you! Isaac did the work, I’m just here for the confetti.", "I’ll pass it on. Thank you!"]],
@@ -137,8 +138,12 @@ export const projectOnScreen = (value: unknown) => {
   return getKnowledgeChunks().find((chunk) => chunk.id === value) ?? null;
 };
 
+const leading = [...aiIndexStates].sort((a, b) => b.compositeScore - a.compositeScore).slice(0, 5).map(({ state, compositeScore }) => `${state} (${Math.round(compositeScore)})`);
+const TOP_STATES = `${leading[0]} came out on top, then ${leading.slice(1, -1).join(", ")}, and ${leading[leading.length - 1]}. Scores are out of 100.`;
+
 // Checked in order. A string points to a published brief. A broad topic gives way to a project that matches better.
 const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boolean]> = [
+  [/^(?=.*\b(?:states?|governments?|index|benchmark)\b).*\b(?:highest|leading|rank(?:ed|s|ings?)?|most (?:ready|prepared)|(?:scor\w*|did) best|(?:top|best)(?: \w+)? (?:states?|governments?|scor\w*))\b/, { answer: TOP_STATES, source: { id: "artificial-intelligence-in-state-government-index", title: "Mapping the Rise of AI Across State Government", url: "/projects/artificial-intelligence-in-state-government-index" } }],
   [/\bhow old\b|\b(?:isaac's|his|their) age\b|\bwhat age\b/, { answer: "I don’t have a birthday, but I can guess. The college thesis was finished in 2025, so somewhere in the early to mid twenties." }],
   [/\b(?:republican|democrat|vote[sd]?|politic(?:s|al (?:views?|party))|girlfriend|boyfriend|single|married|dating|religio\w*)\b/, { answer: "That one’s Isaac’s to answer. I just work here." }],
   [/\b(?:insecur\w*|weakness\w*|worst|afraid|scared|fears?|regrets?|secrets?|embarrass\w*|ashamed|anxious|lonely|happy|sad|cry|cries|salary|rich|money|therap\w*)\b/, { answer: "Isaac hasn’t confided in the website about that. You’d have to ask in person." }],
