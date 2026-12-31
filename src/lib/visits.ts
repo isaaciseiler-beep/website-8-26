@@ -11,8 +11,8 @@ interface Visits { note: CookieNoteKind | null; said: Said | null; on: boolean }
 
 const KEY = "cookies";
 const LASTS = 180 * 86_400_000;
-/** The pages that can show the note. Nothing is counted anywhere else. */
-const COUNTED = /^\/(?:(?:about|work|photos|agents|projects\/[a-z0-9-]{1,100})\/?)?$/;
+/** Nothing is counted anywhere else. Writing has no room for the note, so it counts only once the note has been answered or read. */
+const COUNTED = /^\/(?:(?:about|work|photos|agents|projects\/[a-z0-9-]{1,100}|writing(?:\/[a-z0-9-]{1,100})?)\/?)?$/;
 
 const read = (): Said | null => {
   try {
@@ -55,7 +55,7 @@ const count = (kind: "page" | "question", name: string, from?: string) => {
 let page = "", arrived = false;
 /** The page now on screen. Where someone came from is only the other site's name, and only once. */
 export const countPage = (pathname: string) => {
-  if (!COUNTED.test(pathname)) { page = ""; return; }
+  if (!COUNTED.test(pathname) || pathname.startsWith("/writing") && !now.said) { page = ""; return; }
   if (page === pathname) return;
   page = pathname;
   let from: string | undefined;

@@ -37,6 +37,8 @@ export type Tapback = "heart" | "like" | "haha" | "wow";
 
 export interface ChatApiResponse {
   message?: string;
+  /** The name of a written answer the page already has (answerChoices.ts), which is shown instead. */
+  answer?: string;
   /** The same reply as the texts it arrives in. */
   parts?: string[];
   /** The chat's reaction to what the visitor said. */
@@ -74,7 +76,7 @@ const getAssistantSessionId = () => {
   return created;
 };
 
-export const askSiteAssistant = async (messages: ChatRequestMessage[], pageContext?: ChatPageContext, options: { brief?: boolean; about?: string } = {}) => {
+export const askSiteAssistant = async (messages: ChatRequestMessage[], pageContext?: ChatPageContext, options: { brief?: boolean; about?: string; shown?: string[] } = {}) => {
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

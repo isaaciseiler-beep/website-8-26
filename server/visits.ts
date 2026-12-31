@@ -11,7 +11,7 @@ const TABLE = "site_visits";
 /** Where a visitor has to say yes first: the EU, the rest of the EEA, the UK and Switzerland with their territories, and other places that ask for it or may soon. */
 const ASKS_FIRST = new Set(("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH "
   + "GG JE IM GI AX GF GP MQ RE YT MF BL PM AD MC SM VA BR CN ID IN KR SA TH TR VN").split(" "));
-const PAGE = /^\/(?:(?:about|work|photos|agents|projects\/[a-z0-9-]{1,100})\/?)?$/;
+const PAGE = /^\/(?:(?:about|work|photos|agents|projects\/[a-z0-9-]{1,100}|writing(?:\/[a-z0-9-]{1,100})?)\/?)?$/;
 const QUESTION = /^[a-z0-9-]{1,100}$/;
 const HOST = /^[a-z0-9.-]{1,100}$/;
 const BOT = /bot|crawl|spider|slurp|headless|preview|lighthouse/i;

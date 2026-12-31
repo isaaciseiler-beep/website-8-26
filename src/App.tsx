@@ -25,6 +25,7 @@ const PhotosPage = lazyPart(() => import("./pages/PhotosPage.tsx"));
 const WorkPage = lazyPart(() => import("./pages/WorkPage.tsx"));
 const AboutPage = lazyPart(() => import("./pages/AboutPage.tsx"));
 const WritingPage = lazyPart(() => import("./pages/WritingPage.tsx"));
+const PostPage = lazyPart(() => import("./pages/PostPage.tsx"));
 const ProjectDetailPage = lazyPart(() => import("./pages/ProjectDetailPage.tsx"));
 const AIStateGovernmentIndexPage = lazyPart(() => import("./pages/AIStateGovernmentIndexPage.tsx"));
 const ExperienceGamePage = lazyPart(() => import("./pages/ExperienceGamePage.tsx"));
@@ -119,7 +120,7 @@ const AnimatedRoutes = () => {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/work" element={<WorkPage />} />
           <Route path="/writing" element={<WritingPage />} />
-          <Route path="/writing/:slug" element={<Navigate to="/writing" replace />} />
+          <Route path="/writing/:slug" element={<PostPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/projects" element={<Navigate to="/work" replace />} />
           <Route path="/projects/artificial-intelligence-in-state-government-index" element={<AIStateGovernmentIndexPage />} />

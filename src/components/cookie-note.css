@@ -3,22 +3,22 @@
 .cookie-note[data-arriving] { animation: cookie-note-open var(--move); }
 .cookie-note[data-leaving] { grid-template-rows: 0fr; opacity: 0; }
 .cookie-note > div { min-height: 0; overflow: hidden; }
-.cookie-note-card { position: relative; isolation: isolate; display: flex; align-items: center; gap: 4px; min-height: var(--bar-height); padding: 6px 8px 6px 18px; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); line-height: 20px; }
+.cookie-note-card { position: relative; isolation: isolate; display: flex; align-items: center; min-height: var(--bar-height); padding: 6px 8px 6px 18px; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); line-height: 20px; }
 /* The chat box's old pulse: its grey eases lighter and back, and the whole thing holds still under the pointer. */
 .cookie-note-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(0 0 0 / .12); opacity: 0; animation: cookie-note-pulse 1800ms ease-in-out 500ms infinite; }
 .dark .cookie-note-card::before { background: rgb(255 255 255 / .1); }
 .cookie-note-card:is(:hover, :focus-within)::before { animation-play-state: paused; }
 .cookie-note p { flex: 1; min-width: 0; text-wrap: balance; }
-.cookie-note p a { text-decoration: underline; text-decoration-color: hsl(var(--foreground) / .4); text-underline-offset: 3px; }
+.cookie-note p a { text-decoration: underline; text-decoration-color: hsl(var(--foreground) / .3); text-underline-offset: 3px; }
 .cookie-note button { display: grid; flex: none; place-items: center; min-width: 40px; height: 40px; padding: 0 10px; border-radius: var(--site-corner-inner); color: hsl(var(--foreground)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: opacity var(--motion-fast) var(--motion-ease); }
-.cookie-note .cookie-note-close { padding: 0; }
 @media (hover: hover) { .cookie-note :is(button, p a):hover { opacity: .7; } }
 .cookie-note button:active { opacity: .6; }
 .cookie-note :is(button, a):focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; background: hsl(var(--foreground) / .12); }
 @media (pointer: coarse) { .cookie-note button { min-width: 44px; height: 44px; } .cookie-note-card { padding-block: 4px; } }
-/* A narrow pane or a phone: smaller words, on two lines, in a bar of the same height. */
-@media (max-width: 1240px) { .cookie-note-card { padding-left: 16px; font-size: 14px; line-height: 18px; } }
-@media (min-width: 768px) and (max-width: 1100px) { .ask-box .cookie-note button:not(.cookie-note-close) { padding: 0 6px; } }
+/* A narrow pane or a phone: smaller words, so it stays one line. */
+@media (max-width: 1240px) { .cookie-note-card { padding: 4px 6px 4px 16px; font-size: 14px; line-height: 18px; } .cookie-note button.cookie-note-choice { min-width: 0; padding: 0 9px; } }
+@media (max-width: 1060px) { .cookie-note-card { padding-left: 14px; font-size: 13px; } }
+@media (min-width: 768px) and (max-width: 1060px), (max-width: 380px) { .cookie-note-card { padding-left: 12px; } .cookie-note button.cookie-note-choice { padding: 0 6px; } }
 
 /* In the pane it stands above the questions, so they never move. */
 .ask-box > .cookie-note { pointer-events: auto; }

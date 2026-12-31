@@ -41,11 +41,11 @@ it("remembers a no and sends nothing after it", async () => {
   expect(sent).toHaveLength(before);
   expect(JSON.parse(localStorage.getItem("cookies")!).said).toBe("no");
 });
-it("says so elsewhere, and can be opted out of or put away", async () => {
+it("says so elsewhere, and can be opted out of, and leaves once it has been read", async () => {
   const visits = await open("tell");
   expect(screen.getByText(/By using this site, you accept/)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Opt out" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  act(() => visits.dismissNote());
   act(() => visits.countPage("/work"));
   await waitFor(() => expect(sent.at(-1)?.body).toMatchObject({ name: "/work", said: "seen" }));
   await waitFor(() => expect(screen.queryByRole("region", { name: "Cookies" })).toBeNull());

@@ -16,6 +16,7 @@ import chatFeedbackHandler from "./api/chat-feedback";
 import { visitsHandler } from "./server/visits";
 import strikeTrackerHandler from "./api/strike-tracker";
 import tidalHandler from "./api/tidal";
+import writingHandler from "./api/writing";
 import transcribeHandler from "./api/transcribe";
 import { topLevelPages, projectPriorityOrder } from "./scripts/seo-data.mjs";
 
@@ -104,6 +105,7 @@ const localApiPlugin = (mode: string): Plugin => ({
       for (const key of ["RESEND_API_KEY", "CONTACT_FROM", "CONTACT_TO", "CONTACT_DAILY_LIMIT"]) applyEnv(key, env[key]);
       void contactHandler(request, response);
     });
+    server.middlewares.use("/api/writing", (request, response) => void writingHandler(request, response));
     server.middlewares.use("/api/transcribe", (request, response) => {
       const env = loadEnv(mode, process.cwd(), "");
       for (const key of ["MISTRAL_API_KEY", "MISTRAL_TRANSCRIBE_MODEL", "TRANSCRIBE_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
