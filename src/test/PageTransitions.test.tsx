@@ -61,10 +61,8 @@ describe('route handoff', () => {
     await act(async () => { end(); });
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument());
     expect(start).toHaveBeenCalledTimes(2);
-    expect(document.documentElement).toHaveAttribute('data-page-back');
     await act(async () => { end(); });
     expect(document.documentElement).not.toHaveAttribute('data-page-change');
-    expect(document.documentElement).not.toHaveAttribute('data-page-back');
   });
 
   it('goes straight to the last page asked for while a change is under way', async () => {

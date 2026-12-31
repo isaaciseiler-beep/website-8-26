@@ -2,8 +2,8 @@ import { phoneLayout } from "@/hooks/usePhoneLayout";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { sweptBack } from "@/lib/edgeSwipe";
 
-/** The one way anything changes places: a soft wipe. The new page is uncovered from the top along an edge taller than the window, or from
- * the bottom going back, quick enough to read as a fade with a direction. The screen is never blank, and nothing on a page moves or grows. Every change of page and the regions on Photos use it.
+/** The one way anything changes places: a soft wipe. The new page is uncovered from the top along an edge taller than the window,
+ * going back too, quick enough to read as a fade with a direction. The screen is never blank, and nothing on a page moves or grows. Every change of page and the regions on Photos use it.
  * The look is in page-change.css. */
 
 let swept = false;
@@ -44,8 +44,7 @@ let lastTap = { x: 0, y: 0, time: -Infinity };
 function uncovered(y: number) {
   const wipe = document.getAnimations().find(({ effect }) => (effect as KeyframeEffect | null)?.pseudoElement === "::view-transition-image-pair(page-new)");
   const edge = 3 * (wipe?.effect?.getComputedTiming().progress ?? 0) - 1.26;
-  const down = y / window.innerHeight;
-  return root().hasAttribute("data-page-back") ? 1 - down < edge : down < edge;
+  return y / window.innerHeight < edge;
 }
 function press(event: PointerEvent) {
   const { clientX: x, clientY: y, timeStamp: time } = event;
@@ -88,11 +87,10 @@ if (typeof window !== "undefined") {
 }
 
 /** `update` puts the new page in place. The browser holds the old picture until it is done. `wanted` is asked again once it is this one's turn. */
-export async function blend(update: () => void | Promise<void>, { back = false, samePage = false, wanted = () => true }: { back?: boolean; samePage?: boolean; wanted?: () => boolean } = {}) {
+export async function blend(update: () => void | Promise<void>, { samePage = false, wanted = () => true }: { samePage?: boolean; wanted?: () => boolean } = {}) {
   while (running) await hurry();
   if (!wanted()) return;
   root().dataset.pageChange = "old";
-  root().toggleAttribute("data-page-back", back);
   root().toggleAttribute("data-same-page", samePage);
   // The menu goes with the old page, in the same motion.
   root().toggleAttribute("data-from-menu", document.body.hasAttribute("data-site-sidebar-open"));
@@ -112,7 +110,7 @@ export async function blend(update: () => void | Promise<void>, { back = false, 
     edge.remove();
     if (running !== mine) return;
     running = null;
-    for (const name of ["data-page-change", "data-page-back", "data-same-page", "data-from-menu"]) root().removeAttribute(name);
+    for (const name of ["data-page-change", "data-same-page", "data-from-menu"]) root().removeAttribute(name);
   };
   mine.finished.then(over, over);
   await mine.updateCallbackDone;
