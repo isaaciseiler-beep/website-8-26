@@ -1,4 +1,5 @@
 import { fromThisSite, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
+import { takeAiCall } from "../server/ai-budget.js";
 import { visitorLimit } from "../server/visitor-limit.js";
 
 // https://docs.mistral.ai/studio/audio/speech-to-text/transcribe-files
@@ -46,6 +47,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     if (!audio) return sendJson(response, 413, { error: "That recording is too long." });
     if (!isRecording(audio)) return sendJson(response, 400, { error: "That recording can't be read." });
     if (!allowCall(request)) return sendJson(response, 429, { error: "Too many recordings. Try again shortly." });
+    if (!await takeAiCall()) return sendJson(response, 429, { error: "Voice is resting until tomorrow. Typing still works." });
 
     const form = new FormData();
     form.append("model", process.env.MISTRAL_TRANSCRIBE_MODEL?.trim() || DEFAULT_MODEL);

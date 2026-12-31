@@ -26,6 +26,8 @@ const TABLES = [
     locked_until timestamptz,
     last_step bigint not null default 0
   )`,
+  // Paid AI calls so far, one row a day (ai-budget.ts). Nothing about who asked or what.
+  "create table if not exists ai_calls (day date primary key, used int not null)",
 ];
 
 let run: Query | null = null;

@@ -18,6 +18,7 @@ import { linkPreviews, pageAsked } from "../server/link-previews.js";
 import { ANSWER_CHOICES } from "../src/lib/answerChoices.js";
 import { jevAnswer } from "../server/jev-answer.js";
 import { askInkling, inklingModel } from "../server/inkling.js";
+import { takeAiCall } from "../server/ai-budget.js";
 import { visitorLimit } from "../server/visitor-limit.js";
 import {
   getAssistantGuidance,
@@ -48,7 +49,7 @@ const MAX_USER_MESSAGES = 5;
 const MAX_TEXTS = 8;
 const MAX_MESSAGE_CHARS = 1600;
 
-// Over the limit, visitors still get the written answer built from published content.
+// Over the limit, visitors still get the written answer built from published content. The day's total is counted in ai-budget.ts.
 const allowModelCall = visitorLimit({ perMinute: 12, perDay: 250, dailySetting: "CHAT_DAILY_CALL_LIMIT" });
 
 const getEnvValue = (value?: string) => {
@@ -410,9 +411,13 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const jevStarted = Date.now();
     // Tests that ask for one AI by name get that one.
     const comparing = process.env.VERCEL_ENV === "preview" && Boolean(body.mind);
-    const answer = brief && allowed && !comparing && !wanted && !wantsToWrite(latestMessage.content) ? await jevAnswer(latestMessage.content, userMessages[turn - 1]?.content, body.shown) : undefined;
+    // Every paid call comes out of the day's budget first. One place covers Jev and the first AI, and a second AI needs its own.
+    let paid = allowed && await takeAiCall();
+    const answer = brief && paid && !comparing && !wanted && !wantsToWrite(latestMessage.content) ? await jevAnswer(latestMessage.content, userMessages[turn - 1]?.content, body.shown) : undefined;
     const jevMs = Date.now() - jevStarted;
     for (const mind of answer ? [] : minds) {
+      if (!paid && !(paid = await takeAiCall())) break;
+      paid = false;
       try {
         const { output, usage: spent } = await mind.ask();
         const written = normalizeAssistantDraft(output, validEvidenceIds);
@@ -436,7 +441,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     draft.answer = sanitizeAnswerLinks(draft.answer, retrieved);
     let sources: Array<{ id: string; title: string; url?: string }> = brief && !draft.evidence_ids.length ? [] : sourcePayload(retrieved, draft.evidence_ids);
     if (brief && responseMode === "fallback") {
-      const published = buildBriefAnswer(latestMessage.content, intent, onScreen?.id, turn, messages.filter((message) => message.role === "assistant").map((message) => message.content).join(" "), wanted);
+      const hello = smallTalk(latestMessage.content, turn);
+      const published: ReturnType<typeof buildBriefAnswer> = hello ? { answer: hello } : buildBriefAnswer(latestMessage.content, intent, onScreen?.id, turn, messages.filter((message) => message.role === "assistant").map((message) => message.content).join(" "), wanted);
       draft.answer = published.answer;
       sources = published.source ? [published.source] : [];
     }
