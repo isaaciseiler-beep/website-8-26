@@ -63,12 +63,11 @@ interface Message {
   leaving?: boolean;
 }
 
-/** Every message goes the same calm way in about a second: it lands, says Delivered long enough to read, then Read, then the answer. */
-const READ_AFTER = 960;
-/** Read has taken Delivered's place. An answer that is there by now comes straight in, and only one that isn't gets the dots. */
-const ANSWER_AFTER = 1160;
-/** Dots that did appear stay at least this long, so they never flash by. */
-const DOTS_STAY = 500;
+/** Every message goes the same calm way: it lands, says Delivered long enough to read, then Read, then the dots, then the answer. */
+const READ_AFTER = 900;
+const DOTS_AFTER = 1050;
+/** Every answer has the dots first, for at least this long. A slower one keeps them until it is there. */
+const DOTS_STAY = 700;
 /** Two texts are two arrivals. */
 const SECOND_AFTER = 400;
 const LEAVE = 160;
@@ -362,27 +361,29 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   };
   const choicesFor = (next: NoteDraft | null): Choices | undefined => !next ? undefined : next.step === "review" ? "review" : undefined;
   /** Shows a new line and moves the note along with it. Changing something puts it back in the box. */
-  const nextLine = async (next: NoteDraft | null, line: string, after = 0) => {
+  const nextLine = async (next: NoteDraft | null, line: string, dots?: number) => {
     setBusy(true);
     const { current: turn } = noteTurn;
-    if (after) await wait(after);
-    if (!mounted.current || turn !== noteTurn.current) return;
-    add({ from: "site", personal: true, text: line, choices: choicesFor(next), letter: next?.step === "review" ? { name: next.name, email: next.email, message: next.message } : undefined });
+    const reply = dots ?? add({ from: "site", personal: true });
+    if (dots === undefined) await wait(DOTS_STAY);
+    if (!mounted.current) return;
+    if (turn !== noteTurn.current) { void drop(reply); return; }
+    change(reply, { at: Date.now(), text: line, choices: choicesFor(next), letter: next?.step === "review" ? { name: next.name, email: next.email, message: next.message } : undefined });
     setDraft(next);
     if (next?.editing) setQuestion(next[next.step as "name" | "email" | "message"]);
     setBusy(false);
     if (window.matchMedia?.("(hover: hover)")?.matches) field.current?.focus({ preventScroll: true });
   };
-  const mail = async (note: NoteDraft) => {
+  const mail = async (note: NoteDraft, dots?: number) => {
     setBusy(true);
     setDraft({ ...note, step: "sending" });
     let sent = true;
     const going = sendContactNote({ name: note.name, email: note.email, message: note.message, website: "", id: note.id, took: Date.now() - note.since }).catch(() => { sent = false; });
     // Trying again takes the place of the line that said it failed.
     const before = latest.current.at(-1);
-    const again = before?.choices === "failed";
+    const again = dots === undefined && before?.choices === "failed";
     if (again) change(before.id, { text: undefined, choices: undefined });
-    const reply = again ? before.id : add({ from: "site", personal: true });
+    const reply = dots ?? (again ? before.id : add({ from: "site", personal: true }));
     await Promise.all([going, wait(DOTS_STAY)]);
     if (!mounted.current) return;
     change(reply, sent ? { text: `Sent. When Isaac writes back, it’ll come to ${note.email}.`, at: Date.now() } : { text: "That didn’t send, but your note is safe here.", choices: "failed", at: Date.now() });
@@ -394,25 +395,31 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     if (busy) return;
     glide();
     const note = writing.current;
-    if (pick === "write") { const next = startNote(); void nextLine(next, "Happy to pass that on. What’s your name?", LEAVE); return; }
+    if (pick === "write") { const next = startNote(); void nextLine(next, "Happy to pass that on. What’s your name?"); return; }
     if (!note) return;
     if (pick === "send") void mail(note);
-    else void nextLine({ ...note, step: "change" }, CHANGE, LEAVE);
+    else void nextLine({ ...note, step: "change" }, CHANGE);
   };
-  /** Delivered, then Read, then it is time for an answer that needs no waiting for. True once something else has taken over. */
-  const reads = async (id: number, over: () => boolean) => {
+  /** Delivered, then Read, then the dots where the answer will be. True once something else has taken over. */
+  const reads = async (id: number, reply: Partial<Message> & { id: number }, over: () => boolean) => {
     await wait(READ_AFTER);
     if (!mounted.current || over()) return true;
     change(id, { state: "read" });
-    await wait(ANSWER_AFTER - READ_AFTER);
-    return !mounted.current || over();
+    await wait(DOTS_AFTER - READ_AFTER);
+    if (!mounted.current || over()) return true;
+    setThread(messages => [...messages, { from: "site", at: Date.now(), ...reply }]);
+    await wait(DOTS_STAY);
+    if (!mounted.current) return true;
+    if (over()) { void drop(reply.id); return true; }
+    return false;
   };
   const answer = async (id: number, note: NoteDraft, text: string) => {
     setBusy(true);
     const { draft: next, say: line, send: go } = answerNote(note, text);
     const { current: turn } = noteTurn;
-    if (await reads(id, () => turn !== noteTurn.current)) return;
-    if (go) void mail(note); else void nextLine(next, line);
+    const reply = count.current += 1;
+    if (await reads(id, { id: reply, personal: true }, () => turn !== noteTurn.current)) return;
+    if (go) void mail(note, reply); else void nextLine(next, line, reply);
   };
 
   /** The reply being waited for. Saying something else in the meantime lets go of it, and the next one answers both. */
@@ -427,16 +434,12 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     const over = () => !mounted.current || run.current.number !== number;
     setBusy(true);
     const sent = Date.now();
-    const until = (time: number) => wait(time - Date.now());
-    let since = 0;
+    const until = (time: number) => wait(sent + time - Date.now());
     const read = window.setTimeout(() => change(id, { state: "read" }), READ_AFTER);
     const dots = window.setTimeout(() => {
       if (over()) return;
-      since = Date.now();
-      setThread(messages => [...messages, { id: reply, from: "site", at: since }]);
-    }, ANSWER_AFTER);
-    /** The answer is here: straight in, or in place of the dots. */
-    const here = () => { window.clearTimeout(dots); return until(since ? since + DOTS_STAY : sent + ANSWER_AFTER); };
+      setThread(messages => [...messages, { id: reply, from: "site", at: Date.now() }]);
+    }, DOTS_AFTER);
     const put = (message: Omit<Message, "id" | "at" | "from">, tapback?: Tapback) => setThread(messages => {
       const words: Message = { ...message, id: reply, from: "site", at: Date.now() };
       const all = messages.map(one => one.id === id ? { ...one, state: "read" as const, ...(tapback && { tapback }) } : one.id === reply ? words : one);
@@ -450,7 +453,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
         // They want to write to Isaac, so the reply is simply the first question.
         const way = await wayToWrite();
         if (over()) return;
-        await here();
+        await until(DOTS_AFTER + DOTS_STAY);
         if (over()) return;
         if (way === "mail") {
           put({ text: BY_EMAIL, choices: way });
@@ -468,7 +471,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       const parts = way === "mail" ? byEmail(written) : written;
       const justReacted = said.filter(message => message.from === "visitor").slice(-2, -1)[0]?.tapback;
       const tapback = result.reaction !== justReacted ? result.reaction : undefined;
-      await here();
+      await until(DOTS_AFTER + DOTS_STAY);
       if (over()) return;
       // The link and the offer come with the last text, so there is one arrival and not three. The same link never shows twice, unless they ask for it.
       const card = result.previews?.find(({ url, asked }) => asked || !latest.current.some(message => message.card?.url === url));
@@ -480,8 +483,10 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
         add({ from: "site", text: part, ...(index === parts.length - 2 ? extras : {}) });
       }
     } catch {
+      // Never sent, so it was never read, and nobody is writing.
       window.clearTimeout(read);
-      await here();
+      window.clearTimeout(dots);
+      await until(DOTS_AFTER);
       if (over()) return;
       change(id, { state: "failed" });
       await drop(reply);
@@ -540,11 +545,12 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   };
   /** A question about setup that has one right answer gets it without the AI. */
   const tell = async (id: number, setup: SetupReply, tile?: string) => {
-    const { number } = run.current = { number: run.current.number + 1, reply: 0 };
+    const { number } = run.current = { number: run.current.number + 1, reply: count.current += 1 };
+    const { reply } = run.current;
     const over = () => !mounted.current || run.current.number !== number;
     setBusy(true);
-    if (await reads(id, over)) return;
-    add({ from: "site", tile, text: setup.text, setup });
+    if (await reads(id, { id: reply, tile }, over)) return;
+    change(reply, { text: setup.text, setup, at: Date.now() });
     setBusy(false);
   };
   const shownFirst = (asked: Message[]) => (talk?.ready ?? []).filter(({ ask: question }) => !asked.some(({ from, text }) => from === "visitor" && readyFor(text ?? "", talk!.ready)?.ask === question));
@@ -575,14 +581,14 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       const next = shownFirst([...latest.current, { id: 0, from: "visitor", text: ready.ask, at: 0 }]).find(({ id }) => !shown.some(other => other.id === id));
       return shown.map(one => one.id !== ready.id ? one : next ?? one);
     });
-    due.current = { id: count.current += 1, from: "site", ...written(ready), choices: undefined, at: Date.now() };
-    const [way, late] = await Promise.all([ready.offer ? wayToWrite() : undefined, reads(id, () => run.current.number !== number)]);
+    const reply = count.current += 1;
+    due.current = { id: reply, from: "site", ...written(ready), choices: undefined, at: Date.now() };
+    const [way, late] = await Promise.all([ready.offer ? wayToWrite() : undefined, reads(id, { id: reply }, () => run.current.number !== number)]);
     if (late || !due.current || run.current.number !== number) return;
-    const { id: reply } = due.current;
     due.current = null;
     // The same link never shows twice.
     const card = latest.current.some(message => message.card && message.card.url === ready.card?.url) ? undefined : ready.card;
-    setThread(messages => [...messages, { id: reply, from: "site", at: Date.now(), ...written(ready), card, ...(way === "mail" && ready.mail ? { text: ready.mail } : {}), choices: way }]);
+    change(reply, { at: Date.now(), ...written(ready), card, ...(way === "mail" && ready.mail ? { text: ready.mail } : {}), choices: way });
     reveal();
   };
   /** Every question here with a written answer. */
@@ -641,7 +647,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     if (busy) void drop(run.current.reply);
     const letGo = busy ? run.current.reply : 0;
     // A written answer still on its way is there at once, so no question is passed over.
-    const before = due.current ? [...latest.current, due.current] : latest.current;
+    const { current: owed } = due;
+    const before = owed ? [...latest.current.filter(message => message.id !== owed.id), owed] : latest.current;
     due.current = null;
     const next: Message[] = [...before.filter(message => !tile || message.tile !== tile).map(message => message.id === letGo && !message.text ? { ...message, leaving: true } : message), { id, from: "visitor", text: content, state: "delivered", sound, personal: note ? true : undefined, tile, at: Date.now() }];
     glide(from ?? { x: 18, y: -26 });
@@ -786,7 +793,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       {thread.length > 0 && <div className="ask-thread" data-folded={folded || undefined}>
         <div ref={scroller} className="ask-thread-scroll" onScroll={() => measure()}>
           <div role="log" aria-label="Conversation" aria-live={quiet ? "off" : undefined} aria-busy={busy}>
-            <div className="ask-time" data-old={old.size > 0 && !opening || undefined}><p><b>{day(thread[0].at)}</b> {hour(thread[0].at)}</p></div>
+            <div className="ask-time" data-old={old.size > 0 && !opening || undefined}><p>{day(thread[0].at)} {hour(thread[0].at)}</p></div>
             {thread.map((message, index) => {
               const { state, choices } = message;
               // A line on its way out no longer counts as a neighbour, so nothing shifts again once it is gone.

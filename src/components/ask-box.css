@@ -70,7 +70,6 @@
 /* When it began, once, over the first message. */
 .ask-time { color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 1.4; letter-spacing: 0; text-align: center; animation: ask-appear 400ms var(--motion-ease) both; }
 .ask-time[data-old] { animation: none; }
-.ask-time b { font-weight: 600; }
 .ask-row[data-from="visitor"] > div { align-items: flex-end; }
 /* The site's own corners, and exactly the width of its longest line. Its right edge is the box's. */
 .ask-bubble { position: relative; isolation: isolate; flex: none; max-width: min(76%, 30em); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); line-height: 21px; }
