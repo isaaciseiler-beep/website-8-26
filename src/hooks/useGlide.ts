@@ -18,7 +18,7 @@ const READING = 40;
  * the browser puts it in place at once, and every row then glides there from where it was seen last.
  * A change that comes mid-glide keeps the speed it already had, so several arrivals are one movement and not several hops.
  */
-export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, onMove, lowered }: { on: boolean; change: unknown; still: boolean; onMove: (left: number) => void; /** How far down the sheet that holds it all is. */ lowered: () => number }) {
+export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, onMove, outside }: { on: boolean; change: unknown; still: boolean; onMove: (left: number) => void; /** How far out to the left the sheet that holds it all is. */ outside: () => number }) {
   const rows = useRef(new Map<HTMLElement, Row>());
   const flights = useRef<Flight[]>([]);
   const size = useRef({ width: 0, height: 0 });
@@ -28,8 +28,8 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
   const takeoff = useRef<Takeoff | null>(null);
   const moved = useRef(onMove);
   moved.current = onMove;
-  const sheet = useRef(lowered);
-  sheet.current = lowered;
+  const sheet = useRef(outside);
+  sheet.current = outside;
   const quiet = useRef(still);
   quiet.current = still;
 
@@ -40,7 +40,7 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
     flights.current = flights.current.filter(({ bubble, copy, box, x, y }) => {
       if (!bubble.isConnected || !x.at && !y.at) { bubble.style.visibility = ""; copy.remove(); return false; }
       const from = box.getBoundingClientRect(), to = bubble.getBoundingClientRect();
-      copy.style.transform = `translate(${(to.left - from.left + x.at).toFixed(2)}px, ${(to.top - sheet.current() - from.top + y.at).toFixed(2)}px)`;
+      copy.style.transform = `translate(${(to.left + sheet.current() - from.left + x.at).toFixed(2)}px, ${(to.top - from.top + y.at).toFixed(2)}px)`;
       return true;
     });
   };
@@ -79,8 +79,8 @@ export function useGlide(scroller: RefObject<HTMLElement>, { on, change, still, 
     const foot = box.getBoundingClientRect(), end = bubble.getBoundingClientRect();
     const words = bubble.querySelector<HTMLElement>("p");
     const { paddingLeft = "0", paddingTop = "0", lineHeight = "0" } = words ? getComputedStyle(words) : {};
-    const x = foot.left + from.x - end.left - parseFloat(paddingLeft);
-    const y = foot.bottom + from.y - (end.top - sheet.current() + (words?.offsetTop ?? 0) + parseFloat(paddingTop) + parseFloat(lineHeight) / 2);
+    const x = foot.left + from.x - end.left - sheet.current() - parseFloat(paddingLeft);
+    const y = foot.bottom + from.y - (end.top + (words?.offsetTop ?? 0) + parseFloat(paddingTop) + parseFloat(lineHeight) / 2);
     box.append(copy);
     if (!from.seen) copy.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: "linear" });
     if (from.bare) {

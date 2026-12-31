@@ -233,7 +233,8 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   useKeyboardLift(field);
   const count = useRef(Math.max(kept.count, ...thread.map(({ id }) => id)));
   const scroller = useRef<HTMLDivElement>(null);
-  useTimesDrag(scroller, thread.length > 0);
+  // On a phone the same push puts the chat away.
+  useTimesDrag(scroller, thread.length > 0 && !phone);
   /** How far the newest line still has to rise. */
   const rising = useRef(0);
   /** Each fade deepens with how much there is past its edge, so it comes and goes with the scroll instead of switching on. */
@@ -257,7 +258,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   /** Nothing said yet, but the box was tapped, so the chat is open with three questions to start from. */
   const [starting, setStarting] = useState(false);
   const up = phone && (Boolean(terminal?.open) || (thread.length > 0 || starting) && !folded);
-  /** What the sheet shows. On its way down it keeps showing what it had. */
+  /** What the sheet shows. On its way out it keeps showing what it had. */
   const showing = useRef<"terminal" | "chat">("chat");
   if (up) showing.current = terminal?.open ? "terminal" : "chat";
   // Opened from the menu, it is already in place when the menu fades.
@@ -265,16 +266,16 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const underMenu = useRef(menu);
   if (up && underMenu.current && !menu) atOnce.current = true;
   useEffect(() => { underMenu.current = menu; }, [menu]);
-  const lower = () => {
+  const leave = () => {
     const focused = document.activeElement as HTMLElement | null;
     if (focused?.closest(".ask-box")) focused.blur();
     setFolded(true);
     if (terminal?.open || terminal?.visiting) terminal.dismiss();
   };
-  const raise = () => { if (showing.current === "terminal") terminal?.show(); else { setStarting(Boolean(suggestions)); setFolded(false); } };
-  const lowered = useChatSheet(sheet, { phone, open: up, still: reduced, atOnce, onClose: lower, onOpen: raise, onAway: () => leaveNote() });
-  useBackCloses(phone, up, { onClose: now => { atOnce.current = now; lower(); }, onOpen: raise });
-  // A link in the chat opens its page behind it, and then the chat goes down.
+  const enter = () => { if (showing.current === "terminal") terminal?.show(); else { setStarting(Boolean(suggestions)); setFolded(false); } };
+  const outside = useChatSheet(sheet, { phone, open: up, still: reduced, atOnce, onClose: leave, onOpen: enter, onAway: () => leaveNote() });
+  useBackCloses(phone, up, { onClose: now => { atOnce.current = now; leave(); }, onOpen: enter });
+  // A link in the chat opens its page behind it, and then the chat goes out.
   useEffect(() => {
     if (!phone || talk || !up || terminal?.open || chatInHistory()) return;
     const frame = requestAnimationFrame(() => setFolded(true));
@@ -298,7 +299,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     return () => covered.forEach(part => part.removeAttribute("inert"));
   }, [up]);
 
-  const glide = useGlide(scroller, { on: thread.length > 0, change: thread, still: reduced, onMove: measure, lowered });
+  const glide = useGlide(scroller, { on: thread.length > 0, change: thread, still: reduced, onMove: measure, outside });
   const finish = () => { greeted = true; glide.land(); setOpening(null); };
   const playing = opening !== null;
   useEffect(() => {
@@ -491,9 +492,9 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
 
   const mobile = useIsMobile();
   const [terminalUsed, setTerminalUsed] = useState(false);
-  /** Escape or a click anywhere empty in the pane puts the conversation away, as it does Terminal. On a phone it has the screen, so there it is the X, a pull down, or Back.
+  /** Escape or a click anywhere empty in the pane puts the conversation away, as it does Terminal. On a phone it has the screen, so there it is the X, a push to the left, or Back.
       A pane that is only visiting has its own version (SiteChromeProvider), and on About the conversation is the page. */
-  const putAway = () => { if (phone) { lower(); return; } setFolded(true); leaveNote(); };
+  const putAway = () => { if (phone) { leave(); return; } setFolded(true); leaveNote(); };
   const wasVisiting = useRef(false);
   useEffect(() => { if (!phone && wasVisiting.current && !terminal?.visiting) leaveNote(); wasVisiting.current = Boolean(terminal?.visiting); }, [terminal?.visiting]);
   const closable = (phone ? up : thread.length > 0 && !folded && !talk) && !terminal?.open && !terminal?.visiting;
@@ -790,9 +791,9 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
         {/* For the keyboard and screen readers. It shows only while it has the focus. */}
         {!talk && !phone && <button type="button" className="ask-fold" onClick={() => { putAway(); if (terminal?.visiting) terminal.dismiss(); else field.current?.focus({ preventScroll: true }); }}>Close the conversation</button>}
       </div>}
-      {terminal && (terminal.open || terminalUsed) && <TerminalPane open={terminal.open} onClose={phone ? lower : terminal.dismiss} onPick={pick} />}
+      {terminal && (terminal.open || terminalUsed) && <TerminalPane open={terminal.open} onClose={phone ? leave : terminal.dismiss} onPick={pick} />}
       {phone && !talk && suggestions && <div className="ask-starters"><Suggestions sets={suggestions} away={!up || thread.length > 0} onPick={(ready, words) => ask(ready.ask, ready, tappedAt(words))} /></div>}
-      {phone && <CornerClose className="ask-close" aria-label="Close the chat" onClick={lower} />}
+      {phone && <CornerClose className="ask-close" aria-label="Close the chat" onClick={leave} />}
       </div>
     </section>
   );

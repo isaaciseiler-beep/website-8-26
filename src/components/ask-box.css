@@ -226,7 +226,7 @@
 .ask-words li a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .ask-words .about-whole { white-space: nowrap; }
 
-/* On a phone the chat is one sheet over the whole page, in the page's own color. useChatSheet slides it up from behind the box and back, and only its transform ever changes.
+/* On a phone the chat is one sheet over the whole page, in the page's own color. useChatSheet slides it in from the left and back out, and only its transform ever changes.
    The box and the strip it stands on never move. From the bottom: the page, the question on its strip, the sheet, the box. */
 @container home (max-width: 759px) {
   .home-pane .ask-box { position: relative; display: grid; flex: 1; grid-template: minmax(0, 1fr) auto auto auto / minmax(0, 1fr); min-height: 0; }
@@ -240,11 +240,11 @@
   /* On About the next question stays with the box. */
   .ask-box[data-talk] .ask-suggestions { z-index: 2; }
   .ask-box[data-talk] > .ask-sheet { grid-area: 1 / 1 / 2 / 2; }
-  /* It runs on behind the box, and its edge is a fine line that rests just off the top of the screen. */
-  .ask-sheet::before { content: ''; position: absolute; inset: 0 0 -240px; background: hsl(var(--background)); box-shadow: 0 -1px hsl(var(--foreground) / .14); }
+  /* It runs on behind the box, and its edge is a fine line that rests just off the side of the screen. */
+  .ask-sheet::before { content: ''; position: absolute; inset: 0 0 -240px; background: hsl(var(--background)); box-shadow: 1px 0 hsl(var(--foreground) / .14); }
   .ask-sheet .ask-thread { position: absolute; inset: calc(56px + env(safe-area-inset-top)) var(--home-edge) 0; justify-content: flex-end; }
   .ask-sheet[data-showing="terminal"] .ask-thread, .home-pane .ask-sheet:not([data-showing="terminal"]) .terminal { visibility: hidden; opacity: 0; transition: opacity 180ms linear, visibility 0s 180ms; }
-  /* Opened with nothing said yet, it has room for all three questions. They come up with it, right over the page's one. */
+  /* Opened with nothing said yet, it has room for all three questions. They come in with it, right over the page's one. */
   .ask-starters { position: absolute; inset: auto var(--home-edge) 0; transition: opacity 160ms linear, visibility 0s; }
   .ask-starters .ask-suggestions button:nth-child(n+2) { display: block; }
   .ask-sheet[data-showing="terminal"] .ask-starters, .ask-sheet:has(.ask-thread) .ask-starters { visibility: hidden; opacity: 0; transition: opacity 160ms linear, visibility 0s 160ms; }

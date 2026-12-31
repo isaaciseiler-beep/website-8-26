@@ -12,9 +12,9 @@ import { SidebarSurface, type SidebarProps } from './Sidebar';
 import { SiteHeaderSurface, type SiteHeaderProps } from './SiteHeader';
 
 type Registration<T> = { props: T };
-/** How long a pane takes to leave (--motion-panel). On a phone, the chat has to be all the way down. */
+/** How long a pane takes to leave (--motion-panel). On a phone, the chat has to be all the way out. */
 const LEAVE_MS = 420;
-const LOWER_MS = 700;
+const OUT_MS = 700;
 
 export default function SiteChromeProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -63,7 +63,7 @@ export default function SiteChromeProvider({ children }: { children: ReactNode }
     if (!visiting) return;
     if (visiting === 'menu' && !open) { setVisiting(null); return; }
     if (visiting !== 'here') {
-      const timer = window.setTimeout(() => setVisiting(null), phoneLayout() && visiting === 'leaving' ? LOWER_MS : LEAVE_MS);
+      const timer = window.setTimeout(() => setVisiting(null), phoneLayout() && visiting === 'leaving' ? OUT_MS : LEAVE_MS);
       return () => window.clearTimeout(timer);
     }
     if (terminal) return;
