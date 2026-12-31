@@ -176,6 +176,19 @@
       ]
     },
     {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/privacy",
       "headers": [
         {
@@ -582,6 +595,14 @@
     {
       "source": "/api/visits",
       "destination": "/api/chat-feedback?visits=1"
+    },
+    {
+      "source": "/api/admin",
+      "destination": "/api/chat-feedback?admin=1"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
     },
     {
       "source": "/privacy",

@@ -13,6 +13,7 @@ import mcpHandler from "./api/mcp";
 import { llmsText } from "./api/public-content";
 import contactHandler from "./api/contact";
 import chatFeedbackHandler from "./api/chat-feedback";
+import { adminHandler } from "./server/admin";
 import { visitsHandler } from "./server/visits";
 import strikeTrackerHandler from "./api/strike-tracker";
 import tidalHandler from "./api/tidal";
@@ -85,8 +86,13 @@ const localApiPlugin = (mode: string): Plugin => ({
     });
     server.middlewares.use("/api/visits", (request, response) => {
       const env = loadEnv(mode, process.cwd(), "");
-      for (const key of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]) applyEnv(key, env[key]);
+      applyEnv("DATABASE_URL", env.DATABASE_URL);
       void visitsHandler(request, response);
+    });
+    server.middlewares.use("/api/admin", (request, response) => {
+      const env = loadEnv(mode, process.cwd(), "");
+      for (const key of ["DATABASE_URL", "ADMIN_SECRET"]) applyEnv(key, env[key]);
+      void adminHandler(request, response);
     });
     server.middlewares.use("/api/chat-feedback", (request, response) => {
       const env = loadEnv(mode, process.cwd(), "");

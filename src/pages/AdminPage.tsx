@@ -1,0 +1,162 @@
+import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { renderSVG } from "uqr";
+import Sidebar from "@/components/Sidebar";
+import SiteHeader from "@/components/SiteHeader";
+import { useSidebarState } from "@/lib/siteChrome";
+import { askOf } from "@/lib/suggestions";
+import { leaveMeOut } from "@/lib/visits";
+import "./admin-page.css";
+
+interface Count { name: string; count: number }
+interface Numbers {
+  days: number;
+  totals: { views: number; visitors: number; returning: number };
+  daily: { day: string; views: number }[];
+  pages: Count[]; sources: Count[]; countries: Count[]; devices: Count[]; questions: Count[];
+  returning: { from: string | null; days: number; last: string; pages: string[] }[];
+}
+type Door = { state: "loading" | "code" | "wrong" | "locked" | "down" } | { state: "setup"; secret: boolean; database: boolean } | { state: "in"; numbers: Numbers };
+
+const RANGES = [7, 30, 90];
+const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const pageName = (path: string) => path === "/" ? "Home" : path.slice(1).replace(/^(?:projects|writing)\//, "").replaceAll("-", " ").replace(/^./, first => first.toUpperCase());
+const countries = new Intl.DisplayNames("en", { type: "region" });
+const times = (count: number, one: string) => `${count.toLocaleString()} ${one}${count === 1 ? "" : "s"}`;
+
+/** 160 random bits, made in this browser. It goes to Google Authenticator and Vercel, and nowhere else. */
+const newSecret = () => [...crypto.getRandomValues(new Uint8Array(32))].map(byte => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[byte & 31]).join("");
+
+function Setup({ secret, database }: { secret: boolean; database: boolean }) {
+  const key = useMemo(newSecret, []);
+  const [copied, setCopied] = useState(false);
+  const code = useMemo(() => renderSVG(`otpauth://totp/seiler.page:Isaac?secret=${key}&issuer=seiler.page`, { border: 2 }), [key]);
+  return <>
+    <h1>Set up admin</h1>
+    {!database && <section>
+      <h2>Connect the database</h2>
+      <p>In Vercel, open this project’s Storage tab, add Neon on its free plan, and connect it to this project.</p>
+    </section>}
+    {!secret && <section>
+      <h2>Link Google Authenticator</h2>
+      <p>Scan this in the app. The code is made here, in your browser, and changes each time this page loads.</p>
+      <div className="admin-qr" role="img" aria-label="QR code for Google Authenticator" dangerouslySetInnerHTML={{ __html: code }} />
+      <p>Then copy the same key into Vercel, under Settings, Environment Variables, with the name <code>ADMIN_SECRET</code>. Mark it sensitive, and don’t send it to anyone.</p>
+      <button type="button" className="admin-button" onClick={() => void navigator.clipboard.writeText(key).then(() => setCopied(true))}>{copied ? "Copied" : "Copy the key"}</button>
+    </section>}
+    <section><p>Redeploy, and come back to this page.</p></section>
+  </>;
+}
+
+function SignIn({ state, onIn }: { state: "code" | "wrong" | "locked"; onIn: (code: string) => Promise<void> }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const enter = async (digits: string) => {
+    if (busy || digits.length !== 6) return;
+    setBusy(true);
+    await onIn(digits);
+    setBusy(false);
+    setCode("");
+  };
+  return <form className="admin-door" onSubmit={(event: FormEvent) => { event.preventDefault(); void enter(code); }}>
+    <h1><label htmlFor="admin-code">Code from Google Authenticator</label></h1>
+    <input id="admin-code" value={code} inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus readOnly={busy} aria-describedby="admin-says"
+      onChange={event => { const digits = event.target.value.replace(/\D/g, ""); setCode(digits); void enter(digits); }} />
+    <p id="admin-says" role="status">{busy ? "Checking" : state === "wrong" ? "That code didn’t work. Try the next one." : state === "locked" ? "Too many tries. Wait a while, then try again." : ""}</p>
+  </form>;
+}
+
+/** Page views by day. Pointing at a day, or moving to it with the arrow keys, names it above. */
+function Days({ daily }: { daily: Numbers["daily"] }) {
+  const [at, setAt] = useState<number | null>(null);
+  const most = Math.max(1, ...daily.map(({ views }) => views));
+  const shown = at === null ? null : daily[at];
+  return <figure className="admin-days">
+    <figcaption><h2>Page views by day</h2><p aria-live="polite">{shown ? `${dayName(shown.day)}: ${times(shown.views, "view")}` : `Most in a day: ${most > 1 || daily.some(({ views }) => views) ? most.toLocaleString() : 0}`}</p></figcaption>
+    <div className="admin-bars" role="group" aria-label="Page views by day. Use the arrow keys." tabIndex={0} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)}
+      onKeyDown={event => {
+        const by = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (!by) return;
+        event.preventDefault();
+        setAt(now => Math.max(0, Math.min(daily.length - 1, (now ?? (by > 0 ? -1 : daily.length)) + by)));
+      }}>
+      {daily.map(({ day, views }, index) => <span key={day} data-at={at === index || undefined} onPointerEnter={() => setAt(index)} onPointerDown={() => setAt(index)}><i style={{ height: `${views / most * 100}%` }} /></span>)}
+    </div>
+    <div className="admin-ends" aria-hidden="true"><span>{dayName(daily[0].day)}</span><span>Today</span></div>
+  </figure>;
+}
+
+function List({ title, counts, name = String, empty = "None yet" }: { title: string; counts: Count[]; name?: (name: string) => string; empty?: string }) {
+  return <section>
+    <h2>{title}</h2>
+    {counts.length ? <ol className="admin-list">{counts.map(({ name: id, count }) => <li key={id}><span>{name(id)}</span><span>{count.toLocaleString()}</span></li>)}</ol> : <p className="admin-quiet">{empty}</p>}
+  </section>;
+}
+
+function Visitors({ numbers, onRange }: { numbers: Numbers; onRange: (days: number) => void }) {
+  const { totals, daily, days } = numbers;
+  return <>
+    <div className="admin-top">
+      <h1>Visitors</h1>
+      <div role="group" aria-label="How far back">{RANGES.map(range => <button key={range} type="button" aria-pressed={range === days} onClick={() => onRange(range)}>{range} days</button>)}</div>
+    </div>
+    <dl className="admin-totals">
+      <div><dt>Page views</dt><dd>{totals.views.toLocaleString()}</dd></div>
+      <div><dt>Visitors</dt><dd>{totals.visitors.toLocaleString()}</dd></div>
+      <div><dt>Came back</dt><dd>{totals.returning.toLocaleString()}</dd></div>
+    </dl>
+    <p className="admin-quiet">Page views count everyone. Visitors, people who came back, and tapped questions only count people with cookies on.</p>
+    <Days daily={daily} />
+    <div className="admin-lists">
+      <List title="Top pages" counts={numbers.pages} name={pageName} />
+      <List title="Where they came from" counts={numbers.sources} empty="No links from other sites yet" />
+      <List title="Tapped questions" counts={numbers.questions} name={askOf} />
+      <List title="Countries" counts={numbers.countries} name={code => countries.of(code) ?? code} />
+      <List title="Devices" counts={numbers.devices} name={device => device === "phone" ? "Phone" : "Computer"} />
+      <section className="admin-back">
+        <h2>People who came back</h2>
+        {numbers.returning.length ? <ol>{numbers.returning.map((person, index) => <li key={index}>
+          <p>{person.from ? `From ${person.from}` : "Came directly"}<span>{times(person.days, "day")}, last on {dayName(person.last)}</span></p>
+          <p className="admin-quiet">{person.pages.map(pageName).filter((page, at, all) => page !== all[at - 1]).join(", then ")}</p>
+        </li>)}</ol> : <p className="admin-quiet">None yet</p>}
+      </section>
+    </div>
+  </>;
+}
+
+/** Isaac's own page. Everything in it comes from /api/admin, which answers only after a code. More sections go below the visitors. */
+export default function AdminPage() {
+  const [sidebarOpen, setSidebarOpen] = useSidebarState();
+  const toggleSidebar = () => setSidebarOpen(open => !open);
+  const [door, setDoor] = useState<Door>({ state: "loading" });
+  // For a new phone: a new code to scan, which only counts once it is in Vercel.
+  const again = new URLSearchParams(location.search).has("setup");
+  const load = useCallback(async (days = 30) => {
+    try {
+      const response = await fetch(`/api/admin?days=${days}`);
+      const answer = await response.json();
+      if (answer.state === "in") { leaveMeOut(); setDoor({ state: "in", numbers: answer }); }
+      else setDoor(answer);
+    } catch { setDoor({ state: "down" }); }
+  }, []);
+  useEffect(() => { if (!again) void load(); }, [again, load]);
+  const enter = async (code: string) => {
+    try {
+      const response = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+      const answer = await response.json() as Door;
+      if (answer.state === "in") await load(); else setDoor(answer);
+    } catch { setDoor({ state: "down" }); }
+  };
+  const leave = () => void fetch("/api/admin", { method: "DELETE" }).then(() => setDoor({ state: "code" }), () => setDoor({ state: "down" }));
+
+  return <div className="min-h-screen bg-background text-foreground">
+    <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
+    <main className="admin-page beside-menu" aria-busy={door.state === "loading" && !again}>
+      {again ? <Setup secret={false} database />
+        : door.state === "setup" ? <Setup {...door} />
+        : door.state === "in" ? <><Visitors numbers={door.numbers} onRange={days => void load(days)} /><button type="button" className="admin-button" onClick={leave}>Sign out</button></>
+        : door.state === "down" ? <><h1>The numbers didn’t load</h1><p className="admin-quiet">The database may be asleep or over its free limit. The rest of the site still works.</p><button type="button" className="admin-button" onClick={() => void load()}>Try again</button></>
+        : door.state !== "loading" && <SignIn state={door.state} onIn={enter} />}
+    </main>
+    <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
+  </div>;
+}

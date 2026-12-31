@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
+import { adminHandler } from "../server/admin.js";
 import { visitsHandler } from "../server/visits.js";
 
 const TABLE = "assistant_feedback";
@@ -27,8 +28,10 @@ const getSupabase = () => {
 };
 
 export default async function handler(request: ApiRequest, response: ApiResponse) {
-  // Vercel allows twelve functions on its free plan and this is the twelfth, so /api/visits comes here too (vercel.json).
-  if (new URL(request.url ?? "/", "http://localhost").searchParams.has("visits")) return visitsHandler(request, response);
+  // Vercel's free plan stops at twelve functions, so /api/visits and /api/admin come here too (vercel.json).
+  const { searchParams } = new URL(request.url ?? "/", "http://localhost");
+  if (searchParams.has("visits")) return visitsHandler(request, response);
+  if (searchParams.has("admin")) return adminHandler(request, response);
   if (request.method !== "POST") {
     sendJson(response, 405, { error: "Method not allowed" });
     return;

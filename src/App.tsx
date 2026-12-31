@@ -32,6 +32,7 @@ const ExperienceGamePage = lazyPart(() => import("./pages/ExperienceGamePage.tsx
 const FulbrightMapPage = lazyPart(() => import("./pages/FulbrightMapPage.tsx"));
 const StrikeTrackerPage = lazyPart(() => import("./pages/StrikeTrackerPage.tsx"));
 const PrivacyPage = lazyPart(() => import("./pages/PrivacyPage.tsx"));
+const AdminPage = lazyPart(() => import("./pages/AdminPage.tsx"));
 const NotFound = lazyPart(() => import("./pages/NotFound.tsx"));
 
 class RouteErrorBoundary extends Component<
@@ -121,6 +122,7 @@ const AnimatedRoutes = () => {
           <Route path="/work" element={<WorkPage />} />
           <Route path="/writing" element={<WritingPage />} />
           <Route path="/writing/:slug" element={<PostPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/projects" element={<Navigate to="/work" replace />} />
           <Route path="/projects/artificial-intelligence-in-state-government-index" element={<AIStateGovernmentIndexPage />} />

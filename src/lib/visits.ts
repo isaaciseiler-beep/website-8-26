@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Counting visits with the site's own cookie. The server holds the rules (server/visits.ts): where a visitor has to
- * say yes first, it sets nothing and answers "ask", and everywhere else it answers "tell". The choice itself is kept
- * in this browser, for as long as the cookie would be.
+ * Counting visits. Every page view is counted, and only the site's own cookie ties them together. The server holds the
+ * rules (server/visits.ts): where a visitor has to say yes first, it sets nothing and answers "ask", and everywhere
+ * else it answers "tell". The choice itself is kept in this browser, for as long as the cookie would be.
  */
 type Said = "yes" | "no" | "seen";
 export type CookieNoteKind = "ask" | "tell";
@@ -11,7 +11,7 @@ interface Visits { note: CookieNoteKind | null; said: Said | null; on: boolean }
 
 const KEY = "cookies";
 const LASTS = 180 * 86_400_000;
-/** Nothing is counted anywhere else. Writing has no room for the note, so it counts only once the note has been answered or read. */
+/** Nothing is counted anywhere else. */
 const COUNTED = /^\/(?:(?:about|work|photos|agents|projects\/[a-z0-9-]{1,100}|writing(?:\/[a-z0-9-]{1,100})?)\/?)?$/;
 
 const read = (): Said | null => {
@@ -35,9 +35,8 @@ const wanted = () => location.hostname === "seiler.page" ? null : new URLSearchP
 
 /** One at a time, so the first answer has set the cookie before the next is sent. */
 let line: Promise<unknown> = Promise.resolve();
-const send = (method: "POST" | "DELETE", body?: () => object | null) => line = line.then(async () => {
+const send = (method: "POST" | "DELETE", body?: () => object) => line = line.then(async () => {
   const content = body?.();
-  if (content === null) return;
   const response = await fetch("/api/visits", { method, headers: { "Content-Type": "application/json" }, body: content && JSON.stringify(content), keepalive: true });
   if (!response.ok || method === "DELETE") return;
   const { note, on } = await response.json() as { note?: CookieNoteKind | null; on?: boolean };
@@ -47,28 +46,36 @@ const send = (method: "POST" | "DELETE", body?: () => object | null) => line = l
   change({ note: now.said === "yes" || now.said && note === "tell" ? null : note ?? null, on: Boolean(on) });
 }).catch(() => { /* A visit that can't be counted is only not counted. */ });
 
-const count = (kind: "page" | "question", name: string, from?: string) => {
+/** Isaac's own browser, once it has been in /admin. It isn't counted. */
+const MINE = "mine";
+export const leaveMeOut = () => { try { localStorage.setItem(MINE, "yes"); } catch { /* Then it is counted. */ } change({ note: null }); };
+const mine = () => { try { return localStorage.getItem(MINE) === "yes" && !wanted(); } catch { return false; } };
+
+const count = (kind: "page" | "accept" | "question", name: string, from?: string) => {
+  if (mine()) return;
   const as = wanted() ?? undefined;
-  void send("POST", () => now.said === "no" || browserSaysNo() ? null : { kind, name, from, as, said: now.said });
+  // Writing has no room for the note, so until it has been answered or read elsewhere, nobody is remembered there.
+  void send("POST", () => ({ kind, name, from, as, said: browserSaysNo() ? "no" : now.said ?? (name.startsWith("/writing") ? "no" : null) }));
 };
 
-let page = "", arrived = false;
+let page = "", arrived = false, source: string | undefined;
 /** The page now on screen. Where someone came from is only the other site's name, and only once. */
 export const countPage = (pathname: string) => {
-  if (!COUNTED.test(pathname) || pathname.startsWith("/writing") && !now.said) { page = ""; return; }
+  if (!COUNTED.test(pathname)) { page = ""; return; }
   if (page === pathname) return;
   page = pathname;
-  let from: string | undefined;
-  try { from = !arrived && document.referrer ? new URL(document.referrer).hostname : undefined; } catch { /* Not an address. */ }
+  const first = !arrived;
   arrived = true;
-  count("page", pathname, from === location.hostname ? undefined : from);
+  if (first) try { source = document.referrer ? new URL(document.referrer).hostname : undefined; } catch { /* Not an address. */ }
+  if (source === location.hostname) source = undefined;
+  count("page", pathname, first ? source : undefined);
 };
 /** A suggested question that was tapped, by its own id. What someone types is never sent here. */
-export const countQuestion = (id: string) => { if (now.on) count("question", id); };
+export const countQuestion = (id: string) => { if (now.on) count("question", id.replace(/-linked$/, "")); };
 
 export const allowCookies = () => {
   choose("yes");
-  if (page) count("page", page);
+  if (page) count("accept", page, source);
 };
 export const refuseCookies = () => {
   choose("no", { on: false });

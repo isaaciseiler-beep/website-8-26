@@ -26,20 +26,29 @@ it("asks, and counts nothing more until the answer is yes", async () => {
   await Promise.resolve();
   expect(sent).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: "Accept" }));
-  await waitFor(() => expect(sent.at(-1)?.body).toMatchObject({ kind: "page", name: "/", said: "yes" }));
+  await waitFor(() => expect(sent.at(-1)?.body).toMatchObject({ kind: "accept", name: "/", said: "yes" }));
   await waitFor(() => expect(screen.queryByRole("region", { name: "Cookies" })).toBeNull());
   visits.countQuestion("taiwan");
   await waitFor(() => expect(sent.at(-1)?.body).toMatchObject({ kind: "question", name: "taiwan" }));
 });
-it("remembers a no and sends nothing after it", async () => {
+it("remembers a no, and sends no taps after it", async () => {
   const visits = await open("ask");
   fireEvent.click(screen.getByRole("button", { name: "Decline" }));
   await waitFor(() => expect(sent.at(-1)?.method).toBe("DELETE"));
+  visits.countQuestion("taiwan"); visits.countPage("/work");
+  await waitFor(() => expect(sent.at(-1)?.body).toMatchObject({ kind: "page", name: "/work", said: "no" }));
+  expect(sent.some(({ body }) => body?.kind === "question")).toBe(false);
+  expect(JSON.parse(localStorage.getItem("cookies")!).said).toBe("no");
+});
+it("remembers nobody on Writing before the note, and leaves Isaac's own browser out", async () => {
+  const visits = await open("ask");
+  act(() => visits.countPage("/writing"));
+  await waitFor(() => expect(sent.at(-1)?.body).toMatchObject({ name: "/writing", said: "no" }));
+  act(() => visits.leaveMeOut());
   const before = sent.length;
-  visits.countPage("/work"); visits.countQuestion("taiwan");
+  act(() => visits.countPage("/about"));
   await new Promise(resolve => setTimeout(resolve, 20));
   expect(sent).toHaveLength(before);
-  expect(JSON.parse(localStorage.getItem("cookies")!).said).toBe("no");
 });
 it("says so elsewhere, and can be opted out of, and leaves once it has been read", async () => {
   const visits = await open("tell");

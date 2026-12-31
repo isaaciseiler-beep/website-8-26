@@ -211,6 +211,8 @@ export function followUp(thread: Said[], page?: string): Ready | undefined {
 const everyOne = [start, career, worked, best, photos, guess, ...Object.keys(PROJECT_SETS).flatMap(id => PROJECT_SETS[id].flatMap(({ ready }) => ready.map(({ ask }) => linked(id, ask))))];
 /** The written answer to exactly this question, with a way to its page. */
 export const byAsk = (ask: string) => everyOne.find(one => plain(one.ask) === plain(ask))!;
+/** The words of a question, from the id it is counted by. A question that has since gone still reads as words. */
+export const askOf = (id: string) => [...READY, ...everyOne].find(one => one.id.replace(/-linked$/, "") === id)?.ask ?? id.replaceAll("-", " ").replace(/^./, first => first.toUpperCase());
 const about = (id: string) => READY.find(one => one.id === id)!;
 
 /** What people type for the same thing. The whole message has to be one of these, so anything more particular still gets its own answer. */

@@ -20,7 +20,7 @@ export default function PrivacyPage() {
       <h2>The cookie</h2>
       <p>It holds one random number, so I can tell that two visits came from the same browser. With it I keep the pages you open, the suggested questions you tap, the site that sent you here, your country, and whether you’re on a phone or a computer.</p>
       <p>I don’t store your name or IP address with it, or anything you type. Once the chat’s AI has moved to your computer, nothing from the chat is counted.</p>
-      <p>The cookie lasts 180 days, and I clear out visits older than that. They sit in a private database at Supabase. I don’t sell them or use them for ads.</p>
+      <p>The cookie lasts 180 days, and I clear out visits older than that. They sit in a private database at Neon. I don’t sell them or use them for ads.</p>
       <h2>Your choice</h2>
       <p role="status">{never ? "Your browser asks sites not to track you, so cookies are off." : off ? "Cookies are off." : allowed ? "Cookies are on. Turning them off also deletes the visits stored with yours." : "You haven’t chosen yet."}</p>
       {!never && <div className="privacy-choice">
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         {!off && <button type="button" onClick={refuseCookies}>Turn cookies off</button>}
       </div>}
       <h2>Without cookies</h2>
-      <p>Vercel, which hosts this site, also counts page views for everyone. It uses no cookies and doesn’t follow you to other sites.</p>
+      <p>The site still counts each page view: the page, the site that sent you, your country, and whether it’s a phone or a computer. Nothing ties one view to another, or to you.</p>
       <p>Questions? <a href={CONTACT_MAILTO}>Email me.</a></p>
     </main>
     <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />

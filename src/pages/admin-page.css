@@ -1,0 +1,46 @@
+/* Isaac's own page, in the site's two greys and two sizes of text. */
+.admin-page { padding: var(--page-start) max(24px, env(safe-area-inset-right)) var(--page-end) var(--page-side); font-size: var(--text-base); line-height: 1.5; }
+.admin-page h1 { font-size: var(--text-title); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; }
+.admin-page h2 { margin-bottom: 8px; font-weight: 400; }
+.admin-page section { min-width: 0; }
+.admin-page > section { max-width: 34em; margin-top: 32px; }
+.admin-page > section p + :is(p, button), .admin-qr + p { margin-top: 16px; }
+.admin-page code { font-size: .9em; }
+.admin-quiet, .admin-list li span + span, .admin-days figcaption p, .admin-ends, .admin-totals dt, .admin-back p span { color: hsl(var(--foreground) / var(--quiet)); }
+.admin-button { min-height: 44px; margin-top: 24px; padding: 0 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); transition: background-color var(--motion-fast) var(--motion-ease); }
+.admin-button:is(:hover, :focus-visible) { background: hsl(var(--bar-fill-lit)); }
+/* A camera reads it best dark on white, whatever the theme. */
+.admin-qr { width: 208px; margin-top: 16px; padding: 8px; border-radius: var(--site-corner-radius); background: white; }
+.admin-qr svg { display: block; width: 100%; height: auto; }
+
+.admin-door { max-width: 20em; }
+.admin-door h1 { font-size: var(--text-base); letter-spacing: 0; line-height: 1.5; }
+.admin-door input { width: 100%; height: var(--bar-height); margin: 12px 0 8px; padding: 0 16px; border: 0; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: .3em; outline: none; }
+.admin-door input:focus { background: hsl(var(--bar-fill-lit)); }
+
+.admin-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+.admin-top div { display: flex; gap: 20px; }
+.admin-top button { min-height: 44px; transition: color var(--motion-fast) var(--motion-ease); }
+.admin-top button[aria-pressed="false"] { color: hsl(var(--foreground) / var(--quiet)); }
+.admin-top button:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
+.admin-totals { display: flex; flex-wrap: wrap; gap: 24px clamp(32px, 6vw, 88px); margin: 32px 0 16px; }
+.admin-totals dd { font-size: 44px; line-height: 1.1; letter-spacing: -.03em; }
+
+.admin-days { margin: 48px 0; }
+.admin-days figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; margin-bottom: 12px; }
+.admin-days h2 { margin: 0; }
+/* Each day takes its whole column, so it is easy to point at, and its bar is thinner. */
+.admin-bars { display: flex; height: 168px; border-bottom: 1px solid hsl(var(--foreground) / .2); outline: none; touch-action: pan-y; }
+.admin-bars:focus-visible { box-shadow: 0 0 0 2px hsl(var(--foreground) / .4); border-radius: 4px; }
+.admin-bars span { display: flex; flex: 1; min-width: 0; align-items: flex-end; justify-content: center; }
+.admin-bars i { width: min(24px, 100% - 2px); border-radius: 4px 4px 0 0; background: hsl(var(--foreground) / .55); transition: background-color var(--motion-fast) var(--motion-ease); }
+.admin-bars span[data-at] i { background: hsl(var(--foreground)); }
+.admin-ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: var(--text-small); }
+
+.admin-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 48px clamp(32px, 5vw, 72px); }
+.admin-list li { display: flex; justify-content: space-between; gap: 24px; padding: 6px 0; }
+.admin-list li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.admin-list li span + span { flex: none; font-variant-numeric: tabular-nums; }
+.admin-back { grid-column: 1 / -1; }
+.admin-back li { padding: 10px 0; }
+.admin-back p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; }

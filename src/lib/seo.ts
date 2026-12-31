@@ -10,7 +10,7 @@ export function metadataForPath(pathname: string) {
   const project = projectItems.find((entry) => path === `/projects/${entry.id}` && !hiddenProjectIds.has(entry.id));
   const override = project ? projectSeo[project.id] : undefined;
   const agentPage = path === TERMINAL.path ? TERMINAL : undefined;
-  const title = page?.title ?? (project ? override?.title ?? `${project.title} | ${SITE_NAME}` : agentPage?.title ?? (path === "/privacy" ? `Privacy | ${SITE_NAME}` : SITE_TITLE));
+  const title = page?.title ?? (project ? override?.title ?? `${project.title} | ${SITE_NAME}` : agentPage?.title ?? (path === "/privacy" ? `Privacy | ${SITE_NAME}` : path === "/admin" ? `Admin | ${SITE_NAME}` : SITE_TITLE));
   const description = page?.description ?? (project ? override?.description ?? project.summary : agentPage?.description ?? SITE_DESCRIPTION);
   const image = new URL(override?.image?.url ?? project?.image ?? page?.image?.url ?? PREVIEW_IMAGE_URL, SITE_URL).href;
   const canonical = new URL(path, SITE_URL).href;
