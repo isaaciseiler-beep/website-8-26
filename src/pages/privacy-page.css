@@ -1,0 +1,10 @@
+.privacy-page { padding: var(--page-start) 24px var(--page-end) var(--page-side); font-size: var(--text-base); line-height: 1.5; }
+.privacy-page > * { max-width: 34em; }
+.privacy-page h1 { font-weight: 400; margin-bottom: 16px; font-size: var(--text-title); line-height: 1.2; letter-spacing: -.02em; }
+.privacy-page h2 { font-weight: 400; margin: var(--section-space) 0 8px; color: hsl(var(--foreground) / var(--quiet)); }
+.privacy-page p { text-wrap: pretty; }
+.privacy-page p + p { margin-top: 1em; }
+.privacy-page a { text-decoration: underline; text-decoration-color: hsl(var(--foreground) / .4); text-underline-offset: 3px; }
+.privacy-choice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.privacy-choice button { min-height: 44px; padding: 0 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); transition: background-color var(--motion-fast) var(--motion-ease); }
+.privacy-choice button:is(:hover, :focus-visible) { background: hsl(var(--bar-fill-lit)); }

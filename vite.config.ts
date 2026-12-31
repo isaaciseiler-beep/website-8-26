@@ -13,6 +13,7 @@ import mcpHandler from "./api/mcp";
 import { llmsText } from "./api/public-content";
 import contactHandler from "./api/contact";
 import chatFeedbackHandler from "./api/chat-feedback";
+import { visitsHandler } from "./server/visits";
 import strikeTrackerHandler from "./api/strike-tracker";
 import tidalHandler from "./api/tidal";
 import transcribeHandler from "./api/transcribe";
@@ -80,6 +81,11 @@ const localApiPlugin = (mode: string): Plugin => ({
         response.statusCode=content?200:404;response.setHeader("Content-Type","text/markdown; charset=utf-8");response.end(content ?? "# Not found");return;
       }
       next();
+    });
+    server.middlewares.use("/api/visits", (request, response) => {
+      const env = loadEnv(mode, process.cwd(), "");
+      for (const key of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]) applyEnv(key, env[key]);
+      void visitsHandler(request, response);
     });
     server.middlewares.use("/api/chat-feedback", (request, response) => {
       const env = loadEnv(mode, process.cwd(), "");

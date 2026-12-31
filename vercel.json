@@ -176,6 +176,15 @@
       ]
     },
     {
+      "source": "/privacy",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
       "source": "/fulbrightmap",
       "headers": [
         {
@@ -564,6 +573,14 @@
     },
     {
       "source": "/experience/arcade",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/api/visits",
+      "destination": "/api/chat-feedback?visits=1"
+    },
+    {
+      "source": "/privacy",
       "destination": "/index.html"
     },
     {

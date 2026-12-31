@@ -10,6 +10,7 @@ import { Link, useSearchParams, useLocation, useNavigate } from "react-router-do
 import "./photo-home.css";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
+import CookieNote from "@/components/CookieNote";
 import CornerClose from "@/components/CornerClose";
 import PhotoPreview from "@/components/PhotoPreview";
 import { preloadImage, preloadImages, isLowDataConnection } from "@/lib/imagePreload";
@@ -246,6 +247,7 @@ const PhotosPage = () => {
           className="photos-start" data-places={!openAlbum || undefined}
           initial={false}
         >
+          <CookieNote />
           <div className="photo-route-content">
             {openAlbum && currentAlbum ? (
               <motion.div

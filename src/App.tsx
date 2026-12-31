@@ -16,6 +16,7 @@ import SiteChromeProvider from "@/components/SiteChromeProvider";
 import ImagePreloader from "@/components/ImagePreloader";
 import SiteMetadata from "@/components/SiteMetadata";
 import { lazyPart } from "@/lib/lazyPart";
+import { countPage } from "@/lib/visits";
 import { warmRoute } from "@/lib/routePreload";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 
@@ -29,6 +30,7 @@ const AIStateGovernmentIndexPage = lazyPart(() => import("./pages/AIStateGovernm
 const ExperienceGamePage = lazyPart(() => import("./pages/ExperienceGamePage.tsx"));
 const FulbrightMapPage = lazyPart(() => import("./pages/FulbrightMapPage.tsx"));
 const StrikeTrackerPage = lazyPart(() => import("./pages/StrikeTrackerPage.tsx"));
+const PrivacyPage = lazyPart(() => import("./pages/PrivacyPage.tsx"));
 const NotFound = lazyPart(() => import("./pages/NotFound.tsx"));
 
 class RouteErrorBoundary extends Component<
@@ -118,6 +120,7 @@ const AnimatedRoutes = () => {
           <Route path="/work" element={<WorkPage />} />
           <Route path="/writing" element={<WritingPage />} />
           <Route path="/writing/:slug" element={<Navigate to="/writing" replace />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/projects" element={<Navigate to="/work" replace />} />
           <Route path="/projects/artificial-intelligence-in-state-government-index" element={<AIStateGovernmentIndexPage />} />
           <Route path="/projects/:id" element={<ProjectDetailPage />} />
@@ -166,6 +169,12 @@ const ChatOrbGate = () => {
   );
 };
 
+const VisitCount = () => {
+  const { pathname } = useLocation();
+  useEffect(() => countPage(pathname), [pathname]);
+  return null;
+};
+
 const AppShell = () => {
   useScrollReveal();
   useKeepPlace();
@@ -181,6 +190,7 @@ const AppShell = () => {
   return (
     <BrowserRouter>
       <SiteMetadata />
+      <VisitCount />
       <RouteFontAssets />
       <ImagePreloader />
       <SkullChrome />

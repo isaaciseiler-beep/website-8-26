@@ -19,6 +19,7 @@ import { isSiteOverlayOpen } from "@/lib/siteOverlay";
 import { setupAsked, type SetupReply, tileReply } from "@/lib/siteSetup";
 import TerminalPane from "@/components/TerminalPane";
 import { ROWS } from "@/lib/suggestionPlace";
+import { countQuestion } from "@/lib/visits";
 import { followUp, typedAnswer } from "@/lib/suggestions";
 import Suggestions, { type SuggestionSet } from "@/components/Suggestions";
 import SetupLine from "@/components/SetupLine";
@@ -26,6 +27,7 @@ import { Paragraphs, Rows } from "@/components/AboutText";
 import { type Ready, readyFor } from "@/lib/aboutTalk";
 import type { Line } from "@/lib/resume";
 import { type LiveName, liveNow, loadLive } from "@/lib/live";
+import CookieNote from "@/components/CookieNote";
 import CornerClose from "@/components/CornerClose";
 import LinkCard from "@/components/LinkCard";
 import MindLine from "@/components/MindLine";
@@ -695,6 +697,11 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     const setup = picked as SetupReply | undefined ?? setupAsked(content, latest.current.filter(message => message.setup).pop()?.setup);
     if (setup) void tell(id, setup, tile, local); else void send(id, next);
   };
+  /** Which suggestion was tapped is counted by its id, and only while the chat is hosted. Words someone typed never are. */
+  const tapped = (ready: Ready, words: HTMLElement) => {
+    if (mindNow().stage !== "local") countQuestion(ready.id);
+    ask(ready.ask, ready, tappedAt(words));
+  };
   useEffect(() => {
     if (busy || !early.current) return;
     early.current = false;
@@ -826,7 +833,8 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
       <p className="ask-box-note" role="alert">{note}</p>
       <span className="sr-only" role="status">{voice === "asking" ? "Allow the microphone." : voice === "listening" ? "Listening. Pause to finish." : voice === "writing" ? "Writing that down." : opening === "writing" ? talk?.opening.text : ""}</span>
       {/* They give way to the conversation, except on About, where they are the rest of it. They come back once it is put away. */}
-      {(talk || suggestions) && <Suggestions sets={talk ? [{ ready: offered }] : suggestions!} away={Boolean(draft) || !talk && (up || thread.length > 0 && !folded)} onPick={(ready, words) => ask(ready.ask, ready, tappedAt(words))} />}
+      {(talk || suggestions) && <Suggestions sets={talk ? [{ ready: offered }] : suggestions!} away={Boolean(draft) || !talk && (up || thread.length > 0 && !folded)} onPick={tapped} />}
+      {!terminal?.visiting && <CookieNote />}
       <div ref={sheet} className="ask-sheet" data-showing={showing.current} {...(phone && !up ? { inert: "" } : {})}>
       {thread.length > 0 && <div className="ask-thread" data-folded={folded || undefined}>
         <div ref={scroller} className="ask-thread-scroll" onScroll={() => measure()}>
@@ -842,7 +850,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
                 <div key={message.id} className="ask-row" data-from={message.from} data-old={old.has(message.id) || undefined} data-given={message.given || undefined} data-tapped={message.tapback && "" } data-leaving={message.leaving || undefined} data-first={above?.from !== message.from || undefined}>
                   <div>
                     <span className="sr-only">{message.from === "visitor" ? "You: " : ""}</span>
-                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} old={old.has(message.id)} onAsk={(ready, words) => ask(ready.ask, ready, tappedAt(words))} opening={message.given && opening || undefined} onBack={terminal?.show} />}
+                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} old={old.has(message.id)} onAsk={tapped} opening={message.given && opening || undefined} onBack={terminal?.show} />}
                     {choices && <div className="ask-choices" data-shown={open || undefined} {...(!open ? { inert: "" } : {})}><div>
                       {choices === "offer" ? <button type="button" onClick={() => choose("write")}>Write to Isaac</button>
                         : choices === "mail" ? <a href={OWN_MAIL}>Use your own email</a>
@@ -861,7 +869,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
               );
             })}
             {next && <div key={`after-${newest!.id}`} className="ask-row ask-after" data-old={old.has(newest!.id) || undefined}>
-              <div><button type="button" onClick={event => ask(next.ask, next, tappedAt(event.currentTarget.firstElementChild as HTMLElement))}><span>{next.ask}</span></button></div>
+              <div><button type="button" onClick={event => tapped(next, event.currentTarget.firstElementChild as HTMLElement)}><span>{next.ask}</span></button></div>
             </div>}
           </div>
         </div>
@@ -869,7 +877,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
         {!talk && !phone && <button type="button" className="ask-fold" onClick={() => { putAway(); if (terminal?.visiting) terminal.dismiss(); else field.current?.focus({ preventScroll: true }); }}>Close the conversation</button>}
       </div>}
       {terminal && (terminal.open || terminalUsed) && <TerminalPane open={terminal.open} onClose={phone ? leave : terminal.dismiss} onPick={pick} />}
-      {phone && !talk && suggestions && <div className="ask-starters"><Suggestions sets={suggestions} away={!up || thread.length > 0} onPick={(ready, words) => ask(ready.ask, ready, tappedAt(words))} /></div>}
+      {phone && !talk && suggestions && <div className="ask-starters"><Suggestions sets={suggestions} away={!up || thread.length > 0} onPick={tapped} /></div>}
       {phone && <CornerClose className="ask-close" aria-label="Close the chat" onClick={leave} />}
       </div>
     </section>

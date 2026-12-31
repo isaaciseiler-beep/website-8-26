@@ -61,6 +61,10 @@ Homepage suggestions must make sense before a visitor knows the projects. Introd
 
 Models may choose known IDs and controls. They must not invent facts, scores, photo metadata, routes, or arbitrary HTML. Preserve current controls on follow-up requests. Manual edits cancel pending responses; stale revisions and mismatched content versions must never overwrite them. The government benchmark is an August 2025 snapshot, not current government activity. Never offer lesson planners, feedback generators, language practice, or other general-purpose teaching tools.
 
+## Cookies and counting
+
+`server/visits.ts` owns the rules and `src/lib/visits.ts` the page's side. The site's own `visitor` cookie holds only a random ID, for 180 days. Places that need a yes first, or an unknown country, get Accept and Decline and no cookie before a yes. Everywhere else gets a one-line notice, with the cookie right away. Global Privacy Control always counts as a no. Never send typed text, question wording, IP addresses, or anything from a chat running on the visitor's computer. Visits go to Supabase (`supabase/site-visits.sql`); without it the live site sets no cookie and shows no note. A page is counted only if it can show `CookieNote`. If what is kept changes, change `/privacy` too. `?cookies=ask` or `?cookies=tell` shows either note on a preview. `/api/visits` runs inside `api/chat-feedback.ts`, because Vercel's free plan allows 12 functions and there are 12. Vercel Web Analytics counts page views for everyone without cookies, with queries removed.
+
 ## Providers and secrets
 
 The homepage uses server-side `TYPESAFE_API_KEY` and `MISTRAL_API_KEY`; optional `JEV_MODEL` and `MISTRAL_MODEL` select models. Current Mistral default: `mistral-large-4`. No OpenAI model is used anywhere on the site.

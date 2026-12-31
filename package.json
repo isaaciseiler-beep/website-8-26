@@ -56,6 +56,7 @@
     "@supabase/supabase-js": "^2.105.4",
     "@tanstack/react-query": "^5.83.0",
     "@tidal-music/player": "^0.20.1",
+    "@vercel/analytics": "^2.0.1",
     "ai": "^7.0.148",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
