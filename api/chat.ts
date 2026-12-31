@@ -15,6 +15,7 @@ import {
 import { BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
 import { asTapback, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
 import { linkPreviews, pageAsked } from "../server/link-previews.js";
+import { jevAnswer } from "../server/jev-answer.js";
 import { askInkling, inklingModel } from "../server/inkling.js";
 import { visitorLimit } from "../server/visitor-limit.js";
 import {
@@ -337,6 +338,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       pageContext?: unknown;
       brief?: unknown;
       about?: unknown;
+      /** The written answers already in the conversation. */
+      shown?: unknown;
       mind?: unknown;
     };
     const messages = normalizeMessages(body.messages);
@@ -402,7 +405,13 @@ export default async function handler(request: ApiRequest, response: ApiResponse
         return { output: parseStructuredOutput(payload), usage: payload.usage };
       } }] : []),
     ];
-    for (const mind of minds) {
+    // A loosely worded question can still be one with a written answer, which the page already has.
+    const jevStarted = Date.now();
+    // Tests that ask for one AI by name get that one.
+    const comparing = process.env.VERCEL_ENV === "preview" && Boolean(body.mind);
+    const answer = brief && allowed && !comparing && !wanted && !wantsToWrite(latestMessage.content) ? await jevAnswer(latestMessage.content, userMessages[turn - 1]?.content, body.shown) : undefined;
+    const jevMs = Date.now() - jevStarted;
+    for (const mind of answer ? [] : minds) {
       try {
         const { output, usage: spent } = await mind.ask();
         const written = normalizeAssistantDraft(output, validEvidenceIds);
@@ -441,16 +450,18 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       questionHash: createHash("sha256").update(latestMessage.content).digest("hex").slice(0, 16),
       intent,
       mode: responseMode,
-      model: responseMode === "reasoning" ? model : "retrieval-only",
+      model: answer ? "jev" : responseMode === "reasoning" ? model : "retrieval-only",
       confidence: draft.confidence,
       sourceIds: sources.map((source) => source.id),
       latencyMs,
+      jevMs,
       usage,
       pageRoute: pageContext?.route,
     }));
 
     sendJson(response, 200, {
       message: draft.answer,
+      answer,
       ...(brief ? {
         parts: splitReply(draft.answer),
         reaction,
@@ -462,7 +473,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       contact,
       suggestedQuestions: draft.suggested_questions,
       requestId,
-      model: responseMode === "reasoning" ? model : "retrieval-only",
+      model: answer ? "jev" : responseMode === "reasoning" ? model : "retrieval-only",
       mode: responseMode,
       verified: false,
       latencyMs,
