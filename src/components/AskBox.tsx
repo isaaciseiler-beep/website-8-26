@@ -12,7 +12,7 @@ import { askSiteAssistant, type LinkPreview, MAX_TEXTS, notesCanSend, sendContac
 import { throwConfetti } from "@/lib/chatMotion";
 import { answerNote, BY_EMAIL, CHANGE, mailNote, movesOn, NOTE_HINTS, type NoteDraft, OWN_MAIL, startNote, STOPPED } from "@/lib/noteToIsaac";
 import { listen, type Sound, VoiceError, voiceSupported, type VoiceProblem } from "@/lib/voice";
-import { askLocalAssistant, holdSwitch, mindNow, noted, useChatMind } from "@/lib/chatMind";
+import { askLocalAssistant, holdSwitch, lookForLocal, mindNow, type News, toldNews, useChatMind } from "@/lib/chatMind";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TerminalContext } from "@/lib/siteChrome";
 import { isSiteOverlayOpen } from "@/lib/siteOverlay";
@@ -30,7 +30,7 @@ import { type LiveName, liveNow, loadLive } from "@/lib/live";
 import CookieNote from "@/components/CookieNote";
 import CornerClose from "@/components/CornerClose";
 import LinkCard from "@/components/LinkCard";
-import MindLine from "@/components/MindLine";
+import MindPane, { MindButton, MindSwitch } from "@/components/MindPane";
 import VoiceNote from "@/components/VoiceNote";
 import VoiceWave, { type Voice, type VoiceStage } from "@/components/VoiceWave";
 import "./ask-box.css";
@@ -70,6 +70,10 @@ interface Message {
   personal?: boolean;
   /** Said while the chat ran on the visitor's computer, so it never goes to the hosted one. */
   local?: boolean;
+  /** Said by the chat about itself, unasked. It is no part of the conversation: nothing follows from it, and no AI sees it. */
+  aside?: boolean;
+  /** The one time it offers to move onto this computer. The card goes once that is settled. */
+  asks?: boolean;
   state?: "delivered" | "read" | "failed";
   at: number;
   /** On its way out. */
@@ -84,6 +88,22 @@ const DOTS_STAY = 700;
 /** Two texts are two arrivals. */
 const SECOND_AFTER = 400;
 const LEAVE = 160;
+/** The answer is read before the chat brings up anything of its own. */
+const OFFER_AFTER = 1100;
+/** Long enough to see the switch go over. */
+const SETTLE = 700;
+const OFFER = "Want me on your computer? It’s a quick download.";
+/** Nothing to download: the browser has it, or an earlier visit does. */
+const OFFER_READY = "Want me on your computer? I’m ready when you are.";
+const NEWS: Record<News, (size?: string) => string> = {
+  downloading: size => `Downloading${size ? `, ${size}` : ""}. We will let you know when it is complete.`,
+  complete: () => "It’s complete. I’m on your computer now.",
+  failed: () => "That didn’t work, so I’m still in the cloud.",
+};
+/** It asks once, not on every visit. */
+const OFFERED = "chat-offered";
+const wasOffered = () => { try { return localStorage.getItem(OFFERED) !== null; } catch { return false; } };
+const nowOffered = () => { try { localStorage.setItem(OFFERED, "1"); } catch { /* It may ask again next time. */ } };
 /** The words go without what they show if it takes longer than this. */
 const LIVE_WAITS = 5000;
 /** How far to scroll before a fade is fully there. */
@@ -108,14 +128,14 @@ let greeted = false;
 export const forgetConversation = () => { kept = { thread: [], count: 0, draft: null }; greeted = false; };
 /** What About opens with stays on About, unless the visitor has said something too. */
 const worthKeeping = (thread: Message[]) => thread.some(({ from, given }) => from === "visitor" && !given) ? thread : [];
-const settled = (thread: Message[]) => worthKeeping(thread).filter(message => !message.leaving && (message.from === "visitor" || message.text))
+const settled = (thread: Message[]) => worthKeeping(thread).filter(message => !message.leaving && !message.asks && (message.from === "visitor" || message.text))
   .map((message, index, all) => message.from === "visitor" && !message.personal && all[index + 1]?.from !== "site" ? { ...message, state: "failed" as const } : message);
 
 /** What was said so far, one turn each, ending with what still needs an answer. A reply sent as two texts is one reply, and so are two quick messages in a row. */
 const turnsOf = (thread: Message[], here: boolean) => {
   const turns: Array<{ role: "user" | "assistant"; content: string }> = [];
-  for (const { from, text: words, personal, local, state, setup } of thread) {
-    if (!words || personal || state === "failed" || local && !here) continue;
+  for (const { from, text: words, personal, aside, local, state, setup } of thread) {
+    if (!words || personal || aside || state === "failed" || local && !here) continue;
     // What there was to copy goes along, so a follow-up makes sense.
     const text = setup ? `${words} ${setup.copy}` : words;
     const role = from === "visitor" ? "user" : "assistant";
@@ -179,16 +199,18 @@ function Said({ message }: { message: Message }) {
 }
 
 /** A reply is only words on the page. The dots draw together into the first word, and the rest is written out from there. */
-function Reply({ message, newest, old, opening, onBack, onAsk }: { message: Message; newest: boolean; old: boolean; onAsk: (ready: Ready, words: HTMLElement) => void; /** About's first answer, on its way. */ opening?: Opening; onBack?: () => void }) {
+function Reply({ message, newest, old, opening, onBack, onAsk, onSettle }: { /** The offer to move here has had its answer. */ onSettle: (card: HTMLElement) => void; message: Message; newest: boolean; old: boolean; onAsk: (ready: Ready, words: HTMLElement) => void; /** About's first answer, on its way. */ opening?: Opening; onBack?: () => void }) {
   const { text, card, letter, setup, paragraphs, rows, view, pick } = message;
   const [waited] = useState(!text && !card);
+  const asking = useRef<HTMLDivElement | null>(null);
   const [views, setViews] = useState(liveNow);
   // Only an answer hurried along gets here before what it shows.
   useEffect(() => { if (view && text && !views) void loadLive().then(() => setViews(liveNow())); }, [view, text, views]);
   const View = view && (views ?? liveNow())?.[view];
   return (
     <div className="ask-reply" data-list={(rows || view) && ""} data-waited={waited || undefined} data-words={waited && (rows || paragraphs) ? "" : undefined}>
-      {text && <div className="ask-words">
+      {text && message.asks && <div className="mind-card" ref={card => { asking.current = card; }}><p>{text}</p><MindSwitch onChoose={() => { if (asking.current) onSettle(asking.current); }} /></div>}
+      {text && !message.asks && <div className="ask-words">
         {rows ? <Rows lines={rows} writing={waited} /> : paragraphs ? <Paragraphs lines={paragraphs} writing={waited || Boolean(opening)} /> : <p>{withAddresses(text)}</p>}
         {letter && <div className="ask-letter"><p>{letter.message}</p><p>{letter.name}, {letter.email}</p></div>}
         {setup && <SetupLine setup={setup} open={newest} onBack={onBack} />}
@@ -258,13 +280,21 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   const recording = useRef<ReturnType<typeof listen> | null>(null);
   const [canRecord] = useState(voiceSupported);
   // Speech is written down by a server, so there is no mic while the chat promises to stay on this computer.
-  const here = useChatMind().stage === "local";
+  const mind = useChatMind();
+  const here = mind.stage === "local";
+  useEffect(() => { void lookForLocal(); }, []);
   const canSpeak = canRecord && !here;
   useEffect(() => { if (here) recording.current?.cancel(); }, [here]);
   // The switch never cuts anyone off mid-sentence.
   const speaking = voice !== "off";
   useEffect(() => { holdSwitch(speaking); return () => holdSwitch(false); }, [speaking]);
   const field = useRef<HTMLTextAreaElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  /** The text pane is open on where the AI runs. */
+  const [pane, setPane] = useState(false);
+  const [askedOnce, setAskedOnce] = useState(wasOffered);
+  const [telling, setTelling] = useState(false);
+  const settling = useRef(0);
   useKeyboardLift(field);
   const count = useRef(Math.max(kept.count, ...thread.map(({ id }) => id)));
   const scroller = useRef<HTMLDivElement>(null);
@@ -570,7 +600,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
         return;
       }
       const area = field.current?.closest(".home-pane")?.getBoundingClientRect();
-      if (area && event.clientX <= area.right && !target.closest("a, button, input, textarea, nav, .ask-row > div > *, .ask-box-card, .ask-box-note, .ask-mind")) putAway();
+      if (area && event.clientX <= area.right && !target.closest("a, button, input, textarea, nav, .ask-row > div > *, .ask-box-card, .ask-box-note")) putAway();
     };
     document.addEventListener("keydown", escape);
     if (phone) return () => document.removeEventListener("keydown", escape);
@@ -690,7 +720,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     const ready = picked && !("copy" in picked) ? picked : !draft ? writtenFor(content) : undefined;
     const tile = ready ? undefined : picked?.id;
     const local = mindNow().stage === "local" || undefined;
-    noted();
+    setPane(false);
     const id = count.current += 1;
     const note = draft && !picked && !movesOn(draft.step, content) ? draft : null;
     if (draft && !picked && !note) setDraft(null);
@@ -700,7 +730,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     const { current: owed } = due;
     const before = owed ? [...latest.current.filter(message => message.id !== owed.id), owed] : latest.current;
     due.current = null;
-    const next: Message[] = [...before.filter(message => !tile || message.tile !== tile).map(message => message.id === letGo && !message.text ? { ...message, leaving: true } : message), { id, from: "visitor", text: content, state: "delivered", sound, personal: note ? true : undefined, tile, local, at: Date.now() }];
+    const next: Message[] = [...before.filter(message => !message.asks).filter(message => !tile || message.tile !== tile).map(message => message.id === letGo && !message.text ? { ...message, leaving: true } : message), { id, from: "visitor", text: content, state: "delivered", sound, personal: note ? true : undefined, tile, local, at: Date.now() }];
     glide(from ?? { x: 18, y: -26 });
     if (!picked) fadeAfter();
     setThread(next);
@@ -796,11 +826,78 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   const quiet = Boolean(talk) && thread.at(-1)?.given;
   const lastSent = thread.filter(message => message.from === "visitor").pop()?.id;
   // A tile can be tapped halfway through a note, and the note's choices stay.
-  const last = thread.filter(({ tile }) => !tile).pop();
+  const last = thread.filter(({ tile, aside }) => !tile && !aside).pop();
   // The box is empty, except while a note to Isaac needs a name, an address or a message.
+  const newest = thread.filter(({ aside }) => !aside).at(-1);
+  // The chat talks about itself only when nothing else is going on.
+  const idle = !busy && !draft && !opening && voice === "off" && !terminal?.open;
+  /** It will offer to move here once the first answer has been read. */
+  const offering = !talk && !askedOnce && mind.stage === "hosted" && Boolean(mind.offer);
+  const ripe = offering && idle && !folded && newest?.from === "site" && Boolean(newest.text) && !newest.given && !newest.personal && !newest.choices && !newest.setup ? newest.id : 0;
+  useEffect(() => {
+    if (!ripe) return;
+    let over = false;
+    const timer = window.setTimeout(async () => {
+      const id = add({ from: "site", aside: true });
+      await wait(DOTS_STAY);
+      if (!mounted.current) return;
+      // Something else was said first, so it waits for the next answer.
+      if (over) { void drop(id); return; }
+      const { offer } = mindNow();
+      change(id, { text: offer?.size && !offer.saved ? OFFER : OFFER_READY, asks: true, at: Date.now() });
+      nowOffered();
+      setAskedOnce(true);
+    }, OFFER_AFTER);
+    return () => { over = true; window.clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ripe]);
+  const asking = thread.some(({ asks }) => asks);
+  const { news } = mind;
+  const newsReady = Boolean(news) && idle && !asking && !telling;
+  useEffect(() => {
+    if (!news || !newsReady) return;
+    setTelling(true);
+    const id = add({ from: "site", aside: true });
+    void wait(DOTS_STAY).then(() => {
+      if (!mounted.current) return;
+      change(id, { text: NEWS[news](mindNow().offer?.size), at: Date.now() });
+      toldNews(news);
+      setTelling(false);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newsReady]);
+  /** The button by the mic comes once there is something to change: after the first answer, and once the offer has gone. */
+  const mindShown = Boolean(mind.offer) && (mind.stage !== "hosted" || !folded && !asking && !offering && thread.some(({ from, text, given, personal, aside }) => from === "site" && text && !given && !personal && !aside));
+  const paneOpen = pane && mindShown;
+  useEffect(() => {
+    if (!paneOpen) return;
+    const press = (event: PointerEvent) => { if (!(event.target as Element).closest?.(".mind-pane, .mind-button")) setPane(false); };
+    // Escape closes this first, and the conversation only after that.
+    const escape = (event: globalThis.KeyboardEvent) => { if (event.key !== "Escape" || event.defaultPrevented) return; event.preventDefault(); setPane(false); };
+    document.addEventListener("pointerdown", press, true);
+    document.addEventListener("keydown", escape, true);
+    return () => { document.removeEventListener("pointerdown", press, true); document.removeEventListener("keydown", escape, true); };
+  }, [paneOpen]);
+  /** The offer has its answer. The card shrinks into the button by the mic, which is where to find the switch from now on. */
+  const settle = (id: number, card: HTMLElement) => {
+    window.clearTimeout(settling.current);
+    settling.current = window.setTimeout(() => {
+      if (!mounted.current) return;
+      const from = card.getBoundingClientRect(), foot = box.current?.getBoundingClientRect();
+      if (foot && !reduced && card.isConnected && card.animate) {
+        const copy = card.cloneNode(true) as HTMLElement;
+        copy.setAttribute("aria-hidden", "true");
+        copy.setAttribute("inert", "");
+        Object.assign(copy.style, { position: "absolute", zIndex: "1", left: `${from.left - foot.left}px`, bottom: `${foot.bottom - from.bottom}px`, width: `${from.width}px`, pointerEvents: "none" });
+        box.current!.append(copy);
+        const half = foot.height / 2, x = foot.right - (canSpeak ? 68 : 24) - (from.left + from.width / 2), y = foot.bottom - half - (from.top + from.height / 2);
+        copy.animate([{ transform: "none", opacity: 1 }, { opacity: .9, offset: .4 }, { transform: `translate(${x}px, ${y}px) scale(.08)`, opacity: 0 }], { duration: 480, easing: "cubic-bezier(.3, 0, .1, 1)" }).onfinish = () => copy.remove();
+      }
+      setThread(messages => messages.filter(message => message.id !== id));
+    }, SETTLE);
+  };
   /** One more question after an answer, until something else is said. About has its own. */
-  const newest = thread.at(-1);
-  const answeredLast = !talk && !busy && !draft && newest?.from === "site" && newest.text && !newest.leaving && !newest.choices && !newest.setup && !newest.personal;
+  const answeredLast = !talk && !offering && !thread.some(({ asks }) => asks) && !busy && !draft && newest?.from === "site" && newest.text && !newest.leaving && !newest.choices && !newest.setup && !newest.personal;
   // A thank-you that got a heart back wasn't a question.
   const next = answeredLast && !thread.find(({ id }) => id === lastSent)?.tapback ? more?.ready.find(({ ask: question, view }) => !thread.some(one => one.text === question || view && one.view === view)) ?? followUp(thread, pathname.startsWith("/projects/") ? about : undefined) : undefined;
   const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : "";
@@ -809,14 +906,13 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
 
   return (
     <section className="ask-box" data-opening={opening ?? undefined} data-talk={talk && ""} data-active={active || undefined} aria-label="Ask about Isaac">
-      <div className="ask-box-card">
-        <form className="ask-box-form" data-voice={voice} data-mic={canSpeak || undefined} data-busy={busy || undefined} onSubmit={submit}>
-          {canSpeak && (
-            <button type="button" className="ask-box-mic" data-voice={voice} disabled={voice === "writing"} onClick={() => void speak()}
-              aria-label={voice === "off" ? "Ask out loud" : voice === "writing" ? "Writing down what you said" : "Stop listening"}>
-              {voice === "listening" ? <Square className="ask-box-stop" size={12} aria-hidden="true" /> : <Mic size={18} strokeWidth={1.75} aria-hidden="true" />}
-            </button>
-          )}
+      <div ref={box} className="ask-box-card">
+        <div className="ask-box-pane">
+        <MindPane open={paneOpen} />
+        <form className="ask-box-form" data-voice={voice} data-mic={canSpeak || undefined} data-mind={mindShown || undefined} data-moving={mind.stage === "starting" || undefined} data-busy={busy || undefined} onSubmit={submit}>
+          <button type="submit" disabled={!question.trim()} aria-label="Send">
+            <ArrowUp size={18} aria-hidden="true" />
+          </button>
           <textarea
             ref={field}
             rows={1}
@@ -837,12 +933,16 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
           />
           {hint && !question && <span className="ask-box-prompt" aria-hidden="true"><span key={hint}>{hint}</span></span>}
           {canSpeak && <VoiceWave stage={voice} voice={sounding} />}
-          <button type="submit" disabled={!question.trim()} aria-label="Send">
-            <ArrowUp size={18} aria-hidden="true" />
-          </button>
+          <MindButton shown={mindShown} open={paneOpen} onPress={() => setPane(open => !open)} />
+          {canRecord && (
+            <button type="button" className="ask-box-mic" data-shown={canSpeak || undefined} aria-hidden={!canSpeak} data-voice={voice} disabled={!canSpeak || voice === "writing"} onClick={() => void speak()}
+              aria-label={voice === "off" ? "Ask out loud" : voice === "writing" ? "Writing down what you said" : "Stop listening"}>
+              {voice === "listening" ? <Square className="ask-box-stop" size={12} aria-hidden="true" /> : <Mic size={18} strokeWidth={1.75} aria-hidden="true" />}
+            </button>
+          )}
         </form>
+        </div>
       </div>
-      <MindLine />
       <p className="ask-box-note" role="alert">{note}</p>
       <span className="sr-only" role="status">{voice === "asking" ? "Allow the microphone." : voice === "listening" ? "Listening. Pause to finish." : voice === "writing" ? "Writing that down." : opening === "writing" ? talk?.opening.text : ""}</span>
       {/* They give way to the conversation, except on About, where they are the rest of it. They come back once it is put away. */}
@@ -860,10 +960,10 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
               const above = thread.slice(0, index).reverse().find(({ leaving }) => !leaving);
               const open = choices && message === last && !busy;
               return (
-                <div key={message.id} className="ask-row" data-from={message.from} data-old={old.has(message.id) || undefined} data-given={message.given || undefined} data-tapped={message.tapback && "" } data-leaving={message.leaving || undefined} data-first={above?.from !== message.from || undefined}>
+                <div key={message.id} className="ask-row" data-from={message.from} data-old={old.has(message.id) || undefined} data-given={message.given || undefined} data-tapped={message.tapback && "" } data-leaving={message.leaving || undefined} data-first={above?.from !== message.from || message.aside || undefined}>
                   <div>
                     <span className="sr-only">{message.from === "visitor" ? "You: " : ""}</span>
-                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} old={old.has(message.id)} onAsk={tapped} opening={message.given && opening || undefined} onBack={terminal?.show} />}
+                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={message === newest} old={old.has(message.id)} onAsk={tapped} onSettle={card => settle(message.id, card)} opening={message.given && opening || undefined} onBack={terminal?.show} />}
                     {choices && <div className="ask-choices" data-shown={open || undefined} {...(!open ? { inert: "" } : {})}><div>
                       {choices === "offer" ? <button type="button" onClick={() => choose("write")}>Write to Isaac</button>
                         : choices === "mail" ? <a href={OWN_MAIL}>Use your own email</a>

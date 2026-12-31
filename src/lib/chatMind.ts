@@ -4,20 +4,19 @@ import { loadLive } from "@/lib/live";
 import type { LocalEngine, LocalOffer, Turn } from "@/lib/localEngine";
 import { wantsToWrite } from "@/lib/wantsToWrite";
 
+/** What the chat still has to say about the move, in its own words. */
+export type News = "downloading" | "complete" | "failed";
+
 /** Where the chat's answers come from: the hosted model, or one on the visitor's own computer.
  * It starts hosted. Nothing downloads, and nothing switches, without a click. */
 export interface Mind {
-  stage: "hosted" | "asking" | "starting" | "local";
+  stage: "hosted" | "starting" | "local";
   offer: LocalOffer | null;
   /** This computer has been looked at, whatever was found. */
   looked?: boolean;
   /** From 0 to 1, while it downloads. */
   progress: number;
-  failed?: boolean;
-  /** It has just switched over, and nothing has been asked since. */
-  fresh?: boolean;
-  /** The visitor asked to be told when it is ready. */
-  notify?: "on" | "blocked";
+  news?: News;
 }
 const START: Mind = { stage: "hosted", offer: null, progress: 0 };
 let mind = START;
@@ -44,57 +43,64 @@ export const lookForLocal = async () => {
 /** Everything a local answer needs besides the model, fetched ahead so the chat still works with the internet off. */
 const loadParts = () => Promise.all([import("@/lib/localNotes"), loadLive()]);
 
-const canNotify = () => typeof Notification !== "undefined" && Notification.permission !== "denied";
-/** Asks the browser only when the visitor presses the button for it. */
-export const notifyWhenReady = async () => {
-  if (!canNotify()) { set({ notify: "blocked" }); return; }
-  const answer = await Notification.requestPermission().catch(() => "denied");
-  set({ notify: answer === "granted" ? "on" : "blocked" });
+/** The browser asks once whether the site may say when the download is complete. It asks only as a download is started by a click. */
+const askToNotify = () => {
+  if (typeof Notification === "undefined" || Notification.permission !== "default") return;
+  // Older browsers answer some other way, or not at all. The chat says it too.
+  try { void Promise.resolve(Notification.requestPermission()).catch(() => undefined); } catch { /* As above. */ }
 };
-const tell = () => {
-  if (mind.notify !== "on" || !document.hidden) return;
+const notify = () => {
+  if (typeof Notification === "undefined" || Notification.permission !== "granted" || !document.hidden && document.hasFocus()) return;
   try {
-    const note = new Notification("The chat now runs on your computer", { body: "New messages stay on this machine.", tag: "local-chat" });
+    const note = new Notification("The download is complete", { body: "The chat now runs on your computer.", tag: "local-chat" });
     note.onclick = () => { window.focus(); note.close(); };
-  } catch { /* The line over the box says it too. */ }
+  } catch { /* The chat says it too. */ }
 };
-const switchOver = () => { set({ stage: "local", fresh: true }); tell(); };
+/** A real download was announced, so its end is too. A model that was already here just starts. */
+let announced = false;
+const switchOver = () => { set({ stage: "local", news: announced ? "complete" : undefined }); if (announced) notify(); announced = false; };
+/** The chat has said it. */
+export const toldNews = (news: News) => { if (mind.news === news) set({ news: undefined }); };
 export const holdSwitch = (hold: boolean) => {
   held = hold;
   if (!held && engine && mind.stage === "starting") switchOver();
 };
 
-/** A download is explained before it starts. A model that is already here just starts. */
+/** The card has said it is a download, so a click on Local is a yes to it. A model that is already here just starts. */
 export const chooseLocal = () => {
-  if (!mind.offer || mind.stage !== "hosted") return;
-  if (engine) set({ stage: "local", failed: false, fresh: true });
-  else if (!mind.offer.size) void startLocal();
-  else if (mind.offer.saved) void startSaved(mind.offer);
-  else set({ stage: "asking", failed: false });
+  const { offer } = mind;
+  if (!offer || mind.stage !== "hosted") return;
+  if (engine) set({ stage: "local", news: undefined });
+  else if (!offer.size) void startLocal();
+  else if (offer.saved) void startSaved(offer);
+  else { askToNotify(); void startLocal(true); }
 };
 
-/** Its files are here from an earlier visit, unless they were cleared since the page opened. Then it is a download again, and it asks. */
+/** Its files are here from an earlier visit, unless they were cleared since the page opened. Then it is a download again, and it waits for the next click. */
 const startSaved = async (offer: LocalOffer) => {
   const { isSaved } = await import("@/lib/localEngine");
   const saved = await isSaved(offer);
   if (mind.stage !== "hosted") return;
   if (saved) void startLocal();
-  else set({ offer: { ...offer, saved: false }, stage: "asking", failed: false });
+  else set({ offer: { ...offer, saved: false } });
 };
 
-export const startLocal = async () => {
+const startLocal = async (downloading = false) => {
   const { offer } = mind;
   if (!offer || mind.stage === "starting") return;
   const current = opening = new AbortController();
-  set({ stage: "starting", progress: 0, failed: false, fresh: false });
+  announced = downloading;
+  set({ stage: "starting", progress: 0, news: downloading ? "downloading" : undefined });
   try {
     const [{ openLocal }] = await Promise.all([import("@/lib/localEngine"), loadParts()]);
     const opened = await openLocal(offer, progress => { if (opening === current) set({ progress }); }, current.signal);
     if (opening !== current) { opened.close(); return; }
     engine = opened;
+    // Its files are here now, so moving back and forth is no download.
+    if (offer.size) set({ offer: { ...offer, saved: true } });
     if (!held) switchOver();
   } catch {
-    if (opening === current) set({ stage: "hosted", failed: true });
+    if (opening === current) { announced = false; set({ stage: "hosted", news: "failed" }); }
   } finally { if (opening === current) opening = null; }
 };
 
@@ -102,11 +108,9 @@ export const chooseHosted = () => {
   opening?.abort(new Error("Stopped"));
   opening = null;
   answering?.abort(new Error("Stopped"));
-  set({ stage: "hosted", failed: false, fresh: false });
+  announced = false;
+  set({ stage: "hosted", news: undefined });
 };
-
-/** The news of the switch has been read once something is asked, whoever answers it. */
-export const noted = () => { if (mind.fresh) set({ fresh: false }); };
 
 /** Longer than this and something is wrong. */
 const PATIENCE = 90_000;
@@ -117,7 +121,6 @@ export const askLocalAssistant = async (turns: Turn[], about?: string): Promise<
   const question = turns[turns.length - 1]?.content ?? "";
   if (wantsToWrite(question)) return { message: "Happy to pass that on.", contact: "form" };
   if (!engine) throw new Error("The local model isn't ready");
-  noted();
   answering?.abort(new Error("A newer question came in"));
   const current = answering = new AbortController();
   const late = setTimeout(() => current.abort(new Error("Took too long")), PATIENCE);
@@ -140,4 +143,4 @@ export const askLocalAssistant = async (turns: Turn[], about?: string): Promise<
 };
 
 /** For tests. */
-export const resetMind = () => { opening?.abort(); answering?.abort(); engine?.close(); engine = opening = answering = null; looked = held = false; set({ ...START, looked: undefined, failed: undefined, fresh: undefined, notify: undefined }); };
+export const resetMind = () => { opening?.abort(); answering?.abort(); engine?.close(); engine = opening = answering = null; looked = held = announced = false; set({ ...START, looked: undefined, news: undefined }); };
