@@ -162,3 +162,20 @@ it("answers \"what else?\" with something new about the work, and never pushes a
   expect((await post("what else?") as { contact?: string }).contact).toBeUndefined();
   expect((await post("lalalala") as { contact?: string }).contact).toBeUndefined();
 });
+
+it("names the states that scored highest, from the index itself", async () => {
+  vi.stubEnv("MISTRAL_API_KEY", "");
+  for (const question of ["Which states scored highest in the AI index?", "What are the top states?", "which state is most ready for AI", "How were states ranked?"]) {
+    const reply = await post(question);
+    expect([question, reply.message]).toEqual([question, "Maryland (100) came out on top, then California (87), Arizona (85), Georgia (85), and Pennsylvania (84). Scores are out of 100."]);
+    expect(reply.sources.map(({ url }) => url)).toEqual(["/projects/artificial-intelligence-in-state-government-index"]);
+  }
+  expect((await post("What did Isaac find about state governments?")).message).toBe(PUBLISHED_BRIEFS["artificial-intelligence-in-state-government-index"]);
+});
+
+it("says it is the site's chat when someone asks who this is", async () => {
+  vi.stubEnv("MISTRAL_API_KEY", "");
+  for (const question of ["hey, who is this?", "who’s this", "who am I talking to?"]) expect((await post(question)).message).toMatch(/^I’m the chat on Isaac’s site/);
+  expect(smallTalk("Who is Isaac?")).toBeNull();
+  expect(smallTalk("who is this guy")).toBeNull();
+});

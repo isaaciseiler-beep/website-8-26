@@ -58,7 +58,7 @@ it("never hands a failed local question to the hosted chat", async () => {
   reply.mockRejectedValue(new Error("out of memory"));
   open();
   await goLocal();
-  say("Who is Isaac?");
+  say("What is Isaac like?");
   expect(await screen.findByText("Not delivered", {}, { timeout: 6000 })).toBeInTheDocument();
   expect(fetcher).not.toHaveBeenCalled();
 }, 12000);
@@ -95,6 +95,9 @@ it("offers a model that WebLLM really has, with or without the faster number for
 it("gives the small model the right passages, short enough to fit", () => {
   expect(passagesFor("What did Isaac do with teachers in Taiwan?")[0].project.id).toBe("fulbright-focus-group-sponsored-by-openai");
   expect(passagesFor("Which states scored highest on AI?")[0].project.id).toBe("artificial-intelligence-in-state-government-index");
+  const ranking = localInstructions("Which states scored highest in the AI index?");
+  expect(ranking).toContain("Maryland 100, California 87");
+  expect(ranking).toContain("Wyoming 1.");
   for (const question of ["Taiwan teachers", "Which states scored highest?", "Tell me about journalism in Australia", "hi"]) expect(localInstructions(question).length).toBeLessThan(9000);
 });
 
@@ -173,4 +176,13 @@ it("lets go of a local question when the model has crashed and the visitor moves
   fireEvent.click(screen.getByRole("button", { name: "Cloud" }));
   expect(await screen.findByText("Not delivered", {}, { timeout: 6000 })).toBeInTheDocument();
   expect(fetcher).not.toHaveBeenCalled();
+}, 12000);
+
+it("still shows the answers to touch, without asking anyone", async () => {
+  open();
+  await goLocal();
+  say("How did Ohio score?");
+  expect(await screen.findByRole("slider", {}, { timeout: 6000 })).toHaveAttribute("aria-valuetext", expect.stringContaining("Ohio"));
+  expect(fetcher).not.toHaveBeenCalled();
+  expect(reply).not.toHaveBeenCalled();
 }, 12000);

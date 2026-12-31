@@ -54,7 +54,7 @@ export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSe
     const read = () => {
       // A part that isn't there never arrives.
       const tops = parts.map(at => document.querySelector(at)?.getBoundingClientRect().top ?? Infinity);
-      return partOnScreen(tops, window.innerHeight, document.documentElement.scrollHeight - window.innerHeight - window.scrollY);
+      return partOnScreen(tops, window.innerHeight, document.documentElement.scrollHeight - window.innerHeight - window.scrollY, window.scrollY);
     };
     const follow = () => setPart(read());
     // Opened partway down, the page starts with the right ones and nothing moves.

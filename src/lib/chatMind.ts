@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { ChatApiResponse } from "@/lib/chatClient";
+import { loadLive } from "@/lib/live";
 import type { LocalEngine, LocalOffer, Turn } from "@/lib/localEngine";
 import { wantsToWrite } from "@/lib/wantsToWrite";
 
@@ -41,7 +42,7 @@ export const lookForLocal = async () => {
 };
 
 /** Everything a local answer needs besides the model, fetched ahead so the chat still works with the internet off. */
-const loadParts = () => Promise.all([import("@/lib/localNotes"), import("../../server/chat-manner")]);
+const loadParts = () => Promise.all([import("@/lib/localNotes"), import("../../server/chat-manner"), loadLive()]);
 
 const canNotify = () => typeof Notification !== "undefined" && Notification.permission !== "denied";
 /** Asks the browser only when the visitor presses the button for it. */
