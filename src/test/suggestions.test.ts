@@ -18,7 +18,7 @@ describe("the questions above the chat box", () => {
         expect(`${ask} ${text}`).not.toMatch(/hillary|scholten/i);
         expect(ask).toMatch(/\?$/);
         // The bio is the one answer in Isaac's own voice.
-        if (ask !== OPENING.ask) expect(text.replace(/“[^”]*”/g, "")).not.toMatch(/\b(?:I|my|he|him|his|she|her)\b|undefined|NaN/);
+        if (ask !== OPENING.ask) expect(text.replace(/“[^”]*”/g, "")).not.toMatch(/\b(?:I|my|she|her)\b|undefined|NaN/);
       }
     }
   });

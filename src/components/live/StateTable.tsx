@@ -5,7 +5,7 @@ import type { LiveProps } from "@/lib/live";
 type State = typeof ranked[number];
 const COLUMNS: { name: string; of: (state: State) => number; show: (state: State) => string }[] = [
   { name: "Score", of: state => state.compositeScore, show: state => String(Math.round(state.compositeScore)) },
-  { name: "Budget", of: state => state.budgetBillions, show: state => money(state.budgetBillions) },
+  { name: "Budget", of: state => state.budgetBillions, show: state => money(state.budgetBillions < 10 ? state.budgetBillions : Math.round(state.budgetBillions)) },
   { name: "Staff", of: state => state.workforce, show: state => `${Math.round(state.workforce / 1000)}K` },
 ];
 const SHOWN = 6;
