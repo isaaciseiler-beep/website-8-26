@@ -4,9 +4,11 @@
 .home-page { position: relative; container: home / inline-size; }
 .home-body { position: relative; z-index: 1; background: hsl(var(--background)); }
 
+@property --keyboard { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --slid { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--home-pane); pointer-events: none; }
 .home-pane-inner { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; padding: var(--home-top) var(--home-edge) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); }
-.home-pane .ask-box > * { pointer-events: auto; }
+.home-pane :is(.ask-box, .ask-sheet) > * { pointer-events: auto; }
 /* A conversation may rise to just below the logo. */
 .home-pane-inner:has(.ask-thread) { padding-top: 60px; }
 .home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
@@ -42,14 +44,13 @@
 .home-music .home-column { --trim: calc((1cap - 44px) / 2 + var(--tail)); padding-bottom: calc(var(--page-end) + var(--trim)); }
 
 @container home (max-width: 759px) {
-  /* No room for a pane, so the box shrinks to a pill at the foot of the screen, on a plain strip in the page's own color. The strip has no fade, so nothing above it is ever shaded. */
-  .home-pane { display: flex; align-items: flex-end; width: 100%; }
-  .home-pane-inner { bottom: 0; top: auto; width: 100%; height: auto; padding: 0 var(--home-edge) max(16px, env(safe-area-inset-bottom)); }
-  /* The phone's keyboard lies over the page, so the box rides up on top of it (useKeyboardLift). */
-  .home-pane-inner { translate: 0 calc(-1 * var(--keyboard, 0px)); transition: translate 220ms cubic-bezier(.2, .8, .3, 1); }
-  .home-pane-inner[data-keyboard] { padding-bottom: 12px; }
-  .home-pane-inner::before { content: ''; position: absolute; inset: 0; background: hsl(var(--background)); }
-  .home-pane .ask-box { position: relative; }
+  /* No room for a pane, so the box shrinks to a pill at the foot of the screen, on a plain strip in the page's own color. The strip has no fade, so nothing above it is ever shaded.
+     The pane is as tall as the screen, and lets everything but the box through until the chat comes up over the page (ask-box.css). */
+  .home-pane { display: flex; align-items: flex-end; width: 100%; z-index: 6; overflow: clip; }
+  .home-pane-inner, .home-pane-inner:has(.ask-thread) { bottom: 0; top: auto; width: 100%; height: calc(100dvh - var(--keyboard) - var(--slid)); padding: 0 var(--home-edge) max(16px, env(safe-area-inset-bottom)); }
+  /* The phone's keyboard lies over the page, so the box rides up on top of it, and the chat's top stays where it is (useKeyboardLift). */
+  .home-pane-inner { translate: 0 calc(-1 * var(--keyboard)); transition: --keyboard 280ms cubic-bezier(.2, .8, .3, 1), --slid 280ms cubic-bezier(.2, .8, .3, 1), padding 280ms cubic-bezier(.2, .8, .3, 1); }
+  .home-pane-inner[data-keyboard], .home-pane-inner[data-keyboard]:has(.ask-thread) { padding-bottom: 12px; }
   .home-column { margin-left: 0; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) max(var(--home-edge), env(safe-area-inset-right)); }
   .home-work .home-column { padding-top: 72px; }
   .home-card-caption { padding: 56px 14px 13px; }
@@ -63,7 +64,7 @@
 /* A phone on its side, or a closed folding phone turned: short, so pictures are cut to fit between the logo and the box. */
 @media (min-width: 560px) and (max-width: 767px) and (max-height: 480px) {
   .home { --bar-height: 48px; }
-  .home-pane-inner { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .home-pane-inner, .home-pane-inner:has(.ask-thread) { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   .home-card a, .home-photos .photo-roll { aspect-ratio: auto; height: calc(100svh - 146px); }
   .home-crate .crate { --sleeve: max(200px, calc(100svh - 190px)); }
 }

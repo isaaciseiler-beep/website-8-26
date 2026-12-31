@@ -15,7 +15,7 @@ const useIsoEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
  * Three questions above the chat box that belong to whatever is on screen. When the page moves on to another part,
  * the words blur and fade out where they are, and the next ones fade in and sharpen in the same place.
  */
-export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSet[]; away: boolean; onPick: (ready: Ready) => void }) {
+export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSet[]; away: boolean; onPick: (ready: Ready, words: HTMLElement) => void }) {
   const [part, setPart] = useState(0);
   const next = sets[Math.min(part, sets.length - 1)].ready;
   const [shown, setShown] = useState(next);
@@ -54,7 +54,7 @@ export default function Suggestions({ sets, away, onPick }: { sets: SuggestionSe
   return (
     <div className="ask-suggestions" role="group" aria-label="Questions to ask" data-away={away || undefined} {...(away ? { inert: "" } : {})}>
       {rows.map(row => shown[row] && (
-        <button key={row} type="button" data-leaving={shown[row].ask !== next[row]?.ask || undefined} onClick={() => onPick(shown[row])}><span>{shown[row].ask}</span></button>
+        <button key={row} type="button" data-leaving={shown[row].ask !== next[row]?.ask || undefined} onClick={event => onPick(shown[row], event.currentTarget.firstElementChild as HTMLElement)}><span>{shown[row].ask}</span></button>
       ))}
     </div>
   );

@@ -1,0 +1,81 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import AskBox, { forgetConversation } from "@/components/AskBox";
+import { WORK_SETS } from "@/lib/suggestions";
+import { READY } from "@/lib/aboutTalk";
+import { spring } from "@/lib/spring";
+
+const wide = window.innerWidth;
+const size = (width: number) => { window.innerWidth = width; };
+const [first] = WORK_SETS[0].ready;
+const sheet = () => document.querySelector(".ask-sheet")!;
+const page = () => <MemoryRouter><main>The page</main><AskBox suggestions={WORK_SETS} /></MemoryRouter>;
+
+afterEach(() => { cleanup(); forgetConversation(); size(wide); vi.unstubAllGlobals(); vi.restoreAllMocks(); window.history.replaceState(null, ""); });
+
+describe("the chat on a phone", () => {
+  beforeEach(() => size(390));
+
+  it("covers the page as a step in the history, and closes with an X or Back", async () => {
+    render(page());
+    expect(sheet()).toHaveAttribute("inert");
+    fireEvent.click(screen.getByRole("button", { name: first.ask }));
+    expect(sheet()).not.toHaveAttribute("inert");
+    expect(document.querySelector("main")).toHaveAttribute("inert");
+    expect(window.history.state?.chat).toBe(true);
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => { window.history.replaceState(null, ""); window.dispatchEvent(new PopStateEvent("popstate")); });
+    fireEvent.click(screen.getByRole("button", { name: "Close the chat" }));
+    expect(sheet()).toHaveAttribute("inert");
+    expect(document.querySelector("main")).not.toHaveAttribute("inert");
+    expect(back).toHaveBeenCalledTimes(1);
+    // The box brings it back, and this time the browser's own Back closes it.
+    fireEvent.focus(screen.getByRole("textbox"));
+    expect(sheet()).not.toHaveAttribute("inert");
+    act(() => { window.history.replaceState(null, ""); window.dispatchEvent(new PopStateEvent("popstate")); });
+    expect(sheet()).toHaveAttribute("inert");
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+});
+
+it("has no X beside a page, and clicking the box brings a closed conversation back even if it kept the focus", async () => {
+  render(page());
+  expect(screen.queryByRole("button", { name: "Close the chat" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: first.ask }));
+  const thread = () => document.querySelector(".ask-thread")!;
+  fireEvent.keyDown(document, { key: "Escape" });
+  await waitFor(() => expect(thread()).toHaveAttribute("data-folded"));
+  fireEvent.click(screen.getByRole("textbox"));
+  expect(thread()).not.toHaveAttribute("data-folded");
+});
+
+it("keeps the conversation when a link in it opens another page", async () => {
+  render(<MemoryRouter><Link to="/next">Next</Link><Routes><Route path="/" element={<AskBox key="a" suggestions={WORK_SETS} />} /><Route path="/next" element={<AskBox key="b" />} /></Routes></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: first.ask }));
+  await screen.findByText(first.text);
+  fireEvent.click(screen.getByRole("link", { name: "Next" }));
+  expect(screen.getByText(first.text)).toBeInTheDocument();
+});
+
+it("gives only the address when notes can't be sent", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(url === "/api/contact" ? { ready: false } : { message: "Isaac is open to it. I can pass on a note right here.", contact: "offer" }))));
+  const contact = READY.find(({ id }) => id === "contact")!;
+  render(<MemoryRouter><AskBox talk={{ opening: READY[0], ready: [contact] }} /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: contact.ask }));
+  await screen.findByRole("link", { name: "Use your own email" });
+  expect(screen.getByRole("log")).not.toHaveTextContent(/note/i);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Is Isaac hiring?" } });
+  fireEvent.submit(screen.getByRole("textbox").closest("form")!);
+  await screen.findByText("Isaac is open to it.", {}, { timeout: 5000 });
+  await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"), { timeout: 5000 });
+  expect(screen.getByRole("log")).not.toHaveTextContent(/note/i);
+}, 12000);
+
+it("springs to rest at any frame rate, and only passes its place when told to give", () => {
+  const run = (rate: number, give: number) => { let now = { at: 100, speed: 0 }, least = 100; for (let frame = 0; frame < rate; frame++) { now = spring(now, 1 / rate, 14, give); least = Math.min(least, now.at); } return { ...now, least }; };
+  expect(run(60, 1).at).toBeCloseTo(run(120, 1).at, 6);
+  expect(run(60, .8).at).toBeCloseTo(run(120, .8).at, 6);
+  expect(run(60, 1).least).toBeGreaterThanOrEqual(0);
+  expect(run(60, .8).least).toBeLessThan(0);
+  expect(run(60, .8).least).toBeGreaterThan(-3);
+});
