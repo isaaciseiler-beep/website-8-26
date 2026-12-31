@@ -64,7 +64,7 @@ export const smallTalk = (question: string, turn = 0): string | null => {
 };
 
 export const PUBLISHED_BRIEFS: Record<string, string> = {
-  bio: "Isaac works in operations at Summation, an AI company, and has also worked in public policy, education, research, and journalism. Isaac is based in Seattle, WA.",
+  bio: "Isaac works in operations at Summation, an AI company, and has also worked in public policy, education, research, and journalism. He is based in Seattle, WA.",
   "current-role": "Isaac works in operations at Summation, a Seattle-area AI company that shows enterprise teams what changed in their business, why, and what to do next.",
   "artificial-intelligence-in-state-government-index": "Isaac designed a 15-point benchmark of how ready U.S. states and territories are for AI, published with the Council of State Governments. Most scored below 50 out of 100.",
   "congressional-office-setup-100-day-report": "As communications director, Isaac helped launch a new congressional office, built its local-to-national press network, and led its 100 Day Report.",
@@ -90,10 +90,10 @@ const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boole
   [/^(?=.*\b(?:states?|governments?|index|benchmark)\b).*\b(?:highest|leading|rank(?:ed|s|ings?)?|most (?:ready|prepared)|(?:scor\w*|did) best|(?:top|best)(?: \w+)? (?:states?|governments?|scor\w*))\b/, { answer: TOP_STATES, source: { id: "artificial-intelligence-in-state-government-index", title: "Mapping the Rise of AI Across State Government", url: "/projects/artificial-intelligence-in-state-government-index" } }],
   [/\bhow old\b|\b(?:isaac's|his|their) age\b|\bwhat age\b/, { answer: "I don’t have a birthday, but I can guess. The college thesis was finished in 2025, so somewhere in the early to mid twenties." }],
   [/\b(?:republican|democrat|vote[sd]?|politic(?:s|al (?:views?|party))|girlfriend|boyfriend|single|married|dating|religio\w*)\b/, { answer: "That one’s Isaac’s to answer. I just work here." }],
-  [/\b(?:insecur\w*|weakness\w*|worst|afraid|scared|fears?|regrets?|secrets?|embarrass\w*|ashamed|anxious|lonely|happy|sad|cry|cries|salary|rich|money|therap\w*)\b/, { answer: "Isaac hasn’t confided in the website about that. You’d have to ask in person." }],
+  [/\b(?:insecur\w*|weakness\w*|worst|afraid|scared|fears?|regrets?|secrets?|embarrass\w*|ashamed|anxious|lonely|happy|sad|cry|cries|salary|rich|money|therap\w*)\b/, { answer: "Isaac hasn’t confided in the website about that. You’d have to ask him in person." }],
   [/^(?!.*\b(?:thesis|report|guide|articles?)\b).*\b(?:read(?:s|ing)?|books?|goodreads)\b/, { answer: "Isaac keeps a reading list on Goodreads." }],
   [/\b(?:hobb(?:y|ies)|for fun|free time|spare time|outside (?:of )?work)\b/, { answer: "Going by this site: travelling with a camera, and a lot of records. Kelela, Cleo Sol, and Lucky Daye all made the homepage.", source: { id: "photos", title: "Photos", url: "/photos" } }],
-  [/\b(?:nice|cool|smart|funny|fun|a good person)\W*$/, { answer: "I’m biased, but a Truman Scholar who flies to Taiwan to teach AI and comes back with good photos? I’d get coffee with that person." }],
+  [/\b(?:nice|cool|smart|funny|fun|a good person)\W*$/, { answer: "I’m biased, but a Truman Scholar who flies to Taiwan to teach AI and comes back with good photos? I’d get coffee with him." }],
   [/\b(?:photos?|photograph\w*|pictures?|camera|travel\w*)\b/, { answer: "Isaac takes photos too. The albums run from New Zealand to Portugal, and you can browse them all on the Photos page.", source: { id: "photos", title: "Photos", url: "/photos" } }],
   [/\b(?:music|albums?|songs?|artists?|bands?|listen\w*|records)\b/, { answer: "Isaac keeps a stack of favorite records on the site, with Cleo Sol, Kelela, Doja Cat, and Lucky Daye in it. Flip through them near the end of the homepage." }],
   [/\b(?:awards?|honors(?! (?:thesis|research))|scholarships?|truman|rhodes)\b/, { answer: "Isaac was a Fulbright Scholar in Taiwan, won the Truman Scholarship, and was a Rhodes Scholarship finalist.", source: about }],
@@ -168,7 +168,7 @@ export const buildBriefAnswer = (question: string, intent: AssistantIntent, proj
   if (wanted) return { answer: pick([`Here’s ${wanted.name}.`, `Sure, here’s ${wanted.name}.`, `Here you go: ${wanted.name}.`], turn), sure: true };
   if (/\blinkedin\b/.test(text)) return { answer: "Isaac’s on LinkedIn. Say hi there, or send a note from here.", sure: true };
   if (/\bgithub\b/.test(text)) return { answer: "Here’s Isaac’s GitHub.", sure: true };
-  if (intent === "availability") return { answer: "The site doesn’t say. Isaac works at Summation now, but it never hurts to ask.", sure: namesIsaac(text) };
+  if (intent === "availability") return { answer: "The site doesn’t say. Isaac works at Summation now, but it never hurts to ask him.", sure: namesIsaac(text) };
   if (intent === "comparison") return { answer: "Each project has its own case study on the Work page, so you can read them side by side.", source: work, sure: namesIsaac(text) || /\bprojects?\b/.test(text) };
   if (intent === "biography") return { ...published("bio"), sure: askedNoMore(text, /\b(?:who is|about isaac|background|bio(?:graphy)?|what does isaac do|current work|isaac)\b/) };
   // "What did it find?" means the project on screen, unless the question names another subject.

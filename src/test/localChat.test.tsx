@@ -117,8 +117,8 @@ it("gives the small model one subject at a time, short enough to fit", () => {
 
 it("throws out a reply its notes don't back", () => {
   const notes = "Isaac led a six-session lab for 20 educators in Taiwan with OpenAI.";
-  expect(holdsUp("The lab had 20 educators in Taiwan.", notes)).toBe(true);
-  for (const wrong of ["The lab had 25 educators.", "Isaac ran it with Google.", "This is Isaac.", "He led the lab.", "In my work I led it."]) expect(holdsUp(wrong, notes)).toBe(false);
+  for (const right of ["The lab had 20 educators in Taiwan.", "He led the lab with OpenAI."]) expect(holdsUp(right, notes)).toBe(true);
+  for (const wrong of ["The lab had 25 educators.", "Isaac ran it with Google.", "This is Isaac.", "In my work I led it."]) expect(holdsUp(wrong, notes)).toBe(false);
   const made = plan("How many teachers were in the Taiwan lab?");
   if ("reply" in made) throw new Error("The model should have been asked");
   expect(made.finish("There were 20 teachers.").message).toBe("There were 20 teachers.");
