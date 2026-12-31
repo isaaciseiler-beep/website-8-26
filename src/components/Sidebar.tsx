@@ -8,9 +8,9 @@ import { ChevronRight } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "@/components/ThemeProvider";
 import { PLAIN_TEXT, TERMINAL } from "@/lib/agentPages.mjs";
-import { WRITING_OPEN } from "@/lib/writing.mjs";
+import { usePosts } from "@/lib/posts";
 import SidebarSearch from "@/components/SidebarSearch";
-import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL, SUBSTACK_URL } from "@/lib/site";
 import { scrollToPageSection } from "@/lib/scroll";
 import { isSiteOverlayOpen, setSiteOverlayOpen } from "@/lib/siteOverlay";
 import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
@@ -36,6 +36,7 @@ const MAIL = "M2.4 0h14.2A2.4 2.4 0 0 1 19 2.4v11.2a2.4 2.4 0 0 1-2.4 2.4H2.4A2.
 const BOOK = "M9.3 1.9C7.7.7 5.3.1 2 0A2 2 0 0 0 0 2v10.7a2 2 0 0 0 2 2c3 .1 5.4.5 7.3 1.3zM10.7 1.9C12.3.7 14.7.1 18 0a2 2 0 0 1 2 2v10.7a2 2 0 0 1-2 2c-3 .1-5.4.5-7.3 1.3z";
 const LINKEDIN = "M3.4 0h17.2A3.4 3.4 0 0 1 24 3.4v17.2a3.4 3.4 0 0 1-3.4 3.4H3.4A3.4 3.4 0 0 1 0 20.6V3.4A3.4 3.4 0 0 1 3.4 0zM20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z";
 const GITHUB = "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12";
+const SUBSTACK = "M0 0h21.08v2.836H0zM0 5.406h21.08v2.836H0zM0 10.812h21.08V24L10.54 18.11 0 24z";
 
 interface SitemapItem {
   id: string;
@@ -47,10 +48,11 @@ interface SitemapItem {
   children?: { id: string; label: string; href: string }[];
 }
 
+/** Writing joins the menu by itself with the first post. */
 export const sitemapItems: SitemapItem[] = [
   { id: "about", label: "About", href: "/about" },
   { id: "projects", label: "Work", href: "/work" },
-  ...(WRITING_OPEN ? [{ id: "writing", label: "Writing", href: "/writing" }] : []),
+  { id: "writing", label: "Writing", href: "/writing" },
   { id: "photos", label: "Photos", href: "/photos" },
   { id: "plain-text", label: PLAIN_TEXT.label, description: PLAIN_TEXT.about, href: PLAIN_TEXT.file },
   { id: "terminal", label: TERMINAL.label, description: TERMINAL.about, href: TERMINAL.path },
@@ -60,6 +62,7 @@ const socialLinks = [
   { id: "goodreads", label: "Goodreads", href: "https://www.goodreads.com/user/show/205879141-isaac-seiler", icon: <Mark d={BOOK} size={[20, 16]} /> },
   { id: "linkedin", label: "LinkedIn", href: LINKEDIN_URL, icon: <Mark d={LINKEDIN} size={[24, 24]} /> },
   { id: "github", label: "GitHub", href: GITHUB_URL, icon: <Mark d={GITHUB} size={[24, 24]} round /> },
+  { id: "substack", label: "Substack", href: SUBSTACK_URL, icon: <Mark d={SUBSTACK} size={[21.08, 24]} /> },
 ];
 
 export interface SidebarProps {
@@ -77,6 +80,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
   // Escape steps back through the panel: it clears the search, folds it, then closes.
   useOverlayFocus(open, "sidebar", () => { if (query) setQuery(""); else if (searchOpen) foldSearch(); else (onClose ?? onToggle)(); });
   const reduced = useMotionPreference();
+  const hasPosts = Boolean(usePosts()?.length);
   const navigate = useNavigate();
   const location = useLocation();
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
@@ -247,7 +251,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
         <div className="menu-block"><SidebarSearch query={query} onQueryChange={setQuery} open={open} expanded={searchOpen} onExpand={setSearchOpen}>
         <div className="block flex-none">
               <div className="relative flex flex-col">
-                {sitemapItems.map((item) => {
+                {sitemapItems.filter(item => item.id !== "writing" || hasPosts).map((item) => {
                   const active = isItemActive(item);
                   const hasChildren = Boolean(item.children?.length);
                   const expanded = Boolean(expandedItems[item.id]);
