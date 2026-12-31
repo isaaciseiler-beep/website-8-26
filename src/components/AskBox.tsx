@@ -19,12 +19,13 @@ import { isSiteOverlayOpen } from "@/lib/siteOverlay";
 import { setupAsked, type SetupReply, tileReply } from "@/lib/siteSetup";
 import TerminalPane from "@/components/TerminalPane";
 import { ROWS } from "@/lib/suggestionPlace";
-import { followUp } from "@/lib/suggestions";
+import { followUp, typedAnswer } from "@/lib/suggestions";
 import Suggestions, { type SuggestionSet } from "@/components/Suggestions";
 import SetupLine from "@/components/SetupLine";
 import { Paragraphs, Rows } from "@/components/AboutText";
 import { type Ready, readyFor } from "@/lib/aboutTalk";
 import type { Line } from "@/lib/resume";
+import { type LiveName, liveNow, loadLive } from "@/lib/live";
 import CornerClose from "@/components/CornerClose";
 import LinkCard from "@/components/LinkCard";
 import MindLine from "@/components/MindLine";
@@ -49,6 +50,10 @@ interface Message {
   /** How a written answer shows when it is more than one line of words. `text` still says all of it. */
   paragraphs?: string[];
   rows?: Line[];
+  /** Something to touch under the words. */
+  view?: LiveName;
+  /** What it starts at. */
+  pick?: string;
   /** Here when the page opened, so the visitor never asked it. */
   given?: boolean;
   /** The note to Isaac, to look over before it goes. */
@@ -75,6 +80,8 @@ const DOTS_STAY = 700;
 /** Two texts are two arrivals. */
 const SECOND_AFTER = 400;
 const LEAVE = 160;
+/** The words go without what they show if it takes longer than this. */
+const LIVE_WAITS = 5000;
 /** How far to scroll before a fade is fully there. */
 const FADE_OVER = 32;
 const wait = (time: number) => new Promise(resolve => window.setTimeout(resolve, time));
@@ -168,17 +175,23 @@ function Said({ message }: { message: Message }) {
 }
 
 /** A reply is only words on the page. The dots draw together into the first word, and the rest is written out from there. */
-function Reply({ message, newest, opening, onBack }: { message: Message; newest: boolean; /** About's first answer, on its way. */ opening?: Opening; onBack?: () => void }) {
-  const { text, card, letter, setup, paragraphs, rows } = message;
+function Reply({ message, newest, old, opening, onBack, onAsk }: { message: Message; newest: boolean; old: boolean; onAsk: (ready: Ready, words: HTMLElement) => void; /** About's first answer, on its way. */ opening?: Opening; onBack?: () => void }) {
+  const { text, card, letter, setup, paragraphs, rows, view, pick } = message;
   const [waited] = useState(!text && !card);
+  const [views, setViews] = useState(liveNow);
+  // Only an answer hurried along gets here before what it shows.
+  useEffect(() => { if (view && text && !views) void loadLive().then(() => setViews(liveNow())); }, [view, text, views]);
+  const View = view && (views ?? liveNow())?.[view];
   return (
-    <div className="ask-reply" data-list={rows && ""} data-waited={waited || undefined} data-words={waited && (rows || paragraphs) ? "" : undefined}>
+    <div className="ask-reply" data-list={(rows || view) && ""} data-waited={waited || undefined} data-words={waited && (rows || paragraphs) ? "" : undefined}>
       {text && <div className="ask-words">
         {rows ? <Rows lines={rows} writing={waited} /> : paragraphs ? <Paragraphs lines={paragraphs} writing={waited || Boolean(opening)} /> : <p>{withAddresses(text)}</p>}
         {letter && <div className="ask-letter"><p>{letter.message}</p><p>{letter.name}, {letter.email}</p></div>}
         {setup && <SetupLine setup={setup} open={newest} onBack={onBack} />}
       </div>}
-      {card && <LinkCard card={card} />}
+      {text && View && <div className="ask-live"><View old={old} onAsk={onAsk} pick={pick} /></div>}
+      {/* One picture is enough. */}
+      {card && <LinkCard card={view ? { ...card, image: undefined } : card} />}
       {(opening === "thinking" || opening === "writing") && <span className="ask-dots" data-done={opening === "writing" || undefined} aria-hidden="true"><i /><i /><i /></span>}
       {waited && <span className="ask-dots" data-done={text && "" } {...(text ? { "aria-hidden": true } : { role: "img", "aria-label": "Writing a reply" })}><i /><i /><i /></span>}
     </div>
@@ -202,7 +215,7 @@ interface AskBoxProps {
 type Opening = "empty" | "sent" | "thinking" | "writing";
 /** When each part starts, and when all of it is there. The questions come in after that. */
 const OPENS: [Opening | null, number][] = [["sent", 300], ["thinking", 780], ["writing", 1480], [null, 3830]];
-const written = ({ text, paragraphs, rows, card, offer }: Ready) => ({ text, paragraphs, rows, card, choices: offer ? "offer" as const : undefined });
+const written = ({ text, paragraphs, rows, view, pick, card, offer }: Ready) => ({ text, paragraphs, rows, view, pick, card, choices: offer ? "offer" as const : undefined });
 /** Words that offer to take a note, which only hold while notes can be sent. */
 const OFFERS_NOTE = /\b(?:notes?|pass (?:it|that|this|something) (?:on|along))\b/i;
 const byEmail = (parts: string[]) => {
@@ -602,7 +615,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     });
     const reply = count.current += 1;
     due.current = { id: reply, from: "site", local, ...written(ready), choices: undefined, at: Date.now() };
-    const [way, late] = await Promise.all([ready.offer ? wayToWrite() : undefined, reads(id, { id: reply, local }, () => run.current.number !== number)]);
+    const [way, late] = await Promise.all([ready.offer ? wayToWrite() : undefined, reads(id, { id: reply, local }, () => run.current.number !== number), ready.view && Promise.race([loadLive(), wait(LIVE_WAITS)])]);
     if (late || !due.current || run.current.number !== number) return;
     due.current = null;
     // The same link never shows twice.
@@ -612,6 +625,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   };
   /** Every question here with a written answer. */
   const answered = talk?.ready ?? [...suggestions?.flatMap(({ ready }) => ready) ?? [], ...more?.ready ?? []];
+  const writtenFor = (question: string) => readyFor(question, answered) ?? typedAnswer(question);
   /** Where the typed words are, so their bubble can start as them. */
   const typedAt = (): Takeoff | undefined => {
     const input = field.current, foot = input?.closest(".ask-box-card")?.getBoundingClientRect();
@@ -658,7 +672,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     if (!picked) setQuestion("");
     setNote("");
     setFolded(false);
-    const ready = picked && !("copy" in picked) ? picked : !draft ? readyFor(content, answered) : undefined;
+    const ready = picked && !("copy" in picked) ? picked : !draft ? writtenFor(content) : undefined;
     const tile = ready ? undefined : picked?.id;
     const local = mindNow().stage === "local" || undefined;
     noted();
@@ -700,7 +714,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     const local = message.local || mindNow().stage === "local" || undefined;
     const next: Message[] = [...thread.filter(({ id }) => id !== message.id), { ...message, state: "delivered", local, at: Date.now() }];
     setThread(next);
-    const setup = setupAsked(message.text ?? ""), ready = readyFor(message.text ?? "", answered);
+    const setup = setupAsked(message.text ?? ""), ready = writtenFor(message.text ?? "");
     if (ready) void answerReady(message.id, ready, local); else if (setup) void tell(message.id, setup, message.tile, local); else void send(message.id, next);
   };
 
@@ -768,7 +782,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   const newest = thread.at(-1);
   const answeredLast = !talk && !busy && !draft && newest?.from === "site" && newest.text && !newest.leaving && !newest.choices && !newest.setup && !newest.personal;
   // A thank-you that got a heart back wasn't a question.
-  const next = answeredLast && !thread.find(({ id }) => id === lastSent)?.tapback ? more?.ready.find(({ ask: question }) => !thread.some(({ text }) => text === question)) ?? followUp(thread, about) : undefined;
+  const next = answeredLast && !thread.find(({ id }) => id === lastSent)?.tapback ? more?.ready.find(({ ask: question, view }) => !thread.some(one => one.text === question || view && one.view === view)) ?? followUp(thread, pathname.startsWith("/projects/") ? about : undefined) : undefined;
   const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : "";
   const step = draft?.step;
   const active = busy || voice !== "off" || Boolean(note) || Boolean(question) || thread.length > 0;
@@ -828,7 +842,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
                 <div key={message.id} className="ask-row" data-from={message.from} data-old={old.has(message.id) || undefined} data-given={message.given || undefined} data-tapped={message.tapback && "" } data-leaving={message.leaving || undefined} data-first={above?.from !== message.from || undefined}>
                   <div>
                     <span className="sr-only">{message.from === "visitor" ? "You: " : ""}</span>
-                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} opening={message.given && opening || undefined} onBack={terminal?.show} />}
+                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} old={old.has(message.id)} onAsk={(ready, words) => ask(ready.ask, ready, tappedAt(words))} opening={message.given && opening || undefined} onBack={terminal?.show} />}
                     {choices && <div className="ask-choices" data-shown={open || undefined} {...(!open ? { inert: "" } : {})}><div>
                       {choices === "offer" ? <button type="button" onClick={() => choose("write")}>Write to Isaac</button>
                         : choices === "mail" ? <a href={OWN_MAIL}>Use your own email</a>

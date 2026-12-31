@@ -2,6 +2,7 @@ import type { SuggestionSet } from "@/components/Suggestions";
 import { OPENING, READY, type Ready } from "./aboutTalk";
 import { counts, leader, medianScore, ranked, score } from "./aiIndexFindings";
 import type { LinkPreview } from "./chatClient";
+import type { LiveName } from "./live";
 import { projectItems } from "./siteContent";
 
 /**
@@ -10,7 +11,7 @@ import { projectItems } from "./siteContent";
  * names Isaac, and is seven words at most. No general questions, and never the name of the member of Congress.
  * Every fact is already on the site. The chat isn't Isaac, so it says "Isaac" and never "I".
  */
-const say = (ask: string, text: string, card?: LinkPreview): Ready => ({ id: ask.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""), ask, text, card });
+const say = (ask: string, text: string, view?: LiveName, card?: LinkPreview): Ready => ({ id: ask.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""), ask, text, view, card });
 const project = (id: string): LinkPreview | undefined => {
   const item = projectItems.find(entry => entry.id === id);
   return item && { url: `/projects/${id}`, title: item.title, site: "Work", image: item.image };
@@ -28,7 +29,7 @@ const BOEHRINGER = "boehringer-cares-foundation-rebrand-strategy-shift";
 const PROJECT_SETS: Record<string, SuggestionSet[]> = {
   [OPENAI]: [
     { ready: [
-      say("What did Isaac do at ChatGPT Lab?", "Isaac joined OpenAI’s first ChatGPT Lab cohort and tested Study Mode, Pulse, Atlas, and Group Chats before launch, through product diaries, feedback sessions, and launch campaigns."),
+      say("What did Isaac do at ChatGPT Lab?", "Isaac joined OpenAI’s first ChatGPT Lab cohort and tested four products before launch.", "products"),
       say("Where did OpenAI feature Isaac’s work?", "In its Study Mode student stories, its Pulse launch story, and the ChatGPT for Education newsletter, which published Isaac’s nine practical use cases from Taiwan."),
       say("What did Isaac add to 100 Chats?", "Real examples from research, writing, and policy work. Isaac also helped turn the Lab’s 100 student examples into a public book."),
     ] },
@@ -56,29 +57,29 @@ const PROJECT_SETS: Record<string, SuggestionSet[]> = {
     ] },
     { part: from("The child labor story"), ready: [
       say("How did Isaac handle a national story?", "When reports emerged of children working in dangerous conditions in West Michigan, Isaac developed the office’s message, planned the press strategy, pitched reporters, and prepared interviews. The New York Times, Reuters, and MSNBC covered it."),
-      say("Who covered the story Isaac pitched?", "The New York Times, Reuters, Bloomberg Law, Slate, MSNBC, and The Dispatch, plus MLive, FOX 17, WWMT, and Michigan Advance in Michigan."),
-      say("What other coverage did Isaac secure?", "National stories on immigration, the economy, gun violence, and faith, in The Washington Post, NBC News, Axios, CNN, The 19th, and The Dispatch."),
+      say("Who covered the story Isaac pitched?", "National outlets and Michigan’s own newsrooms.", "story"),
+      say("What other coverage did Isaac secure?", "National stories on immigration, the economy, gun violence, and faith.", "coverage"),
     ] },
     { part: from("State of the Union"), ready: [
       say("How did Isaac work across the aisle?", "For the 2023 State of the Union, Isaac organized a collaboration with the office of a fellow Michigan freshman from the other party. It got more than 100,000 views."),
-      say("What did Isaac’s 100 Day Report show?", "More than $4 million returned to constituents, 550 cases opened, and 300+ meetings and site visits. Those results belong to the full team. Isaac checked the numbers, and wrote and designed the report."),
+      say("What did Isaac’s 100 Day Report show?", "The team’s first 100 days. Isaac checked the numbers, and wrote and designed the report.", "report"),
       say("How did Congress recognize Isaac?", "With an entry in the Congressional Record. It cites establishing the office, producing newsletters, and securing media appearances, among other work."),
     ] },
   ],
   [STATES]: [
     { ready: [
-      say("What did Isaac’s AI benchmark find?", `Most governments aren’t ready for AI. The median score was ${Math.round(medianScore)} out of 100, and only ${counts[0].count} of ${ranked.length} scored above 80.`),
+      say("What did Isaac’s AI benchmark find?", `Most governments aren’t ready for AI. Only ${counts[0].count} of ${ranked.length} scored above 80.`, "bars"),
       say("How did Isaac score state AI readiness?", `On 15 criteria anyone can check, such as employee guidance, training, and public plans. Isaac scored ${ranked.length} governments, then adjusted for each one’s resources.`),
-      say("Which states lead Isaac’s AI benchmark?", `${ranked[0].state} is first with ${score(ranked[0].compositeScore)} out of 100, followed by ${ranked[1].state} and ${ranked[2].state}.`),
+      say("Which states lead Isaac’s AI benchmark?", `${ranked[0].state} is first, then ${ranked[1].state} and ${ranked[2].state}.`, "table"),
     ] },
     { part: from("How scores spread"), ready: [
-      say("What gaps did Isaac find?", "Training, action plans, and enterprise pilots. Governments are writing rules faster than they are preparing people to use the tools."),
+      say("What gaps did Isaac find?", "Governments are writing rules faster than they are preparing people to use the tools.", "gaps"),
       say("Did Isaac find that budgets matter?", `Money alone didn’t decide it. ${leader.state} scored ${score(leader.compositeScore)} on a budget under $15 billion, while some of the largest budgets scored below 50.`),
       say("Who published Isaac’s AI benchmark?", "It was published with the Council of State Governments, along with recommendations for state leaders."),
     ] },
     { part: from("Recommendations"), ready: [
       say("What did Isaac recommend to states?", "Publish clear guidance, train the workforce, run public pilots, write a roadmap, put someone in charge, and show what’s in use so people can check it."),
-      say("How did Isaac keep the scores fair?", "Every score rests on public evidence, and the composite adjusts for each government’s resources."),
+      say("How did Isaac score each state?", `Isaac scored ${ranked.length} governments on public evidence. The brighter, the readier.`, "map"),
       say("What evidence did Isaac count?", "Only public evidence about generative AI. Internal tools, private memos, and other kinds of machine learning don’t count. The data is from August 2025."),
     ] },
   ],
@@ -106,7 +107,7 @@ const PROJECT_SETS: Record<string, SuggestionSet[]> = {
       say("Why did Isaac study Australia?", "It leads on laws meant to fix the decline of local news and, like the United States, has large rural areas that are hit hardest."),
     ] },
     { part: from("The job"), ready: [
-      say("What did journalists tell Isaac?", "That the job is hard and insecure, and that local journalists help hold their communities together without being paid for it."),
+      say("What did journalists tell Isaac?", "That the job is hard, and that it holds towns together. The names are aliases.", "quotes"),
       say("How did Isaac protect sources?", "Everyone has an alias, so they could speak openly about employers, platforms, and governments. Isaac also used a secure transcription service."),
       say("What did Isaac find about revenue?", "No clear, consistently profitable answer. Print still serves older regional readers, newsletters reach people directly, and most interviewees didn’t favor subscriptions."),
     ] },
@@ -128,7 +129,7 @@ const PROJECT_SETS: Record<string, SuggestionSet[]> = {
       say("How did Isaac work with designers?", "Isaac gathered and organized the content, then worked with the UX and brand strategy teams to turn it into clear copy and updated web pages."),
     ] },
     { part: from("Inside the company"), ready: [
-      say("What did Isaac’s rebrand work achieve?", "The 2025 rollout saw a 25% increase in annual employee volunteering, an 80% newsletter open rate, and more than 25 communications pieces."),
+      say("What did Isaac’s rebrand work achieve?", "More volunteering, and a newsletter people opened.", "rebrand"),
       say("How did Isaac reach employees?", "With a company-wide newsletter and a new way of writing about volunteering, so employees saw the same voice and look after the launch."),
       say("How well was Isaac’s newsletter read?", "It had an 80% open rate across the 2025 rollout."),
     ] },
@@ -148,17 +149,27 @@ const taiwan = linked(TAIWAN, "How did Isaac teach AI in Taiwan?");
 const thesis = linked(THESIS, "What did Isaac’s thesis uncover?");
 const rebrand = linked(BOEHRINGER, "What did Isaac’s rebrand work achieve?");
 
-/** On the homepage, one set for each project. The photos and the music have the projects that aren't on the page. */
+/** What people ask about anyone, and what isn't one project. */
+const start = say("Where should I start with Isaac?", "Pick one.", "start");
+const career = say("What does Isaac’s career look like?", "Journalism, then Congress, then AI.", "career");
+const worked = say("What has Isaac worked on?", "AI, public service, journalism, and a rebrand.", "work", { url: "/work", title: "All projects", site: "Work" });
+const best = say("What is Isaac best at?", "Research, communications, and teaching. See each one at work.", "best");
+const photos = say("Where has Isaac taken photos?", "Swipe through a few places.", "photos", { url: "/photos", title: "All albums", site: "Photos" });
+const guess = say("Can I guess Isaac’s top states?", "Which one scored higher?", "guess", project(STATES));
+const who = say("Who is Isaac?", "A generalist in AI, public policy, education, and communications, now in operations at Summation.", "career");
+
+/** On the homepage, one set for someone who has just arrived, then one for each project. The photos and the music have the projects that aren't on the page. */
 export const HOME_SETS: SuggestionSet[] = [
-  { part: `[data-topic="${OPENAI}"]`, ready: [lab, linked(OPENAI, "What was Isaac’s Study Mode feedback?"), linked(OPENAI, "Where did OpenAI feature Isaac’s work?")] },
-  { part: `[data-topic="${CONGRESS}"]`, ready: [story, linked(CONGRESS, "How did Isaac launch a House office?"), linked(CONGRESS, "How did Isaac build a press network?")] },
-  { part: `[data-topic="${STATES}"]`, ready: [benchmark, linked(STATES, "How did Isaac score state AI readiness?"), linked(STATES, "What did Isaac recommend to states?")] },
-  { part: '[data-topic="photos"]', ready: [taiwan, linked(TAIWAN, "How did Isaac get OpenAI on board?"), linked(TAIWAN, "What was Isaac’s conference workshop?")] },
-  { part: '[data-topic="music"]', ready: [thesis, linked(THESIS, "How did Isaac research local news?"), rebrand] },
+  { ready: [start, career, best] },
+  { part: `[data-topic="${OPENAI}"]`, ready: [lab, linked(OPENAI, "Where did OpenAI feature Isaac’s work?"), linked(OPENAI, "How does Isaac judge a new product?")] },
+  { part: `[data-topic="${CONGRESS}"]`, ready: [story, linked(CONGRESS, "What did Isaac’s 100 Day Report show?"), linked(CONGRESS, "Who covered the story Isaac pitched?")] },
+  { part: `[data-topic="${STATES}"]`, ready: [benchmark, linked(STATES, "How did Isaac score each state?"), guess] },
+  { part: '[data-topic="photos"]', ready: [photos, taiwan, linked(TAIWAN, "How did Isaac get OpenAI on board?")] },
+  { part: '[data-topic="music"]', ready: [linked(THESIS, "What did journalists tell Isaac?"), linked(THESIS, "How did Isaac research local news?"), rebrand] },
 ];
 
 /** One set for the whole list of projects. */
-export const WORK_SETS: SuggestionSet[] = [{ ready: [story, benchmark, taiwan] }];
+export const WORK_SETS: SuggestionSet[] = [{ ready: [best, benchmark, story] }];
 
 /** On a phone, where About is its photos and the conversation opens from the box. */
 export const ABOUT_SETS: SuggestionSet[] = [{ ready: [OPENING, ...READY.slice(0, 2)] }];
@@ -168,17 +179,18 @@ export const projectSets = (id: string): SuggestionSet[] | undefined => PROJECT_
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "");
 /** How many questions stay with one project before another gets its turn. */
 const STAY = 3;
-const LEADS = [benchmark, taiwan, story, lab, thesis, rebrand];
+const LEADS = [benchmark, taiwan, story, lab, linked(THESIS, "What did journalists tell Isaac?"), career, photos, best, rebrand, guess, thesis];
 
 /** A line of the conversation, as far as choosing the next question goes. */
-interface Said { from: "visitor" | "site"; text?: string; card?: LinkPreview }
+interface Said { from: "visitor" | "site"; text?: string; card?: LinkPreview; view?: LiveName }
 /**
  * One question to go on with, always one of the written ones above. It stays with the project that was just talked about,
  * then moves to another one. Nothing that was asked or answered already comes back, and when nothing is left there is none.
  */
 export function followUp(thread: Said[], page?: string): Ready | undefined {
   const had = new Set(thread.flatMap(({ text }) => text ? [plain(text)] : []));
-  const fresh = ({ ask, text }: Ready) => !had.has(plain(ask)) && !had.has(plain(text));
+  const touched = new Set(thread.map(({ view }) => view));
+  const fresh = ({ ask, text, view }: Ready) => !had.has(plain(ask)) && !had.has(plain(text)) && !(view && touched.has(view));
   const ofProject = (id: string) => PROJECT_SETS[id].flatMap(({ ready }) => ready);
   const about = ({ from: who, text, card }: Said) => {
     const linkedTo = Object.keys(PROJECT_SETS).find(id => card?.url.split(/[?#]/)[0] === `/projects/${id}`);
@@ -189,8 +201,62 @@ export function followUp(thread: Said[], page?: string): Ready | undefined {
   const turn = thread.slice(thread.map(({ from: who }) => who).lastIndexOf("visitor"));
   const topic = turn.map(about).filter(Boolean).pop() ?? here;
   if (topic) {
-    const all = ofProject(topic), left = all.find(fresh);
+    const all = ofProject(topic), left = (topic === here ? undefined : all.find(one => one.view && fresh(one))) ?? all.find(fresh);
     if (left && (topic === here || all.filter(one => !fresh(one)).length < STAY)) return topic === here ? left : linked(topic, left.ask);
   }
   return LEADS.find(fresh);
 }
+
+const everyOne = [start, career, worked, best, photos, guess, ...Object.keys(PROJECT_SETS).flatMap(id => PROJECT_SETS[id].flatMap(({ ready }) => ready.map(({ ask }) => linked(id, ask))))];
+/** The written answer to exactly this question, with a way to its page. */
+export const byAsk = (ask: string) => everyOne.find(one => plain(one.ask) === plain(ask))!;
+const about = (id: string) => READY.find(one => one.id === id)!;
+
+/** What people type for the same thing. The whole message has to be one of these, so anything more particular still gets its own answer. */
+const LEAD = "(?:(?:please|can i|could i|let me|show me|tell me|see|view|browse|share|what is|what are|whats|which|do you have|more|about|some|any|the|all|of) )*(?:isaac )?";
+const topic = (words: string) => new RegExp(`^${LEAD}(?:${words})$`);
+const ASKED: [RegExp, Ready][] = [
+  [/^(?:who is|whos|tell me about|about|what does) isaac(?: seiler| do)?$/, who],
+  [/^where (?:should|do|can) i (?:start|begin)$|^what should i (?:look at|see|ask|know)(?: first)?$/, start],
+  [topic("photos?|photography|pictures|pics|travels?|travel photos|photos isaac (?:took|has taken)"), photos],
+  [/^where (?:has|did) isaac (?:been|gone|go|travel|traveled|travelled)$/, photos],
+  [topic("career|career path|resume|cv|work history|job history|experience|work experience|background|jobs|roles"), career],
+  [/^where (?:has|did) isaac (?:work|worked)(?: before)?$/, career],
+  [topic("projects?|work|portfolio|case studies|best work"), worked],
+  [/^what (?:has|did) isaac (?:worked on|work on|done|made|make|built|build)$/, worked],
+  [topic("strengths|skills|superpowers?|specialty"), best],
+  [/^what is isaac (?:good|great|best|strongest) at$|^why (?:should|would) (?:i|we|someone|anyone) hire isaac$|^why hire isaac$/, best],
+  [topic("awards?|honors|scholarships"), about("honors")],
+  [topic("education|degrees?|college|school|university"), about("education")],
+  [/^where did isaac (?:go to (?:school|college|university)|study)$|^what did isaac (?:study|major in)$/, about("education")],
+  [topic("contact|contact info|contact details|email|email address"), about("contact")],
+  [/^how (?:do|can|could|would) i (?:contact|reach|email|message|get in touch with|get a hold of) isaac$/, about("contact")],
+  [topic("summation|current job|job|current role"), about("summation")],
+  [/^(?:where does isaac work|what does isaac do (?:now|for work|for a living|today))(?: now)?$/, about("summation")],
+  [topic("state ai index|ai index|state index|benchmark|ai benchmark|state ai benchmark|state ai"), benchmark],
+  [topic("congress|100 day report"), byAsk("What did Isaac’s 100 Day Report show?")],
+  [topic("press|press coverage|media coverage"), byAsk("Who covered the story Isaac pitched?")],
+  [topic("taiwan|fulbright|time in taiwan|teaching"), taiwan],
+  [topic("thesis|interviews|journalism"), byAsk("What did journalists tell Isaac?")],
+  [topic("openai|chatgpt lab|openai work"), lab],
+];
+const NAMED = ranked.map(({ state }) => [state.toLowerCase().replace(/[^a-z ]/g, ""), state] as const).concat([["washington dc", "District of Columbia"]]).sort((a, b) => b[0].length - a[0].length);
+/** "How did Ohio score?" opens the map at Ohio. Every other word has to be about the scores. */
+const stateAsked = (words: string): Ready | undefined => {
+  const [said, state] = NAMED.find(([name]) => ` ${words} `.includes(` ${name} `)) ?? [];
+  if (!said) return;
+  const rest = ` ${words} `.replace(` ${said} `, " ").trim();
+  if (!/\b(?:scored?|rank(?:ed|ing)?|index|benchmark|ready|readiness)\b/.test(rest) || !/^(?:(?:how|what|whats|where|is|was|did|does|do|the|in|on|for|of|at|with|its|state|ai|isaac|and|scored?|rank|ranked|ranking|index|benchmark|ready|readiness) ?)+$/.test(rest)) return;
+  const one = ranked.find(entry => entry.state === state)!;
+  return { ...byAsk("How did Isaac score each state?"), text: `${state === "District of Columbia" ? "Washington, D.C." : state} scored ${Math.round(one.compositeScore)} out of 100, number ${one.rank} of ${ranked.length}.`, pick: state };
+};
+/** A typed question with a written answer, wherever it is asked. It never leaves the page, whichever AI the chat has. */
+export const typedAnswer = (question: string): Ready | undefined => {
+  const words = question.toLowerCase().replace(/[’']s\b/g, "s").replace(/[’'.]/g, "").replace(/é/g, "e").replace(/[^a-z0-9]+/g, " ").trim()
+    .replace(/\b(?:isaacs|his|her|their|your|he|she|they|him|them)\b/g, "isaac").replace(/^(?:hey|hi|ok|okay|so|and) /, "").replace(/ please$/, "");
+  const exact = byAsk(question);
+  if (exact) return exact;
+  // "What is journalism?" isn't about Isaac.
+  if (/^what(?:s| is| are) /.test(words) && !/\bisaac\b/.test(words)) return stateAsked(words);
+  return ASKED.find(([says]) => says.test(words))?.[1] ?? stateAsked(words);
+};

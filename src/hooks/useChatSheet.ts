@@ -122,7 +122,9 @@ export function useChatSheet(sheet: RefObject<HTMLElement>, options: Sheet) {
       if (!touch.does) {
         if (Math.max(Math.abs(across), Math.abs(down)) < SLOP) return;
         const steep = Math.abs(down) > Math.abs(across);
-        if (!steep && (across < 0 || now.current.at > 0)) { touch.does = "push"; touch.x = finger.clientX; stop(); }
+        // A chart or a photo that is dragged sideways keeps the finger.
+        const held = Boolean((event.target as Element).closest?.("[data-held]"));
+        if (!steep && !held && (across < 0 || now.current.at > 0)) { touch.does = "push"; touch.x = finger.clientX; stop(); }
         else touch.does = steep && scrolls(event.target) ? "scroll" : "nothing";
       }
       // The browser takes Back only from a movement nobody else has claimed.

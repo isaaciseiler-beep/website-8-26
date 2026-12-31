@@ -1,0 +1,31 @@
+import { useState } from "react";
+import type { LiveProps } from "@/lib/live";
+import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
+import { projectItems } from "@/lib/siteContent";
+import Switch from "./Switch";
+
+/** The first picture of a part of the project's page. A film has its still. */
+const pictureOf = (heading: string) => {
+  const [media] = projectItems.find(({ id }) => id === "openai-product-testing-and-feedback")!.sections.find(section => section.heading === heading)!.media!;
+  return media.type === "gallery" ? media.images[0].src : media.type === "video" ? media.poster! : media.type === "image" ? media.src : "";
+};
+const PRODUCTS = [
+  { name: "Study Mode", push: "Isaac pushed for a better ending." },
+  { name: "Pulse", push: "Isaac asked for clearer sources." },
+  { name: "Atlas", push: "Isaac wanted more control over the model." },
+  { name: "Group Chats", push: "Isaac wanted to set how much it talks." },
+].map(product => ({ ...product, picture: pictureOf(product.name) }));
+
+/** Each product and the one thing Isaac asked of it. Tapping the picture goes on to the next. */
+export default function Products({ old }: LiveProps) {
+  const [at, setAt] = useState(0);
+  return (
+    <div className="live-products" data-old={old || undefined}>
+      <button type="button" className="loading-frame" aria-label={`${PRODUCTS[at].name}. Next product`} onClick={() => setAt((at + 1) % PRODUCTS.length)}>
+        {PRODUCTS.map(({ name, picture }, index) => <img key={name} src={sizedPhoto(picture, "note")} alt="" draggable={false} decoding="async" data-on={index === at || undefined} onError={event => showStoredPhoto(event.currentTarget, picture)} />)}
+      </button>
+      <p className="live-line" role="status"><span>{PRODUCTS[at].push}</span></p>
+      <Switch names={PRODUCTS.map(({ name }) => name.split(" ")[0])} at={at} onPick={setAt} />
+    </div>
+  );
+}

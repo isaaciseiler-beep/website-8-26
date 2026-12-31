@@ -18,7 +18,7 @@ export function useTimesDrag(scroller: RefObject<HTMLElement>, on: boolean) {
     const rest = () => { start = null; pulling = false; wheel = 0; delete element.dataset.pulling; element.style.removeProperty("--pull"); element.style.removeProperty("--told"); };
     const down = (event: PointerEvent) => {
       const target = event.target as Element;
-      if (!event.isPrimary || event.button || target.closest("input, textarea")) return;
+      if (!event.isPrimary || event.button || target.closest("input, textarea, [data-held]")) return;
       // A mouse on a message selects its words, so it pulls only from the space around them.
       if (event.pointerType === "mouse" && target.closest(".ask-bubble, button, a")) return;
       start = { x: event.clientX, y: event.clientY, id: event.pointerId };
