@@ -219,7 +219,7 @@ const PhotosPage = () => {
     };
     if (!still && mounted.current && canBlend()) {
       if (wanted.current !== next) await coversReady(wanted.current);
-      await blend(swap, { wanted: () => mounted.current });
+      await blend(swap, { samePage: true, wanted: () => mounted.current });
       changing.current = false;
       return;
     }

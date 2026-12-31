@@ -40,7 +40,7 @@ test('projects open and close in one wipe, and nothing flies between the pages',
       for (const animation of document.getAnimations()) {
         const effect = animation.effect as KeyframeEffect;
         if (!effect.pseudoElement?.startsWith('::view-transition') && !effect.target?.matches('main, .project-side')) continue;
-        if (effect.pseudoElement === '::view-transition-group(page-new)') seen.faded = true;
+        if (effect.pseudoElement === '::view-transition-image-pair(page-new)') seen.faded = true;
         // The wipe's own window slides. Nothing on a page does.
         if (!effect.pseudoElement && effect.getKeyframes().some(frame => 'transform' in frame)) seen.moved++;
       }

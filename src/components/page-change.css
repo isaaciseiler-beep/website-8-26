@@ -7,9 +7,12 @@ html[data-page-change="old"] { view-transition-name: page-old; }
 html[data-page-change="new"] { view-transition-name: page-new; }
 /* The logo, the chat box and the places on Photos stand above it, always sharp. Out of the menu, the box arrives with the page. */
 html[data-page-change] .site-header-xray { view-transition-name: site-logo; }
-html[data-page-change]:not([data-from-menu]) .photo-location-ticker { view-transition-name: photo-places; }
+html[data-page-change][data-same-page] .photo-location-ticker { view-transition-name: photo-places; }
 html[data-page-change]:not([data-from-menu]) .home-pane:not(.visiting *) .ask-box { view-transition-name: ask-box; }
-html[data-page-change]:not([data-from-menu]) .home-pane:not(.visiting *) .ask-suggestions { view-transition-name: ask-words; }
+html[data-page-change]:not([data-from-menu]) .home-pane:not(.visiting *) .ask-box > .ask-suggestions { view-transition-name: ask-words; }
+/* A name has to belong to one thing that stays to the end, or the browser drops the whole wipe. A phone has a second set of questions in its
+   chat sheet, so only the one above the box is named. The places leave when an album opens, so they are part of the picture then, and gone at once. */
+html[data-page-change]:has(.album-photo-grid) .photo-location-ticker { visibility: hidden; }
 /* The menu is already part of the old picture, so underneath it is put away at once. */
 html[data-from-menu] :is(.site-sidebar-panel, .sidebar-stage, .home-pane *) { transition: none !important; }
 
@@ -19,15 +22,18 @@ html[data-from-menu] :is(.site-sidebar-panel, .sidebar-stage, .home-pane *) { tr
 ::view-transition-group(page-old) { z-index: -3; }
 ::view-transition-old(page-old) { animation: none; }
 /* A window twice as tall as the screen, solid in one half and fading out over the other, slides over the screen. The page in it slides
-   the other way by exactly as much, so it stands still and only the edge travels. */
-::view-transition-group(page-new) { z-index: -2; height: 200%; overflow: clip; -webkit-mask-image: linear-gradient(#000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); mask-image: linear-gradient(#000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); animation: wipe-from-above var(--page-ms) var(--page-ease) both; }
-::view-transition-image-pair(page-new) { animation: wipe-from-below var(--page-ms) var(--page-ease) both; }
-::view-transition-new(page-new) { height: 50%; animation: none; }
-html[data-page-back]::view-transition-group(page-new) { top: -100%; -webkit-mask-image: linear-gradient(to top, #000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); mask-image: linear-gradient(to top, #000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); animation-name: wipe-from-below; }
-html[data-page-back]::view-transition-image-pair(page-new) { animation-name: wipe-from-above; }
-html[data-page-back]::view-transition-new(page-new) { inset-block: auto 0; }
+   the other way by exactly as much, so it stands still and only the edge travels. The browser keeps rewriting a group's own transform,
+   so the page moves inside its group. (The frost has to be on a group, or it finds nothing behind it to blur.) */
+::view-transition-group(page-new) { z-index: -2; }
+::view-transition-image-pair(page-new) { inset: 0 0 auto; height: 200%; overflow: clip; -webkit-mask-image: linear-gradient(#000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); mask-image: linear-gradient(#000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); animation: wipe-from-above var(--page-ms) var(--page-ease) both; }
+::view-transition-new(page-new) { height: 50%; animation: page-stays var(--page-ms) var(--page-ease) both; }
+html[data-page-back]::view-transition-image-pair(page-new) { top: -100%; -webkit-mask-image: linear-gradient(to top, #000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); mask-image: linear-gradient(to top, #000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); animation-name: wipe-from-below; }
+html[data-page-back]::view-transition-new(page-new) { inset-block: auto 0; animation-name: page-stays-back; }
 @keyframes wipe-from-above { from { transform: translateY(-100%); } to { transform: translateY(0); } }
 @keyframes wipe-from-below { from { transform: translateY(100%); } to { transform: translateY(0); } }
+/* The page is half as tall as its window, so the same distance is twice the share. */
+@keyframes page-stays { from { transform: translateY(200%); } to { transform: translateY(0); } }
+@keyframes page-stays-back { from { transform: translateY(-200%); } to { transform: translateY(0); } }
 
 /* The blur is a pane of frosted glass that rides on the edge, strongest where the two pages meet. The frost itself never changes. */
 .page-edge { position: fixed; z-index: -1; inset: 0; visibility: hidden; pointer-events: none; view-transition-name: page-edge; }
@@ -38,9 +44,10 @@ html[data-page-back]::view-transition-group(page-edge) { animation-name: edge-ri
 @keyframes edge-rises { from { transform: translateY(100%); } to { transform: translateY(-100%); } }
 
 /* These cross in place as the edge goes by them at the foot of the screen: late on the way down, early on the way back.
-   Their light always adds up to one, so what is the same on both pages never flickers. */
-::view-transition-old(ask-box), ::view-transition-old(ask-words), ::view-transition-old(photo-places) { animation: goes-late var(--page-ms) var(--page-ease) both; }
-::view-transition-new(ask-box), ::view-transition-new(ask-words), ::view-transition-new(photo-places) { animation: comes-late var(--page-ms) var(--page-ease) both; }
+   Their light always adds up to one, so what is the same on both pages never flickers
+   and no page shows through. That takes plus-lighter, which the browser only sets along with its own fade. */
+::view-transition-old(ask-box), ::view-transition-old(ask-words), ::view-transition-old(photo-places) { mix-blend-mode: plus-lighter; animation: goes-late var(--page-ms) var(--page-ease) both; }
+::view-transition-new(ask-box), ::view-transition-new(ask-words), ::view-transition-new(photo-places) { mix-blend-mode: plus-lighter; animation: comes-late var(--page-ms) var(--page-ease) both; }
 html[data-page-back]::view-transition-old(ask-box), html[data-page-back]::view-transition-old(ask-words), html[data-page-back]::view-transition-old(photo-places) { animation-name: goes-early; }
 html[data-page-back]::view-transition-new(ask-box), html[data-page-back]::view-transition-new(ask-words), html[data-page-back]::view-transition-new(photo-places) { animation-name: comes-early; }
 /* The box stands on its foot, whatever is above it. */
