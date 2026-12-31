@@ -24,9 +24,12 @@ export default function MindLine() {
         <span className="ask-mind-track" style={{ "--at": at } as CSSProperties} {...(moving ? { role: "progressbar", "aria-label": "Moving to this computer", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(progress * 100) } : { "aria-hidden": true })}><i /></span>
         <button type="button" aria-pressed={here} onClick={chooseLocal}>This computer</button>
       </div>
-      {says && <p key={says}>{says}</p>}
-      {stage === "asking" && <button type="button" aria-label={`Move the AI here. Downloads ${offer.name}, ${offer.size}, once. New messages then stay on this computer.`} onClick={() => void startLocal()}>Move it here</button>}
-      {moving && offer.size && typeof Notification !== "undefined" && <button type="button" className="ask-mind-bell" aria-label={bell} title={bell} disabled={Boolean(notify)} onClick={() => void notifyWhenReady()}><Ring size={14} strokeWidth={1.75} aria-hidden="true" /></button>}
+      {/* The size and the button stay together. Without room beside the switch they go over it, so the switch never moves under a click. */}
+      <div className="ask-mind-words">
+        {says && <p key={says}>{says}</p>}
+        {stage === "asking" && <button type="button" aria-label={`Move the AI here. Downloads ${offer.name}, ${offer.size}, once. New messages then stay on this computer.`} onClick={() => void startLocal()}>Move it here</button>}
+        {moving && offer.size && typeof Notification !== "undefined" && <button type="button" className="ask-mind-bell" aria-label={bell} title={bell} disabled={Boolean(notify)} onClick={() => void notifyWhenReady()}><Ring size={14} strokeWidth={1.75} aria-hidden="true" /></button>}
+      </div>
       <span className="sr-only" role="status">{here ? "The AI now runs on this computer, and new messages stay on it." : moving ? "Downloading. The cloud answers until it’s here." : failed ? "The AI couldn’t run on this computer." : ""}</span>
     </div>
   );
