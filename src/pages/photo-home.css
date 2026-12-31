@@ -49,22 +49,8 @@ img:is(
 @media (hover: hover) {
   .photo-tile:hover .photo-hover-label { opacity: 1; transform: translateY(0); }
 }
-/* Nothing can point at a photograph on a touch screen, and a narrow window has no room to, so the name sits below it instead. Each row is then its own strip, with the site's corners at both ends. */
-@media (hover: none), (max-width: 767px) {
-  .photo-hover-label, .photo-tile:is(:hover, :focus-visible) .photo-hover-label { position: static; display: block; padding: 8px 0 20px; color: hsl(var(--foreground)); font-size: 14px; line-height: 20px; opacity: 1; }
-  .photo-album-gallery a.photo-tile { background: none; }
-  .album-next .photo-tile .photo-hover-label { display: none; }
-  .photo-hover-label::before { content: none; }
-  .photo-album-gallery { border-radius: 0; }
-  @container (max-width: 959.98px) {
-    .photo-album-gallery > :nth-child(odd) .loading-frame { border-radius: var(--site-corner-radius) 0 0 var(--site-corner-radius); }
-    .photo-album-gallery > :nth-child(even) .loading-frame { border-radius: 0 var(--site-corner-radius) var(--site-corner-radius) 0; }
-    .photo-album-gallery > :last-child:nth-child(odd) .loading-frame { border-radius: var(--site-corner-radius); }
-  }
-  @container (min-width: 960px) {
-    .photo-album-gallery > :nth-child(3n + 1) .loading-frame { border-radius: var(--site-corner-radius) 0 0 var(--site-corner-radius); }
-    .photo-album-gallery > :nth-child(3n) .loading-frame { border-radius: 0 var(--site-corner-radius) var(--site-corner-radius) 0; }
-  }
+@media (max-width: 700px) {
+  .photo-hover-label { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .photo-hover-label, .album-photo-tile img, .album-next img { transition: none; transform: none; }
@@ -78,12 +64,6 @@ img:is(
 @media (max-width: 767px) { .photos-start::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(56px + env(safe-area-inset-top)); background: hsl(var(--background)); pointer-events: none; } }
 .photos-back { position: fixed; mix-blend-mode: difference; transition: opacity var(--motion-fast) var(--motion-ease), visibility var(--motion-fast); }
 .photos-back[data-away] { visibility: hidden; opacity: 0; pointer-events: none; }
-/* An open album's name on a phone, on the same line as the logo and the X. */
-.photos-album-name { display: none; }
-@media (max-width: 767px) {
-  .photos-album-name { position: fixed; z-index: 44; top: calc(var(--row) - 12px); right: calc(max(24px, env(safe-area-inset-right)) + 32px); display: block; max-width: calc(100vw - 172px); overflow: hidden; color: hsl(var(--foreground)); font-size: var(--text-base); line-height: 24px; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; transition: opacity var(--motion-fast) var(--motion-ease), visibility var(--motion-fast); }
-  .photos-album-name[data-away] { visibility: hidden; opacity: 0; }
-}
 .photo-album-gallery a.photo-tile { display: block; }
 
 /* The places, on the same grey bar as the menu's foot. The chosen one turns white. */
