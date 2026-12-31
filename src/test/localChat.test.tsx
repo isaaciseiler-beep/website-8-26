@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import AskBox, { forgetConversation } from "@/components/AskBox";
 import { resetMind } from "@/lib/chatMind";
 import * as engines from "@/lib/localEngine";
-import { localInstructions, passagesFor } from "@/lib/localNotes";
+import { holdsUp, planLocal, subjectOf } from "@/lib/localNotes";
 import * as voice from "@/lib/voice";
 
 const offer = { kind: "webgpu" as const, name: "LFM2.5", size: "about 700 MB", model: "m" };
@@ -58,7 +58,7 @@ it("never hands a failed local question to the hosted chat", async () => {
   reply.mockRejectedValue(new Error("out of memory"));
   open();
   await goLocal();
-  say("What is Isaac like?");
+  say("Tell me a bedtime story");
   expect(await screen.findByText("Not delivered", {}, { timeout: 6000 })).toBeInTheDocument();
   expect(fetcher).not.toHaveBeenCalled();
 }, 12000);
@@ -92,13 +92,65 @@ it("offers a model that WebLLM really has, with or without the faster number for
   }
 });
 
-it("gives the small model the right passages, short enough to fit", () => {
-  expect(passagesFor("What did Isaac do with teachers in Taiwan?")[0].project.id).toBe("fulbright-focus-group-sponsored-by-openai");
-  expect(passagesFor("Which states scored highest on AI?")[0].project.id).toBe("artificial-intelligence-in-state-government-index");
-  const ranking = localInstructions("Which states scored highest in the AI index?");
-  expect(ranking).toContain("Maryland 100, California 87");
-  expect(ranking).toContain("Wyoming 1.");
-  for (const question of ["Taiwan teachers", "Which states scored highest?", "Tell me about journalism in Australia", "hi"]) expect(localInstructions(question).length).toBeLessThan(9000);
+const plan = (...said: string[]) => planLocal(said.map((content, at) => ({ role: at % 2 ? "assistant" as const : "user" as const, content })));
+const text = (...said: string[]) => { const made = plan(...said); return "reply" in made ? made.reply.message : undefined; };
+const read = (...said: string[]) => { const made = plan(...said); return "reply" in made ? "" : made.instructions; };
+
+it("uses the site's own answers where it has them, so the small model can't mix them up", () => {
+  expect(text("What did Isaac do in Taiwan?")).toMatch(/20 educators in Taiwan/);
+  expect(text("What did Isaac do at OpenAI?")).toMatch(/ChatGPT Lab cohort/);
+  expect(text("Which states scored highest in the AI index?")).toMatch(/Maryland \(100\)/);
+  expect(text("hey, who is this?")).toMatch(/^I’m the chat on Isaac’s site/);
+  // The site says nothing about it, so nothing is made up.
+  for (const question of ["Does Isaac know Python?", "Is Isaac a good cook?", "What's Isaac's favorite food?"]) expect(text(question)).toMatch(/don’t know|beyond me|No idea/);
+});
+
+it("gives the small model one subject at a time, short enough to fit", () => {
+  expect(subjectOf("What did teachers in Taiwan complain about?")?.id).toBe("fulbright-focus-group-sponsored-by-openai");
+  const taiwan = read("How many teachers were in the Taiwan lab?");
+  expect(taiwan).toContain("Facts about Leading AI Literacy Efforts in Taiwan");
+  expect(taiwan).not.toMatch(/Summation|Boehringer|Congress/);
+  expect(read("What did Isaac do in Taiwan?", "A lab.", "How long did that take?")).toContain("Literacy Efforts in Taiwan");
+  for (const question of ["Can you explain photosynthesis?", "What is a state government?", "Who was Einstein and what did he discover?"]) expect(read(question)).toContain("This question isn't about Isaac");
+  for (const question of ["How did Ohio and Texas compare in the AI index?", "What did the thesis conclude about AI?", "What does Summation sell?"]) { expect(read(question)).toContain("Facts about"); expect(read(question).length).toBeLessThan(6000); }
+});
+
+it("throws out a reply its notes don't back", () => {
+  const notes = "Isaac led a six-session lab for 20 educators in Taiwan with OpenAI.";
+  expect(holdsUp("The lab had 20 educators in Taiwan.", notes)).toBe(true);
+  for (const wrong of ["The lab had 25 educators.", "Isaac ran it with Google.", "This is Isaac.", "He led the lab.", "In my work I led it."]) expect(holdsUp(wrong, notes)).toBe(false);
+  const made = plan("How many teachers were in the Taiwan lab?");
+  if ("reply" in made) throw new Error("The model should have been asked");
+  expect(made.finish("There were 20 teachers.").message).toBe("There were 20 teachers.");
+  expect(made.finish("There were 300 teachers.").message).toMatch(/20 educators/);
+  expect(made.finish("The notes don't say.").message).toMatch(/don’t know/);
+  // A picture on a card would be fetched from a server.
+  expect(JSON.stringify(plan("Show me the Portugal photos"))).not.toMatch(/image/);
+});
+
+it("starts straight away when its files are already here, and asks again if they have gone", async () => {
+  vi.mocked(engines.findLocal).mockResolvedValue({ ...offer, saved: true });
+  const saved = vi.spyOn(engines, "isSaved").mockResolvedValueOnce(false);
+  open();
+  fireEvent.click(await screen.findByRole("button", { name: "This computer" }));
+  expect(await screen.findByText("700 MB download")).toBeInTheDocument();
+  expect(engines.openLocal).not.toHaveBeenCalled();
+  cleanup(); resetMind();
+  saved.mockResolvedValue(true);
+  open();
+  fireEvent.click(await screen.findByRole("button", { name: "This computer" }));
+  await screen.findByText(/New messages stay here/);
+  expect(screen.queryByText("700 MB download")).not.toBeInTheDocument();
+});
+
+it("knows a finished download from a partial one", async () => {
+  const home = "https://huggingface.co/mlc-ai/m/resolve/main/";
+  const list = { records: [{ dataPath: "a.bin" }, { dataPath: "b.bin" }] };
+  let files = ["tensor-cache.json", "a.bin"].map(name => ({ url: home + name }));
+  vi.stubGlobal("caches", { has: async () => true, open: async () => ({ keys: async () => files, match: async (url: string) => url === `${home}tensor-cache.json` ? { json: async () => list } : undefined }) });
+  expect(await engines.isSaved(offer)).toBe(false);
+  files = [...files, { url: `${home}b.bin` }];
+  expect(await engines.isSaved(offer)).toBe(true);
 });
 
 it("offers the choice first, answers hosted while it downloads, then switches by itself and says so", async () => {

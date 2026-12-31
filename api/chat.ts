@@ -146,7 +146,7 @@ const askMistral = async (apiKey: string, model: string, instructions: string, m
     body: JSON.stringify({
       model,
       messages: [{ role: "system", content: instructions }, ...messages],
-      ...(/small|medium/.test(model) ? { reasoning_effort: "none", temperature: brief ? 0.85 : 0.2 } : { reasoning_effort: "low" }),
+      ...(/small|medium/.test(model) ? { reasoning_effort: "none", temperature: brief ? 0.6 : 0.2 } : { reasoning_effort: "low" }),
       max_tokens: brief ? 700 : 1600,
       response_format: { type: "json_schema", json_schema: { name: "portfolio_answer", strict: true, schema: brief ? CHAT_ANSWER_SCHEMA : ASSISTANT_ANSWER_SCHEMA } },
     }),
@@ -392,7 +392,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     let usage: MistralUsage | undefined;
     let reaction = brief ? tapbackFor(latestMessage.content) : undefined;
 
-    const instructions = brief ? chatInstructions(evidence, onScreen?.title, wanted && wanted !== "which" ? wanted.name : undefined) : buildInstructions(intent, evidence, guidance);
+    const instructions = brief ? chatInstructions(evidence, onScreen?.title, wanted && wanted !== "which" ? wanted.name : undefined, latestMessage.content) : buildInstructions(intent, evidence, guidance);
     const turns = messages.slice(brief ? -(2 * MAX_TEXTS - 1) : -10);
     // Inkling answers when it is set up. Mistral covers for it, and published content covers for both.
     const minds = [
