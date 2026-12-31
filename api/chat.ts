@@ -15,6 +15,7 @@ import {
 import { BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
 import { asTapback, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
 import { linkPreviews, pageAsked } from "../server/link-previews.js";
+import { ANSWER_CHOICES } from "../src/lib/answerChoices.js";
 import { jevAnswer } from "../server/jev-answer.js";
 import { askInkling, inklingModel } from "../server/inkling.js";
 import { visitorLimit } from "../server/visitor-limit.js";
@@ -439,6 +440,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       draft.answer = published.answer;
       sources = published.source ? [published.source] : [];
     }
+    // The page shows the written answer itself. Only a tab from before that answer existed shows these words.
+    if (answer) { draft.answer = `There’s an answer for that. Ask “${ANSWER_CHOICES[answer].ask}”`; sources = []; }
     if (brief) draft.answer = fitBrief(draft.answer, responseMode === "reasoning" ? CHAT_MAX_CHARS : BRIEF_MAX_CHARS);
     // Asking to write starts a note, one question at a time. It is offered only to someone who wants to reach Isaac.
     const contact = !brief ? undefined : wantsToWrite(latestMessage.content) ? "form"

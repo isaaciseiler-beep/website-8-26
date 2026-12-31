@@ -5,7 +5,7 @@ import { jevAnswer } from "../../server/jev-answer";
 import { ANSWER_CHOICES } from "@/lib/answerChoices";
 import { namedAnswer } from "@/lib/suggestions";
 
-const picks = (choice: string, probability = .95) => new Response(JSON.stringify({ model: "jev", answers: { answer: { type: "choice", choice, probabilities: { [choice]: probability } } } }));
+const picks = (choice: string, probability = .95, rest = {}) => new Response(JSON.stringify({ model: "jev", answers: { answer: { type: "choice", choice, probabilities: { [choice]: probability, ...rest } } } }));
 const post = async (question: string, body = {}) => {
   let sent = "";
   await chatHandler({ method: "POST", body: { brief: true, messages: [{ role: "user", content: question }], ...body } } as ApiRequest,
@@ -30,6 +30,13 @@ describe("matching a loose question to a written answer", () => {
     fetcher.mockImplementation(async url => url.includes("typesafe") ? picks("state_gaps", .5) : new Response("{}", { status: 500 }));
     expect((await post("where are governments dropping the ball")).answer).toBeUndefined();
     expect(fetcher.mock.calls.some(([url]) => url.includes("mistral"))).toBe(true);
+  });
+  it("lets two close answers share the weight, but not with none of them", async () => {
+    const fetcher = vi.fn(async () => picks("press_story", .6, { other_press: .3, something_else: .1 }));
+    vi.stubGlobal("fetch", fetcher);
+    expect((await post("did newspapers write about any of this")).message).toContain(ANSWER_CHOICES.press_story.ask);
+    fetcher.mockImplementation(async () => picks("press_story", .6, { something_else: .4 }));
+    expect(await jevAnswer("did newspapers write about any of this")).toBeUndefined();
   });
   it("leaves out what was already shown, and turns down invented names", async () => {
     const fetcher = vi.fn(async (_url: string, _init: RequestInit) => picks("photos"));

@@ -5,8 +5,9 @@ import { readProviderJson, waitForProvider } from "./provider-response.js";
 
 /** Longer than this and the AI answers as usual. */
 const PATIENCE = 700;
-/** Below this it isn't sure enough to take the AI's place. */
+/** How sure it has to be that a written answer fits at all, and that it is this one. Two close answers can share the weight. */
 const SURE = .8;
+const THIS_ONE = .5;
 const NONE = "something_else";
 const resultSchema = z.object({ answers: z.object({ answer: z.object({ choice: z.string().max(80), probabilities: z.record(z.number().finite().min(0).max(1)) }) }) });
 let daily = { date: "", calls: 0 };
@@ -39,7 +40,12 @@ export const jevAnswer = async (question: string, before?: string, shown: unknow
     }), signal);
     if (!response.ok) { void response.body?.cancel().catch(() => {}); throw new Error(`Jev returned ${response.status}`); }
     const { choice, probabilities } = resultSchema.parse(await readProviderJson(response, signal)).answers.answer;
-    return open.some(([name]) => name === choice) && probabilities[choice] >= SURE ? choice : undefined;
+    if (!open.some(([name]) => name === choice)) return;
+    const mine = probabilities[choice] ?? 0;
+    // Without a word on the rest, only its own share counts.
+    const fits = NONE in probabilities ? 1 - probabilities[NONE] : mine;
+    if (fits >= SURE && mine >= THIS_ONE) return choice;
+    console.info(JSON.stringify({ event: "assistant.jev_unsure", choice, mine, fits }));
   } catch (error) {
     // Only what went wrong, never what was asked.
     console.warn(JSON.stringify({ event: "assistant.jev_skipped", reason: error instanceof Error ? error.name === "Error" ? error.message.slice(0, 80) : error.name : "unknown" }));
