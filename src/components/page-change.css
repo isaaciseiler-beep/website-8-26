@@ -51,11 +51,12 @@ html[data-page-back]::view-transition-image-pair(page-edge) { top: -200%; backgr
 ::view-transition-new(ask-box), ::view-transition-new(ask-words), ::view-transition-new(photo-places) { mix-blend-mode: plus-lighter; animation: comes-late var(--page-ms) var(--page-ease) both; }
 html[data-page-back]::view-transition-old(ask-box), html[data-page-back]::view-transition-old(photo-places) { animation-name: goes-early; }
 html[data-page-back]::view-transition-new(ask-box), html[data-page-back]::view-transition-new(photo-places) { animation-name: comes-early; }
-/* The questions mostly take turns, for the same reason as the veil. They overlap enough that the lines never go empty. */
+/* The questions cross quickly in the middle, so the two sets hardly show together. Both use the same stretch of time:
+   on a phone they stand on a strip that hides the page, and it stays solid only while the two add up to one. */
 html[data-page-change]::view-transition-old(ask-words) { animation-name: words-go; }
 html[data-page-change]::view-transition-new(ask-words) { animation-name: words-come; }
-@keyframes words-go { from { opacity: 1; } 70%, to { opacity: 0; } }
-@keyframes words-come { from, 35% { opacity: 0; } to { opacity: 1; } }
+@keyframes words-go { from, 35% { opacity: 1; } 70%, to { opacity: 0; } }
+@keyframes words-come { from, 35% { opacity: 0; } 70%, to { opacity: 1; } }
 /* The box stands on its foot, whatever is above it. */
 ::view-transition-old(ask-box), ::view-transition-new(ask-box), ::view-transition-old(ask-words), ::view-transition-new(ask-words) { inset-block: auto 0; height: auto; }
 @keyframes goes-late { from, 20% { opacity: 1; } to { opacity: 0; } }
