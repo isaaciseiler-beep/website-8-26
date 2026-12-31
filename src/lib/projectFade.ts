@@ -19,7 +19,7 @@ export function fadeOut(element: HTMLElement) {
 }
 
 /** The pages with no chat box. Between one of them and the rest, the box fades too. */
-const hasPane = (path: string) => !/^\/(photos|writing)\/?$/.test(path);
+const hasPane = (path: string) => !/^\/(photos\/?$|writing(\/|$))/.test(path);
 export const paneChanges = (from: string, to: string) => hasPane(from) !== hasPane(to);
 /** Where nothing shows beside the page, the menu has to be gone before it arrives. */
 export const coversMenu = (path: string) => /^\/photos\/?$/.test(path);

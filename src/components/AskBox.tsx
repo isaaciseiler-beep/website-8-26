@@ -19,7 +19,7 @@ import { isSiteOverlayOpen } from "@/lib/siteOverlay";
 import { setupAsked, type SetupReply, tileReply } from "@/lib/siteSetup";
 import TerminalPane from "@/components/TerminalPane";
 import { ROWS } from "@/lib/suggestionPlace";
-import { followUp, typedAnswer } from "@/lib/suggestions";
+import { followUp, namedAnswer, typedAnswer } from "@/lib/suggestions";
 import Suggestions, { type SuggestionSet } from "@/components/Suggestions";
 import SetupLine from "@/components/SetupLine";
 import { Paragraphs, Rows } from "@/components/AboutText";
@@ -52,6 +52,8 @@ interface Message {
   rows?: Line[];
   /** Something to touch under the words. */
   view?: LiveName;
+  /** The written question this answers. */
+  asked?: string;
   /** What it starts at. */
   pick?: string;
   /** Here when the page opened, so the visitor never asked it. */
@@ -215,7 +217,7 @@ interface AskBoxProps {
 type Opening = "empty" | "sent" | "thinking" | "writing";
 /** When each part starts, and when all of it is there. The questions come in after that. */
 const OPENS: [Opening | null, number][] = [["sent", 300], ["thinking", 780], ["writing", 1480], [null, 3830]];
-const written = ({ text, paragraphs, rows, view, pick, card, offer }: Ready) => ({ text, paragraphs, rows, view, pick, card, choices: offer ? "offer" as const : undefined });
+const written = ({ ask, text, paragraphs, rows, view, pick, card, offer }: Ready) => ({ asked: ask, text, paragraphs, rows, view, pick, card, choices: offer ? "offer" as const : undefined });
 /** Words that offer to take a note, which only hold while notes can be sent. */
 const OFFERS_NOTE = /\b(?:notes?|pass (?:it|that|this|something) (?:on|along))\b/i;
 const byEmail = (parts: string[]) => {
@@ -475,8 +477,19 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     });
     try {
       // Follow-ups make sense only with what came before, up to what the server accepts.
-      const result = local ? await askLocalAssistant(turnsOf(said, true), about) : await askSiteAssistant(turnsOf(said, false), undefined, { brief: true, about });
+      const result = local ? await askLocalAssistant(turnsOf(said, true), about) : await askSiteAssistant(turnsOf(said, false), undefined, { brief: true, about, shown: said.flatMap(({ asked, local: kept }) => asked && !kept ? asked : []) });
       if (over()) return;
+      const known = !local && result.answer ? namedAnswer(result.answer, said.find(message => message.id === id)?.text ?? "") : undefined;
+      if (known) {
+        if (known.view) await Promise.race([loadLive(), wait(LIVE_WAITS)]);
+        await until(DOTS_AFTER + DOTS_STAY);
+        if (over()) return;
+        // The same link never shows twice.
+        put({ ...written(known), choices: undefined, card: latest.current.some(message => message.card && message.card.url === known.card?.url) ? undefined : known.card });
+        setBusy(false);
+        reveal();
+        return;
+      }
       if (result.contact === "form") {
         // They want to write to Isaac, so the reply is simply the first question.
         const way = await wayToWrite();
@@ -495,8 +508,8 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
       }
       const way = result.contact === "offer" ? await wayToWrite() : undefined;
       if (over()) return;
-      const written = (result.parts?.length ? result.parts : [result.message ?? ""]).map(part => part.replace(/\s+/g, " ").trim());
-      const parts = way === "mail" ? byEmail(written) : written;
+      const words = (result.parts?.length ? result.parts : [result.message ?? ""]).map(part => part.replace(/\s+/g, " ").trim());
+      const parts = way === "mail" ? byEmail(words) : words;
       const justReacted = said.filter(message => message.from === "visitor").slice(-2, -1)[0]?.tapback;
       const tapback = result.reaction !== justReacted ? result.reaction : undefined;
       await until(DOTS_AFTER + DOTS_STAY);

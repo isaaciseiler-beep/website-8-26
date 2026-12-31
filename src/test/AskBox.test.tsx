@@ -196,3 +196,16 @@ it("answers two quick messages together, and lets go of the first reply", async 
   expect(screen.queryByText("The first reply.")).not.toBeInTheDocument();
   await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"));
 }, 12000);
+
+it("shows the written answer the server recognized, and says which ones it has had", async () => {
+  const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "Fallback words.", answer: "one_state" })));
+  vi.stubGlobal("fetch", fetcher);
+  ask("is my home state of Ohio any good at this?");
+  expect(await screen.findByRole("slider", {}, { timeout: 6000 })).toHaveAttribute("aria-valuetext", expect.stringMatching(/^Ohio/));
+  expect(screen.queryByText("Fallback words.")).toBeNull();
+  fetcher.mockResolvedValue(new Response(JSON.stringify({ message: "Plain words.", answer: "not_a_real_one" })));
+  fireEvent.change(input(), { target: { value: "and another thing entirely" } });
+  fireEvent.submit(input().closest("form")!);
+  expect(await screen.findByText("Plain words.", {}, { timeout: 6000 })).toBeInTheDocument();
+  expect(JSON.parse(fetcher.mock.calls.at(-1)![1].body).shown).toEqual(["How did Isaac score each state?"]);
+}, 15000);
