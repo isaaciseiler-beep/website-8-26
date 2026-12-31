@@ -4,9 +4,11 @@
 .home-page { position: relative; container: home / inline-size; }
 .home-body { position: relative; z-index: 1; background: hsl(var(--background)); }
 
+@property --keyboard { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --slid { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--home-pane); pointer-events: none; }
 .home-pane-inner { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; padding: var(--home-top) var(--home-edge) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); }
-.home-pane .ask-box > * { pointer-events: auto; }
+.home-pane :is(.ask-box, .ask-sheet) > * { pointer-events: auto; }
 /* A conversation may rise to just below the logo. */
 .home-pane-inner:has(.ask-thread) { padding-top: 60px; }
 .home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
@@ -17,16 +19,26 @@
 
 /* One block, like the albums: a hairline between the cards, and only its own outer corners rounded. */
 .home-cards { display: grid; gap: 3px; }
-.home-card:first-child a { border-top-left-radius: var(--site-corner-radius); border-top-right-radius: var(--site-corner-radius); }
-.home-card:last-child a { border-bottom-left-radius: var(--site-corner-radius); border-bottom-right-radius: var(--site-corner-radius); }
-.home-card a { position: relative; display: block; overflow: hidden; aspect-ratio: 12 / 7; background: hsl(var(--muted)); color: white; isolation: isolate; }
+.home-card:first-child .home-card-picture { border-top-left-radius: var(--site-corner-radius); border-top-right-radius: var(--site-corner-radius); }
+.home-card:last-child .home-card-picture { border-bottom-left-radius: var(--site-corner-radius); border-bottom-right-radius: var(--site-corner-radius); }
+.home-card a { position: relative; display: block; color: white; }
+.home-card-picture { position: relative; display: block; overflow: hidden; aspect-ratio: 12 / 7; background: hsl(var(--muted)); }
 .home-card img { width: 100%; height: 100%; object-fit: cover; }
 .home-card a:focus-visible { outline: 2px solid white; outline-offset: -6px; }
-/* Pointing at a card names it. Without a pointer, the name stays. */
+/* Pointing at a card names it. */
 .home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 72px 20px 18px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); font-size: var(--text-base); line-height: 1.35; text-wrap: balance; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
 .home-card-caption span + span { flex: none; }
 .home-card a:is(:hover, :focus-visible) .home-card-caption { opacity: 1; }
-@media (hover: none) { .home-card-caption { opacity: 1; } }
+/* Without a pointer, the name is always there, on one line below the picture, and nothing is drawn on the picture. */
+@media (hover: none), (max-width: 759px) {
+  .home-cards { gap: 20px; container-type: inline-size; margin-bottom: 10px; }
+  .home-card a { color: inherit; }
+  .home-card .home-card-picture { border-radius: var(--site-corner-radius); }
+  .home-card-caption { position: static; padding: 8px 0 0; background: none; font-size: clamp(12px, 4cqw, var(--text-base)); white-space: nowrap; opacity: 1; }
+  .home-card-caption span + span { color: hsl(var(--foreground) / var(--quiet)); }
+  /* The year has no room beside the longest name. The Projects page has it. */
+  @container (max-width: 459px) { .home-card-caption span + span { display: none; } }
+}
 
 /* One line that opens the About page. It breaks after the comma, or evenly when there is less room. */
 .home-about { container-type: inline-size; }
@@ -42,17 +54,15 @@
 .home-music .home-column { --trim: calc((1cap - 44px) / 2 + var(--tail)); padding-bottom: calc(var(--page-end) + var(--trim)); }
 
 @container home (max-width: 759px) {
-  /* No room for a pane, so the box shrinks to a pill at the foot of the screen, on a plain strip in the page's own color. The strip has no fade, so nothing above it is ever shaded. */
-  .home-pane { display: flex; align-items: flex-end; width: 100%; }
-  .home-pane-inner { bottom: 0; top: auto; width: 100%; height: auto; padding: 0 var(--home-edge) max(16px, env(safe-area-inset-bottom)); }
-  /* The phone's keyboard lies over the page, so the box rides up on top of it (useKeyboardLift). */
-  .home-pane-inner { translate: 0 calc(-1 * var(--keyboard, 0px)); transition: translate 220ms cubic-bezier(.2, .8, .3, 1); }
-  .home-pane-inner[data-keyboard] { padding-bottom: 12px; }
-  .home-pane-inner::before { content: ''; position: absolute; inset: 0; background: hsl(var(--background)); }
-  .home-pane .ask-box { position: relative; }
+  /* No room for a pane, so the box shrinks to a pill at the foot of the screen, on a plain strip in the page's own color. The strip has no fade, so nothing above it is ever shaded.
+     The pane is as tall as the screen, and lets everything but the box through until the chat comes up over the page (ask-box.css). */
+  .home-pane { display: flex; align-items: flex-end; width: 100%; z-index: 6; overflow: clip; }
+  .home-pane-inner, .home-pane-inner:has(.ask-thread) { bottom: 0; top: auto; width: 100%; height: calc(100dvh - var(--keyboard) - var(--slid)); padding: 0 var(--home-edge) max(16px, env(safe-area-inset-bottom)); }
+  /* The phone's keyboard lies over the page, so the box rides up on top of it, and the chat's top stays where it is (useKeyboardLift). */
+  .home-pane-inner { translate: 0 calc(-1 * var(--keyboard)); transition: --keyboard 280ms cubic-bezier(.2, .8, .3, 1), --slid 280ms cubic-bezier(.2, .8, .3, 1), padding 280ms cubic-bezier(.2, .8, .3, 1); }
+  .home-pane-inner[data-keyboard], .home-pane-inner[data-keyboard]:has(.ask-thread) { padding-bottom: 12px; }
   .home-column { margin-left: 0; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) max(var(--home-edge), env(safe-area-inset-right)); }
   .home-work .home-column { padding-top: 72px; }
-  .home-card-caption { padding: 56px 14px 13px; }
   .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: inherit; font-weight: 400; }
   .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
   /* On a phone, one and a half. */
@@ -63,11 +73,12 @@
 /* A phone on its side, or a closed folding phone turned: short, so pictures are cut to fit between the logo and the box. */
 @media (min-width: 560px) and (max-width: 767px) and (max-height: 480px) {
   .home { --bar-height: 48px; }
-  .home-pane-inner { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-  .home-card a, .home-photos .photo-roll { aspect-ratio: auto; height: calc(100svh - 146px); }
+  .home-pane-inner, .home-pane-inner:has(.ask-thread) { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .home-card-picture, .home-photos .photo-roll { aspect-ratio: auto; height: calc(100svh - 146px); }
+  .home-card-picture { height: calc(100svh - 214px); }
   .home-crate .crate { --sleeve: max(200px, calc(100svh - 190px)); }
 }
 @media (max-width: 759px) {
-  /* The page fades out under the logo, so words never run through it. It ends where the first card starts. */
-  .home:not(:has(.project-bar))::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(72px + env(safe-area-inset-top)); background: linear-gradient(hsl(var(--background)) 40%, transparent); pointer-events: none; }
+  /* A plain strip under the logo, as on Photos, so nothing runs through it and no picture is shaded. */
+  .home:not(:has(.project-bar))::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(56px + env(safe-area-inset-top)); background: hsl(var(--background)); pointer-events: none; }
 }

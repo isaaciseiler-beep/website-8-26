@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { apps, details, TERMINAL } from '@/lib/agentPages.mjs';
 import { isSiteOverlayOpen } from '@/lib/siteOverlay';
 import TerminalMark from './TerminalMark';
+import { phoneLayout } from '@/hooks/usePhoneLayout';
 import './terminal-pane.css';
 
 /** A browser never says that nothing answered a link. If the window still has focus after this long, nothing did. */
@@ -37,8 +38,9 @@ export default function TerminalPane({ open, onClose, onPick }: { open: boolean;
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented && !isSiteOverlayOpen()) live.current.onClose();
     };
-    // Anywhere empty in the pane puts it away. On a phone, that is anywhere around it.
+    // Anywhere empty in the pane puts it away. On a phone it has the whole screen, and an X.
     const outside = ({ clientX, target }: MouseEvent) => {
+      if (phoneLayout()) return;
       const area = pane?.closest('.home-pane')?.getBoundingClientRect();
       if (area && clientX >= area.left && clientX <= area.right && !(target as Element).closest('a, button, input, textarea, nav, .terminal-block, .ask-box-card')) live.current.onClose();
     };
@@ -70,7 +72,7 @@ export default function TerminalPane({ open, onClose, onPick }: { open: boolean;
           <h2 ref={title} tabIndex={-1} className="sr-only">{TERMINAL.label}</h2>
           <p aria-hidden="true">{[...apps, ...details].map(({ id, name }) => <span key={id} data-on={!note && named === name || undefined}>{name}</span>)}{note && <span data-on="" key={note}>{note}</span>}</p>
           {/* For the keyboard and screen readers. It shows only while it has the focus. */}
-          <button type="button" aria-label="Close Terminal" onClick={onClose}>Close</button>
+          {!phoneLayout() && <button type="button" aria-label="Close Terminal" onClick={onClose}>Close</button>}
         </header>
         <ul onPointerLeave={() => setNamed('')}>
           {apps.map(({ id, name, does, href, desktop }) => (

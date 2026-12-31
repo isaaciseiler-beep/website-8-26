@@ -15,10 +15,11 @@ export function useKeyboardLift(field: RefObject<HTMLElement>) {
       pane.toggleAttribute("data-keyboard", open);
       if (open) {
         pane.style.setProperty("--keyboard", `${covered}px`);
-        pane.style.setProperty("--in-view", `${Math.round(view.height)}px`);
+        // The phone may also slide the whole page up to show the field. The chat still starts at the top of what is seen.
+        pane.style.setProperty("--slid", `${Math.max(0, Math.round(view.offsetTop))}px`);
       } else {
         pane.style.removeProperty("--keyboard");
-        pane.style.removeProperty("--in-view");
+        pane.style.removeProperty("--slid");
       }
     };
     // The next field has the focus only once this event is over.

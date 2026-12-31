@@ -1,4 +1,5 @@
 import type { LinkPreview } from "./chatClient";
+import { BY_EMAIL } from "./noteToIsaac";
 import { education, honors, roles, type Line } from "./resume";
 import { projectItems } from "./siteContent";
 import { PROFILE_BIO } from "./siteIdentity.mjs";
@@ -15,6 +16,8 @@ export interface Ready {
   card?: LinkPreview;
   /** Offers to write to the owner. */
   offer?: true;
+  /** Said instead when the site can't send notes. */
+  mail?: string;
 }
 
 const said = (lines: Line[]) => lines.map(({ name, full, detail, years }) => [full ?? name, detail, years].filter(Boolean).join(", ")).join("; ");
@@ -37,7 +40,7 @@ export const READY: Ready[] = [
   { id: "education", ask: "What did Isaac study?", text: said(education), rows: education },
   { id: "honors", ask: "What honors has Isaac received?", text: said(honors), rows: honors },
   { id: "summation", ask: "What does Isaac do at Summation?", text: "Isaac works in operations. Summation shows enterprise teams what changed in their business, why, and what to do next." },
-  { id: "contact", ask: "How do I reach Isaac?", text: "Write a note right here, or email isaaciseiler@gmail.com.", offer: true },
+  { id: "contact", ask: "How do I reach Isaac?", text: "Write a note right here, or email isaaciseiler@gmail.com.", mail: BY_EMAIL, offer: true },
 ];
 
 const plain = (text: string) => text.toLowerCase().replace(/[’']/g, "").replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();

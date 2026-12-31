@@ -38,24 +38,4 @@
 .about-grid { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 3px; height: 100%; overflow: hidden; border-radius: var(--site-corner-radius); }
 .about-grid > span { position: relative; overflow: hidden; background: hsl(var(--bar-fill)); }
 .about-grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* Without room for both, the photos come first and the conversation is the rest of the page. The box stays at the foot of the screen. */
-@container home (max-width: 759px) {
-  .about-beside { height: auto; margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) 0 max(var(--home-edge), env(safe-area-inset-left)); }
-  .about-grid { height: min(112vw, 50svh); }
-}
-@media (max-width: 759px) {
-  [data-view="chat"] .home-page { display: flex; flex-direction: column; min-height: 100svh; }
-  [data-view="chat"] .about-beside { order: -1; }
-  [data-view="chat"] .home-pane { position: relative; display: flex; flex: 1; align-items: stretch; }
-  [data-view="chat"] .home-pane-inner { position: static; height: auto; padding-top: 28px; translate: none; justify-content: flex-start; }
-  [data-view="chat"] :is(.home-pane-inner, .ask-thread)::before { display: none; }
-  [data-view="chat"] .ask-box { flex: 1; justify-content: flex-end; }
-  [data-view="chat"] .ask-box-card { position: sticky; bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--keyboard, 0px)); }
-  [data-view="chat"] .ask-box-card { background: none; }
-  [data-view="chat"] .ask-box-form { background: hsl(var(--bar-fill)); }
-  [data-view="chat"] .ask-box-card::before { content: ''; position: absolute; inset: -84px calc(-1 * var(--home-edge)) -20px; z-index: -1; background: linear-gradient(transparent, hsl(var(--background)) 30px); pointer-events: none; }
-  /* The question to ask next stays with the box, as on every other page. */
-  [data-view="chat"] .ask-suggestions { position: sticky; bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--keyboard, 0px) + var(--bar-height) + 8px); z-index: 1; }
-  [data-view="chat"] .ask-thread { padding-top: 0; }
-  [data-view="chat"] .ask-thread-scroll { max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
-}
+/* On a phone the conversation has the screen, over the ordinary About page. */

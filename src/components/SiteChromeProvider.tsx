@@ -7,12 +7,14 @@ import { isSiteOverlayOpen } from '@/lib/siteOverlay';
 import '@/pages/home/home.css';
 import './visiting-pane.css';
 import AskBox from './AskBox';
+import { phoneLayout } from '@/hooks/usePhoneLayout';
 import { SidebarSurface, type SidebarProps } from './Sidebar';
 import { SiteHeaderSurface, type SiteHeaderProps } from './SiteHeader';
 
 type Registration<T> = { props: T };
-/** How long a pane takes to leave (--motion-panel). */
+/** How long a pane takes to leave (--motion-panel). On a phone, the chat has to be all the way down. */
 const LEAVE_MS = 420;
+const LOWER_MS = 700;
 
 export default function SiteChromeProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -61,13 +63,14 @@ export default function SiteChromeProvider({ children }: { children: ReactNode }
     if (!visiting) return;
     if (visiting === 'menu' && !open) { setVisiting(null); return; }
     if (visiting !== 'here') {
-      const timer = window.setTimeout(() => setVisiting(null), LEAVE_MS);
+      const timer = window.setTimeout(() => setVisiting(null), phoneLayout() && visiting === 'leaving' ? LOWER_MS : LEAVE_MS);
       return () => window.clearTimeout(timer);
     }
     if (terminal) return;
     // With a conversation in it, the same things put it away as put Terminal away.
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented && !isSiteOverlayOpen()) dismiss(); };
     const outside = ({ clientX, target }: MouseEvent) => {
+      if (phoneLayout()) return;
       const area = document.querySelector('.visiting .home-pane')?.getBoundingClientRect();
       if (area && clientX <= area.right && !window.getSelection()?.toString() && !(target as Element).closest('a, button, input, textarea, nav, .ask-row, .ask-box-card')) dismiss();
     };

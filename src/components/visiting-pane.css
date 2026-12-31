@@ -5,3 +5,9 @@
 .visiting[data-leaving] { opacity: 0; transition: opacity var(--leave); }
 /* Out of the menu, its bar is already where the menu's was. From anywhere else, all of it comes in. */
 @starting-style { body:not([data-site-sidebar-open]) .visiting { opacity: 0; } }
+/* On a phone the chat goes down over the page as it does anywhere, and only the box fades. */
+@media (max-width: 759px) {
+  .visiting[data-leaving] { opacity: 1; }
+  .visiting .ask-box-card { transition: opacity var(--leave); }
+  .visiting[data-leaving] .ask-box-card { opacity: 0; }
+}

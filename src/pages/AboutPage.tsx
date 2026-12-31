@@ -4,6 +4,7 @@ import AskBox from '@/components/AskBox';
 import Sidebar from '@/components/Sidebar';
 import SiteHeader from '@/components/SiteHeader';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { usePhoneLayout } from '@/hooks/usePhoneLayout';
 import { useSidebarState } from '@/lib/siteChrome';
 import { ABOUT_PHOTOS } from '@/lib/aboutPhotos';
 import { OPENING, READY } from '@/lib/aboutTalk';
@@ -23,6 +24,8 @@ export default function AboutPage() {
   const { search, hash } = useLocation();
   /** The same page told as a conversation beside four photos, at /about?view=chat until the owner picks one. */
   const chat = new URLSearchParams(search).get('view') === 'chat';
+  /** A phone has room for one of them, so there it is the ordinary page with the conversation open over it. */
+  const beside = !usePhoneLayout() && chat;
   const toggleSidebar = () => setSidebarOpen(open => !open);
 
   return (
@@ -32,7 +35,7 @@ export default function AboutPage() {
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
           {chat ? <AskBox key="chat" talk={{ opening: OPENING, ready: READY, open: hash.slice(1) }} /> : <AskBox suggestions={ABOUT_SETS} />}
         </div></div>
-        {chat ? <main className="about-beside">
+        {beside ? <main className="about-beside">
           <h1 className="sr-only">About Isaac Seiler</h1>
           <div className="about-grid">
             {ABOUT_PHOTOS.map(({ src, alt, focus }, place) => src
