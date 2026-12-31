@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { sweptBack } from "@/lib/edgeSwipe";
 
 const marked = () => Boolean((window.history.state as { chat?: boolean } | null)?.chat);
 /** The page on screen was left from an open chat, and Back has just returned to it. */
@@ -25,7 +26,7 @@ export function useBackCloses(phone: boolean, open: boolean, { onClose, onOpen }
         return;
       }
       // Safari has already slid the page across, so there is nothing left to show.
-      const atOnce = (event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition === true;
+      const atOnce = sweptBack(event);
       if (marked() && !live.current.open) live.current.onOpen();
       else if (!marked() && live.current.open) live.current.onClose(atOnce);
     };

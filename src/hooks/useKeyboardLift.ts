@@ -1,5 +1,6 @@
 import { type RefObject, useEffect } from "react";
 import { phoneLayout } from "@/hooks/usePhoneLayout";
+import { sweptBack } from "@/lib/edgeSwipe";
 
 /** The keyboard is all the way down by then, and nothing scrolls the page on its account any more. */
 const LOWERED_MS = 700;
@@ -13,11 +14,16 @@ export function useKeyboardLift(field: RefObject<HTMLElement>) {
     const input = field.current;
     const pane = input?.closest<HTMLElement>(".home-pane-inner");
     if (!view || !input || !pane) return;
+    /** Where the pane's foot is with no keyboard. It is measured, because Safari's own bars come and go and no height it reports always has them right. */
+    const foot = () => {
+      const { translate = "" } = getComputedStyle(pane);
+      return pane.getBoundingClientRect().bottom - (parseFloat(translate.split(" ")[1]) || 0);
+    };
     const follow = () => {
       // Zooming in also shrinks the view, and is not a keyboard.
       const typing = pane.contains(document.activeElement) && document.activeElement!.matches("input, textarea") && Math.abs(view.scale - 1) < .02;
-      const covered = typing ? Math.max(0, Math.round(document.documentElement.clientHeight - view.height - view.offsetTop)) : 0;
-      const open = typing && document.documentElement.clientHeight - view.height > 120;
+      const covered = typing ? Math.max(0, Math.round(foot() - view.height - view.offsetTop)) : 0;
+      const open = typing && foot() - view.height > 120;
       const slid = Math.max(0, Math.round(view.offsetTop));
       pane.toggleAttribute("data-keyboard", open);
       // The logo stands outside the pane, and has to come along.
@@ -60,6 +66,20 @@ export function useKeyboardLift(field: RefObject<HTMLElement>) {
     /** Whoever starts scrolling the page by hand has it back at once. */
     const taken = () => { if (place !== null && !pane.contains(document.activeElement)) release(); };
 
+    // After a swipe back the keyboard is gone already, so the box is down at once and doesn't travel there.
+    const returned = (event: PopStateEvent) => {
+      if (!phoneLayout() || !sweptBack(event)) return;
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && pane.contains(active)) active.blur();
+      pane.style.transition = "none";
+      follow();
+      void pane.offsetHeight;
+      requestAnimationFrame(() => { pane.style.transition = ""; });
+    };
+    window.addEventListener("popstate", returned);
+    // Its bars may still be moving when the keyboard has stopped.
+    window.addEventListener("resize", follow);
+
     // Better still, it never scrolls at all: for the moment the field gets the focus it stands high on the screen, where no keyboard would cover it.
     let tap: { x: number; y: number; time: number } | null = null;
     const pressed = (event: TouchEvent) => { const { clientX: x, clientY: y } = event.touches[0]; tap = event.touches.length === 1 ? { x, y, time: event.timeStamp } : null; };
@@ -87,6 +107,8 @@ export function useKeyboardLift(field: RefObject<HTMLElement>) {
       view.removeEventListener("scroll", follow);
       pane.removeEventListener("focusin", focused);
       pane.removeEventListener("focusout", blurred);
+      window.removeEventListener("popstate", returned);
+      window.removeEventListener("resize", follow);
       input.removeEventListener("touchstart", pressed);
       input.removeEventListener("touchend", tapped);
       window.removeEventListener("touchstart", taken, true);

@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
+import { EDGE } from "@/lib/edgeSwipe";
 import { frameTime, spring } from "@/lib/spring";
 
 /** How quickly the chat comes in and goes out. */
@@ -10,8 +11,6 @@ const LOWER_KEYBOARD = 24;
 /** Let go of, it lands wherever this much more of the same movement would have taken it. */
 const CARRY = .18;
 const FADE_MS = 220;
-/** A swipe that starts this close to the left edge is the phone's own Back. */
-const EDGE = 32;
 
 interface Sheet {
   /** Only a phone has one. Beside the page, the chat stays where it is. */
