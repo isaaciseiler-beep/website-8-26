@@ -25,8 +25,8 @@ export async function findLocal(): Promise<LocalOffer | null> {
   if ((device.deviceMemory ?? 8) >= 8) {
     const adapter = await device.gpu?.requestAdapter().catch(() => null);
     if (adapter) return adapter.features.has("shader-f16")
-      ? { kind: "webgpu", name: "Llama 3.2", size: "about 900 MB", model: "Llama-3.2-1B-Instruct-q4f16_1-MLC" }
-      : { kind: "webgpu", name: "Llama 3.2", size: "about 1 GB", model: "Llama-3.2-1B-Instruct-q4f32_1-MLC" };
+      ? { kind: "webgpu", name: "LFM2.5", size: "about 700 MB", model: "LFM2.5-1.2B-Instruct-q4f16_1-MLC" }
+      : { kind: "webgpu", name: "LFM2.5", size: "about 700 MB", model: "LFM2.5-1.2B-Instruct-q4f32_1-MLC" };
   }
   return null;
 }
@@ -64,7 +64,8 @@ const openWebGpu = async (id: string, onProgress: (done: number) => void, signal
           asking.throwIfAborted();
           asking.addEventListener("abort", stop, { once: true });
           try {
-            const reply = await engine.chat.completions.create({ messages: [{ role: "system", content: instructions }, ...turns], temperature: 0.5, max_tokens: 220 });
+            // Its maker's own settings. They keep it close to the notes.
+            const reply = await engine.chat.completions.create({ messages: [{ role: "system", content: instructions }, ...turns], temperature: 0.1, repetition_penalty: 1.05, max_tokens: 220 });
             asking.throwIfAborted();
             return reply.choices[0]?.message.content ?? "";
           } finally { asking.removeEventListener("abort", stop); }

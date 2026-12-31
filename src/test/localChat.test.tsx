@@ -7,7 +7,7 @@ import * as engines from "@/lib/localEngine";
 import { localInstructions, passagesFor } from "@/lib/localNotes";
 import * as voice from "@/lib/voice";
 
-const offer = { kind: "webgpu" as const, name: "Llama 3.2", size: "about 900 MB", model: "m" };
+const offer = { kind: "webgpu" as const, name: "LFM2.5", size: "about 700 MB", model: "m" };
 const reply = vi.fn();
 const fetcher = vi.fn();
 beforeEach(() => {
@@ -25,7 +25,7 @@ const settled = () => waitFor(() => expect(screen.getByRole("log")).toHaveAttrib
 const goLocal = async () => {
   fireEvent.click(await screen.findByRole("button", { name: "This computer" }));
   expect(engines.openLocal).not.toHaveBeenCalled();
-  expect(screen.getByText("900 MB download")).toBeInTheDocument();
+  expect(screen.getByText("700 MB download")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /^Move the AI here/ }));
   await screen.findByText(/New messages stay here/);
 };
@@ -78,6 +78,18 @@ it("goes back to hosted when the model won't start or is stopped", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Cloud" }));
   expect(signal?.aborted).toBe(true);
   expect(screen.getByRole("button", { name: "This computer" })).toBeInTheDocument();
+});
+
+it("offers a model that WebLLM really has, with or without the faster number format", async () => {
+  vi.mocked(engines.findLocal).mockRestore();
+  const { prebuiltAppConfig } = await import("@mlc-ai/web-llm");
+  for (const fast of [true, false]) {
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Macintosh)", maxTouchPoints: 0, gpu: { requestAdapter: async () => ({ features: { has: () => fast } }) } });
+    const found = await engines.findLocal();
+    const listed = prebuiltAppConfig.model_list.find(({ model_id }) => model_id === found?.model);
+    expect(listed?.required_features ?? []).toEqual(fast ? ["shader-f16"] : []);
+    expect(listed).toBeDefined();
+  }
 });
 
 it("gives the small model the right passages, short enough to fit", () => {
