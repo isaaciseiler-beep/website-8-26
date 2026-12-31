@@ -6,7 +6,7 @@ const OWN = /^\/(?:project-images|ai-state-index)\/[\w-]+\.jpg$/;
 
 /** How wide the picture itself is drawn, as a share of the window. A wide photo in a tall frame is drawn wider than its frame:
  * a 3:2 photo filling a 2:3 cover is drawn 2.25 times as wide as the cover. `two` is for windows with two columns of covers. */
-const DRAWN = { cover: { phone: 1.1, two: 1.1, wide: .75 }, tile: { phone: 1.1, wide: .75 }, card: { phone: 1, wide: .65 }, full: { phone: 1.5, wide: 1 }, note: { phone: .8, wide: .22 } };
+const DRAWN = { cover: { phone: 1.1, two: 1.1, wide: .75 }, tile: { phone: 1.1, wide: .75 }, card: { phone: 1, wide: .65 }, row: { phone: .87, wide: .65 }, full: { phone: 1.5, wide: 1 }, note: { phone: .8, wide: .22 } };
 
 export type PhotoPlace = keyof typeof DRAWN;
 /** `end` follows the width in the address, and `widths` are the ones that exist. */
@@ -27,7 +27,7 @@ export const smallCopy = (src: string) => {
   const id = STORED.test(src) && /\/([\w-]+)_1_105_c\.jpe?g$/i.exec(src)?.[1];
   return id || (src.endsWith("/capcomms/0ch.jpeg") ? "congress-group" : null);
 };
-export const SMALL_WIDTHS = [1080, 2048];
+export const SMALL_WIDTHS = [640, 1080, 2048];
 
 /** For the build, which writes the first pictures into the page. */
 export const photoStart = (src: string, place: PhotoPlace): Start | null =>

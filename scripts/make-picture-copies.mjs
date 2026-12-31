@@ -12,3 +12,9 @@ for (const folder of ["public/project-images", "public/ai-state-index"]) {
     }
   }
 }
+
+// Record covers are never drawn wider than this, even on a sharp screen.
+for (const file of readdirSync("public/music-artwork").filter((name) => name.endsWith(".jpg"))) {
+  const copy = `public/music-artwork/${file.replace(/\.jpg$/, ".avif")}`;
+  if (!existsSync(copy)) await sharp(`public/music-artwork/${file}`).rotate().resize({ width: 640, withoutEnlargement: true }).avif({ quality: 65, effort: 4 }).toFile(copy);
+}

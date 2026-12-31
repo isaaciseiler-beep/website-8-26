@@ -154,6 +154,19 @@ const LocationTabs = ({ filter, onSelect }: { filter: string; onSelect: (locatio
   </div>;
 };
 
+/** The album after this one, in the gallery's own order. Its first photograph waits below the last one, cut short so it reads as the start of something else. */
+const NextAlbum = ({ after }: { after: Album }) => {
+  const album = shuffledAlbums[(shuffledAlbums.indexOf(after) + 1) % shuffledAlbums.length];
+  const cover = coverFor(album);
+  const prepare = () => void prepareAlbum(album);
+  return <div className="album-next">
+    <Link to={`/photos?album=${encodeURIComponent(album.folder)}`} className="photo-tile" aria-label={`Next album, ${album.location}`} onPointerEnter={prepare} onFocus={prepare}>
+      <span className="loading-frame"><img key={cover} ref={showIfLoaded} src={sizedPhoto(cover, "tile")} onLoad={event => showIfLoaded(event.currentTarget)} onError={event => showStoredPhoto(event.currentTarget, cover)} alt="" loading="lazy" decoding="async" /></span>
+      <span className="photo-hover-label" aria-hidden="true">{album.location}</span>
+    </Link>
+  </div>;
+};
+
 const PhotosPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -249,7 +262,7 @@ const PhotosPage = () => {
                     <img ref={showIfLoaded} src={sizedPhoto(photo, "tile")} onLoad={event => showIfLoaded(event.currentTarget)} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding={index < 4 ? "sync" : "async"} fetchpriority={index < 2 ? "high" : "auto"}/>
                   </button>)}
                 </div>
-
+                <NextAlbum after={currentAlbum} />
               </motion.div>
             ) : (
               <motion.div

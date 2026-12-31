@@ -8,6 +8,16 @@ const titlesFor = (query: string, category: string) =>
     ?.results.map((result) => result.title) ?? [];
 
 describe("search index", () => {
+  it("finds the resume's parts on About", () => {
+    for (const query of ["resume", "CV", "about"]) expect(titlesFor(query, "about")).toEqual(["Experience", "Education", "Honors"]);
+    expect(searchDocuments.find((document) => document.title === "Experience")?.href).toBe("/about#experience");
+  });
+
+  it("lists each page once", () => {
+    const pages = searchDocuments.map((document) => document.href).filter((href) => /^\/(projects|about)/.test(href));
+    expect(new Set(pages).size).toBe(pages.length);
+  });
+
   it("ignores stop-word-only queries", () => {
     expect(hasSearchResults(searchSite("and"))).toBe(false);
   });
