@@ -22,8 +22,8 @@ const SHOW_INTRO: boolean = false;
 function Card({ card, first }: { card: HomeCard; first: boolean }) {
   return (
     <article className="home-card" data-topic={card.key}>
-      <Link className="loading-frame" to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`}>
-        <img src={sizedPhoto(card.image, "card")} onError={event => showStoredPhoto(event.currentTarget, card.image)} alt="" loading="eager" decoding="async" draggable={false} style={{ objectPosition: card.focus }} {...(first ? { fetchpriority: "high" } : {})} />
+      <Link to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`}>
+        <span className="home-card-picture loading-frame"><img src={sizedPhoto(card.image, "card")} onError={event => showStoredPhoto(event.currentTarget, card.image)} alt="" loading="eager" decoding="async" draggable={false} style={{ objectPosition: card.focus }} {...(first ? { fetchpriority: "high" } : {})} /></span>
         <span className="home-card-caption" aria-hidden="true"><span>{card.title}</span><span>{card.year}</span></span>
       </Link>
     </article>

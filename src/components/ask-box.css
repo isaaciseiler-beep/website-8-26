@@ -167,12 +167,11 @@
 .ask-state:not([data-shown]) button { visibility: hidden; }
 .ask-state button { margin-left: 8px; }
 .ask-thread :is(a, button):focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; }
-/* It fades where it stands, so the questions coming back don't push it up. */
 /* Beside a page, the sheet is not there at all: its parts sit right in the pane. */
 .ask-sheet { display: contents; }
 @container home (min-width: 760px) {
-.ask-box:has(.ask-thread[data-folded]) { position: relative; }
-.home-pane .ask-thread[data-folded] { position: absolute; inset: auto 0 var(--bar-height); max-height: calc(100svh - 84px - var(--bar-height)); visibility: hidden; opacity: 0; transition: opacity var(--leave), visibility 0s var(--motion-panel); }
+/* It fades where it stands, so the questions coming back don't push it up. It is placed from the pane, not from the box, because Terminal is too. */
+.home-pane .ask-thread[data-folded] { position: absolute; inset: auto var(--home-edge) calc(max(var(--home-edge), env(safe-area-inset-bottom)) + var(--bar-height)) max(var(--home-edge), env(safe-area-inset-left)); max-height: calc(100svh - 84px - var(--bar-height)); visibility: hidden; opacity: 0; transition: opacity var(--leave), visibility 0s var(--motion-panel); }
 }
 /* Nothing to see until the keyboard reaches it. */
 .ask-thread .ask-fold { position: absolute; top: -28px; left: 0; opacity: 0; pointer-events: none; color: hsl(var(--foreground) / var(--quiet)); }
