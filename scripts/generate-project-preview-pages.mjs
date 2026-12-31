@@ -953,6 +953,15 @@ enrichedProjects.forEach((project) => {
   writeDistRoute(route, renderProjectFallback(project));
 });
 
+// Vercel sends this for any address with no page, with a 404 status, and the site then draws src/pages/NotFound.tsx.
+if (buildHasDist) {
+  const missing = routeForPage({ path: "/404", navTitle: "Page not found", title: `Page not found | ${SITE_NAME}`, description: "There is no page at this address.", robots: "noindex,follow" });
+  const html = replaceRoot(applyHead(baseDistHtml, missing), `<main>${renderNav()}<h1>Page not found</h1></main>`)
+    // It stands in for many addresses, so it names none as its own.
+    .replace(/\s*<link rel="(?:canonical|alternate" type="text\/markdown" href)[^>]*>/g, (tag) => tag.includes("/404") ? "" : tag);
+  fs.writeFileSync(path.join(distDir, "404.html"), html);
+}
+
 console.log(`Generated SEO assets for ${topLevelPages.length} top-level routes and ${enrichedProjects.length} project routes.`);
 console.log(`Prioritized ${priorityImageObjects.length} image candidates for image search.`);
 
