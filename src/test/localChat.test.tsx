@@ -95,6 +95,9 @@ it("offers a model that WebLLM really has, with or without the faster number for
 it("gives the small model the right passages, short enough to fit", () => {
   expect(passagesFor("What did Isaac do with teachers in Taiwan?")[0].project.id).toBe("fulbright-focus-group-sponsored-by-openai");
   expect(passagesFor("Which states scored highest on AI?")[0].project.id).toBe("artificial-intelligence-in-state-government-index");
+  const ranking = localInstructions("Which states scored highest in the AI index?");
+  expect(ranking).toContain("Maryland 100, California 87");
+  expect(ranking).toContain("Wyoming 1.");
   for (const question of ["Taiwan teachers", "Which states scored highest?", "Tell me about journalism in Australia", "hi"]) expect(localInstructions(question).length).toBeLessThan(9000);
 });
 
