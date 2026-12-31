@@ -15,6 +15,7 @@ import {
 import { BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
 import { asTapback, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
 import { linkPreviews, pageAsked } from "../server/link-previews.js";
+import { askInkling, inklingModel } from "../server/inkling.js";
 import { visitorLimit } from "../server/visitor-limit.js";
 import {
   getAssistantGuidance,
@@ -352,9 +353,12 @@ export default async function handler(request: ApiRequest, response: ApiResponse
 
     const turn = userMessages.length - 1;
     const configuredKey = getEnvValue(process.env.MISTRAL_API_KEY);
-    const apiKey = configuredKey && allowModelCall(request) ? configuredKey : undefined;
+    const configuredInkling = getEnvValue(process.env.TINKER_API_KEY);
+    const allowed = Boolean(configuredKey || configuredInkling) && allowModelCall(request);
+    const apiKey = allowed ? configuredKey : undefined;
+    const inklingKey = allowed ? configuredInkling : undefined;
     // In the chat the AI handles hellos itself. The set replies are for when it is off, and for the older assistant.
-    const greeting = brief && apiKey ? null : smallTalk(latestMessage.content, turn);
+    const greeting = brief && (apiKey || inklingKey) ? null : smallTalk(latestMessage.content, turn);
     if (greeting) {
       sendJson(response, 200, {
         message: greeting, ...(brief ? { parts: splitReply(greeting), reaction: tapbackFor(latestMessage.content) } : {}), confidence: "high", intent: "general", sources: [], suggestedQuestions: [],
@@ -378,27 +382,39 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const evidence = evidenceToText(retrieved, brief ? 3 : 0);
     // Asking for a page always gets its link, whoever writes the reply.
     const wanted = brief ? pageAsked(latestMessage.content, messages.slice(0, -1).reverse().map((message) => message.content), onScreen?.id) : undefined;
-    const model = getEnvValue(process.env.MISTRAL_CHAT_MODEL) ?? DEFAULT_MODEL;
+    let model = getEnvValue(process.env.MISTRAL_CHAT_MODEL) ?? DEFAULT_MODEL;
     const guidance = getAssistantGuidance();
     let draft = buildFallbackDraft(intent, retrieved, pageContext, latestMessage.content);
     let responseMode: "reasoning" | "fallback" = "fallback";
     let usage: MistralUsage | undefined;
     let reaction = brief ? tapbackFor(latestMessage.content) : undefined;
 
-    if (apiKey) {
+    const instructions = brief ? chatInstructions(evidence, onScreen?.title, wanted && wanted !== "which" ? wanted.name : undefined) : buildInstructions(intent, evidence, guidance);
+    const turns = messages.slice(brief ? -(2 * MAX_TEXTS - 1) : -10);
+    // Inkling answers when it is set up. Mistral covers for it, and published content covers for both.
+    const minds = [
+      ...(inklingKey ? [{ name: inklingModel(), ask: () => askInkling(inklingKey, instructions, turns, brief) }] : []),
+      ...(apiKey ? [{ name: model, ask: async () => {
+        const payload = await askMistral(apiKey, model, instructions, turns, brief);
+        return { output: parseStructuredOutput(payload), usage: payload.usage };
+      } }] : []),
+    ];
+    for (const mind of minds) {
       try {
-        const payload = await askMistral(apiKey, model, brief ? chatInstructions(evidence, onScreen?.title, wanted && wanted !== "which" ? wanted.name : undefined) : buildInstructions(intent, evidence, guidance), messages.slice(brief ? -(2 * MAX_TEXTS - 1) : -10), brief);
-        usage = payload.usage;
-        const output = parseStructuredOutput(payload);
+        const { output, usage: spent } = await mind.ask();
         const written = normalizeAssistantDraft(output, validEvidenceIds);
-        if (!written) throw new Error("Mistral returned no usable answer");
+        if (!written) throw new Error(`${mind.name} returned no usable answer`);
+        usage = spent;
         draft = written;
         reaction ??= asTapback((output as { reaction?: unknown }).reaction);
         responseMode = "reasoning";
+        model = mind.name;
+        break;
       } catch (error) {
         console.warn(JSON.stringify({
           event: "assistant.reasoning_fallback",
           requestId,
+          model: mind.name,
           message: error instanceof Error ? error.message : String(error),
         }));
       }

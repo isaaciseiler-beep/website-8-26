@@ -54,7 +54,7 @@ All provider credentials belong on the server, never in VITE-prefixed variables.
 
 ### Homepage Ask Box
 
-Set `MISTRAL_API_KEY` on the server. The homepage Ask box uses `api/chat.ts`, described under Legacy Chat Assistant. Without a key it answers from published content.
+Set `TINKER_API_KEY` on the server to answer with Inkling from Thinking Machines. `INKLING_MODEL` is optional. `MISTRAL_API_KEY` covers when Inkling is slow or down. On capable computers, visitors can also run a small model in their own browser. The homepage Ask box uses `api/chat.ts`, described under Legacy Chat Assistant. Without a key it answers from published content.
 
 ### Explore (not currently on any page)
 
