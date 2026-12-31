@@ -77,6 +77,13 @@ const LEAVE = 160;
 const FADE_OVER = 32;
 const wait = (time: number) => new Promise(resolve => window.setTimeout(resolve, time));
 const hour = (time: number) => new Date(time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+/** "Today", or the day it was if the tab has stayed open since. */
+const day = (time: number) => {
+  const then = new Date(time), midnight = new Date();
+  midnight.setHours(0, 0, 0, 0);
+  const ago = Math.ceil((midnight.getTime() - time) / 86_400_000);
+  return ago <= 0 ? "Today" : ago === 1 ? "Yesterday" : ago < 7 ? then.toLocaleDateString([], { weekday: "long" }) : then.toLocaleDateString([], { month: "short", day: "numeric" });
+};
 const CONGRATS = /\bcongrat|\bmazel tov\b/i;
 
 /** The conversation outlives the page, so opening a card doesn't end it. It is gone when the tab is. */
@@ -759,6 +766,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       {thread.length > 0 && <div className="ask-thread" data-folded={folded || undefined}>
         <div ref={scroller} className="ask-thread-scroll" onScroll={() => measure()}>
           <div role="log" aria-label="Conversation" aria-live={quiet ? "off" : undefined} aria-busy={busy}>
+            <div className="ask-time" data-old={old.size > 0 && !opening || undefined}><p><b>{day(thread[0].at)}</b> {hour(thread[0].at)}</p></div>
             {thread.map((message, index) => {
               const { state, choices } = message;
               // A line on its way out no longer counts as a neighbour, so nothing shifts again once it is gone.
