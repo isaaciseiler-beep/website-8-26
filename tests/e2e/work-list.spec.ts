@@ -29,7 +29,7 @@ test('a project’s photo stretches on hover, opens its page, and keeps its plac
   await expect.poll(left).toBe(closed);
 });
 
-test('projects open and close in one blend, and nothing flies between the pages', async ({ page }) => {
+test('projects open and close in one wipe, and nothing flies between the pages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/work');
   await page.evaluate(() => {
@@ -40,8 +40,9 @@ test('projects open and close in one blend, and nothing flies between the pages'
       for (const animation of document.getAnimations()) {
         const effect = animation.effect as KeyframeEffect;
         if (!effect.pseudoElement?.startsWith('::view-transition') && !effect.target?.matches('main, .project-side')) continue;
-        if (effect.pseudoElement === '::view-transition-new(root)') seen.faded = true;
-        if (effect.getKeyframes().some(frame => 'transform' in frame)) seen.moved++;
+        if (effect.pseudoElement === '::view-transition-group(page-new)') seen.faded = true;
+        // The wipe's own window slides. Nothing on a page does.
+        if (!effect.pseudoElement && effect.getKeyframes().some(frame => 'transform' in frame)) seen.moved++;
       }
       requestAnimationFrame(look);
     };

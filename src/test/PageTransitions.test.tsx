@@ -42,10 +42,10 @@ describe('route handoff', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Work index' })).toBeInTheDocument());
   });
 
-  it('blends the old page into the new one, forward and back, and tidies up after', async () => {
+  it('wipes the old page into the new one, forward and back, and tidies up after', async () => {
     let end!: () => void;
     const start = vi.fn((update: () => Promise<void>) => {
-      expect(document.documentElement).toHaveAttribute('data-page-change', 'blur');
+      expect(document.documentElement).toHaveAttribute('data-page-change', 'old');
       const updateCallbackDone = Promise.resolve(update());
       const finished = new Promise<void>(resolve => { end = resolve; });
       return { updateCallbackDone, ready: updateCallbackDone, finished };

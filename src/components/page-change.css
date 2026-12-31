@@ -1,7 +1,10 @@
-/* One page turning into the next (pageChange.ts). Both are pictures of the whole window, so nothing in them moves.
-   The two shares of light always add up to one, so what is the same on both pages stays exactly as it is. */
+/* One page wiped over by the next (pageChange.ts). Both are pictures of the whole window, so nothing in them moves.
+   Only transform and opacity animate, so the graphics chip runs all of it and a page busy starting up can't make it stutter.
+   Never animate a filter, mask or clip-path here: the browser draws those again on every frame. */
 html { view-transition-name: none; }
-html[data-page-change] { view-transition-name: root; --page-ms: 480ms; --page-ease: cubic-bezier(.4, 0, .15, 1); }
+html[data-page-change] { --page-ms: 680ms; --page-ease: cubic-bezier(.45, .05, .2, 1); }
+html[data-page-change="old"] { view-transition-name: page-old; }
+html[data-page-change="new"] { view-transition-name: page-new; }
 /* The logo, the chat box and the places on Photos stand above it, always sharp. Out of the menu, the box arrives with the page. */
 html[data-page-change] .site-header-xray { view-transition-name: site-logo; }
 html[data-page-change]:not([data-from-menu]) .photo-location-ticker { view-transition-name: photo-places; }
@@ -12,31 +15,41 @@ html[data-from-menu] :is(.site-sidebar-panel, .sidebar-stage, .home-pane *) { tr
 
 ::view-transition { background: hsl(var(--background)); pointer-events: none; }
 ::view-transition-group(*) { animation: none; }
-::view-transition-old(*), ::view-transition-new(*) { animation: page-goes var(--page-ms) var(--page-ease) both; }
-::view-transition-new(*) { animation-name: page-comes; }
+
+::view-transition-group(page-old) { z-index: -3; }
+::view-transition-old(page-old) { animation: none; }
+/* A window twice as tall as the screen, solid in one half and fading out over the other, slides over the screen. The page in it slides
+   the other way by exactly as much, so it stands still and only the edge travels. */
+::view-transition-group(page-new) { z-index: -2; height: 200%; overflow: clip; -webkit-mask-image: linear-gradient(#000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); mask-image: linear-gradient(#000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); animation: wipe-from-above var(--page-ms) var(--page-ease) both; }
+::view-transition-image-pair(page-new) { animation: wipe-from-below var(--page-ms) var(--page-ease) both; }
+::view-transition-new(page-new) { height: 50%; animation: none; }
+html[data-page-back]::view-transition-group(page-new) { top: -100%; -webkit-mask-image: linear-gradient(to top, #000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); mask-image: linear-gradient(to top, #000 50%, rgb(0 0 0 / .84) 60%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .16) 90%, transparent); animation-name: wipe-from-below; }
+html[data-page-back]::view-transition-image-pair(page-new) { animation-name: wipe-from-above; }
+html[data-page-back]::view-transition-new(page-new) { inset-block: auto 0; }
+@keyframes wipe-from-above { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@keyframes wipe-from-below { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+/* The blur is a pane of frosted glass that rides on the edge, strongest where the two pages meet. The frost itself never changes. */
+.page-edge { position: fixed; z-index: -1; inset: 0; visibility: hidden; pointer-events: none; view-transition-name: page-edge; }
+::view-transition-group(page-edge) { z-index: -1; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); animation: edge-falls var(--page-ms) var(--page-ease) both; }
+::view-transition-old(page-edge), ::view-transition-new(page-edge) { display: none; }
+html[data-page-back]::view-transition-group(page-edge) { animation-name: edge-rises; }
+@keyframes edge-falls { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+@keyframes edge-rises { from { transform: translateY(100%); } to { transform: translateY(-100%); } }
+
+/* These cross in place as the edge goes by them at the foot of the screen: late on the way down, early on the way back.
+   Their light always adds up to one, so what is the same on both pages never flickers. */
+::view-transition-old(ask-box), ::view-transition-old(ask-words), ::view-transition-old(photo-places) { animation: goes-late var(--page-ms) var(--page-ease) both; }
+::view-transition-new(ask-box), ::view-transition-new(ask-words), ::view-transition-new(photo-places) { animation: comes-late var(--page-ms) var(--page-ease) both; }
+html[data-page-back]::view-transition-old(ask-box), html[data-page-back]::view-transition-old(ask-words), html[data-page-back]::view-transition-old(photo-places) { animation-name: goes-early; }
+html[data-page-back]::view-transition-new(ask-box), html[data-page-back]::view-transition-new(ask-words), html[data-page-back]::view-transition-new(photo-places) { animation-name: comes-early; }
 /* The box stands on its foot, whatever is above it. */
 ::view-transition-old(ask-box), ::view-transition-new(ask-box), ::view-transition-old(ask-words), ::view-transition-new(ask-words) { inset-block: auto 0; height: auto; }
+@keyframes goes-late { from, 45% { opacity: 1; } to { opacity: 0; } }
+@keyframes comes-late { from, 45% { opacity: 0; } to { opacity: 1; } }
+@keyframes goes-early { from { opacity: 1; } 55%, to { opacity: 0; } }
+@keyframes comes-early { from { opacity: 0; } 55%, to { opacity: 1; } }
+
 /* The logo is the same on every page, and its arrow keeps turning. */
 ::view-transition-old(site-logo) { display: none; }
 ::view-transition-new(site-logo) { animation: none; }
-@keyframes page-goes { from { opacity: 1; } to { opacity: 0; } }
-@keyframes page-comes { from { opacity: 0; } to { opacity: 1; } }
-
-html[data-page-change="blur"]::view-transition-old(root) { animation-name: page-goes, page-softens; }
-html[data-page-change="blur"]::view-transition-new(root) { animation-name: page-comes, page-sharpens; }
-@keyframes page-softens { from { filter: blur(0); } to { filter: blur(10px); } }
-@keyframes page-sharpens { from { filter: blur(10px); } to { filter: blur(0); } }
-
-/* The questions above the box cross as lightly as they do when the page scrolls (Suggestions.tsx). */
-html:not([data-page-change="fade"])::view-transition-old(ask-words) { animation-name: page-goes, words-soften; }
-html:not([data-page-change="fade"])::view-transition-new(ask-words) { animation-name: page-comes, words-sharpen; }
-@keyframes words-soften { from { filter: blur(0); } to { filter: blur(3px); } }
-@keyframes words-sharpen { from { filter: blur(3px); } to { filter: blur(0); } }
-
-/* The new page is uncovered from the top, along an edge as tall as the window. Going back, from the bottom. */
-html[data-page-change="wipe"] { --page-ms: 640ms; }
-html[data-page-change="wipe"]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-html[data-page-change="wipe"]::view-transition-new(root) { mix-blend-mode: normal; -webkit-mask: linear-gradient(#000 33.4%, transparent 66.6%) 0 0 / 100% 300% no-repeat; mask: linear-gradient(#000 33.4%, transparent 66.6%) 0 0 / 100% 300% no-repeat; animation-name: page-uncovers, page-sharpens; }
-html[data-page-change="wipe"][data-page-back]::view-transition-new(root) { -webkit-mask-image: linear-gradient(transparent 33.4%, #000 66.6%); mask-image: linear-gradient(transparent 33.4%, #000 66.6%); animation-direction: normal; animation-name: page-uncovers-up, page-sharpens; }
-@keyframes page-uncovers { from { -webkit-mask-position: 0 100%; mask-position: 0 100%; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
-@keyframes page-uncovers-up { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 0 100%; mask-position: 0 100%; } }

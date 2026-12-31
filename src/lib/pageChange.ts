@@ -2,20 +2,9 @@ import { phoneLayout } from "@/hooks/usePhoneLayout";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { sweptBack } from "@/lib/edgeSwipe";
 
-/** The one way anything changes places: the new page comes into focus through the old one as that softens and goes. The two overlap
- * the whole time, so the screen is never blank, and nothing moves or grows. Every change of page and the regions on Photos use it.
+/** The one way anything changes places: a soft wipe. The new page is uncovered from the top along an edge as tall as the window, or from
+ * the bottom going back, a little out of focus where the two meet. The screen is never blank, and nothing on a page moves or grows. Every change of page and the regions on Photos use it.
  * The look is in page-change.css. */
-
-/** Ways to try it, at ?move=wipe and ?move=fade. The visit remembers. */
-const LOOKS = ["blur", "wipe", "fade"];
-const lookNow = () => {
-  const asked = new URLSearchParams(window.location.search).get("move");
-  try {
-    if (asked && LOOKS.includes(asked)) sessionStorage.setItem("page-move", asked);
-    return sessionStorage.getItem("page-move") ?? LOOKS[0];
-  } catch { return asked && LOOKS.includes(asked) ? asked : LOOKS[0]; }
-};
-if (typeof window !== "undefined") lookNow();
 
 let swept = false;
 if (typeof window !== "undefined") window.addEventListener("popstate", event => { swept = sweptBack(event); }, true);
@@ -42,14 +31,23 @@ export async function blend(update: () => void | Promise<void>, { back = false, 
   while (running) await hurry();
   if (!wanted()) return;
   const root = document.documentElement;
-  root.dataset.pageChange = lookNow();
+  root.dataset.pageChange = "old";
   root.toggleAttribute("data-page-back", back);
   // The menu goes with the old page, in the same motion.
   root.toggleAttribute("data-from-menu", document.body.hasAttribute("data-site-sidebar-open"));
-  const mine = running = document.startViewTransition(update);
+  // Something for the blur to belong to (page-change.css).
+  const edge = document.createElement("div");
+  edge.className = "page-edge";
+  document.body.append(edge);
+  const mine = running = document.startViewTransition(() => {
+    // The two pages go by different names, so the browser gives each a layer of its own.
+    root.dataset.pageChange = "new";
+    return update();
+  });
   // Skipped, for example because the window was resized. The page has still changed.
   mine.ready.catch(() => {});
   const over = () => {
+    edge.remove();
     if (running !== mine) return;
     running = null;
     for (const name of ["data-page-change", "data-page-back", "data-from-menu"]) root.removeAttribute(name);
