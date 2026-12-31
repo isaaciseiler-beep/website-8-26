@@ -64,7 +64,8 @@ export default async function intentHandler(req:ApiRequest,res:ApiResponse){
     if(cached&&cached.expires>now){recordProviderResult(request,{status:'healthy',model:cached.plan.model,cached:true,duration:0,...compositionLogEvidence(cached.composition)});return sendJson(res,200,{plan:{...cached.plan,revision:data.revision},composition:cached.composition,needsComposition:cached.needsComposition,cached:true,requestId:request.requestId});}
     const date=new Date().toISOString().slice(0,10);
     if(daily.date!==date)daily={date,calls:0};
-    if(daily.calls>=providerCallLimit(process.env.INTENT_DAILY_CALL_LIMIT,1000))return fallbackResponse('daily_limit');
+    // No page uses this any more, so online it makes no paid calls unless a limit is set on purpose.
+    if(daily.calls>=providerCallLimit(process.env.INTENT_DAILY_CALL_LIMIT,process.env.VERCEL_ENV?0:1000))return fallbackResponse('daily_limit');
     daily.calls++;
     const started=performance.now();
     const abort=new AbortController();
