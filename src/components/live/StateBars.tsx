@@ -1,6 +1,7 @@
 import { type CSSProperties, useState } from "react";
 import { money, ranked } from "@/lib/aiIndexFindings";
 import type { LiveProps } from "@/lib/live";
+import Switch from "./Switch";
 import { useScrub } from "./useScrub";
 
 const MOST = { score: 100, budget: Math.max(...ranked.map(state => state.budgetBillions)) };
@@ -19,9 +20,7 @@ export default function StateBars({ old }: LiveProps) {
         {ranked.map((one, index) => <i key={one.state} data-on={index === at || undefined} style={{ "--turn": index, "--tall": Math.max(.012, (by === "score" ? one.compositeScore : one.budgetBillions) / MOST[by]) } as CSSProperties} />)}
       </div>
       <p className="live-line" aria-hidden="true"><span>{state.state}</span><span>{value}</span></p>
-      <div className="live-switch" role="group" aria-label="Show" data-at={BY.indexOf(by)}>
-        {BY.map(one => <button key={one} type="button" aria-pressed={by === one} onClick={() => setBy(one)}>{NAMES[one]}</button>)}
-      </div>
+      <Switch names={BY.map(one => NAMES[one])} at={BY.indexOf(by)} onPick={index => setBy(BY[index])} />
     </div>
   );
 }

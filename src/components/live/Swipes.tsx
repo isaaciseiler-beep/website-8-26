@@ -1,16 +1,14 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import type { LiveProps } from "@/lib/live";
-import { projectItems } from "@/lib/siteContent";
 import { frameTime, spring } from "@/lib/spring";
 
-const stats = projectItems.find(({ id }) => id === "congressional-office-setup-100-day-report")!.sections.flatMap(section => section.stats ?? []);
-const LAST = stats.length - 1;
 const PULL = 15;
-const within = (place: number) => Math.max(0, Math.min(LAST, place));
 
-/** One huge number from the 100 Day Report, with the next one waiting beside it. One place in the row moves everything, so a push can be caught midway. */
-export default function Figures({ old }: LiveProps) {
+/** One huge number, or one quote, with the next waiting beside it. One place in the row moves everything, so a push can be caught midway. */
+export const swipes = (all: { big: string; line: string }[], label: string, words = false) => function Swipes({ old }: LiveProps) {
+  const LAST = all.length - 1;
+  const within = (place: number) => Math.max(0, Math.min(LAST, place));
   const row = useRef<HTMLDivElement>(null);
   const now = useRef({ at: old || motionReduced() ? 0 : .6, speed: 0, goal: 0 });
   const frame = useRef(0);
@@ -20,14 +18,14 @@ export default function Figures({ old }: LiveProps) {
 
   const numbers = () => [...row.current?.children ?? []] as HTMLElement[];
   const draw = () => {
-    const { at } = now.current, all = numbers();
-    if (!all.length) return;
-    const first = Math.floor(within(at)), left = all[first].offsetLeft;
-    const next = all[Math.min(LAST, first + 1)].offsetLeft;
+    const { at } = now.current, spans = numbers();
+    if (!spans.length) return;
+    const first = Math.floor(within(at)), left = spans[first].offsetLeft;
+    const next = spans[Math.min(LAST, first + 1)].offsetLeft;
     // Past either end it gives a little.
     const over = (at - within(at)) * 90;
     row.current!.style.transform = `translate3d(${(-(left + (next - left) * (within(at) - first)) - over).toFixed(1)}px, 0, 0)`;
-    all.forEach((number, index) => { number.style.opacity = String(1 - .82 * Math.min(1, Math.abs(index - at))); });
+    spans.forEach((number, index) => { number.style.opacity = String(1 - .82 * Math.min(1, Math.abs(index - at))); });
     setShown(Math.round(within(at)));
   };
   const step = (time: number) => {
@@ -60,8 +58,8 @@ export default function Figures({ old }: LiveProps) {
     cancelAnimationFrame(frame.current);
     frame.current = 0;
     now.current.speed = 0;
-    const from = now.current.at, all = numbers(), here = Math.round(within(from));
-    finger.current = { id: event.pointerId, x: event.clientX, from, wide: Math.max(140, all[here].offsetWidth), moved: false, trail: [{ x: event.clientX, time: event.timeStamp }] };
+    const from = now.current.at, spans = numbers(), here = Math.round(within(from));
+    finger.current = { id: event.pointerId, x: event.clientX, from, wide: Math.max(140, spans[here].offsetWidth), moved: false, trail: [{ x: event.clientX, time: event.timeStamp }] };
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
   const move = (event: PointerEvent<HTMLElement>) => {
@@ -94,12 +92,12 @@ export default function Figures({ old }: LiveProps) {
     go(within(goal));
   };
   return (
-    <div className="live-figures">
-      <div className="live-figures-frame" data-held="" role="slider" tabIndex={0} aria-label="Numbers from the 100 Day Report" aria-valuemin={1} aria-valuemax={stats.length} aria-valuenow={shown + 1} aria-valuetext={`${stats[shown].value} ${stats[shown].label}`}
+    <div className="live-figures" data-words={words || undefined}>
+      <div className="live-figures-frame" data-held="" role="slider" tabIndex={0} aria-label={label} aria-valuemin={1} aria-valuemax={all.length} aria-valuenow={shown + 1} aria-valuetext={`${all[shown].big} ${all[shown].line}`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}>
-        <div ref={row}>{stats.map(({ value, label }) => <span key={label}>{value}</span>)}</div>
+        <div ref={row}>{all.map(({ big, line }) => <span key={line}>{big}</span>)}</div>
       </div>
-      <p className="live-line" aria-hidden="true"><span>{stats[shown].label.replace(/^./, first => first.toUpperCase())}</span></p>
+      <p className="live-line" aria-hidden="true"><span>{all[shown].line}</span></p>
     </div>
   );
-}
+};

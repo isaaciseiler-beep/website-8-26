@@ -1,5 +1,6 @@
 /* Answers to touch, under a reply's words. No panels and no color: the site's ink, the box's grey, and one quiet line that names whatever is under the finger.
    Only transforms and opacity move. */
+.ask-live + .ask-card { margin-top: 16px; }
 .ask-live { margin-top: 16px; user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums; }
 .ask-reply[data-waited] > .ask-live { animation: ask-appear 340ms cubic-bezier(.3, 0, .4, 1) 260ms backwards; }
 .ask-live [data-held] { touch-action: pan-y; cursor: default; outline: none; -webkit-tap-highlight-color: transparent; }
@@ -18,10 +19,9 @@
 @keyframes live-rise { from { transform: scaleY(0); } }
 .live-bars .live-line > span + span { color: inherit; }
 
-/* Two choices in one shape, and the lighter grey slides between them. */
-.live-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 196px; margin-top: 12px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-.live-switch::before { content: ''; position: absolute; inset: 3px 50% 3px 3px; border-radius: calc(var(--site-corner-radius) - 3px); background: hsl(var(--foreground) / .14); transition: transform 380ms cubic-bezier(.3, 1.25, .5, 1); }
-.live-switch[data-at="1"]::before { transform: translateX(100%); }
+/* A few choices in one shape, and the lighter grey slides between them. */
+.live-switch { position: relative; display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); width: min(100%, calc(var(--of) * 98px)); margin-top: 12px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.live-switch::before { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(100% / var(--of)); border: 3px solid transparent; border-radius: var(--site-corner-radius); background: hsl(var(--foreground) / .14) padding-box; transform: translateX(calc(var(--at) * 100%)); transition: transform 380ms cubic-bezier(.3, 1.25, .5, 1); }
 .live-switch button { position: relative; min-height: 40px; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) linear; -webkit-tap-highlight-color: transparent; }
 .live-switch button[aria-pressed="true"] { color: hsl(var(--foreground)); }
 
@@ -64,8 +64,10 @@
 .live-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
 .live-doors button { text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .live-doors .loading-frame { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; }
-.live-doors button:first-child .loading-frame { border-radius: var(--site-corner-radius) 0 0 var(--site-corner-radius); }
-.live-doors button:last-child .loading-frame { border-radius: 0 var(--site-corner-radius) var(--site-corner-radius) 0; }
+.live-doors button:nth-child(3n + 1) .loading-frame { border-radius: var(--site-corner-radius) 0 0 var(--site-corner-radius); }
+.live-doors button:nth-child(3n) .loading-frame { border-radius: 0 var(--site-corner-radius) var(--site-corner-radius) 0; }
+.live-doors button:nth-child(n + 4) { margin-top: 12px; }
+.live-doors:has(button:nth-child(4)) .loading-frame { aspect-ratio: 1; }
 .live-doors img { width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--motion-ease), opacity 200ms linear; }
 .live-doors [data-name] { display: inline-block; padding-top: 8px; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) linear; }
 @media (hover: hover) { .live-doors button:hover img { scale: 1.04; } .live-doors button:hover [data-name] { color: hsl(var(--foreground)); } }
@@ -76,6 +78,37 @@
 .live-figures-frame { overflow: hidden; margin-inline: calc(-1 * var(--home-edge, 0px)); padding-left: var(--home-edge, 0px); font-variant-numeric: normal; }
 .live-figures-frame > div { position: relative; display: flex; gap: 32px; width: max-content; will-change: transform; }
 .live-figures-frame span { font-size: clamp(88px, 33cqw, 152px); line-height: 1; letter-spacing: -.06em; white-space: nowrap; }
+
+/* A quote is read, so it wraps, and most of its row is its own. */
+.live-figures[data-words] .live-figures-frame span { width: min(86cqw, 420px); font-size: 26px; line-height: 32px; letter-spacing: -.02em; white-space: normal; text-wrap: pretty; }
+
+/* The country in squares. The picked one stands clear of the rest. */
+.live-map-plot { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); max-width: 440px; }
+.live-map-plot span { aspect-ratio: 1; padding: 1.5px; }
+.live-map-plot i { display: block; height: 100%; border-radius: 4px; background: hsl(var(--foreground)); opacity: var(--tone); }
+.live-map-plot [data-on] { border-radius: 6px; box-shadow: 0 0 0 1.5px hsl(var(--foreground)); }
+.ask-reply[data-waited] .live-map:not([data-old]) span { animation: ask-appear 420ms linear calc(300ms + var(--turn) * 32ms) backwards; }
+.live-map .live-line { max-width: 440px; }
+.live-map .live-line > span + span { color: inherit; }
+
+/* Squares light up, one after another, for the governments that have it. */
+.live-squares { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; max-width: 392px; }
+.live-squares i { aspect-ratio: 1; border-radius: 4px; background: hsl(var(--foreground)); opacity: .16; transition: opacity 260ms linear calc(var(--turn) * 6ms); }
+.live-squares i[data-on] { opacity: .95; }
+
+/* One product at a time. */
+.live-products > button { position: relative; display: block; width: 100%; max-width: 440px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--site-corner-radius); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.live-products img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 320ms linear; }
+.live-products img[data-on] { opacity: 1; }
+
+/* Newsrooms in large type, and the lit one's story. */
+.live-press > div { display: grid; justify-items: start; }
+.live-press button { min-height: 44px; font-size: 28px; line-height: 40px; letter-spacing: -.03em; opacity: .3; transition: opacity 200ms linear; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.live-press button[aria-pressed="true"] { opacity: 1; }
+.live-press a { display: block; min-height: 44px; padding-top: 10px; color: hsl(var(--foreground) / var(--quiet)); animation: ask-appear 260ms linear; }
+.live-press a > span:not(.sr-only) { white-space: nowrap; }
+.live-press a svg { display: inline; margin-left: 3px; vertical-align: -2px; }
+@media (hover: hover) { .live-press a:hover { color: hsl(var(--foreground)); } }
 
 /* A poll. */
 .live-guess-pair { display: grid; gap: 6px; animation: ask-appear 260ms linear; }
@@ -92,5 +125,5 @@
 .live-guess .live-line > span { color: hsl(var(--foreground) / var(--quiet)); }
 .live-guess .live-line button { min-height: 40px; padding-left: 24px; transition: opacity var(--motion-fast) linear; }
 .live-guess .live-line button:disabled { opacity: 0; }
-.ask-thread .live-guess-pair button:focus-visible, .ask-thread .live-switch button:focus-visible { text-decoration: underline; }
-@media (prefers-reduced-motion: reduce) { .ask-live :is(i, .live-row, button, button::before, .live-switch::before) { transition: none !important; animation: none !important; } }
+.ask-thread .live-guess-pair button:focus-visible, .ask-thread .live-switch button:focus-visible, .ask-thread .live-press :focus-visible { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .ask-live :is(i, a, img, .live-row, .live-map-plot span, button, .live-switch::before) { transition: none !important; animation: none !important; } }

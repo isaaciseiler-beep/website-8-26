@@ -58,7 +58,7 @@ it("never hands a failed local question to the hosted chat", async () => {
   reply.mockRejectedValue(new Error("out of memory"));
   open();
   await goLocal();
-  say("Who is Isaac?");
+  say("What is Isaac like?");
   expect(await screen.findByText("Not delivered", {}, { timeout: 6000 })).toBeInTheDocument();
   expect(fetcher).not.toHaveBeenCalled();
 }, 12000);
@@ -173,4 +173,13 @@ it("lets go of a local question when the model has crashed and the visitor moves
   fireEvent.click(screen.getByRole("button", { name: "Cloud" }));
   expect(await screen.findByText("Not delivered", {}, { timeout: 6000 })).toBeInTheDocument();
   expect(fetcher).not.toHaveBeenCalled();
+}, 12000);
+
+it("still shows the answers to touch, without asking anyone", async () => {
+  open();
+  await goLocal();
+  say("How did Ohio score?");
+  expect(await screen.findByRole("slider", {}, { timeout: 6000 })).toHaveAttribute("aria-valuetext", expect.stringContaining("Ohio"));
+  expect(fetcher).not.toHaveBeenCalled();
+  expect(reply).not.toHaveBeenCalled();
 }, 12000);

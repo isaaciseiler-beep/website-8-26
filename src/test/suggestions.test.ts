@@ -37,6 +37,7 @@ it("counts parts past the middle, and reaches the last one at the foot of the pa
   expect(partOnScreen([400, 2000], 800, 3000)).toBe(1);
   expect(partOnScreen([-500, 680], 800, 0)).toBe(2);
   expect(partOnScreen([Infinity], 800, 0)).toBe(0);
+  expect(partOnScreen([100, 300], 800, 3000, 0)).toBe(0);
 });
 
 describe("the one question after an answer", () => {

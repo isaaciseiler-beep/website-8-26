@@ -1,17 +1,21 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import AskBox, { forgetConversation } from "@/components/AskBox";
 import { OPENING, READY, readyFor } from "@/lib/aboutTalk";
 import { ABOUT_PHOTOS } from "@/lib/aboutPhotos";
 import { education, honors, roles } from "@/lib/resume";
 import { ABOUT_SETS } from "@/lib/suggestions";
+import { loadLive } from "@/lib/live";
 import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
 
 const talk = (open?: string) => <MemoryRouter><AskBox talk={{ opening: OPENING, ready: READY, open }} /></MemoryRouter>;
 /** Everything in the newest answer. A list is written word by word, so no one element holds a whole name. */
 const said = () => [...document.querySelectorAll(".ask-reply")].at(-1)!.textContent;
 const settle = () => act(async () => { await vi.advanceTimersByTimeAsync(1900); });
+
+// The test clock doesn’t wait for files.
+beforeAll(loadLive);
 
 describe("About as a conversation", () => {
   const fetching = vi.fn();
