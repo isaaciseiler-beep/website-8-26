@@ -1,0 +1,2 @@
+/* The site's own font can't be loaded where this is shared, so a close one stands in, unless it is installed. */
+@font-face { font-family: 'Satoshi'; font-weight: 300 700; src: local('Satoshi Variable'), local('Satoshi'), url('./font/stand-in.woff2') format('woff2'); }

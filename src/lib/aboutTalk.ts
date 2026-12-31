@@ -1,4 +1,5 @@
 import type { LinkPreview } from "./chatClient";
+import type { LiveView } from "./live";
 import { BY_EMAIL } from "./noteToIsaac";
 import { education, honors, roles, type Line } from "./resume";
 import { projectItems } from "./siteContent";
@@ -14,6 +15,8 @@ export interface Ready {
   paragraphs?: string[];
   rows?: Line[];
   card?: LinkPreview;
+  /** Something to touch under the words. `text` still says what matters. */
+  view?: LiveView;
   /** Offers to write to the owner. */
   offer?: true;
   /** Said instead when the site can't send notes. */

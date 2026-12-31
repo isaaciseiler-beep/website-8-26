@@ -24,6 +24,7 @@ import SetupLine from "@/components/SetupLine";
 import { Paragraphs, Rows } from "@/components/AboutText";
 import { type Ready, readyFor } from "@/lib/aboutTalk";
 import type { Line } from "@/lib/resume";
+import type { LiveView } from "@/lib/live";
 import CornerClose from "@/components/CornerClose";
 import LinkCard from "@/components/LinkCard";
 import VoiceNote from "@/components/VoiceNote";
@@ -47,6 +48,8 @@ interface Message {
   /** How a written answer shows when it is more than one line of words. `text` still says all of it. */
   paragraphs?: string[];
   rows?: Line[];
+  /** Something to touch under the words. */
+  view?: LiveView;
   /** Here when the page opened, so the visitor never asked it. */
   given?: boolean;
   /** The note to Isaac, to look over before it goes. */
@@ -164,16 +167,17 @@ function Said({ message }: { message: Message }) {
 }
 
 /** A reply is only words on the page. The dots draw together into the first word, and the rest is written out from there. */
-function Reply({ message, newest, opening, onBack }: { message: Message; newest: boolean; /** About's first answer, on its way. */ opening?: Opening; onBack?: () => void }) {
-  const { text, card, letter, setup, paragraphs, rows } = message;
+function Reply({ message, newest, old, opening, onBack, onAsk }: { message: Message; newest: boolean; old: boolean; onAsk: (ready: Ready, words: HTMLElement) => void; /** About's first answer, on its way. */ opening?: Opening; onBack?: () => void }) {
+  const { text, card, letter, setup, paragraphs, rows, view: View } = message;
   const [waited] = useState(!text && !card);
   return (
-    <div className="ask-reply" data-list={rows && ""} data-waited={waited || undefined} data-words={waited && (rows || paragraphs) ? "" : undefined}>
+    <div className="ask-reply" data-list={(rows || View) && ""} data-waited={waited || undefined} data-words={waited && (rows || paragraphs) ? "" : undefined}>
       {text && <div className="ask-words">
         {rows ? <Rows lines={rows} writing={waited} /> : paragraphs ? <Paragraphs lines={paragraphs} writing={waited || Boolean(opening)} /> : <p>{withAddresses(text)}</p>}
         {letter && <div className="ask-letter"><p>{letter.message}</p><p>{letter.name}, {letter.email}</p></div>}
         {setup && <SetupLine setup={setup} open={newest} onBack={onBack} />}
       </div>}
+      {text && View && <div className="ask-live"><View old={old} onAsk={onAsk} /></div>}
       {card && <LinkCard card={card} />}
       {(opening === "thinking" || opening === "writing") && <span className="ask-dots" data-done={opening === "writing" || undefined} aria-hidden="true"><i /><i /><i /></span>}
       {waited && <span className="ask-dots" data-done={text && "" } {...(text ? { "aria-hidden": true } : { role: "img", "aria-label": "Writing a reply" })}><i /><i /><i /></span>}
@@ -191,14 +195,14 @@ interface AskBoxProps {
   /** On About, the page itself is the conversation: what it opens with, what can be tapped next, and the one a link asked for. */
   talk?: { opening: Ready; ready: Ready[]; open?: string };
   /** More questions with written answers than fit above the box, in the order they are offered next, and the one a link asked for. */
-  more?: { ready: Ready[]; open?: string };
+  more?: { ready: Ready[]; open?: string; /** Nothing else is offered after them. */ only?: true };
 }
 
 /** How About's opening arrives: an empty pane, the question on its way up, the dots, then the words. */
 type Opening = "empty" | "sent" | "thinking" | "writing";
 /** When each part starts, and when all of it is there. The questions come in after that. */
 const OPENS: [Opening | null, number][] = [["sent", 300], ["thinking", 780], ["writing", 1480], [null, 3830]];
-const written = ({ text, paragraphs, rows, card, offer }: Ready) => ({ text, paragraphs, rows, card, choices: offer ? "offer" as const : undefined });
+const written = ({ text, paragraphs, rows, view, card, offer }: Ready) => ({ text, paragraphs, rows, view, card, choices: offer ? "offer" as const : undefined });
 /** Words that offer to take a note, which only hold while notes can be sent. */
 const OFFERS_NOTE = /\b(?:notes?|pass (?:it|that|this|something) (?:on|along))\b/i;
 const byEmail = (parts: string[]) => {
@@ -751,7 +755,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   const newest = thread.at(-1);
   const answeredLast = !talk && !busy && !draft && newest?.from === "site" && newest.text && !newest.leaving && !newest.choices && !newest.setup && !newest.personal;
   // A thank-you that got a heart back wasn't a question.
-  const next = answeredLast && !thread.find(({ id }) => id === lastSent)?.tapback ? more?.ready.find(({ ask: question }) => !thread.some(({ text }) => text === question)) ?? followUp(thread, about) : undefined;
+  const next = answeredLast && !thread.find(({ id }) => id === lastSent)?.tapback ? more?.ready.find(({ ask: question }) => !thread.some(({ text }) => text === question)) ?? (more?.only ? undefined : followUp(thread, about)) : undefined;
   const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : "";
   const step = draft?.step;
   const active = busy || voice !== "off" || Boolean(note) || Boolean(question) || thread.length > 0;
@@ -810,7 +814,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
                 <div key={message.id} className="ask-row" data-from={message.from} data-old={old.has(message.id) || undefined} data-given={message.given || undefined} data-tapped={message.tapback && "" } data-leaving={message.leaving || undefined} data-first={above?.from !== message.from || undefined}>
                   <div>
                     <span className="sr-only">{message.from === "visitor" ? "You: " : ""}</span>
-                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} opening={message.given && opening || undefined} onBack={terminal?.show} />}
+                    {message.from === "visitor" ? <Said message={message} /> : <Reply message={message} newest={index === thread.length - 1} old={old.has(message.id)} onAsk={(ready, words) => ask(ready.ask, ready, tappedAt(words))} opening={message.given && opening || undefined} onBack={terminal?.show} />}
                     {choices && <div className="ask-choices" data-shown={open || undefined} {...(!open ? { inert: "" } : {})}><div>
                       {choices === "offer" ? <button type="button" onClick={() => choose("write")}>Write to Isaac</button>
                         : choices === "mail" ? <a href={OWN_MAIL}>Use your own email</a>

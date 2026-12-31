@@ -1,0 +1,89 @@
+/* Answers to touch, under a reply's words. No panels and no color: the site's ink, the box's grey, and one quiet line that names whatever is under the finger.
+   Only transforms and opacity move. */
+.ask-live { margin-top: 16px; user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums; }
+.ask-reply[data-waited] > .ask-live { animation: ask-appear 340ms cubic-bezier(.3, 0, .4, 1) 260ms backwards; }
+.ask-live [data-held] { touch-action: pan-y; cursor: default; outline: none; -webkit-tap-highlight-color: transparent; }
+.ask-live :is(button, [data-held]) { -webkit-touch-callout: none; }
+.ask-live [data-held]:focus-visible { outline: 1px solid hsl(var(--foreground) / .5); outline-offset: 6px; border-radius: 2px; }
+.live-line { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 24px; margin-top: 10px; white-space: nowrap; }
+.live-line > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.live-line > span + span { flex: none; color: hsl(var(--foreground) / var(--quiet)); }
+
+/* Every government is one bar. */
+.live-bars-plot { display: flex; gap: 2px; height: 148px; padding-top: 6px; }
+.live-bars-plot i { flex: 1; min-width: 0; height: 100%; background: hsl(var(--foreground)); opacity: .3; transform: scaleY(var(--tall)); transform-origin: bottom; transition: transform 520ms var(--motion-ease) calc(var(--turn) * 5ms), opacity 260ms linear; }
+.live-bars-plot i[data-on] { opacity: 1; transition-duration: 520ms, 0s; }
+.ask-reply[data-waited] .live-bars:not([data-old]) i { animation: live-rise 620ms var(--motion-ease) calc(300ms + var(--turn) * 8ms) backwards; }
+@keyframes live-rise { from { transform: scaleY(0); } }
+.live-bars .live-line > span + span { color: inherit; }
+
+/* Two choices in one shape, and the lighter grey slides between them. */
+.live-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 196px; margin-top: 12px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.live-switch::before { content: ''; position: absolute; inset: 3px 50% 3px 3px; border-radius: calc(var(--site-corner-radius) - 3px); background: hsl(var(--foreground) / .14); transition: transform 380ms cubic-bezier(.3, 1.25, .5, 1); }
+.live-switch[data-at="1"]::before { transform: translateX(100%); }
+.live-switch button { position: relative; min-height: 40px; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) linear; -webkit-tap-highlight-color: transparent; }
+.live-switch button[aria-pressed="true"] { color: hsl(var(--foreground)); }
+
+/* Rows trade places. */
+.live-row { display: grid; grid-template-columns: minmax(0, 1fr) 52px 72px 52px; align-items: center; height: 36px; }
+.live-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: hsl(var(--foreground) / var(--quiet)); transition: color 260ms linear; }
+.live-row > span:first-child { text-align: left; color: inherit; }
+.live-row > span[data-on] { color: hsl(var(--foreground)); }
+.live-head button { height: 36px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); transition: color 260ms linear; -webkit-tap-highlight-color: transparent; }
+.live-head button[data-on] { color: hsl(var(--foreground)); }
+.live-head > span { overflow: visible; }
+.live-rows { position: relative; height: calc(var(--rows) * 36px); overflow: hidden; border-top: 1px solid hsl(var(--foreground) / .14); }
+.live-rows .live-row { position: absolute; inset: 0 0 auto; transform: translateY(calc(var(--place) * 36px)); transition: transform 520ms cubic-bezier(.3, 0, .1, 1), opacity 300ms linear 80ms, visibility 0s; }
+.live-rows .live-row[aria-hidden] { visibility: hidden; opacity: 0; transition-delay: 0s, 0s, 520ms; }
+
+/* A job is a bar of whole years. */
+.live-career-plot > span { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); height: 21px; align-items: center; }
+.live-career-plot i { height: 13px; margin-right: 2px; border-radius: 3px; background: hsl(var(--foreground)); opacity: .26; transition: opacity 260ms linear; }
+.live-career-plot i[data-on] { opacity: 1; transition-duration: 0s; }
+.ask-reply[data-waited] .live-career:not([data-old]) i { animation: live-reach 560ms var(--motion-ease) calc(300ms + var(--turn) * 50ms) backwards; transform-origin: left; }
+@keyframes live-reach { from { transform: scaleX(0); } }
+.live-years { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); padding-top: 6px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); }
+.live-years [data-on] { color: hsl(var(--foreground)); }
+
+/* A pile of photos. */
+.live-pile { position: relative; width: min(100% - 34px, 320px); aspect-ratio: 3 / 2; }
+.live-pile > span { position: absolute; inset: 0; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); transform-origin: right center; will-change: transform; }
+.live-pile > span::after { content: ''; position: absolute; inset: 0; background: hsl(var(--background)); opacity: var(--shade, 0); }
+.live-pile img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+/* Pictures to tap: one block with a hairline between them, like the homepage's. */
+.live-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.live-doors button { text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.live-doors .loading-frame { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; }
+.live-doors button:first-child .loading-frame { border-radius: var(--site-corner-radius) 0 0 var(--site-corner-radius); }
+.live-doors button:last-child .loading-frame { border-radius: 0 var(--site-corner-radius) var(--site-corner-radius) 0; }
+.live-doors img { width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--motion-ease), opacity 200ms linear; }
+.live-doors [data-name] { display: inline-block; padding-top: 8px; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) linear; }
+@media (hover: hover) { .live-doors button:hover img { scale: 1.04; } .live-doors button:hover [data-name] { color: hsl(var(--foreground)); } }
+.live-doors button:active img { scale: .97; transition-duration: 90ms, 200ms; }
+
+/* Big numbers, and small words under them. */
+.live-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+.live-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.live-figures > div:first-child { grid-column: 1 / -1; }
+.live-figures dd { margin: 0; font-size: 30px; line-height: 1.1; letter-spacing: -.03em; }
+.live-figures > div:first-child dd { font-size: 68px; line-height: 1; letter-spacing: -.045em; }
+.live-figures dt { padding-top: 4px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 18px; }
+
+/* A poll. */
+.live-guess-pair { display: grid; gap: 6px; animation: ask-appear 260ms linear; }
+.live-guess-pair button { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 16px; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); text-align: left; transition: background-color var(--motion-fast) linear, scale 320ms cubic-bezier(.3, 1.5, .5, 1); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.live-guess-pair button::before { content: ''; position: absolute; inset: 0; z-index: -1; background: hsl(var(--foreground) / .12); transform: scaleX(0); transform-origin: left; transition: transform 720ms cubic-bezier(.2, .9, .25, 1); }
+.live-guess[data-told] .live-guess-pair button::before { transform: scaleX(var(--share)); }
+.live-guess-pair button[data-best]::before { background: hsl(var(--foreground) / .3); }
+.live-guess[data-told] .live-guess-pair button { cursor: default; }
+.live-guess[data-told] .live-guess-pair button:not([data-best]) { color: hsl(var(--foreground) / .7); }
+.live-guess-pair b { font-weight: 400; animation: ask-appear 300ms linear 200ms backwards; }
+.live-guess:not([data-told]) .live-guess-pair button:active { scale: .97; transition-duration: 60ms; }
+@media (hover: hover) { .live-guess:not([data-told]) .live-guess-pair button:hover { background: hsl(var(--bar-fill-lit)); } }
+.live-guess .live-line { align-items: center; margin-top: 4px; min-height: 40px; }
+.live-guess .live-line > span { color: hsl(var(--foreground) / var(--quiet)); }
+.live-guess .live-line button { min-height: 40px; padding-left: 24px; transition: opacity var(--motion-fast) linear; }
+.live-guess .live-line button:disabled { opacity: 0; }
+.ask-thread .live-guess-pair button:focus-visible, .ask-thread .live-switch button:focus-visible { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .ask-live :is(i, .live-row, button, button::before, .live-switch::before) { transition: none !important; animation: none !important; } }
