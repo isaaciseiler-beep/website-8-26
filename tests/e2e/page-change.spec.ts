@@ -90,6 +90,16 @@ test('a press at any moment of a wipe counts exactly once', async ({ page }) => 
     expect(await covers.evaluateAll(links => links.map(link => link.getAttribute('href')).join()), `${wait}ms in`).toBe(names);
     expect(await page.evaluate(() => (window as unknown as { clicks: number }).clicks), `${wait}ms in`).toBe(2);
   }
+  // Pressed while the next covers still load, and let go during the wipe.
+  await page.mouse.click(...all);
+  await page.waitForTimeout(1000);
+  await page.mouse.move(...oceania);
+  await page.mouse.down();
+  await page.locator('.photo-location-ticker').getByText('Asia', { exact: true }).evaluate(element => (element as HTMLElement).click());
+  await page.waitForFunction(() => document.documentElement.dataset.pageChange === 'new', null, { polling: 1 });
+  await page.mouse.up();
+  await page.waitForTimeout(1200);
+  expect(await covers.evaluateAll(links => links.map(link => link.getAttribute('href')).join())).toBe(names);
   // A switch is the thing a doubled click would undo.
   await page.mouse.click(...asia);
   await page.waitForFunction(() => document.documentElement.dataset.pageChange === 'new');

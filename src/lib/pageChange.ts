@@ -32,9 +32,13 @@ async function hurry() {
 const HELD = ".site-header-xray, .ask-box, .photo-location-ticker";
 /** How long the browser's own click can take to follow a press that has ended. */
 const OWN_CLICK_MS = 40;
+/** Longer than this is a long press, not a click. */
+const TAP_MS = 500;
 const root = () => document.documentElement;
-type Press = { x: number; y: number; shown: boolean; own?: boolean; passed?: boolean };
+type Press = { x: number; y: number; time: number; wipes: number; shown: boolean; own?: boolean; passed?: boolean };
 let pressed: Press | null = null;
+/** How many wipes there have been. A press can come just before one, while its page is still loading, and end during it. */
+let wipes = 0;
 let lastTap = { x: 0, y: 0, time: -Infinity };
 /** Whether the new page is the one that shows at this height. Before the wipe starts, it shows nowhere. */
 function uncovered(y: number) {
@@ -49,19 +53,21 @@ function press(event: PointerEvent) {
   const twice = time - lastTap.time < 400 && Math.hypot(x - lastTap.x, y - lastTap.y) < 6;
   lastTap = { x, y, time };
   pressed = null;
-  if (!running || event.button || !event.isPrimary || twice) return;
-  pressed = { x, y, shown: uncovered(y) };
+  if (event.button || !event.isPrimary || twice) return;
+  pressed = { x, y, time, wipes: running ? wipes - 1 : wipes, shown: running !== null && uncovered(y) };
   void hurry();
 }
 async function release(event: PointerEvent) {
   const from = pressed;
   if (!from) return;
-  if (Math.hypot(event.clientX - from.x, event.clientY - from.y) > 10) { pressed = null; return; }
+  if (event.timeStamp - from.time > TAP_MS || Math.hypot(event.clientX - from.x, event.clientY - from.y) > 10) { pressed = null; return; }
   const { ctrlKey, metaKey, shiftKey, altKey } = event;
   const own = new Promise(resolve => window.setTimeout(resolve, OWN_CLICK_MS));
   while (running) await hurry();
   await own;
-  if (from.own) return;
+  // With no wipe in the way, the browser's own click is all there is.
+  if (from.own || from.wipes === wipes) return;
+  while (running) await hurry();
   const under = document.elementFromPoint(from.x, from.y);
   if (!under || !from.shown && !under.closest(HELD)) return;
   from.passed = true;
@@ -94,6 +100,7 @@ export async function blend(update: () => void | Promise<void>, { back = false, 
   const edge = document.createElement("div");
   edge.className = "page-edge";
   document.body.append(edge);
+  wipes++;
   const mine = running = document.startViewTransition(() => {
     // The two pages go by different names, so the browser gives each a layer of its own.
     root().dataset.pageChange = "new";
