@@ -26,13 +26,16 @@
 /* Three apps over four more ways in, all one height, with the same outer edges, gap, corners and greys as the photo grid and the chat box.
    The tile is the list item, because the site rounds every button. */
 .terminal-block ul { display: grid; flex: 0 1 139px; min-height: 0; grid-template: repeat(2, minmax(0, 1fr)) / repeat(12, minmax(0, 1fr)); gap: 3px; overflow: hidden; border-radius: var(--site-corner-radius); }
-.terminal-block li { grid-column: span 3; min-height: 0; background: hsl(var(--bar-fill)); transition: background-color var(--motion-fast) var(--motion-ease); }
+.terminal-block li { grid-column: span 3; min-height: 0; background: hsl(var(--bar-fill)); }
 .terminal-block li:nth-child(-n + 3) { grid-column: span 4; }
 .terminal-block li :is(a, button) { display: grid; place-items: center; width: 100%; height: 100%; -webkit-tap-highlight-color: transparent; }
 .terminal-block li :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
-@media (hover: hover) { .terminal-block li:hover { background: hsl(var(--bar-fill-lit)); } }
 /* One grey for every icon, the same one the menu's icons use. */
 .terminal-mark { color: color-mix(in srgb, hsl(var(--foreground)) var(--icon-rest), hsl(var(--bar-fill))); }
+/* Pointing at a tile lights its icon, as in the menu's bar, and the square stays as it is. */
+.terminal-block .terminal-mark { transition: color var(--motion-base) var(--motion-ease); }
+.terminal-block li :is(a, button):focus-visible .terminal-mark { color: hsl(var(--primary)); }
+@media (hover: hover) { .terminal-block li:hover .terminal-mark { color: hsl(var(--primary)); } }
 
 /* On a phone it shares the chat's sheet, which has the screen to itself (ask-box.css). */
 @container home (max-width: 759px) {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HEADINGS } from "@/lib/aiIndexFindings";
 import { hiddenProjectIds, projectItems } from "@/lib/siteContent";
 import { partOnScreen, ROWS } from "@/lib/suggestionPlace";
-import { ABOUT_SETS, HOME_SETS, projectSets, WORK_SETS } from "@/lib/suggestions";
+import { ABOUT_SETS, followUp, HOME_SETS, projectSets, WORK_SETS } from "@/lib/suggestions";
 import { slugify } from "@/pages/project/ProjectLayout";
 
 describe("the questions above the chat box", () => {
@@ -35,4 +35,36 @@ it("counts parts past the middle, and reaches the last one at the foot of the pa
   expect(partOnScreen([400, 2000], 800, 3000)).toBe(1);
   expect(partOnScreen([-500, 680], 800, 0)).toBe(2);
   expect(partOnScreen([Infinity], 800, 0)).toBe(0);
+});
+
+describe("the one question after an answer", () => {
+  type Lines = Parameters<typeof followUp>[0];
+  /** Taps every question offered until there is none. */
+  const through = (thread: Lines, page?: string) => {
+    const asked: string[] = [];
+    for (let next = followUp(thread, page); next && asked.length < 200; next = followUp(thread, page)) {
+      asked.push(next.ask);
+      thread = [...thread, { from: "visitor", text: next.ask }, { from: "site", text: next.text, card: next.card }];
+    }
+    return asked;
+  };
+  const home = HOME_SETS[1].ready[0];
+  const start: Lines = [{ from: "visitor", text: home.ask }, { from: "site", text: home.text, card: home.card }];
+
+  it("stays with the project, then moves on, never repeats itself, and ends", () => {
+    const next = followUp(start)!;
+    expect(next.card?.url).toBe(home.card!.url);
+    const asked = through(start);
+    expect(asked).not.toContain(home.ask);
+    expect(new Set(asked).size).toBe(asked.length);
+    expect(asked.length).toBeGreaterThan(6);
+    expect(asked.length).toBeLessThan(40);
+    for (const ask of asked) { expect(ask).toMatch(/Isaac/); expect(ask.split(" ").length).toBeLessThanOrEqual(7); }
+  });
+  it("keeps to the page's own project first, and follows the link of an answer the AI wrote", () => {
+    const page = projectItems.find(({ id }) => projectSets(id) && !hiddenProjectIds.has(id))!.id;
+    const own = projectSets(page)!.flatMap(({ ready }) => ready.map(({ ask }) => ask));
+    expect(through([{ from: "visitor", text: "Hello" }, { from: "site", text: "Hi." }], page).slice(0, own.length)).toEqual(own);
+    expect(followUp([{ from: "visitor", text: "Tell me more" }, { from: "site", text: "Words.", card: home.card }])?.card?.url).toBe(home.card!.url);
+  });
 });

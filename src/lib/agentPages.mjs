@@ -120,7 +120,7 @@ export const files = [
 
 /** These are answered in the chat, in fixed words, with one thing to copy. `ask` is what the tile sends. */
 export const details = [
-  { id: "other", name: "Other agents", ask: "How do I use this with another agent?", text: "Paste this in a terminal, and your agent can answer questions about Isaac.", copy: ANY_AGENT },
+  { id: "other", name: "CLI", ask: "How do I use this from the command line?", text: "Paste this in a terminal, and your agent can answer questions about Isaac.", copy: ANY_AGENT },
   { id: "mcp", name: "MCP", ask: "How do I connect my AI to this site?", text: "Connect your AI to this site. It’s read-only, with no sign-in.", copy: MCP_URL, link: { label: "Add to Claude", href: CLAUDE_CONNECTOR } },
   { id: "api", name: "API", ask: "Is there an API?", text: "Yes. You can ask this site from your own code, with no key.", copy: API_EXAMPLE.command },
   { id: "files", name: "Files", ask: "Can I get this site as a file?", text: "Yes, this is the whole site in one file, ready for any AI.", copy: `${SITE_URL}${PLAIN_TEXT.file}`, link: { label: "Open it", href: PLAIN_TEXT.file } },

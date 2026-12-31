@@ -20,7 +20,7 @@ describe("the chat on a phone", () => {
   it("covers the page as a step in the history, and closes with an X or Back", async () => {
     render(page());
     expect(sheet()).toHaveAttribute("inert");
-    fireEvent.click(screen.getByRole("button", { name: first.ask }));
+    fireEvent.click(screen.getAllByRole("button", { name: first.ask })[0]);
     expect(sheet()).not.toHaveAttribute("inert");
     expect(document.querySelector("main")).toHaveAttribute("inert");
     expect(window.history.state?.chat).toBe(true);
@@ -35,6 +35,17 @@ describe("the chat on a phone", () => {
     act(() => { window.history.replaceState(null, ""); window.dispatchEvent(new PopStateEvent("popstate")); });
     expect(sheet()).toHaveAttribute("inert");
     expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens from the empty box with all three questions, and closes without having asked one", () => {
+    vi.spyOn(window.history, "back").mockImplementation(() => { window.history.replaceState(null, ""); window.dispatchEvent(new PopStateEvent("popstate")); });
+    render(page());
+    fireEvent.focus(screen.getByRole("textbox"));
+    expect(sheet()).not.toHaveAttribute("inert");
+    expect([...document.querySelectorAll(".ask-starters button")].map(button => button.textContent)).toEqual(WORK_SETS[0].ready.map(({ ask }) => ask));
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(sheet()).toHaveAttribute("inert");
+    expect(screen.queryByRole("log")).toBeNull();
   });
 });
 
@@ -78,4 +89,20 @@ it("springs to rest at any frame rate, and only passes its place when told to gi
   expect(run(60, 1).least).toBeGreaterThanOrEqual(0);
   expect(run(60, .8).least).toBeLessThan(0);
   expect(run(60, .8).least).toBeGreaterThan(-3);
+});
+
+it("offers one more question after an answer, and none once it is tapped until that is answered too", async () => {
+  const { container } = render(page());
+  const after = () => container.querySelectorAll(".ask-after button");
+  fireEvent.click(screen.getAllByRole("button", { name: first.ask })[0]);
+  expect(after()).toHaveLength(0);
+  await waitFor(() => expect(after()).toHaveLength(1));
+  const ask = after()[0].textContent!;
+  fireEvent.click(after()[0]);
+  expect(after()).toHaveLength(0);
+  await waitFor(() => expect(after()).toHaveLength(1));
+  expect(after()[0].textContent).not.toBe(ask);
+  expect([...container.querySelectorAll(".ask-bubble")].map(bubble => bubble.textContent)).toEqual([first.ask, ask]);
+  // The same project is linked once.
+  expect(container.querySelectorAll(".ask-card")).toHaveLength(1);
 });
