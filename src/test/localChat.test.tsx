@@ -5,6 +5,7 @@ import AskBox, { forgetConversation } from "@/components/AskBox";
 import { resetMind } from "@/lib/chatMind";
 import * as engines from "@/lib/localEngine";
 import { holdsUp, planLocal, subjectOf } from "@/lib/localNotes";
+import { PUBLISHED_BRIEFS } from "../../server/written";
 import * as voice from "@/lib/voice";
 
 const offer = { kind: "webgpu" as const, name: "LFM2.5", size: "about 700 MB", model: "m" };
@@ -102,7 +103,7 @@ it("uses the site's own answers where it has them, so the small model can't mix 
   expect(text("Which states scored highest in the AI index?")).toMatch(/Maryland \(100\)/);
   expect(text("hey, who is this?")).toMatch(/^I’m the chat on Isaac’s site/);
   // The site says nothing about it, so nothing is made up.
-  for (const question of ["Does Isaac know Python?", "Is Isaac a good cook?", "What's Isaac's favorite food?"]) expect(text(question)).toMatch(/don’t know|beyond me|No idea/);
+  for (const question of ["Does Isaac know Python?", "Is Isaac a good cook?", "What's Isaac's favorite food?", "What languages does Isaac speak?"]) expect(text(question)).toMatch(/don’t know|beyond me|No idea/);
 });
 
 it("gives the small model one subject at a time, short enough to fit", () => {
@@ -112,7 +113,18 @@ it("gives the small model one subject at a time, short enough to fit", () => {
   expect(taiwan).not.toMatch(/Summation|Boehringer|Congress/);
   expect(read("What did Isaac do in Taiwan?", "A lab.", "How long did that take?")).toContain("Literacy Efforts in Taiwan");
   for (const question of ["Can you explain photosynthesis?", "What is a state government?", "Who was Einstein and what did he discover?"]) expect(read(question)).toContain("This question isn't about Isaac");
-  for (const question of ["How did Ohio and Texas compare in the AI index?", "What did the thesis conclude about AI?", "What does Summation sell?"]) { expect(read(question)).toContain("Facts about"); expect(read(question).length).toBeLessThan(6000); }
+  for (const question of ["How did Ohio and Texas compare in the AI index?", "What did the thesis conclude about AI?", "Which ChatGPT products did Isaac test?", "How many constituent cases did the office handle?"]) { expect(read(question)).toContain("Facts about"); expect(read(question).length).toBeLessThan(6000); }
+});
+
+it("gets the questions right that it once got wrong", () => {
+  const taiwan = ["What did Isaac do in Taiwan?", PUBLISHED_BRIEFS["fulbright-focus-group-sponsored-by-openai"]];
+  expect(text("What did teachers in Taiwan complain about?")).toMatch(/^I’m not sure about that part/);
+  expect(text("When did Isaac work at the DCCC?")).toBe("The résumé says 2022: DCCC, Communications.");
+  expect(text("How long has Isaac been at Summation?")).toMatch(/2026 to now/);
+  expect(read(...taiwan, "How long did that take?")).toContain("Facts about Leading AI Literacy");
+  expect(read(...taiwan, "Why is the sky blue?")).toContain("This question isn't about Isaac");
+  // The project pages are written as "I".
+  expect(read("How many teachers were in the Taiwan lab?").split("Facts about")[1]).not.toMatch(/\b(?:I|my|me)\b/);
 });
 
 it("throws out a reply its notes don't back", () => {
@@ -123,7 +135,9 @@ it("throws out a reply its notes don't back", () => {
   if ("reply" in made) throw new Error("The model should have been asked");
   expect(made.finish("There were 20 teachers.").message).toBe("There were 20 teachers.");
   expect(made.finish("There were 300 teachers.").message).toMatch(/20 educators/);
-  expect(made.finish("The notes don't say.").message).toMatch(/don’t know/);
+  expect(made.finish("The notes don't say.").message).toMatch(/^I’m not sure about that part/);
+  for (const wrong of ["The lab lasted six weeks.", "It took a year.", "Many people in my community were skeptical.", "I led it."]) expect(holdsUp(wrong, notes)).toBe(false);
+  expect(holdsUp("It had 6 sessions.", notes)).toBe(true);
   // A picture on a card would be fetched from a server.
   expect(JSON.stringify(plan("Show me the Portugal photos"))).not.toMatch(/image/);
 });
