@@ -17,6 +17,7 @@ create index if not exists site_visits_at on public.site_visits (at);
 -- Only the site's server can read or write it.
 alter table public.site_visits enable row level security;
 revoke all on public.site_visits from anon, authenticated;
+grant select, insert, delete on public.site_visits to service_role;
 
 -- One row for each visitor: how many days they came, how they first arrived, and every page in order.
 create or replace view public.visitor_journeys with (security_invoker = true) as
