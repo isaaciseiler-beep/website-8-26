@@ -1,8 +1,9 @@
 import { inspirationItems } from "@/lib/inspirationItems";
 import { albums, coverFor } from "@/lib/photoAlbums";
+import { education, honors, roles, type Line } from "@/lib/resume";
 import { hiddenProjectIds, newsItems, projectItems } from "@/lib/siteContent";
 
-export type SearchCategory = "projects" | "news" | "photos" | "inspiration";
+export type SearchCategory = "projects" | "news" | "photos" | "about" | "inspiration";
 
 export interface SearchDocument {
   id: string;
@@ -34,10 +35,11 @@ const CATEGORY_LABELS: Record<SearchCategory, string> = {
   projects: "Work",
   news: "News",
   photos: "Photos",
+  about: "About",
   inspiration: "Inspiration",
 };
 
-export const SEARCH_CATEGORY_ORDER: SearchCategory[] = ["projects", "news", "photos", "inspiration"];
+export const SEARCH_CATEGORY_ORDER: SearchCategory[] = ["projects", "news", "photos", "about", "inspiration"];
 
 const STOP_WORDS = new Set([
   "a",
@@ -245,6 +247,16 @@ const flattenProjectText = (project: (typeof projectItems)[number]) =>
     .flatMap((section) => [section.heading, ...(section.paragraphs ?? []), ...(section.bullets ?? []), ...(section.links?.map((link) => link.label) ?? [])])
     .join(" ");
 
+/** The parts of About. Its organizations are found here only when no project or story is a better match. */
+const RESUME = ["resume", "résumé", "cv", "curriculum vitae", "background"];
+const ABOUT: { title: string; lines: Line[]; tags: string[] }[] = [
+  { title: "Experience", lines: roles, tags: [...RESUME, "jobs", "career", "roles", "employment"] },
+  { title: "Education", lines: education, tags: [...RESUME, "degree", "school"] },
+  { title: "Honors", lines: honors, tags: [...RESUME, "awards", "scholarships"] },
+];
+/** A story that only leads to a project already here would show it twice. */
+const listed = new Set(projectItems.filter((project) => !hiddenProjectIds.has(project.id)).map((project) => `/projects/${project.id}`));
+
 export const searchDocuments: SearchDocument[] = [
   ...projectItems.filter((project) => !hiddenProjectIds.has(project.id)).map((project) => {
     const meta = projectMetadata[project.id];
@@ -262,7 +274,7 @@ export const searchDocuments: SearchDocument[] = [
       keywords: [project.source, project.year, flattenProjectText(project)],
     };
   }),
-  ...newsItems.map((item) => {
+  ...newsItems.filter((item) => !listed.has(item.href)).map((item) => {
     const meta = newsMetadata[item.id];
     return {
       id: `news-${item.id}`,
@@ -289,7 +301,18 @@ export const searchDocuments: SearchDocument[] = [
     image: coverFor(album),
     topics: ["photography", "travel", "photo album", album.continent],
     tags: albumMetadata[album.folder] ?? [album.location, album.continent],
-    keywords: [album.folder, album.location, album.photos.join(" ")],
+    keywords: [album.folder, album.location],
+  })),
+  ...ABOUT.map(({ title, lines, tags }) => ({
+    id: `about-${title.toLowerCase()}`,
+    category: "about" as const,
+    title,
+    subtitle: "About",
+    description: "",
+    href: `/about#${title.toLowerCase()}`,
+    topics: [],
+    tags,
+    keywords: lines.flatMap((line) => Object.values(line).filter((value): value is string => typeof value === "string" && !value.startsWith("http"))),
   })),
   ...inspirationItems.map((item) => ({
     id: `inspiration-${item.id}`,
@@ -361,7 +384,7 @@ const near = ({ title, about }: Entry, term: string) => {
   return term.length < 4 ? 0 : title.slice(0, 1).some(almost) ? 34 : title.some(almost) ? 30 : about.some(almost) ? 20 : 0;
 };
 
-const KIND_WORDS: Record<string, SearchCategory> = { work: "projects", project: "projects", projects: "projects", news: "news", photo: "photos", photos: "photos", album: "photos", albums: "photos", inspiration: "inspiration" };
+const KIND_WORDS: Record<string, SearchCategory> = { work: "projects", project: "projects", projects: "projects", news: "news", photo: "photos", photos: "photos", album: "photos", albums: "photos", about: "about", inspiration: "inspiration" };
 
 export interface SearchAnswer { groups: SearchGroup[]; /** Nothing matched, so these are the closest things. */ close: boolean }
 

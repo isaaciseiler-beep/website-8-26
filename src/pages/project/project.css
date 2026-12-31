@@ -54,7 +54,8 @@
 .project-source-link-press > span:first-child { display: block; color: var(--project-quiet); }
 .project-post { position: relative; width: 100%; max-width: 550px; height: 600px; }
 .project-post a { position: absolute; inset: 0 0 auto; padding-block: 14px; box-shadow: inset 0 1px 0 hsl(var(--foreground) / .14); }
-.project-post iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; border-radius: 12px; color-scheme: normal; }
+/* X's page is a light one with a clear background. Any other scheme here paints white around the post. */
+.project-post iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; border-radius: 12px; color-scheme: light; }
 /* No words on the picture, only a play mark. The title is its caption. */
 .project-video > span { position: absolute; right: 14px; bottom: 14px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(0 0 0 / .6); color: white; }
 .project-video svg { width: 18px; height: 18px; }

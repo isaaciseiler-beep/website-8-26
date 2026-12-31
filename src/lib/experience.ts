@@ -32,7 +32,7 @@ export const experienceEntries: ExperienceEntry[] = [
     role: "Operations",
     period: "2026-Present",
     location: "Seattle, Washington",
-    image: "/webpreview-linkedin.png",
+    image: "/share-isaac-seiler.jpg",
     paragraphs: [
       "I work in operations at Summation, a decision-grade AI company that connects to live business data and helps enterprise teams understand what changed, why it happened, and what to do next.",
       "The role brings together my experience in AI, strategy, writing, and translating complex technology into language people can trust and act on.",

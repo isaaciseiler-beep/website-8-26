@@ -6,7 +6,7 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://seiler.page/webpreview-linkedin.png</image:loc>
+      <image:loc>https://seiler.page/share-isaac-seiler.jpg</image:loc>
       <image:title>Isaac Seiler</image:title>
       <image:caption>Primary image for Isaac Seiler&apos;s portfolio.</image:caption>
     </image:image>
@@ -31,7 +31,7 @@
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
     <image:image>
-      <image:loc>https://seiler.page/webpreview-linkedin.png</image:loc>
+      <image:loc>https://seiler.page/share-isaac-seiler.jpg</image:loc>
       <image:title>About</image:title>
       <image:caption>Isaac Seiler works in operations at Summation in Seattle. Bio, experience at the U.S. House and Boehringer Ingelheim, a Fulbright year in Taiwan, education, and honors.</image:caption>
     </image:image>

@@ -198,7 +198,7 @@ export default function PhotoRoll({ children }: { children?: ReactNode }) {
             event.preventDefault();
             go(index);
           }}>
-          {near && index < reached && <img src={failed.has(large) ? large : sizedPhoto(photo ?? large, "card")} alt="" style={{ objectPosition: `${across}% 50%` }} decoding="async" draggable={false} {...(index === start ? {} : { fetchpriority: "low" })}
+          {near && index < reached && <img src={failed.has(large) ? large : sizedPhoto(photo ?? large, "row")} alt="" style={{ objectPosition: `${across}% 50%` }} decoding="async" draggable={false} {...(index === start ? {} : { fetchpriority: "low" })}
             onLoad={event => { const image = event.currentTarget, show = () => { image.dataset.loaded = ""; }; if (image.decode) void image.decode().then(show, show); else show(); }} onError={() => setFailed(known => new Set(known).add(large))} />}
         </Link>
       ))}</div>
