@@ -146,8 +146,8 @@ export const planLocal = (turns: Turn[], about?: string): LocalPlan => {
   if (dates && !told.includes(dates)) return { reply: dress(dates) };
   const wanted = pageAsked(question, turns.slice(0, -1).reverse().map(({ content }) => content), about);
   const written = buildBriefAnswer(question, classifyAssistantIntent(question), about, turn, told, wanted);
-  // Said once is enough. Asked again, they want something it left out.
-  if (written.sure && !told.includes(written.answer)) return { reply: dress(written.answer, [written.source?.url], wanted) };
+  // Even asked twice: the right words again are better than the model's version of them.
+  if (written.sure) return { reply: dress(written.answer, [written.source?.url], wanted) };
 
   const found = subjectOf(question, about);
   const last = asked[asked.length - 2];

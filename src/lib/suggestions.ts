@@ -239,6 +239,8 @@ const ASKED: [RegExp, Ready][] = [
   [topic("state ai index|ai index|state index|benchmark|ai benchmark|state ai benchmark|state ai"), benchmark],
   [topic("congress|100 day report"), byAsk("What did Isaac’s 100 Day Report show?")],
   [topic("press|press coverage|media coverage"), byAsk("Who covered the story Isaac pitched?")],
+  [/^(?:who|(?:which|what) (?:news )?(?:reporters|newspapers|papers|outlets|publications|media|news)(?: outlets)?) (?:covered|reported(?: on)?|wrote about|picked up) (?:the |isaac )?(?:child labor |national )?(?:story|stories|investigation)$/, byAsk("Who covered the story Isaac pitched?")],
+  [/^(?:which|what) (?:chatgpt |openai |ai )?(?:products|features|tools) (?:did|has) isaac (?:test|tested|try|tried|work on|worked on|help test)(?: (?:for|at|with) openai)?$/, lab],
   [topic("taiwan|fulbright|time in taiwan|teaching"), taiwan],
   [topic("thesis|interviews|journalism"), byAsk("What did journalists tell Isaac?")],
   [topic("openai|chatgpt lab|openai work"), lab],

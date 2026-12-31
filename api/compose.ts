@@ -57,7 +57,8 @@ export default async function composeHandler(req:ApiRequest,res:ApiResponse) {
     rate.count++;rates.set(network,rate);
     const date=new Date().toISOString().slice(0,10);
     if(daily.date!==date)daily={date,count:0};
-    if(daily.count>=providerCallLimit(process.env.COMPOSE_DAILY_CALL_LIMIT,250))return sendJson(res,429,{error:'Daily composition limit reached'});
+    // No page uses this any more, so online it makes no paid calls unless a limit is set on purpose.
+    if(daily.count>=providerCallLimit(process.env.COMPOSE_DAILY_CALL_LIMIT,process.env.VERCEL_ENV?0:250))return sendJson(res,429,{error:'Daily composition limit reached'});
     const releaseCapacity=reserveProviderCapacity('mistral',process.env.COMPOSE_CONCURRENT_CALL_LIMIT);
     if(!releaseCapacity){res.setHeader('Retry-After','1');return sendJson(res,503,{error:'Composition is busy. Please try again shortly.'});}
     daily.count++;

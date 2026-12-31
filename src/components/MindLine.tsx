@@ -28,9 +28,9 @@ export default function MindLine() {
       <div className="ask-mind-words">
         {says && <p key={says}>{says}</p>}
         {stage === "asking" && <button type="button" aria-label={`Move the AI here. Downloads ${offer.name}, ${offer.size}, once. New messages then stay on this computer.`} onClick={() => void startLocal()}>Move it here</button>}
-        {moving && offer.size && typeof Notification !== "undefined" && <button type="button" className="ask-mind-bell" aria-label={bell} title={bell} disabled={Boolean(notify)} onClick={() => void notifyWhenReady()}><Ring size={14} strokeWidth={1.75} aria-hidden="true" /></button>}
+        {moving && offer.size && !offer.saved && typeof Notification !== "undefined" && <button type="button" className="ask-mind-bell" aria-label={bell} title={bell} disabled={Boolean(notify)} onClick={() => void notifyWhenReady()}><Ring size={14} strokeWidth={1.75} aria-hidden="true" /></button>}
       </div>
-      <span className="sr-only" role="status">{here ? "The AI now runs on this computer, and new messages stay on it." : moving ? "Downloading. The cloud answers until it’s here." : failed ? "The AI couldn’t run on this computer." : ""}</span>
+      <span className="sr-only" role="status">{here ? "The AI now runs on this computer, and new messages stay on it." : moving ? `${offer.saved ? "Moving" : "Downloading"}. The cloud answers until it’s here.` : failed ? "The AI couldn’t run on this computer." : ""}</span>
     </div>
   );
 }
