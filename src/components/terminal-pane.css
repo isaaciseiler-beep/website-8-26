@@ -37,8 +37,14 @@
 .terminal-block li :is(a, button):focus-visible .terminal-mark { color: hsl(var(--primary)); }
 @media (hover: hover) { .terminal-block li:hover .terminal-mark { color: hsl(var(--primary)); } }
 
+.terminal-name { display: none; }
+
 /* On a phone it shares the chat's sheet, which has the screen to itself (ask-box.css). */
 @container home (max-width: 759px) {
   .terminal { inset: calc(48px + env(safe-area-inset-top)) var(--home-edge) 0; }
   .terminal-block { --drop: 10px; }
+  /* Nothing can point at a tile here, so each one carries its name. */
+  .terminal-block ul { flex-basis: 171px; }
+  .terminal-block li :is(a, button) { align-content: center; gap: 8px; }
+  .terminal-name { display: block; font-size: var(--text-small); line-height: 16px; }
 }

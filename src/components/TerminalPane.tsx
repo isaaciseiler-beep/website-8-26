@@ -10,6 +10,9 @@ import './terminal-pane.css';
 const NO_ANSWER_MS = 1600;
 const onPhone = () => window.matchMedia?.('(hover: none) and (pointer: coarse)').matches ?? false;
 
+/** A tile's name, inside it. Only a phone shows it, because nothing can point at a tile there. */
+const Name = ({ children }: { children: string }) => <span className="terminal-name" aria-hidden="true">{children}</span>;
+
 /** Seven tiles between the header and the chat box: three apps, then four that the chat answers. */
 export default function TerminalPane({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (id: string) => void }) {
   const { hash, pathname } = useLocation();
@@ -75,14 +78,14 @@ export default function TerminalPane({ open, onClose, onPick }: { open: boolean;
           {!phoneLayout() && <button type="button" aria-label="Close Terminal" onClick={onClose}>Close</button>}
         </header>
         <ul onPointerLeave={() => setNamed('')}>
-          {apps.map(({ id, name, does, href, desktop }) => (
+          {apps.map(({ id, name, short, does, href, desktop }) => (
             <li key={id}>
               {phone && desktop
-                ? <button type="button" aria-label={does} onClick={() => setNote(`${name} opens on a computer`)}><TerminalMark id={id} /></button>
-                : <a href={href} aria-label={does} {...point(name)} {...(href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: () => listen(name) })}><TerminalMark id={id} /></a>}
+                ? <button type="button" aria-label={does} onClick={() => setNote(`${name} opens on a computer`)}><TerminalMark id={id} /><Name>{short ?? name}</Name></button>
+                : <a href={href} aria-label={does} {...point(name)} {...(href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: () => listen(name) })}><TerminalMark id={id} /><Name>{short ?? name}</Name></a>}
             </li>
           ))}
-          {details.map(({ id, name }) => <li key={id}><button type="button" aria-label={name} {...point(name)} onClick={() => onPick(id)}><TerminalMark id={id} /></button></li>)}
+          {details.map(({ id, name }) => <li key={id}><button type="button" aria-label={name} {...point(name)} onClick={() => onPick(id)}><TerminalMark id={id} /><Name>{name}</Name></button></li>)}
         </ul>
       </div>
       <p className="sr-only" role="status">{note}</p>

@@ -291,6 +291,8 @@ const PhotosPage = () => {
         </motion.div>}
       </AnimatePresence>, document.body)}
 
+      {/* On a phone the open album's name sits beside the X, on the logo's line. */}
+      {createPortal(<p className="photos-album-name" aria-hidden="true" data-away={!openAlbum || aside || undefined}>{currentAlbum?.location}</p>, document.body)}
       {createPortal(<CornerClose className="photos-back" aria-label="Back to Photos" data-away={!openAlbum || aside || undefined} onClick={goBack} />, document.body)}
 
       <PhotoPreview

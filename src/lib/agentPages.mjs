@@ -72,7 +72,7 @@ export const GROK_CONNECTOR = `cursor://anysphere.cursor-deeplink/mcp/install?na
 export const apps = [
   { id: "claude", name: "Claude", does: "Ask in Claude", href: `https://claude.ai/new?q=${asked}` },
   { id: "codex", name: "Codex", does: "Ask in Codex", href: `codex://new?prompt=${asked}`, desktop: true },
-  { id: "grok", name: "Grok Build", does: "Ask in Grok Build", href: `cursor://anysphere.cursor-deeplink/prompt?text=${asked}`, desktop: true },
+  { id: "grok", name: "Grok Build", short: "Grok", does: "Ask in Grok Build", href: `cursor://anysphere.cursor-deeplink/prompt?text=${asked}`, desktop: true },
 ];
 /** Each installs the skill, then starts it. */
 export const skillCommands = [

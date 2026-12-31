@@ -31,7 +31,7 @@ const PRESS = [
 /** One description of the person for search engines, shared by the app and the built pages. */
 export const personNode = (sameAs) => ({
   "@type": "Person", "@id": `${SITE_URL}/#person`, name: SITE_NAME, url: `${SITE_URL}/`,
-  description: PROFILE_SUMMARY, email: "mailto:isaaciseiler@gmail.com", image: `${SITE_URL}/webpreview-linkedin.png`,
+  description: PROFILE_SUMMARY, email: "mailto:isaaciseiler@gmail.com", image: `${SITE_URL}/share-isaac-seiler.jpg`,
   jobTitle: "Operations", worksFor: { "@type": "Organization", name: "Summation", url: "https://www.summation.com/" },
   homeLocation: { "@type": "Place", name: "Seattle, WA", address: { "@type": "PostalAddress", addressLocality: "Seattle", addressRegion: "WA", addressCountry: "US" } },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Washington University in St. Louis", url: "https://washu.edu/" },

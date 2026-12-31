@@ -292,6 +292,11 @@
   ],
   "redirects": [
     {
+      "source": "/webpreview-linkedin.png",
+      "destination": "/share-isaac-seiler.jpg",
+      "permanent": true
+    },
+    {
       "source": "/site",
       "destination": "/site.md",
       "permanent": false
