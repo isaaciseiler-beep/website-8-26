@@ -10,7 +10,7 @@ const pictureOf = (heading: string) => {
   return media.type === "gallery" ? media.images[0].src : media.type === "video" ? media.poster! : media.type === "image" ? media.src : "";
 };
 const PRODUCTS = [
-  { name: "Study Mode", push: "He pushed for a better ending." },
+  { name: "Study Mode", push: "He wanted its questions to lead somewhere." },
   { name: "Pulse", square: true, push: "He asked for clearer sources." },
   { name: "Atlas", push: "He wanted more control over the model." },
   { name: "Group Chats", push: "He wanted to set how much it talks." },
