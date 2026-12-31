@@ -127,10 +127,13 @@ const published = (id: string): BriefAnswer => {
 /** The words that say what a question is really about. */
 export const specifics = (question: string) => question.split(/[^a-z0-9]+/).filter((word) => word.length > 3 && !COMMON.has(word));
 
+/** Words any project could use. Alone, they name none of them: "How was this website built?" isn't about a rebrand. */
+const GENERIC = new Set("website site page built build building made create created creating help helped launch launched ongoing across internal communications series using used start started team work".split(" "));
+
 /** Finds a project the visitor's own words name: its title, its place, its skills. A word that only turns up somewhere in its text proves nothing. */
 const mentionedIn = (question: string) => {
   const terms = specifics(question);
-  if (!terms.length) return null;
+  if (terms.every((term) => GENERIC.has(term))) return null;
   const scored = publicKnowledge.filter((chunk) => PUBLISHED_BRIEFS[chunk.id]).map((chunk) => {
     const words = new Set([chunk.title, PUBLISHED_BRIEFS[chunk.id], ...(chunk.metadata?.skills ?? [])].join(" ").toLowerCase().split(/[^a-z0-9]+/));
     return { id: chunk.id, hits: terms.filter((term) => words.has(term)).length };

@@ -104,6 +104,15 @@ it.each([
   expect(message).toMatch(/\.$/);
 });
 
+it("doesn't match a project on words any project could use", () => {
+  for (const question of ["how was this website built", "who created this site?", "what was used to build this"]) {
+    const reply = buildBriefAnswer(question, "general");
+    expect(isUnknown(reply.answer), question).toBe(true);
+    expect(reply.source).toBeUndefined();
+  }
+  expect(buildBriefAnswer("Tell me about the newsletter rebrand", "general").source?.id).toBe("boehringer-cares-foundation-rebrand-strategy-shift");
+});
+
 it("never answers a specific question with a generic bio", () => {
   for (const question of ["What's Isaac's favorite food?", "Does Isaac have experience with fundraising?"]) {
     expect(isUnknown(buildBriefAnswer(question, "general").answer)).toBe(true);
