@@ -175,3 +175,33 @@ export const ABOUT_SETS: SuggestionSet[] = [
 ];
 
 export const projectSets = (id: string): SuggestionSet[] | undefined => PROJECT_SETS[id];
+
+const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "");
+/** How many questions stay with one project before another gets its turn. */
+const STAY = 3;
+const LEADS = [benchmark, taiwan, story, lab, thesis, rebrand];
+
+/** A line of the conversation, as far as choosing the next question goes. */
+interface Said { from: "visitor" | "site"; text?: string; card?: LinkPreview }
+/**
+ * One question to go on with, always one of the written ones above. It stays with the project that was just talked about,
+ * then moves to another one. Nothing that was asked or answered already comes back, and when nothing is left there is none.
+ */
+export function followUp(thread: Said[], page?: string): Ready | undefined {
+  const had = new Set(thread.flatMap(({ text }) => text ? [plain(text)] : []));
+  const fresh = ({ ask, text }: Ready) => !had.has(plain(ask)) && !had.has(plain(text));
+  const ofProject = (id: string) => PROJECT_SETS[id].flatMap(({ ready }) => ready);
+  const about = ({ from: who, text, card }: Said) => {
+    const linkedTo = Object.keys(PROJECT_SETS).find(id => card?.url.split(/[?#]/)[0] === `/projects/${id}`);
+    return linkedTo ?? (who === "visitor" && text ? Object.keys(PROJECT_SETS).find(id => ofProject(id).some(({ ask }) => plain(ask) === plain(text))) : undefined);
+  };
+  const here = page && page in PROJECT_SETS ? page : undefined;
+  // Only the last question and its answer say what this is about.
+  const turn = thread.slice(thread.map(({ from: who }) => who).lastIndexOf("visitor"));
+  const topic = turn.map(about).filter(Boolean).pop() ?? here;
+  if (topic) {
+    const all = ofProject(topic), left = all.find(fresh);
+    if (left && (topic === here || all.filter(one => !fresh(one)).length < STAY)) return topic === here ? left : linked(topic, left.ask);
+  }
+  return LEADS.find(fresh);
+}
