@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import chatHandler from "../../api/chat";
-import { BRIEF_MAX_CHARS, buildBriefAnswer, fitBrief, isPuzzled, isUnknown, PUBLISHED_BRIEFS, smallTalk, wantsToWrite } from "../../server/brief";
+import { BRIEF_MAX_CHARS, buildBriefAnswer, chatInstructions, fitBrief, isPuzzled, isUnknown, PUBLISHED_BRIEFS, smallTalk, wantsToWrite } from "../../server/brief";
 import { projectItems } from "../../src/lib/siteContent";
 import { getKnowledgeChunks } from "../../server/knowledge";
 import type { ApiRequest, ApiResponse } from "../../server/http";
@@ -34,8 +34,15 @@ it("lets the AI answer a hello, in its own words", async () => {
   // Nothing to read after a hello.
   expect(reply.sources).toEqual([]);
   const { messages, temperature } = JSON.parse((fetcher.mock.calls[0] as unknown as [string, { body: string }])[1].body);
-  expect(messages[0].content).toMatch(/If it isn't there, you don't know it/);
+  expect(messages[0].content).toMatch(/If they don't say it, the answer is that you don't know/);
   expect(temperature).toBeGreaterThan(0.5);
+});
+
+it("tells the AI what the notes never mention, so it can't fill the gap", () => {
+  const told = (question: string) => chatInstructions("", undefined, undefined, question);
+  expect(told("Does Isaac know Python?")).toContain('The notes never mention "python"');
+  for (const question of ["What did Isaac do in Taiwan?", "What did Isaac do in Congress?", "Which states scored highest in the AI index?", "What is Isaac's biggest accomplishment?", "What does Python do?"]) expect(told(question)).not.toContain("The notes never mention");
+  expect(told("")).toMatch(/If they don't say it, the answer is that you don't know/);
 });
 
 it("brings out the email form only for someone who wants to write", async () => {

@@ -42,7 +42,7 @@ export const lookForLocal = async () => {
 };
 
 /** Everything a local answer needs besides the model, fetched ahead so the chat still works with the internet off. */
-const loadParts = () => Promise.all([import("@/lib/localNotes"), import("../../server/chat-manner"), loadLive()]);
+const loadParts = () => Promise.all([import("@/lib/localNotes"), loadLive()]);
 
 const canNotify = () => typeof Notification !== "undefined" && Notification.permission !== "denied";
 /** Asks the browser only when the visitor presses the button for it. */
@@ -68,8 +68,18 @@ export const holdSwitch = (hold: boolean) => {
 export const chooseLocal = () => {
   if (!mind.offer || mind.stage !== "hosted") return;
   if (engine) set({ stage: "local", failed: false, fresh: true });
-  else if (mind.offer.size) set({ stage: "asking", failed: false });
-  else void startLocal();
+  else if (!mind.offer.size) void startLocal();
+  else if (mind.offer.saved) void startSaved(mind.offer);
+  else set({ stage: "asking", failed: false });
+};
+
+/** Its files are here from an earlier visit, unless they were cleared since the page opened. Then it is a download again, and it asks. */
+const startSaved = async (offer: LocalOffer) => {
+  const { isSaved } = await import("@/lib/localEngine");
+  const saved = await isSaved(offer);
+  if (mind.stage !== "hosted") return;
+  if (saved) void startLocal();
+  else set({ offer: { ...offer, saved: false }, stage: "asking", failed: false });
 };
 
 export const startLocal = async () => {
@@ -101,7 +111,6 @@ export const noted = () => { if (mind.fresh) set({ fresh: false }); };
 /** Longer than this and something is wrong. */
 const PATIENCE = 90_000;
 const MOST_CHARS = 700;
-const TURNS = 5;
 
 /** Asks the model on this computer. The question goes nowhere else, and a failure is never passed on to the hosted model. */
 export const askLocalAssistant = async (turns: Turn[], about?: string): Promise<ChatApiResponse> => {
@@ -114,17 +123,19 @@ export const askLocalAssistant = async (turns: Turn[], about?: string): Promise<
   const late = setTimeout(() => current.abort(new Error("Took too long")), PATIENCE);
   // A model that has crashed never answers, so stopping can't wait for it.
   const stopped = new Promise<never>((_, reject) => current.signal.addEventListener("abort", () => reject(current.signal.reason), { once: true }));
+  stopped.catch(() => undefined);
   try {
-    const [{ localInstructions }, { splitReply }] = await loadParts();
-    const recent = turns.slice(-TURNS).map(({ role, content }) => ({ role, content: content.slice(0, 800) }));
+    const [{ planLocal }] = await loadParts();
+    const plan = planLocal(turns, about);
+    if ("reply" in plan) return plan.reply;
+    const recent = turns.slice(-plan.turns).map(({ role, content }) => ({ role, content: content.slice(0, 800) }));
     // A conversation has to open with the visitor.
     if (recent[0]?.role === "assistant") recent.shift();
-    const reply = (await Promise.race([engine.ask(localInstructions(question, about), recent, current.signal), stopped])).replace(/\s+/g, " ").trim();
+    const reply = (await Promise.race([engine.ask(plan.instructions, recent, current.signal), stopped])).replace(/\s+/g, " ").trim();
     if (!reply) throw new Error("The local model said nothing");
     const whole = reply.slice(0, MOST_CHARS);
     const end = Math.max(whole.lastIndexOf(". "), whole.lastIndexOf("? "), whole.lastIndexOf("! "), /[.!?]$/.test(whole) ? whole.length - 1 : -1);
-    const message = end > 0 ? whole.slice(0, end + 1) : whole;
-    return { message, parts: splitReply(message) };
+    return plan.finish(end > 0 ? whole.slice(0, end + 1) : whole);
   } finally { clearTimeout(late); if (answering === current) answering = null; }
 };
 

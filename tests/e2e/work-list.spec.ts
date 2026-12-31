@@ -29,7 +29,7 @@ test('a project’s photo stretches on hover, opens its page, and keeps its plac
   await expect.poll(left).toBe(closed);
 });
 
-test('projects open and close with a fade, and nothing flies between the pages', async ({ page }) => {
+test('projects open and close in one wipe, and nothing flies between the pages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/work');
   await page.evaluate(() => {
@@ -39,9 +39,10 @@ test('projects open and close with a fade, and nothing flies between the pages',
       seen.strays += document.querySelectorAll('.picture-flight').length;
       for (const animation of document.getAnimations()) {
         const effect = animation.effect as KeyframeEffect;
-        if (!effect.target?.matches('main, .project-side')) continue;
-        seen.faded = true;
-        if (effect.getKeyframes().some(frame => 'transform' in frame)) seen.moved++;
+        if (!effect.pseudoElement?.startsWith('::view-transition') && !effect.target?.matches('main, .project-side')) continue;
+        if (effect.pseudoElement === '::view-transition-group(page-new)') seen.faded = true;
+        // The wipe's own window slides. Nothing on a page does.
+        if (!effect.pseudoElement && effect.getKeyframes().some(frame => 'transform' in frame)) seen.moved++;
       }
       requestAnimationFrame(look);
     };
@@ -59,6 +60,7 @@ test('projects open and close with a fade, and nothing flies between the pages',
   await page.waitForTimeout(700);
   expect(await page.evaluate(() => (window as unknown as { seen: object }).seen)).toEqual({ strays: 0, moved: 0, faded: true });
   await expect(page.locator('main')).toHaveCSS('opacity', '1');
+  await expect(page.locator('html')).not.toHaveAttribute('data-page-change');
 });
 
 test('in the joined column, only the outer corners and an open photo are round', async ({ page }) => {

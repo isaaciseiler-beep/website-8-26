@@ -26,7 +26,7 @@
 .live-switch button[aria-pressed="true"] { color: hsl(var(--foreground)); }
 
 /* Rows trade places. */
-.live-row { display: grid; grid-template-columns: minmax(0, 1fr) 52px 72px 52px; align-items: center; height: 36px; }
+.live-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 76px 56px; align-items: center; height: 36px; }
 .live-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: hsl(var(--foreground) / var(--quiet)); transition: color 260ms linear; }
 .live-row > span:first-child { text-align: left; color: inherit; }
 .live-row > span[data-on] { color: hsl(var(--foreground)); }
@@ -100,6 +100,8 @@
 .live-products > button { position: relative; display: block; width: 100%; max-width: 440px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--site-corner-radius); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .live-products img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 320ms linear; }
 .live-products img[data-on] { opacity: 1; }
+.live-products img[data-fit="whole"] { object-fit: contain; }
+.live-products img[data-fit="soft"] { scale: 1.3; filter: blur(28px); }
 
 /* Newsrooms in large type, and the lit one's story. */
 .live-press > div { display: grid; justify-items: start; }

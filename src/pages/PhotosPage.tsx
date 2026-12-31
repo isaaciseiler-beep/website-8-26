@@ -1,5 +1,6 @@
 import { createPortal, flushSync } from "react-dom";
 import { fadeOut } from "@/lib/projectFade";
+import { blend, canBlend } from "@/lib/pageChange";
 import { TerminalContext, useSidebarState } from "@/lib/siteChrome";
 import { usePageVisible } from "@/hooks/useMotionPreference";
 import { motionReduced } from "@/hooks/useMotionPreference";
@@ -211,16 +212,24 @@ const PhotosPage = () => {
     const gallery = document.getElementById("photo-gallery");
     const still = reduceMotion || !gallery?.animate;
     if (!still) await coversReady(next);
+    const swap = () => {
+      if (!mounted.current || wanted.current === shownFilter.current) return;
+      flushSync(() => setFilter(wanted.current));
+      if (gallery?.isConnected) window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    if (!still && mounted.current && canBlend()) {
+      if (wanted.current !== next) await coversReady(wanted.current);
+      await blend(swap, { wanted: () => mounted.current });
+      changing.current = false;
+      return;
+    }
     const fade = still || !mounted.current ? null : fadeOut(gallery);
     await fade?.done;
     if (fade && wanted.current !== next) await coversReady(wanted.current);
     changing.current = false;
     if (!mounted.current) return;
     // Out of sight, the new photographs take their places from the top.
-    if (wanted.current !== shownFilter.current) {
-      flushSync(() => setFilter(wanted.current));
-      if (gallery?.isConnected) window.scrollTo({ top: 0, behavior: "instant" });
-    }
+    swap();
     fade?.back();
   };
 

@@ -38,6 +38,13 @@ export const readInkling = (text: string) => {
 type Usage = { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
 type Payload = { choices?: { finish_reason?: string; message?: { content?: string | null } }[]; usage?: Usage };
 
+/** A refused account says why, and that is worth a line in the logs. Any other message could quote the request, so only its status is kept. */
+const whyRefused = async (response: Response, apiKey: string, messages: { content: string }[]) => {
+  if (![401, 402, 403].includes(response.status)) return "";
+  const text = (await response.text().catch(() => "")).split(apiKey).join("[key]").replace(/\s+/g, " ").trim();
+  return !text || messages.some(({ content }) => content.trim() && text.includes(content.trim())) ? "" : `: ${text.slice(0, 300)}`;
+};
+
 export const askInkling = async (apiKey: string, instructions: string, messages: { role: string; content: string }[], brief: boolean) => {
   const response = await fetch(INKLING_URL, {
     method: "POST",
@@ -47,13 +54,12 @@ export const askInkling = async (apiKey: string, instructions: string, messages:
       messages: [{ role: "system", content: instructions + FORMAT }, ...messages],
       // The least it can think. It may still think a little, so there is room for that as well as the reply.
       reasoning_effort: "none",
-      temperature: brief ? 0.85 : 0.2,
+      temperature: brief ? 0.6 : 0.2,
       max_tokens: brief ? 1500 : 2400,
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  // The provider's own message can quote the request, so only the status is kept.
-  if (!response.ok) throw new Error(`Inkling returned ${response.status}`);
+  if (!response.ok) throw new Error(`Inkling returned ${response.status}${await whyRefused(response, apiKey, messages)}`);
   const payload = await response.json() as Payload;
   const choice = payload.choices?.[0];
   if (choice?.finish_reason === "length") throw new Error("Inkling ran out of room");
