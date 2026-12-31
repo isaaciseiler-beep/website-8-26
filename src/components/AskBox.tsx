@@ -62,16 +62,14 @@ interface Message {
   leaving?: boolean;
 }
 
-/** It says Delivered the moment the message lands, then Read, then the dots appear, then the reply. Fast replies still take this long, so nothing flashes by. */
-const READ_AFTER = 1150;
-const DOTS_AFTER = 1400;
-const REPLY_AFTER = 2150;
-/** Questions about a note need no thinking over. */
-const BRISK = .7;
-/** A longer reply takes a little longer to type. */
-const typing = (text: string) => REPLY_AFTER + Math.min(500, text.length * 5);
-/** Long enough to have read the first text before the second arrives. */
-const breath = (text: string) => 700 + Math.min(700, text.length * 7);
+/** Nothing waits for show. A reply comes as soon as it is there, once the message it answers has landed. */
+const LANDED = 420;
+/** Only a reply that isn't there by now gets the dots, and with them Delivered turns to Read. */
+const DOTS_AFTER = 650;
+/** Dots that did appear stay at least this long, so they never flash by. */
+const DOTS_STAY = 500;
+/** Two texts are two arrivals. */
+const SECOND_AFTER = 400;
 const LEAVE = 160;
 /** How far to scroll before a fade is fully there. */
 const FADE_OVER = 32;
@@ -366,22 +364,14 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     setBusy(false);
     add({ from: "site", text: STOPPED, personal: true });
   };
-  /** The chat's own next line: the dots, then the words. */
-  const say = async (after: number, message: Omit<Message, "id" | "at" | "from">) => {
-    const reply = add({ from: "site", personal: true });
-    const { current: turn } = noteTurn;
-    await wait(after);
-    if (!mounted.current) return false;
-    if (turn !== noteTurn.current) { void drop(reply); return false; }
-    change(reply, { ...message, at: Date.now() });
-    return true;
-  };
   const choicesFor = (next: NoteDraft | null): Choices | undefined => !next ? undefined : next.step === "review" ? "review" : undefined;
   /** Shows a new line and moves the note along with it. Changing something puts it back in the box. */
-  const nextLine = async (next: NoteDraft | null, line: string, after = 620) => {
+  const nextLine = async (next: NoteDraft | null, line: string, after = LANDED) => {
     setBusy(true);
-    const said = await say(after, { text: line, choices: choicesFor(next), letter: next?.step === "review" ? { name: next.name, email: next.email, message: next.message } : undefined });
-    if (!said) return;
+    const { current: turn } = noteTurn;
+    await wait(after);
+    if (!mounted.current || turn !== noteTurn.current) return;
+    add({ from: "site", personal: true, text: line, choices: choicesFor(next), letter: next?.step === "review" ? { name: next.name, email: next.email, message: next.message } : undefined });
     setDraft(next);
     if (next?.editing) setQuestion(next[next.step as "name" | "email" | "message"]);
     setBusy(false);
@@ -397,7 +387,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     const again = before?.choices === "failed";
     if (again) change(before.id, { text: undefined, choices: undefined });
     const reply = again ? before.id : add({ from: "site", personal: true });
-    await Promise.all([going, wait(900)]);
+    await Promise.all([going, wait(DOTS_STAY)]);
     if (!mounted.current) return;
     change(reply, sent ? { text: `Sent. When Isaac writes back, it’ll come to ${note.email}.`, at: Date.now() } : { text: "That didn’t send, but your note is safe here.", choices: "failed", at: Date.now() });
     setDraft(sent ? null : { ...note, step: "review" });
@@ -408,22 +398,19 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     if (busy) return;
     glide();
     const note = writing.current;
-    if (pick === "write") { const next = startNote(); void nextLine(next, "Happy to pass that on. What’s your name?"); return; }
+    if (pick === "write") { const next = startNote(); void nextLine(next, "Happy to pass that on. What’s your name?", LEAVE); return; }
     if (!note) return;
     if (pick === "send") void mail(note);
-    else void nextLine({ ...note, step: "change" }, CHANGE);
+    else void nextLine({ ...note, step: "change" }, CHANGE, LEAVE);
   };
   const answer = async (id: number, note: NoteDraft, text: string) => {
     setBusy(true);
     const { draft: next, say: line, send: go } = answerNote(note, text);
     const { current: turn } = noteTurn;
-    const over = () => !mounted.current || turn !== noteTurn.current;
-    await wait(READ_AFTER * BRISK);
-    if (over()) return;
+    if (go) await wait(LANDED); else await nextLine(next, line);
+    if (!mounted.current || turn !== noteTurn.current) return;
     change(id, { state: "read" });
-    await wait((DOTS_AFTER - READ_AFTER) * BRISK);
-    if (over()) return;
-    if (go) void mail(note); else void nextLine(next, line);
+    if (go) void mail(note);
   };
 
   /** The reply being waited for. Saying something else in the meantime lets go of it, and the next one answers both. */
@@ -436,25 +423,37 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     const over = () => !mounted.current || run.current.number !== number;
     setBusy(true);
     const sent = Date.now();
-    const until = (time: number) => wait(time - (Date.now() - sent));
-    const timers = [
-      window.setTimeout(() => change(id, { state: "read" }), READ_AFTER),
-      window.setTimeout(() => { if (!over()) setThread(messages => [...messages, { id: reply, from: "site", at: Date.now() }]); }, DOTS_AFTER),
-    ];
+    const until = (time: number) => wait(time - Date.now());
+    let since = 0;
+    const dots = window.setTimeout(() => {
+      if (over()) return;
+      since = Date.now();
+      change(id, { state: "read" });
+      setThread(messages => [...messages, { id: reply, from: "site", at: since }]);
+    }, DOTS_AFTER);
+    /** The answer is here: straight in, or in place of the dots. */
+    const here = () => { window.clearTimeout(dots); return until(since ? since + DOTS_STAY : sent + LANDED); };
+    const put = (message: Omit<Message, "id" | "at" | "from">, tapback?: Tapback) => setThread(messages => {
+      const words: Message = { ...message, id: reply, from: "site", at: Date.now() };
+      const all = messages.map(one => one.id === id ? { ...one, state: "read" as const, ...(tapback && { tapback }) } : one.id === reply ? words : one);
+      return all.some(one => one.id === reply) ? all : [...all, words];
+    });
     try {
       // Follow-ups make sense only with what came before, up to what the server accepts.
       const result = await askSiteAssistant(turnsOf(said), undefined, { brief: true, about });
       if (over()) return;
       if (result.contact === "form") {
         // They want to write to Isaac, so the reply is simply the first question.
-        const [way] = await Promise.all([wayToWrite(), until(REPLY_AFTER)]);
+        const way = await wayToWrite();
+        if (over()) return;
+        await here();
         if (over()) return;
         if (way === "mail") {
-          change(reply, { text: BY_EMAIL, choices: way, at: Date.now() });
+          put({ text: BY_EMAIL, choices: way });
           setBusy(false);
           return;
         }
-        change(reply, { text: "Happy to pass that on. What’s your name?", personal: true, at: Date.now() });
+        put({ text: "Happy to pass that on. What’s your name?", personal: true });
         setDraft(startNote());
         setBusy(false);
         return;
@@ -464,26 +463,21 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       const written = (result.parts?.length ? result.parts : [result.message ?? ""]).map(part => part.replace(/\s+/g, " ").trim());
       const parts = way === "mail" ? byEmail(written) : written;
       const justReacted = said.filter(message => message.from === "visitor").slice(-2, -1)[0]?.tapback;
-      if (result.reaction && result.reaction !== justReacted) {
-        await until(READ_AFTER + 120);
-        if (over()) return;
-        change(id, { tapback: result.reaction });
-      }
-      await until(typing(parts[0]));
+      const tapback = result.reaction !== justReacted ? result.reaction : undefined;
+      await here();
       if (over()) return;
       // The link and the offer come with the last text, so there is one arrival and not three. The same link never shows twice, unless they ask for it.
       const card = result.previews?.find(({ url, asked }) => asked || !latest.current.some(message => message.card?.url === url));
       const extras = { card, choices: way };
-      change(reply, { text: parts[0], at: Date.now(), ...(parts.length < 2 ? extras : {}) });
+      put({ text: parts[0], ...(parts.length < 2 ? extras : {}) }, tapback);
       for (const [index, part] of parts.slice(1).entries()) {
-        await wait(breath(parts[index]));
+        await wait(SECOND_AFTER);
         if (over()) return;
         add({ from: "site", text: part, ...(index === parts.length - 2 ? extras : {}) });
       }
     } catch {
-      await until(DOTS_AFTER + 500);
+      await here();
       if (over()) return;
-      timers.forEach(window.clearTimeout);
       change(id, { state: "failed" });
       await drop(reply);
       if (over()) return;
@@ -544,15 +538,10 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     const { number } = run.current = { number: run.current.number + 1, reply: 0 };
     const over = () => !mounted.current || run.current.number !== number;
     setBusy(true);
-    await wait(READ_AFTER * BRISK);
+    await wait(LANDED);
     if (over()) return;
     change(id, { state: "read" });
-    await wait((DOTS_AFTER - READ_AFTER) * BRISK);
-    if (over()) return;
-    const reply = run.current.reply = add({ from: "site", tile });
-    await wait(620);
-    if (over()) return;
-    change(reply, { text: setup.text, setup, at: Date.now() });
+    add({ from: "site", tile, text: setup.text, setup });
     setBusy(false);
   };
   const shownFirst = (asked: Message[]) => (talk?.ready ?? []).filter(({ ask: question }) => !asked.some(({ from, text }) => from === "visitor" && readyFor(text ?? "", talk!.ready)?.ask === question));
