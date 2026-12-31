@@ -58,6 +58,15 @@
 .ask-row:has(.ask-state[data-shown]) + .ask-row[data-from="visitor"] > div { padding-top: 16px; }
 .ask-row.ask-row[data-first] > div { padding-top: 28px; }
 .ask-time + .ask-row.ask-row > div { padding-top: 20px; }
+/* One more question to tap, in the same plain words as those above the box. */
+.ask-row.ask-after > div { padding-top: 16px; animation: ask-appear 420ms cubic-bezier(.3, 0, .3, 1) 380ms backwards; }
+.ask-after button { touch-action: manipulation; min-height: 32px; max-width: 100%; padding: 0 12px 0 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 24px; text-align: left; -webkit-tap-highlight-color: transparent; }
+.ask-after span { display: block; }
+.ask-after-gone { position: absolute; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 24px; pointer-events: none; }
+.ask-after button:active { color: hsl(var(--foreground)); }
+.ask-after button:focus-visible { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .ask-after button:hover { color: hsl(var(--foreground)); } }
+@media (pointer: coarse) { .ask-after button { min-height: 44px; } }
 /* When it began, once, over the first message. */
 .ask-time { color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 1.4; letter-spacing: 0; text-align: center; animation: ask-appear 400ms var(--motion-ease) both; }
 .ask-time[data-old] { animation: none; }

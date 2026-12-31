@@ -18,6 +18,7 @@ import { isSiteOverlayOpen } from "@/lib/siteOverlay";
 import { setupAsked, type SetupReply, tileReply } from "@/lib/siteSetup";
 import TerminalPane from "@/components/TerminalPane";
 import { ROWS } from "@/lib/suggestionPlace";
+import { followUp } from "@/lib/suggestions";
 import Suggestions, { type SuggestionSet } from "@/components/Suggestions";
 import SetupLine from "@/components/SetupLine";
 import { Paragraphs, Rows } from "@/components/AboutText";
@@ -574,7 +575,9 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     });
     const [way] = await Promise.all([ready.offer ? wayToWrite() : undefined, wait(reduced ? 0 : 280)]);
     if (!mounted.current || run.current.number !== number) return;
-    add({ from: "site", ...written(ready), ...(way === "mail" && ready.mail ? { text: ready.mail } : {}), choices: way });
+    // The same link never shows twice.
+    const card = latest.current.some(message => message.card && message.card.url === ready.card?.url) ? undefined : ready.card;
+    add({ from: "site", ...written(ready), card, ...(way === "mail" && ready.mail ? { text: ready.mail } : {}), choices: way });
     reveal();
   };
   /** Every question here with a written answer. */
@@ -597,6 +600,20 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     if (!reduced) words.animate?.([{ opacity: 0 }, { opacity: 0 }], 240);
     return { x: left - foot.left, y: top + height / 2 - foot.bottom, seen: true, bare: color };
   };
+  /** The question under the last answer goes with a short fade, where it stood, when something else is said instead. */
+  const fadeAfter = () => {
+    const words = scroller.current?.querySelector<HTMLElement>(".ask-after span"), card = field.current?.closest(".ask-box-card");
+    if (reduced || !words?.animate || !card) return;
+    const foot = card.getBoundingClientRect(), { left, top } = words.getBoundingClientRect();
+    // Scrolled out of sight, there is nothing to fade.
+    if (top + words.offsetHeight > foot.top) return;
+    const copy = words.cloneNode(true) as HTMLElement;
+    copy.className = "ask-after-gone";
+    copy.setAttribute("aria-hidden", "true");
+    Object.assign(copy.style, { left: `${left - foot.left}px`, bottom: `${foot.bottom - top - words.offsetHeight}px` });
+    card.append(copy);
+    copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "linear" }).onfinish = () => copy.remove();
+  };
   const ask = (text: string, picked?: SetupReply | Ready, from = picked ? undefined : typedAt()) => {
     const content = text.trim();
     if (!content) return;
@@ -611,7 +628,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     if (!picked) setQuestion("");
     setNote("");
     setFolded(false);
-    const ready = picked && "ask" in picked && answered.includes(picked as Ready) ? picked as Ready : !draft ? readyFor(content, answered) : undefined;
+    const ready = picked && !("copy" in picked) ? picked : !draft ? readyFor(content, answered) : undefined;
     const tile = ready ? undefined : picked?.id;
     const id = count.current += 1;
     const note = draft && !picked && !movesOn(draft.step, content) ? draft : null;
@@ -620,6 +637,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     const letGo = busy ? run.current.reply : 0;
     const next: Message[] = [...latest.current.filter(message => !tile || message.tile !== tile).map(message => message.id === letGo && !message.text ? { ...message, leaving: true } : message), { id, from: "visitor", text: content, state: ready ? undefined : "delivered", sound, personal: note ? true : undefined, tile, at: Date.now() }];
     glide(from ?? { x: 18, y: -26 });
+    if (!picked) fadeAfter();
     setThread(next);
     if (note) { void answer(id, note, content); return; }
     if (CONGRATS.test(content) && !reduced) window.setTimeout(throwConfetti, 520);
@@ -708,6 +726,11 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   // A tile can be tapped halfway through a note, and the note's choices stay.
   const last = thread.filter(({ tile }) => !tile).pop();
   // The box is empty, except while a note to Isaac needs a name, an address or a message.
+  /** One more question after an answer, until something else is said. About has its own. */
+  const newest = thread.at(-1);
+  const answeredLast = !talk && !busy && !draft && newest?.from === "site" && newest.text && !newest.leaving && !newest.choices && !newest.setup && !newest.personal;
+  // A thank-you that got a heart back wasn't a question.
+  const next = answeredLast && !thread.find(({ id }) => id === lastSent)?.tapback ? followUp(thread, about) : undefined;
   const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : "";
   const step = draft?.step;
   const active = busy || voice !== "off" || Boolean(note) || Boolean(question) || thread.length > 0;
@@ -783,6 +806,9 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
                 </div>
               );
             })}
+            {next && <div key={`after-${newest!.id}`} className="ask-row ask-after" data-old={old.has(newest!.id) || undefined}>
+              <div><button type="button" onClick={event => ask(next.ask, next, tappedAt(event.currentTarget.firstElementChild as HTMLElement))}><span>{next.ask}</span></button></div>
+            </div>}
           </div>
         </div>
         {/* For the keyboard and screen readers. It shows only while it has the focus. */}

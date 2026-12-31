@@ -90,3 +90,19 @@ it("springs to rest at any frame rate, and only passes its place when told to gi
   expect(run(60, .8).least).toBeLessThan(0);
   expect(run(60, .8).least).toBeGreaterThan(-3);
 });
+
+it("offers one more question after an answer, and none once it is tapped until that is answered too", async () => {
+  const { container } = render(page());
+  const after = () => container.querySelectorAll(".ask-after button");
+  fireEvent.click(screen.getAllByRole("button", { name: first.ask })[0]);
+  expect(after()).toHaveLength(0);
+  await waitFor(() => expect(after()).toHaveLength(1));
+  const ask = after()[0].textContent!;
+  fireEvent.click(after()[0]);
+  expect(after()).toHaveLength(0);
+  await waitFor(() => expect(after()).toHaveLength(1));
+  expect(after()[0].textContent).not.toBe(ask);
+  expect([...container.querySelectorAll(".ask-bubble")].map(bubble => bubble.textContent)).toEqual([first.ask, ask]);
+  // The same project is linked once.
+  expect(container.querySelectorAll(".ask-card")).toHaveLength(1);
+});
