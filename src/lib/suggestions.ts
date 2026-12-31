@@ -10,7 +10,7 @@ import { projectItems } from "./siteContent";
  * The questions above the chat box, three for each part of a page, with their written answers. None of these ever goes to the AI.
  * The owner's rules: each question points at one piece of Isaac's work that shows a strength, is one a hiring manager might ask,
  * names Isaac, and is seven words at most. No general questions, and never the name of the member of Congress.
- * Every fact is already on the site. The chat isn't Isaac, so it says "Isaac" and never "I".
+ * Every fact is already on the site. The chat isn't Isaac, so it never says "I". The question names Isaac and the answer says "he", as the owner asked.
  */
 const say = (ask: string, text: string, view?: LiveName, card?: LinkPreview): Ready => ({ id: ask.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""), ask, text, view, card });
 const project = (id: string): LinkPreview | undefined => {
@@ -30,14 +30,14 @@ const BOEHRINGER = "boehringer-cares-foundation-rebrand-strategy-shift";
 const PROJECT_SETS: Record<string, SuggestionSet[]> = {
   [OPENAI]: [
     { ready: [
-      say("What did Isaac do at ChatGPT Lab?", "Isaac joined OpenAI’s first ChatGPT Lab cohort and tested four products before launch.", "products"),
-      say("Where did OpenAI feature Isaac’s work?", "In its Study Mode student stories, its Pulse launch story, and the ChatGPT for Education newsletter, which published Isaac’s nine practical use cases from Taiwan."),
-      say("What did Isaac add to 100 Chats?", "Real examples from research, writing, and policy work. Isaac also helped turn the Lab’s 100 student examples into a public book."),
+      say("What did Isaac do at ChatGPT Lab?", "He joined OpenAI’s first ChatGPT Lab cohort and tested four products before launch.", "products"),
+      say("Where did OpenAI feature Isaac’s work?", "In its Study Mode student stories, its Pulse launch story, and the ChatGPT for Education newsletter, which published his nine practical use cases from Taiwan."),
+      say("What did Isaac add to 100 Chats?", "Real examples from research, writing, and policy work. He also helped turn the Lab’s 100 student examples into a public book."),
     ] },
     { part: from("Study Mode"), ready: [
       say("How did Isaac use Study Mode?", "To think through graduate school and a five-year career plan. OpenAI featured that use in its student stories at launch."),
-      say("What was Isaac’s Study Mode feedback?", "That good questions still need to help you land the plane. Isaac knew the problem as a student and a teaching assistant: an answer can be correct and still short-circuit the learning."),
-      say("What was Isaac’s Back to School role?", "Reviewing concepts and prompt cards for the campaign. Isaac pushed for more career examples and contributed a real prompt about finding a policy internship in Washington, D.C."),
+      say("What was Isaac’s Study Mode feedback?", "That good questions still need to help you land the plane. He knew the problem as a student and a teaching assistant: an answer can be correct and still short-circuit the learning."),
+      say("What was Isaac’s Back to School role?", "Reviewing concepts and prompt cards for the campaign. He pushed for more career examples and contributed a real prompt about finding a policy internship in Washington, D.C."),
     ] },
     { part: from("Pulse"), ready: [
       say("What was Isaac’s feedback on Pulse?", "Make its best moments easier to find and trust, with a more visible home, compact cards, clearer sources, better preference controls, and fewer canned replies."),
@@ -45,32 +45,32 @@ const PROJECT_SETS: Record<string, SuggestionSet[]> = {
       say("What did Isaac push for in Atlas?", "Browsing and chatting that feel like one product, more control over the model doing the work, and recommendations that don’t look like ads."),
     ] },
     { part: from("Group Chats"), ready: [
-      say("How did Isaac test Group Chats?", "As the person running the group. The assistant often said too little or sounded canned, so Isaac asked for a way to set how active it is."),
+      say("How did Isaac test Group Chats?", "As the person running the group. The assistant often said too little or sounded canned, so he asked for a way to set how active it is."),
       say("How does Isaac judge a new product?", "With four questions. Does it make someone more capable? Can they see where the answer came from? Do they know what to do next? Does the launch story match the real experience?"),
       say("What did Isaac learn about feedback?", "That finding bugs is the smaller part. The more useful part is connecting what a team built to the messy way people learn, plan, and make decisions."),
     ] },
   ],
   [CONGRESS]: [
     { ready: [
-      say("How did Isaac launch a House office?", "As its first staff member. Isaac helped hire the team, negotiate leases, and set goals for the first 100 days. In less than two months, there were staffed offices in Washington and West Michigan."),
-      say("How did Isaac build a press network?", "From nothing. Isaac reached out to local TV producers, statewide and Washington reporters, trade publications, and Spanish-language media, and learned what each one covered. Within a few months the network was active."),
-      say("What did Isaac do on the campaign?", "Isaac started as an intern, then took over digital strategy and operations during the 2022 race, including its online presence, public content, and photography."),
+      say("How did Isaac launch a House office?", "As its first staff member. He helped hire the team, negotiate leases, and set goals for the first 100 days. In less than two months, there were staffed offices in Washington and West Michigan."),
+      say("How did Isaac build a press network?", "From nothing. He reached out to local TV producers, statewide and Washington reporters, trade publications, and Spanish-language media, and learned what each one covered. Within a few months the network was active."),
+      say("What did Isaac do on the campaign?", "He started as an intern, then took over digital strategy and operations during the 2022 race, including its online presence, public content, and photography."),
     ] },
     { part: from("The child labor story"), ready: [
-      say("How did Isaac handle a national story?", "When reports emerged of children working in dangerous conditions in West Michigan, Isaac developed the office’s message, planned the press strategy, pitched reporters, and prepared interviews. The New York Times, Reuters, and MSNBC covered it."),
+      say("How did Isaac handle a national story?", "When reports emerged of children working in dangerous conditions in West Michigan, he developed the office’s message, planned the press strategy, pitched reporters, and prepared interviews. The New York Times, Reuters, and MSNBC covered it."),
       say("Who covered the story Isaac pitched?", "National outlets and Michigan’s own newsrooms.", "story"),
       say("What other coverage did Isaac secure?", "National stories on immigration, the economy, gun violence, and faith.", "coverage"),
     ] },
     { part: from("State of the Union"), ready: [
-      say("How did Isaac work across the aisle?", "For the 2023 State of the Union, Isaac organized a collaboration with the office of a fellow Michigan freshman from the other party. It got more than 100,000 views."),
-      say("What did Isaac’s 100 Day Report show?", "The team’s first 100 days. Isaac checked the numbers, and wrote and designed the report.", "report"),
+      say("How did Isaac work across the aisle?", "For the 2023 State of the Union, he organized a collaboration with the office of a fellow Michigan freshman from the other party. It got more than 100,000 views."),
+      say("What did Isaac’s 100 Day Report show?", "The team’s first 100 days. He checked the numbers, and wrote and designed the report.", "report"),
       say("How did Congress recognize Isaac?", "With an entry in the Congressional Record. It cites establishing the office, producing newsletters, and securing media appearances, among other work."),
     ] },
   ],
   [STATES]: [
     { ready: [
       say("What did Isaac’s AI benchmark find?", `Most governments aren’t ready for AI. Only ${counts[0].count} of ${ranked.length} scored above 80.`, "bars"),
-      say("How did Isaac score state AI readiness?", `On 15 criteria anyone can check, such as employee guidance, training, and public plans. Isaac scored ${ranked.length} governments, then adjusted for each one’s resources.`),
+      say("How did Isaac score state AI readiness?", `On 15 criteria anyone can check, such as employee guidance, training, and public plans. He scored ${ranked.length} governments, then adjusted for each one’s resources.`),
       say("Which states lead Isaac’s AI benchmark?", `${ranked[0].state} is first, then ${ranked[1].state} and ${ranked[2].state}.`, "table"),
     ] },
     { part: from("How scores spread"), ready: [
@@ -80,54 +80,54 @@ const PROJECT_SETS: Record<string, SuggestionSet[]> = {
     ] },
     { part: from("Recommendations"), ready: [
       say("What did Isaac recommend to states?", "Publish clear guidance, train the workforce, run public pilots, write a roadmap, put someone in charge, and show what’s in use so people can check it."),
-      say("How did Isaac score each state?", `Isaac scored ${ranked.length} governments on public evidence. The brighter, the readier.`, "map"),
+      say("How did Isaac score each state?", `He scored ${ranked.length} governments on public evidence. The stronger the shade, the readier.`, "map"),
       say("What evidence did Isaac count?", "Only public evidence about generative AI. Internal tools, private memos, and other kinds of machine learning don’t count. The data is from August 2025."),
     ] },
   ],
   [TAIWAN]: [
     { ready: [
       say("How did Isaac teach AI in Taiwan?", "Through six sessions built on work educators already had to do: preparing lessons, giving feedback, and supporting language learning. OpenAI’s education newsletter published the nine use cases that came out of it."),
-      say("How did Isaac get OpenAI on board?", "Isaac was already in the ChatGPT Lab, saw that many people nearby were skeptical of AI or unsure how to use it, and pitched a local program. It became one of the first Local Labs to run."),
+      say("How did Isaac get OpenAI on board?", "He was already in the ChatGPT Lab, saw that many people nearby were skeptical of AI or unsure how to use it, and pitched a local program. It became one of the first Local Labs to run."),
       say("How did Isaac adapt the sessions?", "By following the educators’ questions. Later sessions spent less time on ChatGPT in the abstract and more on when and how to choose it."),
     ] },
     { part: from("Nine use cases"), ready: [
-      say("What did Isaac publish with OpenAI?", "Nine practical use cases that work across different kinds of teaching, in OpenAI’s ChatGPT for Education newsletter. Isaac reviewed the ones from the sessions and wrote them up."),
-      say("What was Isaac’s conference workshop?", "How language models work, and how educators can use them without handing over their own judgment. Isaac built it for an international education conference in Taiwan with more than 250 attendees."),
-      say("Where did Isaac’s examples come from?", "From people in the Lab. Isaac built the workshop around the questions that had come up most often."),
+      say("What did Isaac publish with OpenAI?", "Nine practical use cases that work across different kinds of teaching, in OpenAI’s ChatGPT for Education newsletter. He reviewed the ones from the sessions and wrote them up."),
+      say("What was Isaac’s conference workshop?", "How language models work, and how educators can use them without handing over their own judgment. He built it for an international education conference in Taiwan with more than 250 attendees."),
+      say("Where did Isaac’s examples come from?", "From people in the Lab. He built the workshop around the questions that had come up most often."),
     ] },
     { part: from("What I learned"), ready: [
       say("What did Isaac learn from teaching AI?", "That people learn best from one another. Run as lectures, the workshops’ value would have ended when they did."),
       say("How did Isaac’s program reach skeptics?", "It started with work they already had to do. The group ranged from early adopters to skeptics, and by the end they had found ways to use AI in their own work."),
-      say("How does Isaac think AI adoption lasts?", "By starting with the people using it. Leading the program left Isaac more convinced of that."),
+      say("How does Isaac think AI adoption lasts?", "By starting with the people using it. Leading the program left him more convinced of that."),
     ] },
   ],
   [THESIS]: [
     { ready: [
-      say("What did Isaac’s thesis uncover?", "Every newsroom faces a talent shortage, regional ones most of all, and there’s no clear, consistently profitable business model. Isaac drew that from 17 interviews on local news in Australia."),
-      say("How did Isaac research local news?", "By interviewing 16 current and former journalists and one expert, chosen to cover many places, roles, and political views. Isaac checked every transcript by hand, then coded them."),
+      say("What did Isaac’s thesis uncover?", "Every newsroom faces a talent shortage, regional ones most of all, and there’s no clear, consistently profitable business model. He drew that from 17 interviews on local news in Australia."),
+      say("How did Isaac research local news?", "By interviewing 16 current and former journalists and one expert, chosen to cover many places, roles, and political views. He checked every transcript by hand, then coded them."),
       say("Why did Isaac study Australia?", "It leads on laws meant to fix the decline of local news and, like the United States, has large rural areas that are hit hardest."),
     ] },
     { part: from("The job"), ready: [
       say("What did journalists tell Isaac?", "That the job is hard, and that it holds towns together. The names are aliases.", "quotes"),
-      say("How did Isaac protect sources?", "Everyone has an alias, so they could speak openly about employers, platforms, and governments. Isaac also used a secure transcription service."),
+      say("How did Isaac protect sources?", "Everyone has an alias, so they could speak openly about employers, platforms, and governments. He also used a secure transcription service."),
       say("What did Isaac find about revenue?", "No clear, consistently profitable answer. Print still serves older regional readers, newsletters reach people directly, and most interviewees didn’t favor subscriptions."),
     ] },
     { part: from("Platforms and AI"), ready: [
-      say("What did Isaac find about AI?", "Editorial mistakes were the biggest worry among the people Isaac interviewed. Few expected AI to change local journalism much."),
-      say("What did Isaac find about platforms?", "Most people had a low opinion of Google and Meta but used them anyway, for a small return. One newspaper owner told Isaac about earning $0.01 in Meta royalties in a month."),
+      say("What did Isaac find about AI?", "Editorial mistakes were the biggest worry among the people he interviewed. Few expected AI to change local journalism much."),
+      say("What did Isaac find about platforms?", "Most people had a low opinion of Google and Meta but used them anyway, for a small return. One newspaper owner told him about earning $0.01 in Meta royalties in a month."),
       say("What did Isaac find about funding?", "People credited public broadcasting as the lifeline of Australian news, because the ABC provides a base level of local reporting in regional areas."),
     ] },
     { part: from("Regulation"), ready: [
       say("What did Isaac find on news policy?", "No consensus. Most people wanted government funding, but many didn’t expect it on a large scale, and most doubted that regulating platforms would be practical."),
-      say("Did Isaac’s early hunches hold up?", "Not fully. Isaac started with three broad ones, and the interviews at least partly disproved all of them."),
+      say("Did Isaac’s early hunches hold up?", "Not fully. He started with three broad ones, and the interviews at least partly disproved all of them."),
       say("What did Isaac write at WashU?", "Holding the Line, an honors thesis in sociology on why local news is shrinking in Australia and what the United States can learn from it."),
     ] },
   ],
   [BOEHRINGER]: [
     { ready: [
-      say("What was Isaac’s role in the rebrand?", "Turning a new brand direction into finished work. Isaac organized the content, then worked with the UX and brand strategy teams on clear copy, updated web pages, and consistent materials."),
+      say("What was Isaac’s role in the rebrand?", "Turning a new brand direction into finished work. He organized the content, then worked with the UX and brand strategy teams on clear copy, updated web pages, and consistent materials."),
       say("What did Isaac make for the rebrand?", "More than 25 communications pieces in the new brand, plus a company-wide newsletter."),
-      say("How did Isaac work with designers?", "Isaac gathered and organized the content, then worked with the UX and brand strategy teams to turn it into clear copy and updated web pages."),
+      say("How did Isaac work with designers?", "He gathered and organized the content, then worked with the UX and brand strategy teams to turn it into clear copy and updated web pages."),
     ] },
     { part: from("Inside the company"), ready: [
       say("What did Isaac’s rebrand work achieve?", "More volunteering, and a newsletter people opened.", "rebrand"),

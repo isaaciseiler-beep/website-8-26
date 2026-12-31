@@ -10,10 +10,10 @@ const pictureOf = (heading: string) => {
   return media.type === "gallery" ? media.images[0].src : media.type === "video" ? media.poster! : media.type === "image" ? media.src : "";
 };
 const PRODUCTS = [
-  { name: "Study Mode", push: "Isaac pushed for a better ending." },
-  { name: "Pulse", push: "Isaac asked for clearer sources." },
-  { name: "Atlas", push: "Isaac wanted more control over the model." },
-  { name: "Group Chats", push: "Isaac wanted to set how much it talks." },
+  { name: "Study Mode", push: "He pushed for a better ending." },
+  { name: "Pulse", square: true, push: "He asked for clearer sources." },
+  { name: "Atlas", push: "He wanted more control over the model." },
+  { name: "Group Chats", push: "He wanted to set how much it talks." },
 ].map(product => ({ ...product, picture: pictureOf(product.name) }));
 
 /** Each product and the one thing Isaac asked of it. Tapping the picture goes on to the next. */
@@ -22,7 +22,8 @@ export default function Products({ old }: LiveProps) {
   return (
     <div className="live-products" data-old={old || undefined}>
       <button type="button" className="loading-frame" aria-label={`${PRODUCTS[at].name}. Next product`} onClick={() => setAt((at + 1) % PRODUCTS.length)}>
-        {PRODUCTS.map(({ name, picture }, index) => <img key={name} src={sizedPhoto(picture, "note")} alt="" draggable={false} decoding="async" data-on={index === at || undefined} onError={event => showStoredPhoto(event.currentTarget, picture)} />)}
+        {/* A square picture shows whole, over a soft copy of itself. */}
+        {PRODUCTS.flatMap(({ name, picture, ...product }, index) => ("square" in product ? ["soft", "whole"] : ["full"]).map(fit => <img key={name + fit} src={sizedPhoto(picture, "note")} alt="" draggable={false} decoding="async" data-fit={fit} data-on={index === at || undefined} onError={event => showStoredPhoto(event.currentTarget, picture)} />))}
       </button>
       <p className="live-line" role="status"><span>{PRODUCTS[at].push}</span></p>
       <Switch names={PRODUCTS.map(({ name }) => name.split(" ")[0])} at={at} onPick={setAt} />
