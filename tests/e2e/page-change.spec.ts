@@ -62,3 +62,39 @@ test('a click during a wipe still counts, and a double click opens one page', as
   await page.waitForTimeout(1500);
   expect((await seen(page)).ran.length).toBe(1);
 });
+
+test('a press at any moment of a wipe counts exactly once', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/photos');
+  const at = async (name: string) => { const box = (await page.locator('.photo-location-ticker').getByText(name, { exact: true }).boundingBox())!; return [box.x + box.width / 2, box.y + box.height / 2] as const; };
+  await expect(page.locator('.photo-location-ticker')).toHaveCSS('opacity', '1');
+  const [all, asia, oceania] = [await at('All'), await at('Asia'), await at('Oceania')];
+  const covers = page.locator('#photo-gallery a');
+  await page.mouse.click(...oceania);
+  await page.waitForTimeout(1000);
+  const names = await covers.evaluateAll(links => links.map(link => link.getAttribute('href')).join());
+  await page.evaluate(() => {
+    Object.assign(window, { clicks: 0 });
+    document.addEventListener('click', event => { if ((event.target as Element).closest?.('.photo-location-ticker')) (window as unknown as { clicks: number }).clicks++; });
+  });
+  for (const wait of [0, 5, 20, 60, 200, 500]) {
+    await page.mouse.click(...all);
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => Object.assign(window, { clicks: 0 }));
+    await page.mouse.click(...asia);
+    // From the moment the browser takes the old picture, which is before anything moves.
+    await page.waitForFunction(() => document.documentElement.dataset.pageChange, null, { polling: 1 });
+    if (wait) await page.waitForTimeout(wait);
+    await page.mouse.click(...oceania);
+    await page.waitForTimeout(1100);
+    expect(await covers.evaluateAll(links => links.map(link => link.getAttribute('href')).join()), `${wait}ms in`).toBe(names);
+    expect(await page.evaluate(() => (window as unknown as { clicks: number }).clicks), `${wait}ms in`).toBe(2);
+  }
+  // A switch is the thing a doubled click would undo.
+  await page.mouse.click(...asia);
+  await page.waitForFunction(() => document.documentElement.dataset.pageChange === 'new');
+  const menu = (await page.getByRole('button', { name: 'Toggle menu' }).boundingBox())!;
+  await page.mouse.click(menu.x + menu.width / 2, menu.y + menu.height / 2);
+  await page.waitForTimeout(1200);
+  await expect(page.getByRole('button', { name: 'Toggle menu' })).toHaveAttribute('aria-expanded', 'true');
+});
