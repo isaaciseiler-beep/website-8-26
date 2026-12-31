@@ -1,3 +1,5 @@
+import { isPhone } from "@/lib/localPossible";
+
 /** Two ways to run a model on the visitor's computer: the one Chrome already has, or one this page downloads. */
 export type Turn = { role: "user" | "assistant"; content: string };
 export interface LocalEngine { ask: (instructions: string, turns: Turn[], signal: AbortSignal) => Promise<string>; close: () => void }
@@ -14,10 +16,10 @@ const ENGLISH = { expectedInputs: [{ type: "text", languages: ["en"] }], expecte
 
 interface Gpu { requestAdapter: () => Promise<{ features: { has: (name: string) => boolean } } | null> }
 
-/** Looks without downloading anything. Phones are left out: the models are too big for them. */
+/** Looks without downloading anything. */
 export async function findLocal(): Promise<LocalOffer | null> {
-  const device = navigator as Navigator & { gpu?: Gpu; deviceMemory?: number; userAgentData?: { mobile?: boolean } };
-  if (device.userAgentData?.mobile || /Android|iPhone|iPad|Mobile/i.test(device.userAgent) || (/Mac/.test(device.userAgent) && device.maxTouchPoints > 1)) return null;
+  const device = navigator as Navigator & { gpu?: Gpu; deviceMemory?: number };
+  if (isPhone()) return null;
   const chrome = await builtIn()?.availability(ENGLISH).catch(() => "unavailable" as const);
   if (chrome === "available") return { kind: "chrome", name: "Gemini Nano" };
   if ((device.deviceMemory ?? 8) >= 8) {

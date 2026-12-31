@@ -8,6 +8,8 @@ import { wantsToWrite } from "@/lib/wantsToWrite";
 export interface Mind {
   stage: "hosted" | "asking" | "starting" | "local";
   offer: LocalOffer | null;
+  /** This computer has been looked at, whatever was found. */
+  looked?: boolean;
   /** From 0 to 1, while it downloads. */
   progress: number;
   failed?: boolean;
@@ -35,7 +37,7 @@ export const useChatMind = () => useSyncExternalStore(subscribe, mindNow, () => 
 export const lookForLocal = async () => {
   if (looked) return;
   looked = true;
-  try { set({ offer: await (await import("@/lib/localEngine")).findLocal() }); } catch { /* The hosted chat is all there is. */ }
+  try { set({ offer: await (await import("@/lib/localEngine")).findLocal(), looked: true }); } catch { set({ looked: true }); /* The hosted chat is all there is. */ }
 };
 
 /** Everything a local answer needs besides the model, fetched ahead so the chat still works with the internet off. */
@@ -126,4 +128,4 @@ export const askLocalAssistant = async (turns: Turn[], about?: string): Promise<
 };
 
 /** For tests. */
-export const resetMind = () => { opening?.abort(); answering?.abort(); engine?.close(); engine = opening = answering = null; looked = held = false; set({ ...START, failed: undefined, fresh: undefined, notify: undefined }); };
+export const resetMind = () => { opening?.abort(); answering?.abort(); engine?.close(); engine = opening = answering = null; looked = held = false; set({ ...START, looked: undefined, failed: undefined, fresh: undefined, notify: undefined }); };

@@ -1,13 +1,15 @@
 import { type CSSProperties, useEffect } from "react";
 import { Bell, BellOff, BellRing } from "lucide-react";
 import { chooseHosted, chooseLocal, lookForLocal, notifyWhenReady, startLocal, useChatMind } from "@/lib/chatMind";
+import { localPossible } from "@/lib/localPossible";
 
 /** Where the AI lives. The dot is the AI: it sits in the cloud, travels as the download comes in, and arrives on this computer.
  * It isn't there at all when this computer can't run a model. */
 export default function MindLine() {
-  const { stage, offer, progress, failed, fresh, notify } = useChatMind();
+  const { stage, offer, looked, progress, failed, fresh, notify } = useChatMind();
   useEffect(() => { void lookForLocal(); }, []);
-  if (!offer) return null;
+  // Its place is kept while the computer is looked at, so nothing over the box moves when it comes.
+  if (!offer) return !looked && localPossible() ? <div className="ask-mind" data-looking="" aria-hidden="true" /> : null;
   const here = stage === "local";
   const moving = stage === "starting";
   const at = here ? 1 : moving ? Math.min(.96, progress) : 0;

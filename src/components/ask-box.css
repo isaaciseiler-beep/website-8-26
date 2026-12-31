@@ -42,7 +42,8 @@
 /* Where the AI lives. One dot on one line: it sits in the cloud, travels as the download comes in, and lands on this computer.
    It is there before the first message, and the box itself never moves. */
 .ask-mind { position: relative; z-index: 1; display: flex; flex: none; flex-wrap: wrap; align-items: center; column-gap: 20px; margin-bottom: 8px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 28px; }
-.ask-mind-way { display: flex; align-items: center; gap: 10px; }
+.ask-mind[data-looking] { height: 28px; }
+.ask-mind-way { display: flex; align-items: center; gap: 10px; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
 .ask-mind button { min-height: 28px; color: hsl(var(--foreground)); transition: color var(--motion-base) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
 .ask-mind-way button[aria-pressed="false"] { color: hsl(var(--foreground) / var(--quiet)); }
 .ask-mind-track { position: relative; width: 56px; height: 7px; background: linear-gradient(hsl(var(--foreground) / .24) 0 0) center / 100% 1px no-repeat; }
