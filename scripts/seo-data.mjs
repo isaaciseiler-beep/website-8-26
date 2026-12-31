@@ -3,11 +3,11 @@ import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from "../src/lib/si
 export { SITE_URL, SITE_NAME, SITE_DESCRIPTION };
 export const CONTACT_EMAIL = "isaaciseiler@gmail.com";
 export const PREVIEW_IMAGE = {
-  url: "/webpreview-linkedin.png",
+  url: "/share-isaac-seiler.jpg",
   width: 1200,
   height: 630,
-  type: "image/png",
-  alt: "Isaac Seiler portfolio preview image",
+  type: "image/jpeg",
+  alt: "Isaac Seiler, beside a photograph of a road in Iceland",
 };
 
 const PROJECT_IMG_BASE = "/project-images";
@@ -251,10 +251,10 @@ export const projectSeo = {
 export const priorityImages = [
   {
     id: "isaac-seiler-home-preview",
-    url: "/webpreview-linkedin.png",
+    url: "/share-isaac-seiler.jpg",
     page: "/",
     title: "Isaac Seiler",
-    alt: "Isaac Seiler portfolio preview image",
+    alt: "Isaac Seiler, beside a photograph of a road in Iceland",
     caption: "Primary image for Isaac Seiler's portfolio.",
   },
   {

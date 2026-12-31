@@ -2,7 +2,7 @@
 
 Personal portfolio for [Isaac Seiler](https://seiler.page), built to present work across AI, public technology, communications, journalism, research, and Fulbright projects.
 
-![Isaac Seiler portfolio preview](public/webpreview-linkedin.png)
+![Isaac Seiler portfolio preview](public/share-isaac-seiler.jpg)
 
 ## What This Site Includes
 

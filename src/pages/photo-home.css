@@ -18,6 +18,12 @@
   .album-photo-grid { margin-inline: 0; }
   .album-photo-tile { width: 100%; }
 }
+.album-next { --strip: min(100% - var(--pane) - var(--page-end), max(280px, 100svh - 120px) * 1.5); display: grid; justify-items: center; margin: clamp(72px, 12svh, 128px) -24px 0; }
+.album-next .photo-tile { display: block; width: var(--strip); border-radius: var(--site-corner-radius); }
+.album-next .loading-frame { display: block; aspect-ratio: 3 / 1; overflow: hidden; }
+.album-next img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.album-next img[data-loaded] { opacity: 1; }
+@media (max-width: 767px) { .album-next { --strip: 100%; margin: 72px 0 0; } .album-next .loading-frame { aspect-ratio: 2 / 1; } }
 .photo-tile { position: relative; overflow: hidden; isolation: isolate; background: hsl(var(--bar-fill)); }
 /* Until a photograph arrives its place is grey, and then it fades in. Every page loads this way. */
 .album-photo-tile img { opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
@@ -47,7 +53,7 @@ img:is(
   .photo-hover-label { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .photo-hover-label, .album-photo-tile img { transition: none; transform: none; }
+  .photo-hover-label, .album-photo-tile img, .album-next img { transition: none; transform: none; }
 }
 
 /* No titles here. The photographs run the full width, below the line that holds the logo and the X. */

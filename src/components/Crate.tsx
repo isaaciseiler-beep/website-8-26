@@ -12,7 +12,11 @@ const COUNT = musicAlbums.length;
 const LOOKUPS = 3;
 /** What the line below the covers says for each one. */
 const NAMES = musicAlbums.map(({ album, artist }) => <>{album} <span>{artist}</span></>);
-const artwork = (image: string) => image.startsWith("https://i.scdn.co/") ? image : `/music-artwork/${image.split("/").pop()}`;
+const stored = (image: string) => image.startsWith("https://i.scdn.co/") ? image : `/music-artwork/${image.split("/").pop()}`;
+/** The light copy beside it, made by scripts/make-picture-copies.mjs. */
+const artwork = (image: string) => stored(image).replace(/^(\/music-artwork\/.+)\.jpg$/, "$1.avif");
+/** Only covers this close to the front are loaded. */
+const NEAR = 5;
 /** TIDAL's album page once it is known, and a search for the album until then. */
 const tidalLink = ({ album, artist }: MusicAlbum) => `https://tidal.com/search?q=${encodeURIComponent(`${artist.split(",")[0]} ${album}`)}`;
 
@@ -142,13 +146,22 @@ export default function Crate() {
     return () => { observer.disconnect(); near.disconnect(); document.removeEventListener("visibilitychange", hide); player.dispose(); sound.current = null; };
   }, []);
 
+  // The site's own covers load as the row comes near them, and then stay.
+  useEffect(() => {
+    if (source !== "own") return;
+    setCovers(known => {
+      const near = musicAlbums.flatMap(({ image }, index) => !known[index] && Math.abs(crateDistance(index, front, COUNT)) < NEAR ? [[index, artwork(image)]] : []);
+      return near.length ? { ...known, ...Object.fromEntries(near) } : known;
+    });
+  }, [source, front]);
+
   // Looks up the sleeves in sight, front first, and a couple past them.
   useEffect(() => {
     const player = sound.current;
     if (source !== "tidal" || !player) return;
     let live = true;
     const queue = musicAlbums.map((_, index) => index)
-      .filter(index => !asked.current.has(index) && Math.abs(crateDistance(index, front, COUNT)) < 5)
+      .filter(index => !asked.current.has(index) && Math.abs(crateDistance(index, front, COUNT)) < NEAR)
       .sort((a, b) => Math.abs(crateDistance(a, front, COUNT)) - Math.abs(crateDistance(b, front, COUNT)));
     const next = async () => {
       while (live && queue.length) {
@@ -252,12 +265,12 @@ export default function Crate() {
       <div className="crate-view">
         <div className="crate-rig">
           {musicAlbums.map((album, index) => {
-            const cover = source === "own" ? artwork(album.image) : covers[index];
+            const cover = covers[index];
             return <a key={album.image} ref={node => { sleeves.current[index] = node; }} className="crate-sleeve" href={index === named && current.url || tidalLink(album)} target="_blank" rel="noreferrer"
               tabIndex={index === front ? 0 : -1} aria-hidden={index !== front || undefined} aria-label={`${album.album} by ${album.artist}, on TIDAL`}
               onClick={event => { if (index === front) return; event.preventDefault(); flipToRecord(index); }}>
               <span className="crate-cover loading-frame">{cover ? <img key={cover} src={cover} alt="" width={400} height={400} decoding="async" draggable={false} onLoad={event => { event.currentTarget.closest("a")!.dataset.loaded = ""; }}
-                onError={() => { if (source === "tidal") setCovers(known => ({ ...known, [index]: null })); }} />
+                onError={() => setCovers(known => ({ ...known, [index]: source === "own" && cover !== stored(album.image) ? stored(album.image) : null }))} />
                 : cover === null && <span className="crate-title" aria-hidden="true"><span>{album.album}</span><span>{album.artist}</span></span>}</span>
             </a>;
           })}
