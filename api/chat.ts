@@ -1,6 +1,6 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { PROFILE_SUMMARY } from "../src/lib/site.js";
-import { readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
+import { BadRequest, fromAnotherSite, readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
 import {
   ASSISTANT_ANSWER_SCHEMA,
   classifyAssistantIntent,
@@ -20,6 +20,7 @@ import { jevAnswer } from "../server/jev-answer.js";
 import { askInkling, inklingModel } from "../server/inkling.js";
 import { takeAiCall } from "../server/ai-budget.js";
 import { visitorLimit } from "../server/visitor-limit.js";
+import { withoutPrivateDetails } from "../server/private-details.js";
 import {
   getAssistantGuidance,
   retrieveEvidence,
@@ -50,7 +51,7 @@ const MAX_TEXTS = 8;
 const MAX_MESSAGE_CHARS = 1600;
 
 // Over the limit, visitors still get the written answer built from published content. The day's total is counted in ai-budget.ts.
-const allowModelCall = visitorLimit({ perMinute: 12, perDay: 250, dailySetting: "CHAT_DAILY_CALL_LIMIT" });
+const allowModelCall = visitorLimit({ perMinute: 12, perDay: 250, each: 50, dailySetting: "CHAT_DAILY_CALL_LIMIT" });
 
 const getEnvValue = (value?: string) => {
   const trimmed = value?.trim();
@@ -77,7 +78,7 @@ const normalizeMessages = (messages: unknown): ChatMessage[] => {
       const candidate = message as Partial<ChatMessage>;
       return isChatRole(candidate.role) && typeof candidate.content === "string";
     })
-    .map((message) => ({ role: message.role, content: message.content.trim().slice(0, MAX_MESSAGE_CHARS) }))
+    .map((message) => ({ role: message.role, content: withoutPrivateDetails(message.content.trim().slice(0, MAX_MESSAGE_CHARS)) }))
     .filter((message) => message.content.length > 0);
 };
 
@@ -157,7 +158,7 @@ const askMistral = async (apiKey: string, model: string, instructions: string, m
   });
   // The provider's own message can quote the request, so only the status is kept.
   if (!response.ok) throw new Error(`Mistral returned ${response.status}`);
-  return await response.json() as MistralPayload;
+  return await response.json().catch(() => { throw new Error("Mistral's reply was not JSON"); }) as MistralPayload;
 };
 
 const buildFallbackDraft = (
@@ -331,6 +332,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     sendJson(response, 405, { error: "Method not allowed" });
     return;
   }
+  if (fromAnotherSite(request)) { sendJson(response, 403, { error: "Not allowed." }); return; }
 
   const startedAt = Date.now();
   const requestId = randomUUID();
@@ -453,10 +455,10 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const contact = !brief ? undefined : wantsToWrite(latestMessage.content) ? "form"
       : intent === "availability" || /\b(?:send|leave|drop|write|pass on|pass along) (?:Isaac |them |him )?(?:a |an )?(?:note|message|email)\b/i.test(draft.answer) ? "offer" : undefined;
     const latencyMs = Date.now() - startedAt;
+    // Nothing of what was said, not even a fingerprint: a short question could be guessed from one.
     console.info(JSON.stringify({
       event: "assistant.response",
       requestId,
-      questionHash: createHash("sha256").update(latestMessage.content).digest("hex").slice(0, 16),
       intent,
       mode: responseMode,
       model: answer ? "jev" : responseMode === "reasoning" ? model : "retrieval-only",
@@ -489,6 +491,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       pageAware: Boolean(pageContext && pageContextToText(pageContext)),
     });
   } catch (error) {
+    if (error instanceof BadRequest) { sendJson(response, 400, { error: "That message could not be read." }); return; }
     const message = error instanceof Error ? error.message : String(error);
     console.error(JSON.stringify({ event: "assistant.error", requestId, message, latencyMs: Date.now() - startedAt }));
     sendJson(response, 500, { error: "The AI assistant is temporarily unavailable.", requestId });

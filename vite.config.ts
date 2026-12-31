@@ -98,7 +98,6 @@ const localApiPlugin = (mode: string): Plugin => ({
       const env = loadEnv(mode, process.cwd(), "");
       applyEnv("SUPABASE_URL", env.SUPABASE_URL);
       applyEnv("SUPABASE_SERVICE_ROLE_KEY", env.SUPABASE_SERVICE_ROLE_KEY);
-      applyEnv("ASSISTANT_STORE_CONTENT", env.ASSISTANT_STORE_CONTENT);
       void chatFeedbackHandler(request, response);
     });
     server.middlewares.use("/api/chat", (request, response) => {

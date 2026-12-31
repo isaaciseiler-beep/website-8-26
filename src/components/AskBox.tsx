@@ -242,6 +242,13 @@ type Opening = "empty" | "sent" | "thinking" | "writing";
 /** When each part starts, and when all of it is there. The questions come in after that. */
 const OPENS: [Opening | null, number][] = [["sent", 300], ["thinking", 780], ["writing", 1480], [null, 3830]];
 const written = ({ ask, text, paragraphs, rows, view, pick, card, offer }: Ready) => ({ asked: ask, text, paragraphs, rows, view, pick, card, choices: offer ? "offer" as const : undefined });
+/** Views made of pictures. Fetching one would tell a server what was asked about. */
+const PICTURED = new Set<LiveName>(["start", "work", "best", "photos", "products"]);
+/** On the visitor's own computer an answer is only its words, so nothing about it is asked for elsewhere. */
+const writtenHere = (ready: Ready) => {
+  const { view, card, ...words } = written(ready);
+  return { ...words, view: view && PICTURED.has(view) ? undefined : view, card: card && { ...card, image: undefined } };
+};
 /** Words that offer to take a note, which only hold while notes can be sent. */
 const OFFERS_NOTE = /\b(?:notes?|pass (?:it|that|this|something) (?:on|along))\b/i;
 const byEmail = (parts: string[]) => {
@@ -659,13 +666,14 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
       return shown.map(one => one.id !== ready.id ? one : next ?? one);
     });
     const reply = count.current += 1;
-    due.current = { id: reply, from: "site", local, ...written(ready), choices: undefined, at: Date.now() };
+    const words = local ? writtenHere(ready) : written(ready);
+    due.current = { id: reply, from: "site", local, ...words, choices: undefined, at: Date.now() };
     const [way, late] = await Promise.all([ready.offer ? wayToWrite() : undefined, reads(id, { id: reply, local }, () => run.current.number !== number), ready.view && Promise.race([loadLive(), wait(LIVE_WAITS)])]);
     if (late || !due.current || run.current.number !== number) return;
     due.current = null;
     // The same link never shows twice.
-    const card = latest.current.some(message => message.card && message.card.url === ready.card?.url) ? undefined : ready.card;
-    change(reply, { at: Date.now(), ...written(ready), card, ...(way === "mail" && ready.mail ? { text: ready.mail } : {}), choices: way });
+    const card = latest.current.some(message => message.card && message.card.url === words.card?.url) ? undefined : words.card;
+    change(reply, { at: Date.now(), ...words, card, ...(way === "mail" && ready.mail ? { text: ready.mail } : {}), choices: way });
     reveal();
   };
   /** Every question here with a written answer. */

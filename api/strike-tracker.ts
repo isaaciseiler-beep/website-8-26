@@ -1,9 +1,12 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
+import { fromAnotherSite, readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
+import { visitorLimit } from "../server/visitor-limit.js";
 
 const STRIKE_TRACKER_NAMES = ["Ricky", "Perry", "John", "Yasser", "Isaac"] as const;
 const SUPABASE_TABLE = "strike_tracker_counts";
 const DEFAULT_ACCESS_CODE = "9999";
+/** The code is short, so nobody gets to run through every one. */
+const allowed = visitorLimit({ perMinute: 20, perDay: 1000, each: 200, dailySetting: "STRIKE_TRACKER_DAILY_LIMIT" });
 
 type StrikeTrackerName = (typeof STRIKE_TRACKER_NAMES)[number];
 type StrikeTrackerCounts = Record<StrikeTrackerName, number>;
@@ -66,14 +69,6 @@ const getAction = (value: unknown): StrikeTrackerAction | null => {
   return null;
 };
 
-const getErrorMessage = (error: unknown) => {
-  if (error instanceof Error) return error.message;
-  if (error && typeof error === "object" && "message" in error) {
-    return String((error as { message: unknown }).message);
-  }
-  return "Strike Tracker request failed";
-};
-
 const readCounts = async (supabase: SupabaseClient) => {
   const { data, error } = await supabase
     .from(SUPABASE_TABLE)
@@ -89,6 +84,9 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     sendJson(response, 405, { error: "Method not allowed" });
     return;
   }
+
+  if (fromAnotherSite(request)) { sendJson(response, 403, { error: "Not allowed." }); return; }
+  if (!allowed(request)) { sendJson(response, 429, { error: "Too many tries. Wait a minute." }); return; }
 
   try {
     const body = (await readJsonBody(request)) as {
@@ -148,7 +146,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     if (error) throw new Error(error.message);
     sendJson(response, 200, { counts: normalizeCounts(data ?? []), mode: "live" });
   } catch (error) {
-    console.error("Strike Tracker request failed", error);
-    sendJson(response, 500, { error: getErrorMessage(error) });
+    console.error("Strike Tracker request failed", error instanceof Error ? error.message : "unknown");
+    sendJson(response, 500, { error: "Strike Tracker request failed" });
   }
 }

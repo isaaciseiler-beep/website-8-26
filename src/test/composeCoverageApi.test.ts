@@ -11,9 +11,10 @@ vi.mock('@ai-sdk/mistral', () => ({ createMistral: () => () => ({}) }));
 vi.mock('../../server/jev-composition-advice', () => ({ jevCompositionAdvice: async () => null }));
 import handler from '../../api/compose';
 import { clearCompositionCache } from '../../server/composition-policy';
+import { resetBudget } from '../../server/ai-budget';
 
 let requestNumber = 0;
-beforeEach(() => { vi.stubEnv('MISTRAL_API_KEY', 'test-only'); stream.mockReset(); clearCompositionCache(); vi.spyOn(console, 'info').mockImplementation(() => {}); });
+beforeEach(() => { vi.stubEnv('MISTRAL_API_KEY', 'test-only'); stream.mockReset(); clearCompositionCache(); resetBudget(); vi.spyOn(console, 'info').mockImplementation(() => {}); });
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 describe('provider-to-renderer evidence coverage contract', () => {

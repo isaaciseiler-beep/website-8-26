@@ -1,3 +1,4 @@
+import { takeAiCall } from '../server/ai-budget.js';
 import { reserveProviderCapacity } from '../server/provider-capacity.js';
 import { streamText, Output } from 'ai';
 import { createCompositionModel } from '../server/mistral-client.js';
@@ -77,6 +78,10 @@ export default async function composeHandler(req:ApiRequest,res:ApiResponse) {
     try {
       res.on('close',disconnect);
       timer=setTimeout(()=>deadline.abort(Object.assign(new Error('Composition deadline exceeded'),{name:'TimeoutError'})),largeModel?35000:18000);
+      // One day's budget for every paid AI call on the site, whichever door it comes through.
+      const paid=await takeAiCall();
+      if(abort.signal.aborted||res.destroyed)return;
+      if(!paid)return sendJson(res,429,{error:'Daily composition limit reached'});
       res.statusCode=200;res.setHeader('Content-Type','application/x-ndjson');res.setHeader('X-Accel-Buffering','no');
       write({type:'start'});
       const advisory=await waitForProvider(jevCompositionAdvice(data.draft,data.current,signal).catch(()=>null),signal);
