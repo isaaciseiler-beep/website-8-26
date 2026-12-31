@@ -254,7 +254,9 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const [menu] = useSidebarState();
   /** On a phone, the conversation and Terminal are one sheet over the page. */
   const sheet = useRef<HTMLDivElement>(null);
-  const up = phone && (Boolean(terminal?.open) || thread.length > 0 && !folded);
+  /** Nothing said yet, but the box was tapped, so the chat is open with three questions to start from. */
+  const [starting, setStarting] = useState(false);
+  const up = phone && (Boolean(terminal?.open) || (thread.length > 0 || starting) && !folded);
   /** What the sheet shows. On its way down it keeps showing what it had. */
   const showing = useRef<"terminal" | "chat">("chat");
   if (up) showing.current = terminal?.open ? "terminal" : "chat";
@@ -269,7 +271,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
     setFolded(true);
     if (terminal?.open || terminal?.visiting) terminal.dismiss();
   };
-  const raise = () => { if (showing.current === "terminal") terminal?.show(); else setFolded(false); };
+  const raise = () => { if (showing.current === "terminal") terminal?.show(); else { setStarting(Boolean(suggestions)); setFolded(false); } };
   const lowered = useChatSheet(sheet, { phone, open: up, still: reduced, atOnce, onClose: lower, onOpen: raise, onAway: () => leaveNote() });
   useBackCloses(phone, up, { onClose: now => { atOnce.current = now; lower(); }, onOpen: raise });
   // A link in the chat opens its page behind it, and then the chat goes down.
@@ -494,7 +496,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const putAway = () => { if (phone) { lower(); return; } setFolded(true); leaveNote(); };
   const wasVisiting = useRef(false);
   useEffect(() => { if (!phone && wasVisiting.current && !terminal?.visiting) leaveNote(); wasVisiting.current = Boolean(terminal?.visiting); }, [terminal?.visiting]);
-  const closable = thread.length > 0 && !folded && (!talk || phone) && !terminal?.open && !terminal?.visiting;
+  const closable = (phone ? up : thread.length > 0 && !folded && !talk) && !terminal?.open && !terminal?.visiting;
   useEffect(() => {
     if (!closable) return;
     let press = { x: 0, y: 0, selecting: false };
@@ -672,7 +674,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
   const fieldKey = (event: KeyboardEvent) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); ask(question); return; }
   };
-  const bringBack = () => { if (phone && terminal?.open) return; setFolded(false); if (mobile || thread.length) terminal?.close(); };
+  const bringBack = () => { if (phone && terminal?.open) return; setFolded(false); if (phone && suggestions) setStarting(true); if (mobile || thread.length) terminal?.close(); };
   const submit = (event: FormEvent) => { event.preventDefault(); ask(question); };
 
   // The words land in the field to check. Nothing is sent until the visitor sends it.
@@ -751,7 +753,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
       <p className="ask-box-note" role="alert">{note}</p>
       <span className="sr-only" role="status">{voice === "asking" ? "Allow the microphone." : voice === "listening" ? "Listening. Pause to finish." : voice === "writing" ? "Writing that down." : opening === "writing" ? talk?.opening.text : ""}</span>
       {/* They give way to the conversation, except on About, where they are the rest of it. They come back once it is put away. */}
-      {(talk || suggestions) && <Suggestions sets={talk ? [{ ready: offered }] : suggestions!} away={Boolean(draft) || !talk && thread.length > 0 && !folded} onPick={(ready, words) => ask(ready.ask, ready, tappedAt(words))} />}
+      {(talk || suggestions) && <Suggestions sets={talk ? [{ ready: offered }] : suggestions!} away={Boolean(draft) || !talk && (up || thread.length > 0 && !folded)} onPick={(ready, words) => ask(ready.ask, ready, tappedAt(words))} />}
       <div ref={sheet} className="ask-sheet" data-showing={showing.current} {...(phone && !up ? { inert: "" } : {})}>
       {thread.length > 0 && <div className="ask-thread" data-folded={folded || undefined}>
         <div ref={scroller} className="ask-thread-scroll" onScroll={() => measure()}>
@@ -789,6 +791,7 @@ export default function AskBox({ about, suggestions, talk }: AskBoxProps) {
         {!talk && !phone && <button type="button" className="ask-fold" onClick={() => { putAway(); if (terminal?.visiting) terminal.dismiss(); else field.current?.focus({ preventScroll: true }); }}>Close the conversation</button>}
       </div>}
       {terminal && (terminal.open || terminalUsed) && <TerminalPane open={terminal.open} onClose={phone ? lower : terminal.dismiss} onPick={pick} />}
+      {phone && !talk && suggestions && <div className="ask-starters"><Suggestions sets={suggestions} away={!up || thread.length > 0} onPick={(ready, words) => ask(ready.ask, ready, tappedAt(words))} /></div>}
       {phone && <CornerClose className="ask-close" aria-label="Close the chat" onClick={lower} />}
       </div>
     </section>

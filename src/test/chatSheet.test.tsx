@@ -20,7 +20,7 @@ describe("the chat on a phone", () => {
   it("covers the page as a step in the history, and closes with an X or Back", async () => {
     render(page());
     expect(sheet()).toHaveAttribute("inert");
-    fireEvent.click(screen.getByRole("button", { name: first.ask }));
+    fireEvent.click(screen.getAllByRole("button", { name: first.ask })[0]);
     expect(sheet()).not.toHaveAttribute("inert");
     expect(document.querySelector("main")).toHaveAttribute("inert");
     expect(window.history.state?.chat).toBe(true);
@@ -35,6 +35,17 @@ describe("the chat on a phone", () => {
     act(() => { window.history.replaceState(null, ""); window.dispatchEvent(new PopStateEvent("popstate")); });
     expect(sheet()).toHaveAttribute("inert");
     expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens from the empty box with all three questions, and closes without having asked one", () => {
+    vi.spyOn(window.history, "back").mockImplementation(() => { window.history.replaceState(null, ""); window.dispatchEvent(new PopStateEvent("popstate")); });
+    render(page());
+    fireEvent.focus(screen.getByRole("textbox"));
+    expect(sheet()).not.toHaveAttribute("inert");
+    expect([...document.querySelectorAll(".ask-starters button")].map(button => button.textContent)).toEqual(WORK_SETS[0].ready.map(({ ask }) => ask));
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(sheet()).toHaveAttribute("inert");
+    expect(screen.queryByRole("log")).toBeNull();
   });
 });
 

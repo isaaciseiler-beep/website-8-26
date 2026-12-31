@@ -244,6 +244,10 @@
   .ask-sheet::before { content: ''; position: absolute; inset: 0 0 -240px; background: hsl(var(--background)); box-shadow: 0 -1px hsl(var(--foreground) / .14); }
   .ask-sheet .ask-thread { position: absolute; inset: calc(56px + env(safe-area-inset-top)) var(--home-edge) 0; justify-content: flex-end; }
   .ask-sheet[data-showing="terminal"] .ask-thread, .home-pane .ask-sheet:not([data-showing="terminal"]) .terminal { visibility: hidden; opacity: 0; transition: opacity 180ms linear, visibility 0s 180ms; }
+  /* Opened with nothing said yet, it has room for all three questions. They come up with it, right over the page's one. */
+  .ask-starters { position: absolute; inset: auto var(--home-edge) 0; transition: opacity 160ms linear, visibility 0s; }
+  .ask-starters .ask-suggestions button:nth-child(n+2) { display: block; }
+  .ask-sheet[data-showing="terminal"] .ask-starters, .ask-sheet:has(.ask-thread) .ask-starters { visibility: hidden; opacity: 0; transition: opacity 160ms linear, visibility 0s 160ms; }
   .ask-close.ask-close { position: absolute; color: hsl(var(--foreground)); }
 }
 
