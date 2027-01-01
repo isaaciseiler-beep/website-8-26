@@ -1,49 +1,13 @@
-import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Arrows } from "@/components/ArrowButton";
 import PlayMark from "@/components/PlayMark";
 import ProjectSourceLinks from "@/components/ProjectSourceLinks";
-import { useTheme } from "@/components/ThemeProvider";
 import { closeLine } from "@/lib/closeLine";
 import { projectItems, type ProjectMedia } from "@/lib/siteContent";
 import NotFound from "./NotFound";
 import { ProjectPicture } from "./project/ProjectPicture";
 import ProjectLayout, { ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
 
-/** A post from X, as tall as X says it is, so it never scrolls inside its frame. X hears nothing from a visitor until they ask for the post, so until then it is only its name and a link.
- * Without scrolling="no", some browsers leave a white strip for a scroll bar. */
-function Post({ href, title, theme }: { href: string; title: string; theme: string }) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  // It keeps the look it loaded with, because changing it would load the whole post again.
-  const [look] = useState(theme);
-  const [height, setHeight] = useState<number>();
-  const [asked, setAsked] = useState(false);
-  useEffect(() => {
-    const heard = (event: MessageEvent) => {
-      if (event.source !== frame.current?.contentWindow || event.origin !== "https://platform.twitter.com") return;
-      const tall = Number(event.data?.["twttr.embed"]?.params?.[0]?.height);
-      if (tall > 100 && tall < 2000) setHeight(tall);
-    };
-    window.addEventListener("message", heard);
-    return () => window.removeEventListener("message", heard);
-  }, []);
-  if (!asked) return (
-    <div className="project-post-card">
-      <button type="button" className="arrow-button project-link" onClick={() => setAsked(true)}><span><span className="project-link-outlet">Load the post from X<span className="sr-only">: </span></span>{title}</span></button>
-      <a href={href} target="_blank" rel="noopener noreferrer" className="arrow-button project-link"><span>See it on X</span><Arrows /></a>
-    </div>
-  );
-  return (
-    <div className="project-post" style={{ height }}>
-      {!height && <a href={href} target="_blank" rel="noopener noreferrer">See it on X</a>}
-      <iframe ref={frame} src={`https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=${look}&id=${href.split("/").pop()}`} title={title} scrolling="no" allowFullScreen />
-    </div>
-  );
-}
-
 function Media({ media }: { media: ProjectMedia }) {
-  const { resolvedTheme } = useTheme();
-  if (media.type === "x-post" && media.href) return <Post href={media.href} title={media.title ?? "Post on X"} theme={resolvedTheme} />;
   if (media.type === "video" && media.href) return (
     <figure className="project-picture">
       <a className="project-video loading-frame" href={media.href} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${media.title}`}>
@@ -69,7 +33,7 @@ export default function ProjectDetailPage() {
       {project.sections.map(section => {
         const media = (top: boolean) => section.media?.filter(item => (item.placement === "top") === top).map((item, index) => <Media key={index} media={item} />);
         return (
-          <ProjectSection key={section.heading} heading={section.heading} hideHeading={section.hideHeading} layout={section.layout}>
+          <ProjectSection key={section.heading} heading={section.heading} hideHeading={section.hideHeading}>
             {media(true)}
             {section.pullQuote && <blockquote><p>{closeLine(`“${section.pullQuote}”`)}</p>{section.quoteBy && <footer>{section.quoteBy}</footer>}</blockquote>}
             {section.paragraphs && <ProjectText paragraphs={section.paragraphs} questions={section.questions} />}

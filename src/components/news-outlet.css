@@ -1,0 +1,3 @@
+/* Every logo sits in a row of one height, in one flat grey. */
+.news-outlet { display: flex; align-items: center; height: var(--outlet-height, 20px); }
+.news-outlet svg { flex: none; width: auto; fill: currentColor; }
