@@ -47,7 +47,7 @@ const PROJECT_SETS: Record<string, SuggestionSet[]> = {
     ] },
     { part: from("Group Chats"), ready: [
       say("How did Isaac test Group Chats?", "As the person running the group. The assistant often said too little or sounded canned, so he asked for a way to set how active it is."),
-      say("Did Isaac go to OpenAI’s DevDay?", "Yes. He attended DevDay 2026 in San Francisco on September 29, and met Sam Altman."),
+      say("Did Isaac go to OpenAI’s DevDay?", "Yes. OpenAI’s community team invited him to DevDay 2026 in San Francisco on September 29. He talked about education and AI with Sam Altman, with a group of other students and people in education from across the United States and the world."),
       say("When did Isaac join ChatGPT Lab?", "In spring 2025, as part of OpenAI’s first cohort."),
     ] },
   ],

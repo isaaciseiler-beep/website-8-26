@@ -697,7 +697,15 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "DevDay 2026",
         paragraphs: [
-          "I attended OpenAI's DevDay in San Francisco on September 29, 2026, and met Sam Altman.",
+          "OpenAI's community team invited me to DevDay in San Francisco on September 29, 2026. I was able to talk about education and AI with Sam Altman, with a group of other students and people in education who came from across the United States and the world.",
+          "It was the biggest DevDay ever, with more than 20 major announcements. One was dots, always-on agents that get to know what matters to you and keep working on your behalf.",
+        ],
+        links: [
+          { label: "Read the DevDay 2026 recap", href: "https://openai.com/index/devday-2026-recap/" },
+        ],
+        media: [
+          { type: "image", placement: "top", natural: true, src: "/project-images/devday-keynote.jpg", width: 1600, height: 1200, alt: "A speaker on stage at DevDay beside a large screen reading “dots”, seen over a full crowd" },
+          { type: "image", placement: "bottom", natural: true, src: "/project-images/devday-group.jpg", width: 1600, height: 1200, alt: "A large group wearing blue lanyards, smiling and waving in front of tall windows" },
         ],
       },
     ],
