@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const routes = [
-  { path: "/", text: /Summation/i },
+  { path: "/", text: /Helping Shape OpenAI/i },
   { path: "/work", text: /Mapping the Rise of AI/i },
   { path: "/photos", text: /Australia/i },
   { path: "/photos/map", text: /Australia/i },

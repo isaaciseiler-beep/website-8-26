@@ -17,22 +17,23 @@ const OPENINGS: Record<string, { title: string; focus: string }> = {
 export const openingTitle = (id: string) => OPENINGS[id]?.title ?? projectItems.find(project => project.id === id)?.title ?? "";
 
 /** The project's picture, in a frame that CSS alone sizes, so the page before it can show the same one. */
-export function OpeningPicture({ id, src, alt }: { id: string; src: string; alt: string }) {
-  return <ProjectPicture src={src} alt={alt} eager focus={OPENINGS[id]?.focus} />;
+export function OpeningPicture({ id, src, alt, arrives = "first" }: { id: string; src: string; alt: string; arrives?: "first" | "later" | "already" }) {
+  return <ProjectPicture src={src} alt={alt} eager={arrives !== "later"} atOnce={arrives === "already"} focus={OPENINGS[id]?.focus} />;
 }
 
 /** Scrolled this far down, the title gives way to the chat box. It comes back this near the top. The gap keeps a small wobble from playing both. */
 const LEAVES = 60;
 const RETURNS = 20;
 /** As long as the page switch (page-change.css). */
-const SWAP_MS = 320;
+export const SWAP_MS = 320;
 
 /** Swaps the title for the chat box, and back. Scrolling only sets it off; it plays by itself, as the same downward wipe as a change of page.
  * `data-at-start` is on while the title has the spot, and `data-swapping` while the wipe plays. */
-export function useOpening(page: RefObject<HTMLElement>) {
+export function useOpening(page: RefObject<HTMLElement>, inPlace = false) {
   useLayoutEffect(() => {
     const element = page.current;
     if (!element) return;
+    if (inPlace) window.scrollTo({ top: 0, behavior: "instant" });
     let atStart = scrollY < LEAVES;
     let swapping = 0;
     const from = performance.now();
@@ -50,5 +51,5 @@ export function useOpening(page: RefObject<HTMLElement>) {
     };
     addEventListener("scroll", read, { passive: true });
     return () => { clearTimeout(swapping); element.removeAttribute("data-swapping"); removeEventListener("scroll", read); };
-  }, [page]);
+  }, [page, inPlace]);
 }

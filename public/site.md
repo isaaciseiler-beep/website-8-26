@@ -486,7 +486,11 @@ I tested it as the person running the group. The assistant often said too little
 
 ### DevDay 2026
 
-I attended OpenAI's DevDay in San Francisco on September 29, 2026, and met Sam Altman.
+OpenAI’s community team invited me to DevDay in San Francisco on September 29, 2026. I was able to talk about education and AI with Sam Altman, with a group of other students and people in education who came from across the United States and the world.
+
+It was the biggest DevDay ever, with more than 20 major announcements. One was dots, always-on agents that get to know what matters to you and keep working on your behalf.
+
+- [Read the DevDay 2026 recap](https://openai.com/index/devday-2026-recap/)
 
 ---
 
@@ -530,7 +534,7 @@ Move the model over, and nothing you ask goes to the cloud. Each square is about
 
 ### The AI checks its facts
 
-Small models make things up. So the one on your laptop, LFM2.5, answers from my notes, and plain code looks up every number and name it writes.
+Small models make things up. So what this one says about me is checked against my notes before you see a word.
 
 ### Your data stays yours
 
@@ -542,11 +546,11 @@ A router sends each question to the quickest thing that can answer it. The big m
 
 ### A small model thinks deeper
 
-That last resort is Inkling 2 Mini, an open model from Thinking Machines. Its 12 middle layers run three times per word, so 24 stored layers do the work of 48.
+That last resort is Inkling 2 Mini, an open model from Thinking Machines. It runs its middle layers three times for every word, so 24 layers do the work of 48.
 
 ### Optimized for your agent
 
-Read the whole site from a terminal. Connect with one line, ask a question, and the answer comes straight from my pages. Even the photos print as text.
+Read the whole site from a terminal. Connect with one line, ask a question, and the answer comes straight from my pages. It can look through my photos too.
 
 ### AI search can read every page
 
@@ -554,7 +558,7 @@ Most AI crawlers can’t see a page the way you do. So each one has a twin in pl
 
 ### Every move feels smooth
 
-Photos ride a critically damped spring, so they stop without a bounce. Click to turn the page: 320 milliseconds, at about 120 frames a second on my Mac.
+Point at a photo and it opens on a critically damped spring, so it stops without a bounce. Click to turn the page: 320 milliseconds, at about 120 frames a second on my Mac.
 
 ### Even getting lost is fun
 

@@ -68,7 +68,7 @@ function DecodedPhoto({ src, index, reduced }: { src: string; index: number; red
     </AnimatePresence>
   </div>
     <p role="status" aria-atomic="true" className={failed ? 'photo-preview-error' : 'sr-only'}>
-      {failed ? 'This photograph could not load. Try another photograph.' : ''}
+      {failed ? 'This photograph could not load. Try another photograph.' : displayed ? '' : 'Loading photograph…'}
     </p>
   </>;
 }

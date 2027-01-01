@@ -1,17 +1,19 @@
 import { expect, test } from '@playwright/test';
+import { standInPhotos } from './photos';
 
 test('photo viewer holds its image, supports rapid navigation, and restores focus', async ({ page }) => {
-  await page.goto('/');
-  const album = page.getByRole('link', { name: /^Open .* album$/ }).or(page.getByRole('button', { name: /^Open .* album$/ })).first();
-  await album.click();
+  await standInPhotos(page);
+  await page.goto('/photos');
+  await page.getByRole('button', { name: /^Open .* album$/ }).or(page.getByRole('link', { name: /^Open .* album$/ })).first().click();
   const photo = page.getByRole('button', { name: /^Open .* photograph 1$/ });
   await photo.click();
-  await expect(page.locator('.photo-preview-image')).toBeVisible();
+  await expect(page.locator('.photo-preview-image').first()).toBeVisible();
   await page.getByRole('button', { name: 'Next photograph', exact: true }).click();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('heading', { name: /Photograph 3 of/ })).toBeVisible();
   await expect(page.locator('.photo-preview-stage')).toHaveAttribute('aria-busy', 'false');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(photo).toBeFocused();
+  // The viewer closes onto the photograph it was showing.
+  await expect(page.getByRole('button', { name: /^Open .* photograph 3$/ })).toBeFocused();
 });

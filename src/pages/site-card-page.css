@@ -13,27 +13,26 @@
 .site-card .row + .row {
   margin-top: 3px;
 }
-/* Titles slide out of sight under this, so they never run through the logo. */
-.site-card::before {
-  content: "";
-  position: fixed;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  width: calc(var(--page-side) - 8px);
-  height: 64px;
-  background: hsl(var(--background));
-  pointer-events: none;
-}
 .site-card .row {
   display: grid;
   grid-template-columns: var(--page-side) minmax(0, 1fr) max(24px, env(safe-area-inset-right));
 }
+/* Every card's words share one spot at the foot of the left column, and only the current card's show. The rest stay readable to a screen reader. */
 .site-card .about {
-  position: sticky;
-  top: 72px;
-  align-self: start;
-  padding: 0 40px 56px 24px;
+  position: fixed;
+  bottom: max(var(--page-start), env(safe-area-inset-bottom));
+  left: 24px;
+  width: calc(var(--page-side) - 48px);
+  pointer-events: none;
+}
+.site-card .about > * {
+  opacity: 0;
+}
+.site-card .about.now > * {
+  opacity: 1;
+}
+.site-card .about.now {
+  pointer-events: auto;
 }
 .site-card :is(h2, h3) {
   font-weight: 400;
@@ -50,9 +49,6 @@
   max-width: 22em;
   text-wrap: pretty;
 }
-.site-card h1 + .row .about {
-  padding-top: calc(72px - var(--page-start));
-}
 
 .site-card .card {
   --h: max(480px, min(calc(100svh - 72px), calc((100vw - 24px) * 0.42)));
@@ -62,6 +58,22 @@
   padding: 32px;
   background: hsl(var(--card-fill));
   overflow: hidden;
+}
+/* Each card fills the window and holds for a fifth of it before the next one pushes it on. This is ordinary scrolling, so a flick goes straight through. */
+@media (min-width: 768px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+  .site-card .row {
+    grid-auto-rows: minmax(calc(100svh - 2 * var(--page-start) + 20svh), auto);
+  }
+  .site-card .card {
+    --h: calc(100svh - 2 * var(--page-start));
+    position: sticky;
+    top: var(--page-start);
+    align-self: start;
+    height: var(--h);
+  }
+}
+.site-card .card {
+  grid-column: 2;
 }
 .site-card .card.bare {
   padding: 0;
@@ -95,15 +107,14 @@
   cursor: pointer;
 }
 
-/* the flag, to the EU's own proportions */
-.site-card .law {
-  justify-content: space-between;
-  gap: 40px;
+/* The flag fills the top half, edge to edge, and the three facts sit under it in two straight columns. */
+.site-card .card.law {
+  padding: 0;
 }
 .site-card #card-kept {
-  width: clamp(180px, 42%, 400px);
-  aspect-ratio: 3/2;
-  border-radius: 6px;
+  flex: 1;
+  min-height: 0;
+  background: #039;
   overflow: hidden;
 }
 .site-card #card-kept svg {
@@ -121,82 +132,121 @@
 }
 .site-card .laws {
   margin: 0;
-  font-size: var(--say);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  padding: 10px 32px;
+  font-size: clamp(16px, 1.5vw, 24px);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 .site-card .laws div {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 24px;
-  padding-top: 0.7em;
+  padding: clamp(14px, 1.5vw, 24px) 0;
+}
+.site-card .laws div + div {
+  border-top: 1px solid hsl(var(--foreground) / 0.1);
 }
 .site-card .laws dd {
   margin: 0;
   color: var(--soft);
-  text-align: right;
-  white-space: nowrap;
 }
 
-/* the check */
+/* One small story, in the look of the site's own chat. */
 .site-card #card-num {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  cursor: pointer;
-}
-.site-card #card-num small {
-  display: block;
-  margin-bottom: 6px;
-  font-size: var(--text-base);
-  color: var(--soft);
-}
-.site-card #card-num p {
+  justify-content: center;
+  gap: clamp(28px, 3vw, 48px);
   font-size: var(--say);
-  line-height: 1.25;
+  line-height: 1.3;
   letter-spacing: -0.02em;
-  min-height: 1.25em;
-  white-space: nowrap;
 }
-.site-card #card-num div {
+.site-card #card-num .asked {
+  align-self: flex-end;
+  max-width: 84%;
+  padding: 0.5em 0.75em;
+  border-radius: var(--site-corner-radius);
+  background: hsl(var(--bar-fill));
+  opacity: 0;
   transition: opacity var(--fade);
 }
-.site-card #card-num div:not(:last-child) p {
-  color: color-mix(in srgb, hsl(var(--foreground)) 50%, transparent);
+.site-card #card-num .reply {
+  display: grid;
+  max-width: 88%;
 }
-.site-card #card-num b {
-  font-weight: 400;
-  transition: color var(--fade);
+.site-card #card-num .reply p {
+  grid-area: 1/1;
 }
-.site-card #card-num b:first-child {
+.site-card #card-num .draft {
+  transition: opacity var(--fade);
+}
+.site-card #card-num :is(.draft > span, .sent) {
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+.site-card #card-num :is(.asked, .draft > span, .sent).in {
+  opacity: 1;
+}
+.site-card #card-num .sent {
+  text-wrap: pretty;
+}
+.site-card #card-num .wrong {
+  position: relative;
   display: inline-block;
-  min-width: 1.25em;
-  text-align: center;
 }
-.site-card #card-num b.ok {
-  color: hsl(var(--foreground));
+.site-card #card-num .caught > span {
+  transition: opacity 0.9s ease;
 }
-.site-card #card-num b.no {
-  color: #e5484d;
+.site-card #card-num .caught > span.in {
+  opacity: 0.4;
 }
-.site-card #card-num svg {
+.site-card #card-num .caught > .wrong.in {
+  opacity: 1;
+}
+.site-card #card-num .wrong i {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 52% -0.16em auto;
+  height: 2px;
+  border-radius: 1px;
+  background: #e5484d;
+  transform: scaleX(0);
+  transform-origin: left;
 }
-.site-card #card-num svg {
-  transition: opacity var(--fade);
+.site-card #card-num .caught .wrong i {
+  transform: none;
+  transition: transform 0.7s cubic-bezier(0.5, 0, 0.2, 1);
 }
-.site-card #card-num path {
-  fill: none;
-  stroke: hsl(var(--foreground));
-  stroke-width: 2;
-  stroke-linecap: round;
-  transition: stroke var(--fade);
+.site-card #card-num .wrong small {
+  position: absolute;
+  top: 100%;
+  left: -0.16em;
+  margin-top: 6px;
+  color: #e5484d;
+  font-size: var(--text-base);
+  letter-spacing: 0;
+  white-space: nowrap;
+  opacity: 0;
 }
-.site-card #card-num path.no {
-  stroke: #e5484d;
+.site-card #card-num .caught .wrong small {
+  opacity: 1;
+  transition: opacity 0.6s ease 0.5s;
+}
+.site-card #card-num .draft.gone {
+  opacity: 0;
+}
+html:not(.dark) .site-card #card-num .asked {
+  background: hsl(var(--foreground) / 0.08);
+}
+/* Without motion the whole story shows at once. */
+.site-card.is-still #card-num :is(.asked, .draft > span, .sent, .wrong small) {
+  opacity: 1;
+}
+.site-card.is-still #card-num .wrong i {
+  transform: none;
+}
+.site-card.is-still #card-num .reply .sent {
+  grid-area: 2/1;
+  margin-top: 64px;
 }
 
 /* the route */
@@ -222,48 +272,17 @@
   color: var(--soft);
 }
 
-/* Inkling */
-.site-card #card-ink {
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-}
+/* Inkling: the number sits inside the loop */
 .site-card #card-ink p {
-  margin-bottom: 14px;
-  font-size: var(--say);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  transition: opacity var(--fade);
-}
-.site-card .bars {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-.site-card .bars:nth-of-type(1) {
-  width: 49%;
-}
-.site-card .bars + p {
-  margin-top: 40px;
-}
-.site-card .bars i {
-  flex: 1;
-  margin-right: 0.55%;
-  border-radius: 3px;
-  background: color-mix(in srgb, hsl(var(--foreground)) 30%, hsl(var(--card-fill)));
-}
-.site-card .bars:nth-of-type(1) i {
-  margin-right: 1.1%;
-}
-.site-card .bars .mid {
-  background: color-mix(in srgb, hsl(var(--foreground)) 95%, hsl(var(--card-fill)));
-}
-.site-card .bars:nth-of-type(2) i {
-  position: relative;
-  box-shadow: var(--gap, 0) 0 hsl(var(--card-fill));
-}
-.site-card .bars .gap {
-  margin-left: 1% !important;
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: center;
+  height: 60%;
+  font-size: clamp(64px, 9vw, 150px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* page change: the site's own */
@@ -307,56 +326,26 @@
   background: linear-gradient(hsl(var(--background)) 57%, hsl(var(--background) / 0.84) 65%, hsl(var(--background) / 0.5) 77%, hsl(var(--background) / 0.16) 90%, hsl(var(--background) / 0));
 }
 
+/* A page, and under it the text AI reads. The page shows through a window whose right edge fades out; the haze blurs what is under that edge. */
 .site-card #card-twin {
-  cursor: ew-resize;
-  touch-action: pan-y;
+  --edge: clamp(180px, 30vw, 440px);
+  --reach: calc(100cqw + var(--edge));
+  container-type: size;
   overflow: hidden;
-  --x: 100%;
-}
-.site-card #card-twin > * {
-  position: absolute;
-  inset: 0;
-  padding: 32px;
-}
-.site-card .seen {
-  z-index: 1;
-  background: hsl(var(--card-fill));
-  clip-path: inset(0 calc(100% - var(--x)) 0 0);
-  display: flex;
-  flex-direction: column;
-}
-.site-card .seen h3 {
-  margin: 0 0 8px;
-  font-size: var(--say);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-.site-card .seen p {
-  max-width: 36em;
-  margin-bottom: 20px;
-}
-.site-card .seen div {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  border-radius: 6px;
-  overflow: hidden;
-}
-.site-card .seen img {
-  position: absolute;
-  right: 0;
-  width: 126%;
-  height: 100%;
-  object-fit: cover;
-  max-width: none;
 }
 .site-card .read {
+  position: absolute;
+  inset: 0;
   margin: 0;
+  padding: 32px;
   background: hsl(var(--bar-fill));
   color: var(--soft);
   white-space: pre-wrap;
-  font: clamp(13px, 1.1vw, 16px)/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    clamp(13px, 1.1vw, 16px)/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
   overflow: hidden;
   columns: 2;
   column-gap: 64px;
@@ -366,13 +355,142 @@
   font-weight: 400;
   color: hsl(var(--foreground));
 }
-.site-card #card-twin > i {
-  z-index: 2;
-  inset: 0 auto 0 var(--x);
-  width: 2px;
-  margin-left: -1px;
-  padding: 0;
-  background: hsl(var(--foreground));
+.site-card :is(.sweep, .haze) {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--reach);
+  overflow: hidden;
+  pointer-events: none;
+}
+.site-card .sweep {
+  -webkit-mask-image: linear-gradient(to left, transparent calc(var(--edge) * 0.3), rgb(0 0 0 / 0.5) calc(var(--edge) * 0.5), #000 calc(var(--edge) * 0.7));
+  mask-image: linear-gradient(to left, transparent calc(var(--edge) * 0.3), rgb(0 0 0 / 0.5) calc(var(--edge) * 0.5), #000 calc(var(--edge) * 0.7));
+}
+.site-card :is(.sweep, .seen, .haze) {
+  will-change: transform;
+}
+.site-card .haze i {
+  position: absolute;
+  inset: 0 calc(var(--edge) * var(--in)) 0 auto;
+  width: calc(var(--edge) * (1 - 2 * var(--in)));
+  backdrop-filter: blur(var(--soften));
+  -webkit-backdrop-filter: blur(var(--soften));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 40%, #000 60%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 40%, #000 60%, transparent);
+}
+/* Each is narrower and softer than the last, so the blur deepens toward the middle of the edge. */
+.site-card .haze i:nth-child(1) {
+  --in: 0;
+  --soften: 3px;
+}
+.site-card .haze i:nth-child(2) {
+  --in: 0.12;
+  --soften: 8px;
+}
+.site-card .haze i:nth-child(3) {
+  --in: 0.24;
+  --soften: 18px;
+}
+/* A project page as it opens: its title at the bottom left, its picture down the right. */
+.site-card .seen {
+  display: grid;
+  grid-template-columns: 35.15% minmax(0, 1fr);
+  align-items: end;
+  width: 100cqw;
+  height: 100%;
+  padding: 32px;
+  background: hsl(var(--card-fill));
+}
+.site-card .seen h3 {
+  margin: 0;
+  padding-right: 24px;
+  font-size: clamp(24px, 2.9vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.site-card .seen div {
+  position: relative;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.site-card .seen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 50%;
+}
+.site-card.is-still :is(.sweep, .haze) {
+  transform: translateX(-50%);
+}
+.site-card.is-still .seen {
+  transform: translateX(calc(var(--reach) / 2));
+}
+/* A terminal window, in the site's greys. */
+/* A terminal is dark in either theme, and its photos need that to read. */
+.site-card .shell {
+  --soft: hsl(var(--foreground) / var(--quiet));
+  color: hsl(var(--foreground));
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border: 1px solid hsl(var(--foreground) / 0.12);
+  border-radius: var(--site-corner-radius);
+  background: hsl(var(--background));
+  overflow: hidden;
+}
+.site-card .shell-bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  background: hsl(var(--bar-fill));
+  color: var(--soft);
+  font-size: var(--text-small);
+}
+.site-card .shell-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: hsl(var(--foreground) / 0.22);
+}
+.site-card .shell-bar span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.site-card .shell-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 20px 14px;
+}
+.site-card .shell .caret {
+  display: inline-block;
+  width: 1ch;
+  height: 1.2em;
+  margin-left: 1px;
+  vertical-align: -0.22em;
+  background: hsl(var(--foreground) / 0.8);
+}
+.site-card .next {
+  margin-top: 10px;
+  opacity: 0;
+  white-space: pre;
+  font:
+    16px/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.site-card .next i:first-child {
+  color: var(--soft);
+  font-style: normal;
 }
 .site-card .card-terminal .who {
   display: flex;
@@ -406,7 +524,11 @@
   min-height: 6.2em;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: 16px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    16px/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
 }
 .site-card .card-terminal pre b {
   font-weight: 400;
@@ -416,7 +538,7 @@
   color: var(--soft);
 }
 .site-card #card-term {
-  margin-top: 16px;
+  margin-top: 12px;
   cursor: pointer;
 }
 
@@ -466,7 +588,7 @@
   display: grid;
   grid-template-columns: var(--page-side) minmax(0, 1fr) max(24px, env(safe-area-inset-right));
   align-items: center;
-  padding: 72px 0 88px;
+  padding-top: 72px;
 }
 .site-card .built h2 {
   padding-left: 24px;
@@ -504,23 +626,19 @@
 }
 .site-card .built .small-print {
   display: flex;
-  gap: 24px;
-  grid-column: 2;
-  justify-self: start;
-  margin: 56px 0 0 32px;
+  grid-column: 1 / -1;
+  justify-content: center;
+  margin-top: 40px;
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
+  font-size: var(--text-small);
 }
 .site-card .small-print a {
-  position: relative;
+  padding: 12px 14px;
   color: var(--soft);
   transition: color 0.22s var(--motion-ease);
 }
 .site-card .small-print a:hover {
   color: hsl(var(--foreground));
-}
-.site-card .small-print a::before {
-  content: "";
-  position: absolute;
-  inset: -10px -8px;
 }
 .site-card .built svg {
   width: 26px;
@@ -532,27 +650,12 @@
 
 @media (max-width: 1279px) {
   .site-card .card-terminal pre {
-    min-height: 7.75em;
-  }
-}
-@media (max-width: 1023px) {
-  .site-card .laws div {
-    display: block;
-    padding-top: 16px;
-  }
-  .site-card .laws dd {
-    text-align: left;
-    font-size: var(--text-base);
-    letter-spacing: 0;
-    line-height: 24px;
+    min-height: 9.3em;
   }
 }
 @media (max-width: 767px) {
   .site-card {
     padding: var(--page-start) 24px 0;
-  }
-  .site-card::before {
-    content: none;
   }
   .site-card .row + .row {
     margin-top: 72px;
@@ -564,10 +667,14 @@
   .site-card .row > * {
     width: 100%;
   }
-  .site-card .about,
-  .site-card h1 + .row .about {
+  .site-card .about {
     position: static;
+    width: auto;
     padding: 0 0 20px;
+    pointer-events: auto;
+  }
+  .site-card .about > * {
+    opacity: 1;
   }
   .site-card .about h2 {
     margin-bottom: 8px;
@@ -585,8 +692,19 @@
   .site-card .card.card.bare {
     padding: 0;
   }
-  .site-card .law {
-    gap: 40px;
+  .site-card .card.card.law {
+    padding: 0;
+  }
+  .site-card #card-kept {
+    flex: none;
+    aspect-ratio: 3/2;
+  }
+  .site-card .laws {
+    padding: 4px 20px;
+  }
+  .site-card .laws div {
+    display: block;
+    padding: 14px 0;
   }
   .site-card figure {
     flex: none;
@@ -600,20 +718,37 @@
   .site-card #card-twin {
     aspect-ratio: 1/1.25;
   }
-  .site-card #card-twin > :not(i) {
+  .site-card .seen {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
     padding: 20px;
   }
-  .site-card #card-twin .read {
-    columns: auto;
+  .site-card .seen div {
+    flex: 1;
+    order: -1;
+    height: auto;
   }
-  .site-card .seen p {
-    font-size: 15px;
+  .site-card .seen img {
+    position: absolute;
+  }
+  .site-card .seen h3 {
+    padding: 0;
   }
   .site-card .read {
+    padding: 20px;
     font-size: 13px;
+    columns: auto;
   }
-  .site-card #card-num {
-    aspect-ratio: auto;
+  .site-card .card.card-terminal {
+    padding: 14px;
+  }
+  .site-card .shell-body {
+    padding: 12px 14px;
+  }
+  .site-card .next {
+    font-size: 13px;
   }
   .site-card #card-term {
     aspect-ratio: 1;
@@ -625,12 +760,9 @@
   .site-card .card-terminal .who {
     margin-top: 16px;
   }
-  .site-card .built .small-print {
-    margin: 48px 0 0;
-  }
   .site-card .built {
     display: block;
-    padding: 64px 0 72px;
+    padding-top: 64px;
   }
   .site-card .built h2 {
     padding: 0 0 24px;
@@ -648,8 +780,11 @@
   .site-card #card-num {
     height: 360px;
   }
-  .site-card #card-num p {
-    font-size: min(17px, 4.3vw);
+  .site-card #card-num {
+    font-size: 18px;
+  }
+  .site-card #card-num .reply {
+    max-width: none;
   }
   .site-card .ends {
     flex-wrap: wrap;
