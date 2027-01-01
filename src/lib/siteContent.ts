@@ -77,6 +77,8 @@ export interface ProjectMedia {
     width?: number;
     height?: number;
     alt: string;
+    /** The point that stays in view when it is cropped. */
+    focus?: string;
     caption?: string;
   }[];
 }
@@ -582,11 +584,11 @@ export const projectItems: ProjectItem[] = [
         media: [
           {
             type: "gallery",
-            layout: "two-up",
+            layout: "two-up-square",
             placement: "top",
             images: [
               { src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-cover.png`, width: 2000, height: 1125, alt: "Cover of the 100 Chats book" },
-              { src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-chat-4.png`, width: 2000, height: 1125, alt: "The 100 Chats book open to one of its chats" },
+              { src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-chat-4.png`, width: 2000, height: 1125, alt: "The 100 Chats book open to one of its chats", focus: "47% 50%" },
             ],
           },
         ],
