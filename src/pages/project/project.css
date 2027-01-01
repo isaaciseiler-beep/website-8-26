@@ -22,7 +22,7 @@
 /* A project opens with its picture, level with the tip of the back arrow, then its title and summary. Together they fill the first screen down to the foot of the chat box, so the story starts below the fold. The picture takes the height that is left. */
 .project-page:has(> .project-opening) { --opening-top: calc(var(--home-top) + 7px); --opening-end: var(--home-edge); padding-top: var(--opening-top); }
 .project-opening { display: flex; flex-direction: column; min-height: calc(100svh - var(--opening-top) - var(--opening-end)); }
-.project-opening .project-picture { flex: 1 1 0; min-height: 140px; max-height: 125cqi; }
+.project-opening .project-picture { flex: 1 1 0; min-height: 88px; max-height: 125cqi; }
 .project-opening .project-picture > div { height: 100%; aspect-ratio: auto; }
 .project-page .project-opening h1 { margin-top: clamp(20px, 3.4cqi, 38px); font-size: clamp(36px, min(8.6cqi, 10svh), 96px); line-height: 1.02; letter-spacing: -.035em; }
 .project-page .project-summary { margin-top: clamp(14px, 2.2cqi, 24px); color: var(--project-quiet); }
@@ -107,3 +107,6 @@
 }
 /* The back arrow sits lower in its larger touch target. */
 @media (pointer: coarse) { @container home (min-width: 760px) { .project-page:has(> .project-opening) { --opening-top: calc(var(--home-top) + 17px); } } }
+
+/* A phone held sideways has no room for the list above the chat. */
+@media (max-height: 519px) { .project-contents { display: none; } }
