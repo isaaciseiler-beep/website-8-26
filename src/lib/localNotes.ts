@@ -99,7 +99,7 @@ export const holdsUp = (reply: string, notes: string) => {
 const admits = (reply: string) => /\b(?:don['’]t|do not) (?:know|have|say|mention)|\bnot (?:sure|mentioned|specified)\b|\bthe (?:notes|facts)\b/i.test(reply);
 
 /** The things on the site that people name without naming Isaac. */
-const OURS = /\b(?:summation|fulbright|boehringer|chatgpt lab|taiwan lab|field guide|thesis|dccc|100[ -]day|(?:ai )?(?:index|benchmark)|this (?:site|website|project|page|report))\b/;
+const OURS = /\b(?:summation|fulbright|boehringer|chatgpt lab|taiwan lab|field guide|nine use cases|thesis|dccc|100[ -]day|(?:ai )?(?:index|benchmark)|this (?:site|website|project|page|report))\b/;
 const POINTS = /\b(?:it|its|that|this|those|these|he|his|they|there|then)\b/;
 /** "How long did that take?" and "Why?" are about whatever came before. "Why is the sky blue?" brings its own subject. */
 const pointsBack = (question: string, subject: Subject) => {

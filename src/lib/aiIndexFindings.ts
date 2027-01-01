@@ -3,7 +3,8 @@ import { aiIndexStates, type AiIndexCriterionKey } from "./aiStateGovIndex.js";
 /** What the state AI index page says, kept apart from its charts so the plain HTML and the .md file say it too. */
 export const HEADINGS = ["Overview", "Rankings", "How scores spread", "What’s missing", "Score and budget", "Recommendations", "How it was scored"];
 
-export const ranked = [...aiIndexStates].sort((a, b) => b.compositeScore - a.compositeScore).map((state, index) => ({ ...state, rank: index + 1 }));
+/** Governments with the same score share a place, so the last six are all 51st. */
+export const ranked = [...aiIndexStates].sort((a, b) => b.compositeScore - a.compositeScore).map((state, _, all) => ({ ...state, rank: all.findIndex(({ compositeScore }) => compositeScore === state.compositeScore) + 1 }));
 
 const middle = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);

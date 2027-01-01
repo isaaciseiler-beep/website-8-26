@@ -262,7 +262,7 @@ const NAMED = ranked.map(({ state }) => [state.toLowerCase().replace(/[^a-z ]/g,
 const stateIn = (words: string) => NAMED.find(([name]) => ` ${words} `.includes(` ${name} `));
 const atState = (state: string): Ready => {
   const one = ranked.find(entry => entry.state === state)!;
-  return { ...byAsk("How did Isaac score each state?"), text: `${state === "District of Columbia" ? "Washington, D.C." : state} scored ${Math.round(one.compositeScore)} out of 100, number ${one.rank} of ${ranked.length}.`, pick: state };
+  return { ...byAsk("How did Isaac score each state?"), text: `${state === "District of Columbia" ? "Washington, D.C." : state} scored ${Math.round(one.compositeScore)} out of 100, ${one.rank === ranked.at(-1)!.rank ? `tied for last of ${ranked.length}` : `number ${one.rank} of ${ranked.length}`}.`, pick: state };
 };
 /** "How did Ohio score?" opens the map at Ohio. Every other word has to be about the scores. */
 const stateAsked = (words: string): Ready | undefined => {

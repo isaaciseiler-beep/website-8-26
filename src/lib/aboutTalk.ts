@@ -39,7 +39,7 @@ export const READY: Ready[] = [
   { id: "experience", ask: "Where did Isaac work?", text: said(roles), rows: roles },
   { id: "openai", ask: "What did Isaac do at ChatGPT Lab?", text: "He was in the first cohort, testing ChatGPT products before launch.", view: "products", card: project("openai-product-testing-and-feedback") },
   { id: "congress", ask: "What did Isaac build in Congress?", text: "As communications director, he helped launch a new congressional office, built its local-to-national press network, and led its 100 Day Report.", card: project("congressional-office-setup-100-day-report") },
-  { id: "taiwan", ask: "What did Isaac lead in Taiwan?", text: "He pitched and led a six-session ChatGPT lab for 20 educators, then published a field guide with OpenAI’s education team.", card: project("fulbright-focus-group-sponsored-by-openai") },
+  { id: "taiwan", ask: "What did Isaac lead in Taiwan?", text: "He pitched and led a six-session ChatGPT lab for 20 educators, then published a guide to nine use cases with OpenAI’s education team.", card: project("fulbright-focus-group-sponsored-by-openai") },
   { id: "states", ask: "How did Isaac benchmark state AI?", text: "On 15 public criteria, published with the Council of State Governments. Most scored below 50 out of 100.", view: "bars", card: project("artificial-intelligence-in-state-government-index") },
   { id: "thesis", ask: "What did Isaac’s thesis look into?", text: "Local journalism in Australia, through 17 in-depth interviews. The names are aliases.", view: "quotes", card: project("senior-thesis-local-journalism") },
   { id: "education", ask: "What did Isaac study?", text: said(education), rows: education },

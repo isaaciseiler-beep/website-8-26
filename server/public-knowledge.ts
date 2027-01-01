@@ -99,7 +99,7 @@ const PROJECT_PROFILES: Record<
   "fulbright-focus-group-sponsored-by-openai": {
     role: "Program proposer, curriculum designer, and facilitator",
     skills: ["AI literacy", "education", "facilitation", "curriculum design", "cross-cultural communication", "product adoption"],
-    outcomes: ["Built a six-session educator lab", "Published a field guide with OpenAI's education team", "Adapted the work into a conference workshop"],
+    outcomes: ["Built a six-session educator lab", "Published a guide to nine use cases with OpenAI's education team", "Adapted the work into a conference workshop"],
     metrics: ["20 educators", "19 institutions", "6 counties", "12 grade levels", "250+ conference attendees"],
     tags: ["Fulbright", "Taiwan", "OpenAI", "ChatGPT", "education", "teachers", "AI literacy", "workshop"],
     limitations: ["Credit OpenAI for the broader ChatGPT Lab framework. Isaac pitched and led the local Taiwan program with OpenAI and ChatGPT for Education support; do not imply that he invented the Local Labs model."],

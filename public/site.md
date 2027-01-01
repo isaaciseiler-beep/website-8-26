@@ -185,11 +185,11 @@ Scores are out of 100, from August 2025.
 | 49 | Louisiana | 12.4 | $22.6B |
 | 50 | Alaska | 11.8 | $8.3B |
 | 51 | American Samoa | 1.0 | $730M |
-| 52 | Missouri | 1.0 | $26.8B |
-| 53 | New Mexico | 1.0 | $10.5B |
-| 54 | Northern Mariana Islands | 1.0 | $160M |
-| 55 | Virgin Islands | 1.0 | $1.4B |
-| 56 | Wyoming | 1.0 | $4.5B |
+| 51 | Missouri | 1.0 | $26.8B |
+| 51 | New Mexico | 1.0 | $10.5B |
+| 51 | Northern Mariana Islands | 1.0 | $160M |
+| 51 | Virgin Islands | 1.0 | $1.4B |
+| 51 | Wyoming | 1.0 | $4.5B |
 
 ### How scores spread
 
