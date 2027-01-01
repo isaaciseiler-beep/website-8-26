@@ -79,7 +79,7 @@ export default function VisitorMap({ countries, nameOf }: { countries: { name: s
         if (!map.getLayer("land")) return;
         const { x, y } = point;
         // What is right there, or else a small place close by, like Singapore.
-        const codes = (area: Parameters<MapboxMap["queryRenderedFeatures"]>[0]) => map.queryRenderedFeatures(area, { layers: ["land"] }).map(({ properties }) => String(properties?.iso_3166_1)).find(code => counts.has(code));
+        const codes = (area: [number, number] | [[number, number], [number, number]]) => map.queryRenderedFeatures(area, { layers: ["land"] }).map(({ properties }) => String(properties?.iso_3166_1)).find(code => counts.has(code));
         setAt(codes([x, y]) ?? codes([[x - 8, y - 8], [x + 8, y + 8]]) ?? null);
       });
       map.on("mouseout", () => setAt(null));
