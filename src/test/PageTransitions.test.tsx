@@ -9,7 +9,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PageTransitions from '@/components/PageTransitions';
-import useProjectReturn from '@/hooks/useProjectReturn';
 import { readNavigationPosition, saveNavigationPosition } from '@/lib/navigationScroll';
 
 const { warm } = vi.hoisted(() => ({ warm: vi.fn((_path: string) => Promise.resolve()) }));
@@ -92,21 +91,6 @@ it('keeps separate positions for repeated visits to the same URL', () => {
   saveNavigationPosition(first); saveNavigationPosition(second);
   expect(readNavigationPosition(first)?.y).toBe(800);
   expect(readNavigationPosition(second)?.y).toBe(120);
-});
-
-it('returns to the actual Work history entry, with /work as the direct-link fallback', async () => {
-  function Detail() {
-    const { back } = useProjectReturn();
-    return <button onClick={back}>Back to work</button>;
-  }
-  function RouteName() { return <p>{useLocation().pathname}</p>; }
-  const view = render(<MemoryRouter initialEntries={['/work', { pathname: '/projects/example', state: { fromWork: true } }]} initialIndex={1}><RouteName /><Detail /></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button', { name: 'Back to work' }));
-  expect(screen.getByText('/work')).toBeInTheDocument();
-  view.unmount();
-  render(<MemoryRouter initialEntries={['/projects/example']}><RouteName /><Detail /></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button', { name: 'Back to work' }));
-  expect(screen.getByText('/work')).toBeInTheDocument();
 });
 
 it('keeps the live page visible while a destination suspends, without a loading flash', async () => {

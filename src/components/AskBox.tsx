@@ -361,7 +361,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   // What it covers can't be reached until it is gone.
   useEffect(() => {
     if (!up) return;
-    const covered = [...document.querySelectorAll<HTMLElement>("main, .home-body, .project-bar")].filter(part => !part.contains(sheet.current) && !part.hasAttribute("inert"));
+    const covered = [...document.querySelectorAll<HTMLElement>("main, .home-body")].filter(part => !part.contains(sheet.current) && !part.hasAttribute("inert"));
     covered.forEach(part => part.setAttribute("inert", ""));
     return () => covered.forEach(part => part.removeAttribute("inert"));
   }, [up]);

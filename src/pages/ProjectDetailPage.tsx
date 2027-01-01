@@ -53,7 +53,7 @@ export default function ProjectDetailPage() {
   if (!project) return <Navigate to="/work" replace />;
 
   return (
-    <ProjectLayout key={project.id} id={project.id} title={project.title} summary={project.summary} image={{ src: project.image, alt: project.imageAlt ?? project.title }} headings={project.sections.map(section => section.heading)}>
+    <ProjectLayout key={project.id} id={project.id} title={project.title} summary={project.summary} image={{ src: project.image, alt: project.imageAlt ?? project.title }}>
       {project.lead && <ProjectText paragraphs={[project.lead]} />}
       {project.sections.map(section => {
         const media = (top: boolean) => section.media?.filter(item => (item.placement === "top") === top).map((item, index) => <Media key={index} media={item} />);

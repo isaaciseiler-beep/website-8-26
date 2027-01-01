@@ -1,6 +1,6 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { initialPlan } from "@/lib/canvas";
 import { composeLocal, resolveCanvasPlan, validateComposition } from "@/lib/genui";
@@ -15,17 +15,35 @@ const open = (id: string) => render(
     <Route path={`/projects/${INDEX}`} element={<AIStateGovernmentIndexPage />} />
     <Route path="/projects/:id" element={<ProjectDetailPage />} />
   </Routes></MemoryRouter></ThemeProvider>);
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("published project pages", () => {
-  it.each(published.map(project => project.id))("lists every section of %s beside its text", id => {
+  it.each(published.map(project => project.id))("opens %s with its title, summary and picture, and no list of sections or back arrow", id => {
     open(id);
     const sections = [...document.querySelectorAll("main section")];
     expect(sections.length).toBeGreaterThan(2);
-    const links = within(document.querySelector<HTMLElement>(".project-contents")!).getAllByRole("link");
-    expect(links.map(link => link.getAttribute("href"))).toEqual(sections.map(section => `#${section.id}`));
-    expect(links.filter(link => link.hasAttribute("aria-current"))).toHaveLength(1);
+    expect([...document.querySelector(".project-opening")!.children].map(part => part.tagName)).toEqual(["H1", "P", "DIV"]);
+    expect(document.querySelector('a[href^="#"]')).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "On this page" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Back to/ })).toBeNull();
     expect(screen.getByLabelText("Ask anything about Isaac")).toBeInTheDocument();
+  });
+  it("offers to read on after two seconds, until the page is scrolled", () => {
+    vi.useFakeTimers();
+    let y = 0;
+    vi.spyOn(window, "scrollY", "get").mockImplementation(() => y);
+    const scroll = (to: number) => act(() => { y = to; window.dispatchEvent(new Event("scroll")); });
+    const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+    const offered = () => document.querySelector(".project-read-more")!.hasAttribute("data-shown");
+    open(INDEX);
+    wait(1900); expect(offered()).toBe(false);
+    wait(200); expect(offered()).toBe(true);
+    fireEvent.click(document.querySelector(".project-read-more")!);
+    expect(document.activeElement).toBe(document.querySelector(".project-opening + *"));
+    scroll(300); expect(offered()).toBe(false);
+    scroll(0); wait(5000); expect(offered()).toBe(false);
+    cleanup();
+    open(INDEX); scroll(300); wait(5000); expect(offered()).toBe(false);
   });
   it.each(published.map(project => project.id))("never repeats a picture on %s", id => {
     open(id);
