@@ -566,7 +566,7 @@ const applyHead = (html, route) => {
   nextHtml = setMetaByName(nextHtml, "description", route.description);
   nextHtml = setMetaByName(nextHtml, "keywords", route.keywords.join(", "));
   for (const bot of ["robots", "googlebot", "bingbot"]) nextHtml = setMetaByName(nextHtml, bot, route.robots ?? "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1");
-  nextHtml = setMetaByProperty(nextHtml, "og:title", route.title);
+  nextHtml = setMetaByProperty(nextHtml, "og:title", route.shareTitle ?? route.title);
   nextHtml = setMetaByProperty(nextHtml, "og:description", route.description);
   nextHtml = setMetaByProperty(nextHtml, "og:type", route.ogType ?? "website");
   nextHtml = setMetaByProperty(nextHtml, "og:url", absoluteUrl(route.path));
@@ -579,7 +579,7 @@ const applyHead = (html, route) => {
   nextHtml = setMetaByProperty(nextHtml, "og:image:height", String(image.height));
   nextHtml = setMetaByProperty(nextHtml, "og:image:alt", image.alt);
   nextHtml = setMetaByName(nextHtml, "twitter:card", "summary_large_image");
-  nextHtml = setMetaByName(nextHtml, "twitter:title", route.title);
+  nextHtml = setMetaByName(nextHtml, "twitter:title", route.shareTitle ?? route.title);
   nextHtml = setMetaByName(nextHtml, "twitter:description", route.description);
   nextHtml = setMetaByName(nextHtml, "twitter:image", image.url);
   nextHtml = setMetaByName(nextHtml, "twitter:image:alt", image.alt);

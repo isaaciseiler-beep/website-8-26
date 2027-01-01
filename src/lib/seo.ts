@@ -28,5 +28,5 @@ export function metadataForPath(pathname: string) {
       { "@type": path === "/about" ? "ProfilePage" : path === "/work" ? "CollectionPage" : "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description, isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": project ? workId : personId }, ...(path === "/about" ? { dateModified: PROFILE_UPDATED } : {}), ...(path === "/about" || project ? { mainEntity: { "@id": project ? workId : personId } } : {}) },
     ],
   };
-  return { title, description, card: { url: new URL(card.url, SITE_URL).href, alt: card.alt }, canonical, structuredData, robots: indexable ? "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" : "noindex,follow" };
+  return { title, shareTitle: page?.shareTitle ?? title, description, card: { url: new URL(card.url, SITE_URL).href, alt: card.alt }, canonical, structuredData, robots: indexable ? "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" : "noindex,follow" };
 }

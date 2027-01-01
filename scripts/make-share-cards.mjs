@@ -55,7 +55,7 @@ for (const [name, [title, picture]] of Object.entries(cards)) {
 }
 
 // Photos of the owner, cropped wide with no words: one for the homepage and Portrait, one for About.
-for (const [name, file, place] of [["isaac-seiler", "isaac-seiler-graduation", "55% 51.5%/1700px"], ["about", "isaac-seiler-portrait", "50% 37%/cover"]]) {
+for (const [name, file, place] of [["isaac-seiler", "isaac-seiler-graduation", "50% 55%/1300px"], ["about", "isaac-seiler-portrait", "50% 37%/cover"]]) {
   await page.setContent(`<style>body{margin:0;height:630px;background:url(${data(project(file))}) ${place}}</style>`);
   await page.waitForTimeout(150);
   await page.screenshot({ path: `public/share/${name}.jpg`, type: "jpeg", quality: 90 });

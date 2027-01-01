@@ -48,6 +48,8 @@ export const topLevelPages = [
     path: "/",
     navTitle: "Home",
     title: SITE_TITLE,
+    // A shared link shows the description under this, which already says generalist.
+    shareTitle: SITE_NAME,
     description: SITE_DESCRIPTION,
     sitelinkDescription: "Projects, a short bio, photographs, and music.",
     priority: "1.0",
