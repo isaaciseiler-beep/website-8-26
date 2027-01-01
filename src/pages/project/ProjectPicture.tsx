@@ -1,0 +1,16 @@
+import { type ReactNode, useState } from "react";
+import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
+
+/** Every picture on a project page fills the column at one shape, unless it says otherwise. */
+export function ProjectPicture({ src, alt, natural, eager, focus, credit }: { src: string; alt: string; natural?: boolean; eager?: boolean; focus?: string; credit?: ReactNode }) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return null;
+  return (
+    <figure className="project-picture">
+      <div className="loading-frame" data-natural={natural || undefined}>
+        <img src={sizedPhoto(src, "card")} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" style={{ objectPosition: focus }} {...(eager ? { fetchpriority: "high" } : {})} onError={event => { if (event.currentTarget.getAttribute("src") !== src) showStoredPhoto(event.currentTarget, src); else if (!eager) setMissing(true); }} />
+      </div>
+      {credit && <figcaption>{credit}</figcaption>}
+    </figure>
+  );
+}

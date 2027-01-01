@@ -26,6 +26,7 @@ const ProjectDetailPage = lazyPart(() => import("./pages/ProjectDetailPage.tsx")
 const AIStateGovernmentIndexPage = lazyPart(() => import("./pages/AIStateGovernmentIndexPage.tsx"));
 const SiteCardPage = lazyPart(() => import("./pages/SiteCardPage.tsx"));
 const PrivacyPage = lazyPart(() => import("./pages/PrivacyPage.tsx"));
+const TermsPage = lazyPart(() => import("./pages/TermsPage.tsx"));
 const AdminPage = lazyPart(() => import("./pages/AdminPage.tsx"));
 const NotFound = lazyPart(() => import("./pages/NotFound.tsx"));
 
@@ -84,6 +85,7 @@ const AnimatedRoutes = () => {
           {HAS_ADMIN && <Route path="/admin" element={<AdminPage />} />}
           <Route path="/site-card" element={<SiteCardPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="/projects" element={<Navigate to="/work" replace />} />
           <Route path="/projects/artificial-intelligence-in-state-government-index" element={<AIStateGovernmentIndexPage />} />
           <Route path="/projects/:id" element={<ProjectDetailPage />} />

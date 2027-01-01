@@ -438,7 +438,6 @@ The first big project asked what college students are using ChatGPT for. Togethe
 Mine came from places I was already using it: research, writing, policy, and the small technical problems that can derail a day. I helped turn the examples into a public book.
 
 - [Explore the 100 Chats Project](https://chatgpt.com/100chats-project)
-- [Read 100 ways college students use ChatGPT](https://edunewsletter.openai.com/p/100-ways-college-students-are-using)
 
 ### Study Mode
 
@@ -448,9 +447,8 @@ I used the early version to think through graduate school and a five-year career
 
 When Study Mode launched, OpenAI featured my use case in its student stories.
 
-- [Explore Study Mode at OpenAI](https://openai.com/index/chatgpt-study-mode/)
+- [Explore Study Mode](https://openai.com/index/chatgpt-study-mode/)
 - [Watch the ChatGPT Instagram feature](https://www.instagram.com/chatgpt/reel/DNyG5VvXEZM/)
-- [Read my launch reflection](https://www.linkedin.com/posts/isaacseiler_this-is-a-game-changer-for-studentsand-learners-activity-7356073209227603973-IpU6)
 
 ### Back to School
 
@@ -466,7 +464,7 @@ With Pulse, ChatGPT goes first: I woke up to personalized research waiting for m
 
 When it got personal, it felt like magic. I asked for those moments to be easier to find and trust, with a more visible home for Pulse, compact cards, clearer sources, better preference controls, and fewer canned replies.
 
-OpenAI’s launch story featured my experience: Pulse used my calendar to catch an unused day of PTO and turn it into a plan.
+OpenAI’s launch story featured my experience.
 
 - [Meet ChatGPT Pulse](https://openai.com/index/introducing-chatgpt-pulse/)
 
@@ -475,8 +473,6 @@ OpenAI’s launch story featured my experience: Pulse used my calendar to catch 
 Atlas is OpenAI’s browser, where the assistant understands the page you are on. I used early builds to research travel, translate pages from Mandarin, compare options, and turn what I found into an itinerary or a map.
 
 I kept coming back to the seam between browsing and chatting. I wanted the two to feel less like separate products, more control over the model doing the work, and recommendations that didn’t look like ads.
-
-What convinced me was the minutes it saved between a page, a question, and a decision.
 
 - [Meet ChatGPT Atlas](https://openai.com/index/introducing-chatgpt-atlas/)
 

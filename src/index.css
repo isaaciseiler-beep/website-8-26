@@ -200,23 +200,6 @@
     background: transparent;
   }
 
-  /* The inverted logo has nothing to stand out from on a mid-grey photo. The page's own color fades in from the corner under it, unseen on the plain page. */
-  .site-header-ground {
-    position: fixed;
-    z-index: 44;
-    top: 0;
-    left: 0;
-    width: 360px;
-    height: 200px;
-    pointer-events: none;
-    background: radial-gradient(100% 100% at 0 0, hsl(var(--background) / 0.7), hsl(var(--background) / 0.5) 25%, hsl(var(--background) / 0.18) 60%, hsl(var(--background) / 0));
-  }
-
-  /* A phone keeps a plain strip there. */
-  @media (max-width: 759px) {
-    .site-header-ground { display: none; }
-  }
-
   .site-header-xray * {
     color: #fff;
     background: transparent;

@@ -18,6 +18,8 @@ export interface Album {
   includeHdr?: boolean;
   /** The end of the cover's filename. Without one, the first photo is the cover. Covers are drawn large, so pick a full-size photo. */
   cover?: string;
+  /** Which part of the cover its tall frame shows, from 0 (left) to 100 (right). The middle, unless it says. */
+  coverAcross?: number;
   /** Relative filenames or authored absolute HTTPS URLs for mixed-source albums. */
   photos: string[];
 }
@@ -42,7 +44,8 @@ export const albums: Album[] = [
   },
   {
     folder: "GranCanaria",
-    cover: "image_105.JPG",
+    cover: "9F96FDA9-2B24-4527-ADD6-0637BAAB210A_1_105_c.jpeg",
+    coverAcross: 75,
     location: "Canary Islands",
     continent: "Europe",
     photos: [
@@ -414,6 +417,8 @@ export const albums: Album[] = [
   },
   {
     folder: "washington-dc",
+    cover: "image_87.JPG",
+    coverAcross: 35,
     location: "Washington, D.C.",
     continent: "North America",
     photos: [

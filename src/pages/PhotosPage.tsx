@@ -114,6 +114,7 @@ const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
             alt=""
             className="absolute inset-0 w-full h-full object-cover"
             style={{
+              objectPosition: src === cover && album.coverAcross !== undefined ? `${album.coverAcross}% 50%` : undefined,
               opacity: arrived && (src === cover || src === activeImage) ? 1 : 0,
               transition: reduced || (atOnce && src === cover) ? "none" : "opacity var(--motion-base) var(--motion-ease)",
             }}

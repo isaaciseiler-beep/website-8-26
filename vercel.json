@@ -216,6 +216,15 @@
       ]
     },
     {
+      "source": "/terms",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
       "source": "/",
       "has": [{ "type": "query", "key": "album" }],
       "headers": [
@@ -670,6 +679,10 @@
     },
     {
       "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/terms",
       "destination": "/index.html"
     }
   ],
