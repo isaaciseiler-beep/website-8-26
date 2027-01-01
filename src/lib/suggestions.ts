@@ -42,12 +42,7 @@ const PROJECT_SETS: Record<string, SuggestionSet[]> = {
     { part: from("Pulse"), ready: [
       say("What was Isaac’s feedback on Pulse?", "Make its best moments easier to find and trust, with a more visible home, compact cards, clearer sources, better preference controls, and fewer canned replies."),
       say("How did Isaac test Atlas?", "On real tasks: researching travel, translating pages from Mandarin, comparing options, and turning the results into an itinerary or a map."),
-      say("What did Isaac push for in Atlas?", "Browsing and chatting that feel like one product, more control over the model doing the work, and recommendations that don’t look like ads."),
-    ] },
-    { part: from("Group Chats"), ready: [
       say("How did Isaac test Group Chats?", "As the person running the group. The assistant often said too little or sounded canned, so he asked for a way to set how active it is."),
-      say("How does Isaac judge a new product?", "With four questions. Does it make someone more capable? Can they see where the answer came from? Do they know what to do next? Does the launch story match the real experience?"),
-      say("What did Isaac learn about feedback?", "That finding bugs is the smaller part. The more useful part is connecting what a team built to the messy way people learn, plan, and make decisions."),
     ] },
   ],
   [CONGRESS]: [
@@ -162,7 +157,7 @@ const who = say("Who is Isaac?", "A generalist in AI, public policy, education, 
 /** On the homepage, one set for someone who has just arrived, then one for each project. The photos and the music have the projects that aren't on the page. */
 export const HOME_SETS: SuggestionSet[] = [
   { ready: [start, career, best] },
-  { part: `[data-topic="${OPENAI}"]`, ready: [lab, linked(OPENAI, "Where did OpenAI feature Isaac’s work?"), linked(OPENAI, "How does Isaac judge a new product?")] },
+  { part: `[data-topic="${OPENAI}"]`, ready: [lab, linked(OPENAI, "Where did OpenAI feature Isaac’s work?"), linked(OPENAI, "How did Isaac test Atlas?")] },
   { part: `[data-topic="${CONGRESS}"]`, ready: [story, linked(CONGRESS, "What did Isaac’s 100 Day Report show?"), linked(CONGRESS, "Who covered the story Isaac pitched?")] },
   { part: `[data-topic="${STATES}"]`, ready: [benchmark, linked(STATES, "How did Isaac score each state?"), guess] },
   { part: '[data-topic="photos"]', ready: [photos, taiwan, linked(TAIWAN, "How did Isaac get OpenAI on board?")] },

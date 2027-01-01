@@ -30,10 +30,9 @@ describe('the Lab overview introduces the work before its retrospective',()=>{
     expect(result.blocks[0]).toMatchObject({section:0,focus:'role'});
   });
   it.each([
-    ['What did Isaac learn from the ChatGPT Lab?',7,'reflection'],
     ['What feedback did Isaac give about Study Mode?',2,undefined],
     ['What feedback did Isaac give about Pulse?',4,undefined],
-  ])('keeps the requested lesson or product evidence: %s',(question,section,angle)=>{
+  ])('keeps the requested product evidence: %s',(question,section,angle)=>{
     const baseline=compose(question as string);
     expect(baseline.blocks[0]).toMatchObject({kind:'story',projectIds:[lab],section,angle});
     const proposal={blocks:[{...baseline.blocks[0],section:0,paragraphIndices:undefined,answerPlan:undefined}]};

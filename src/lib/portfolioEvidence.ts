@@ -68,7 +68,7 @@ export const projectEvidence: Record<string, {
     outcome: 'Isaac’s contributions included real workflows for the 100 Chats book, product feedback, launch campaigns, and public stories about how students use ChatGPT.',
     process: 'Isaac tested early products in real workflows, documented where the experience broke down, and brought specific feedback into product discussions and launch storytelling.',
     practice: 'For Pulse, Isaac asked for clearer sources and preference controls. For Group Chats, Isaac pushed on when the assistant should speak and how people could control its participation.',
-    sectionLabels: ['Joining the Lab', '100 Chats', 'Study Mode', 'Back to School', 'Pulse', 'Atlas', 'Group Chats', 'Lessons from the Lab'],
+    sectionLabels: ['Joining the Lab', '100 Chats', 'Study Mode', 'Back to School', 'Pulse', 'Atlas', 'Group Chats'],
     processSections: [1, 2, 3, 4, 5, 6], outcomeSections: [1, 2, 3, 4, 5, 6, 7],
   },
 };
@@ -169,7 +169,6 @@ export function projectAngleAnswer(id:string,angle?:string,section?:number):stri
   if(angle==='counterfactual'){
     const context:Record<string,string>={
       'fulbright-focus-group-sponsored-by-openai':'His documented reflections emphasize learning in community and building adoption around educators’ own needs.',
-      'openai-product-testing-and-feedback':'His documented lessons emphasize translating real user needs, making sources visible, and giving the assistant a clear role.',
       'artificial-intelligence-in-state-government-index':'The documented approach uses public adoption signals to build a comparison framework and policy roadmap.',
       'congressional-office-setup-100-day-report':'The documented approach connects district stories with a press network spanning local, statewide, and national audiences.',
       'boehringer-cares-foundation-rebrand-strategy-shift':'The documented approach carries an approved brand direction across the website and ongoing employee communications.',
