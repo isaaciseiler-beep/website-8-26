@@ -158,7 +158,7 @@ const worked = say("What has Isaac worked on?", "AI, public service, journalism,
 const best = say("What is Isaac best at?", "Research, communications, and teaching. See each one at work.", "best");
 const photos = say("Where has Isaac taken photos?", "Swipe through a few places.", "photos", { url: "/photos", title: "All albums", site: "Photos" });
 const guess = say("Can I guess Isaac’s top states?", "Which one scored higher?", "guess", project(STATES));
-const who = say("Who is Isaac?", "A generalist in AI, public policy, education, and communications, now in operations at Summation.", "career");
+const who = say("Who is Isaac?", "A generalist in AI, operations, and design, now at Summation.", "career");
 
 /** On the homepage, one set for someone who has just arrived, then one for each project. The photos and the music have the projects that aren't on the page. */
 export const HOME_SETS: SuggestionSet[] = [
