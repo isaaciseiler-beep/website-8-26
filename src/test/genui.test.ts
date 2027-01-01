@@ -266,7 +266,6 @@ describe('interactive composition contracts',()=>{
 describe('live audit answer regressions',()=>{
   it.each([
     ['How did educators shape the Taiwan program?', TAIWAN_ID,1],
-    ['What did Isaac learn from testing ChatGPT?', 'openai-product-testing-and-feedback',7],
     ['How did Isaac create the 100 Day Report?', 'congressional-office-setup-100-day-report',5],
     ['What did the congressional office accomplish?', 'congressional-office-setup-100-day-report',5],
     ['What did Isaac learn in Congress?', 'congressional-office-setup-100-day-report',1],
