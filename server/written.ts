@@ -70,7 +70,7 @@ export const PUBLISHED_BRIEFS: Record<string, string> = {
   "artificial-intelligence-in-state-government-index": "Isaac designed a benchmark with 15 criteria for how ready U.S. states and territories are for AI, published with the Council of State Governments. Most scored below 50 out of 100.",
   "congressional-office-setup-100-day-report": "As communications director, Isaac helped launch a new congressional office, built its local-to-national press network, and led its 100 Day Report.",
   "senior-thesis-local-journalism": "For a senior thesis, Isaac studied local journalism in Australia, building and analyzing an original dataset from 17 in-depth interviews.",
-  "fulbright-focus-group-sponsored-by-openai": "Isaac pitched and led a six-session ChatGPT lab for 20 educators in Taiwan, then published a field guide with OpenAI’s education team.",
+  "fulbright-focus-group-sponsored-by-openai": "Isaac pitched and led a six-session ChatGPT lab for 20 educators in Taiwan, then published a guide to nine use cases with OpenAI’s education team.",
   "boehringer-cares-foundation-rebrand-strategy-shift": "Isaac helped roll out the Boehringer Cares Foundation’s rebrand across its website and internal communications, and built its ongoing newsletter.",
   "openai-product-testing-and-feedback": "Isaac was in the first ChatGPT Lab cohort, testing ChatGPT products before launch and sharing feedback and stories from real use.",
 };

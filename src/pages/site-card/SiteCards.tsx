@@ -41,7 +41,7 @@ export default function SiteCards() {
                 <span>educators</span> <span>in</span> <span>Taiwan.</span>
               </p>
               <p className="sent">
-                I’m not sure about that part. Isaac pitched and led a six-session ChatGPT lab for 20 educators in Taiwan, then published a field guide with OpenAI’s education team.
+                I’m not sure about that part. Isaac pitched and led a six-session ChatGPT lab for 20 educators in Taiwan, then published a guide to nine use cases with OpenAI’s education team.
               </p>
             </div>
           </figure>

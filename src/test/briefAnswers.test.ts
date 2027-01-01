@@ -157,7 +157,7 @@ it("trims a long model answer to whole sentences", () => {
 it("joins published outcomes into real sentences", async () => {
   vi.stubEnv("MISTRAL_API_KEY", "");
   expect((await post("Tell me about the Taiwan educator program", {})).message)
-    .toContain("He built a six-session educator lab and published a field guide with OpenAI's education team.");
+    .toContain("He built a six-session educator lab and published a guide to nine use cases with OpenAI's education team.");
 });
 
 it("reads a vague question as being about the project on screen", async () => {
