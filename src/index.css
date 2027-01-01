@@ -195,9 +195,16 @@
   }
 
   .site-header-xray * {
-    color: #fff;
+    color: inherit;
     background: transparent;
   }
+
+  /* White difference alone shows mid-grey over mid-grey. Three copies underneath take the color out, then pull the two sides of the middle
+     apart: below 46% goes to black and above 48% to white. All of it is flat color, in the mark's own shape. */
+  [data-xray] { pointer-events: none !important; }
+  [data-xray="grey"] { color: #808080 !important; mix-blend-mode: saturation !important; }
+  [data-xray="lighter"] { color: #858585 !important; mix-blend-mode: color-dodge !important; }
+  [data-xray="darker"] { color: #0b0b0b !important; mix-blend-mode: color-burn !important; }
 
   .site-logo-xray, .site-nav-toggle-xray {
     opacity: 1;

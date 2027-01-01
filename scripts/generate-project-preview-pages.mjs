@@ -271,7 +271,8 @@ const textList = (values) =>
 const sectionLinks = (project) =>
   (project.sections ?? [])
     .flatMap((section) => section.links ?? [])
-    .filter((link) => link.href && link.label);
+    .filter((link) => link.href && link.label)
+    .map((link) => ({ ...link, href: absoluteUrl(link.href) }));
 
 const projectKeywords = (project) =>
   textList([
@@ -946,7 +947,7 @@ enrichedProjects.forEach((project) => {
     section.table && [section.table.columns, section.table.columns.map(() => "---"), ...section.table.rows].map((row) => `| ${row.join(" | ")} |`).join("\n"),
     section.bullets?.map((bullet) => `- ${bullet}`).join("\n"),
     section.stats?.map((stat) => `- ${stat.label}: ${stat.value}`).join("\n"),
-    section.links?.map((link) => `- [${link.label}](${link.href})`).join("\n"),
+    section.links?.map((link) => `- [${link.label}](${absoluteUrl(link.href)})`).join("\n"),
   ].filter(Boolean).join("\n\n")).join("\n\n");
   writeGeneratedPublicFile(`projects/${project.id}.md`, `# ${project.title}\n\nCanonical: ${projectUrl(project)}\nYear: ${project.year}\nAuthor: Isaac Seiler\n\n${[project.seoDescription, project.lead, sections].filter(Boolean).join("\n\n")}\n${WHOLE_SITE_LINE}`);
 });

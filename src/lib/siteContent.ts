@@ -165,9 +165,9 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "Sources",
         links: [
-          { label: "Benchmark data", href: "https://docs.google.com/spreadsheets/d/1BhOYYJF75hnKdcfi5IejWD8tHovsdnay/edit?usp=sharing&ouid=107923489516143255873&rtpof=true&sd=true" },
-          { label: "Methodology and background", href: "https://docs.google.com/document/d/1jvnT2yJo47LchswQmj4DRZGEHYOoMGZB/edit" },
-          { label: "Recommendations to state leaders", href: "https://docs.google.com/document/d/1z1hLEEtHXN6JlZp3XSpEGSV2wMdmoTHD/edit" },
+          { label: "Benchmark data", href: "/files/genai-benchmark-data.xlsx" },
+          { label: "Methodology and background", href: "/files/genai-benchmark-methodology.pdf" },
+          { label: "Recommendations to state leaders", href: "/files/genai-recommendations-to-state-leaders.pdf" },
           { label: "Executive summary slides", href: "https://docs.google.com/presentation/d/1jAaItGFd-F7s-wUSZRsxjfbmZnqmAT5V/edit?slide=id.p1#slide=id.p1" },
         ],
       },
@@ -370,7 +370,7 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "Full thesis",
         links: [
-          { label: "Read Holding the Line", href: "https://drive.google.com/file/d/1Z6-RR1Zw7z2RieJwVHdk0yOtycRIN1ia/view?usp=sharing" },
+          { label: "Read Holding the Line", href: "/files/holding-the-line.pdf" },
         ],
       },
     ],
@@ -472,7 +472,7 @@ export const projectItems: ProjectItem[] = [
         heading: "Program materials",
         links: [
           { label: "Program workspace", href: "https://notion.so/ChatGPT-Lab-x-Fulbright-Taiwan-261aaef174d680579138e8c1c658ab41" },
-          { label: "Program introduction", href: "https://docs.google.com/presentation/d/1ZqOp_1KQte52BNBR5OBmOJThCufkNnBtVLBhNW_rkps/edit?slide=id.g38cd4d0aa4c_0_33#slide=id.g38cd4d0aa4c_0_33" },
+          { label: "Program introduction", href: "/files/chatgpt-lab-introduction.pdf" },
           { label: "Conference workshop", href: `${PROJECT_FILE_BASE}/Artificial%20Intelligence%20in%20the%20Classroom.pdf` },
         ],
       },

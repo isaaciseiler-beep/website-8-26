@@ -12,6 +12,8 @@ import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import CookieNote from "@/components/CookieNote";
 import CornerClose from "@/components/CornerClose";
+import { X } from "lucide-react";
+import { XRAY_UNDER } from "@/lib/xray";
 import PhotoPreview from "@/components/PhotoPreview";
 import { preloadImage, preloadImages, isLowDataConnection } from "@/lib/imagePreload";
 import { albumOrder, prepareAlbum, shuffleArray } from "@/lib/albumOrder";
@@ -313,7 +315,10 @@ const PhotosPage = () => {
         </motion.div>}
       </AnimatePresence>, document.body)}
 
-      {createPortal(<CornerClose className="photos-back" aria-label="Back to Photos" data-away={!openAlbum || aside || undefined} onClick={goBack} />, document.body)}
+      {createPortal(<>
+        {XRAY_UNDER.map(step => <span key={step} className="corner-close photos-back" data-xray={step} data-away={!openAlbum || aside || undefined} aria-hidden="true"><X strokeWidth={2.1} /></span>)}
+        <CornerClose className="photos-back" aria-label="Back to Photos" data-away={!openAlbum || aside || undefined} onClick={goBack} />
+      </>, document.body)}
 
       <PhotoPreview
         images={previewImages}

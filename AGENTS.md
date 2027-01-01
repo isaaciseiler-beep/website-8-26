@@ -93,7 +93,7 @@ The build generates public/feed.xml, public/sitemap.xml, and public/image-sitema
 
 Album interiors use continuous alternating landscape/square pairs with the existing 3px seams and site corners. Shuffle album order and each album’s photos once per document load; preserve that order through filtering, opening, closing, and lightbox navigation. Reveal only the known location at the bottom left on hover/focus; never derive scene titles from filenames.
 
-Header IIS/menu use white `mix-blend-mode: difference` layers portaled to document.body. This provides per-pixel inversion over photos, outside route transforms. Do not restore canvas luminance sampling or synchronized whole-header color switching.
+Header IIS/menu use white `mix-blend-mode: difference` layers portaled to document.body. This provides per-pixel inversion over photos, outside route transforms. Difference alone is mid-grey over mid-grey, so three flat copies sit under each mark (`src/lib/xray.ts`, `[data-xray]` in `index.css`): one takes the color out, two push what is left to black or white. The X on an open album uses them too. Do not restore canvas luminance sampling or synchronized whole-header color switching.
 
 All portfolio interface corners now use `--site-corner-radius` (7px). Text uses a shared neutral dark gray in light mode and white in dark mode; solid control ink is black/white, never olive. Keep photo-overlay captions white. Meeting scheduling is absent. Only Light and Dark are offered.
 

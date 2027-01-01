@@ -155,7 +155,7 @@ const projectToChunk = (project: ProjectItem): KnowledgeChunk => {
         ...(section.bullets ?? []),
         ...(section.stats ?? []).map((stat) => `${stat.value} ${stat.label}`),
         section.pullQuote ?? "",
-        ...(section.links ?? []).map((link) => `${link.label}: ${link.href}`),
+        ...(section.links ?? []).map((link) => `${link.label}: ${new URL(link.href, SITE_URL).href}`),
       ]
         .filter(Boolean)
         .join("\n"),

@@ -8,6 +8,9 @@ html[data-page-change="old"] { view-transition-name: page-old; }
 html[data-page-change="new"] { view-transition-name: page-new; }
 /* The logo, the chat box and the places on Photos stand above it, always sharp. Out of the menu, the box arrives with the page. */
 html[data-page-change] .site-header-xray { view-transition-name: site-logo; }
+html[data-page-change] .site-header-xray[data-xray="grey"] { view-transition-name: site-logo-grey; }
+html[data-page-change] .site-header-xray[data-xray="lighter"] { view-transition-name: site-logo-lighter; }
+html[data-page-change] .site-header-xray[data-xray="darker"] { view-transition-name: site-logo-darker; }
 html[data-page-change][data-same-page] .photo-location-ticker { view-transition-name: photo-places; }
 html[data-page-change]:not([data-from-menu]) .home-pane:not(.visiting *) .ask-box { view-transition-name: ask-box; }
 html[data-page-change]:not([data-from-menu]) .home-pane:not(.visiting *) .ask-box > .ask-suggestions { view-transition-name: ask-words; }
