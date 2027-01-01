@@ -1,7 +1,7 @@
 import type { ChatApiResponse } from "@/lib/chatClient";
 import type { Turn } from "@/lib/localEngine";
 import { aiIndexStates } from "@/lib/aiStateGovIndex";
-import { education, honors, roles, type Line } from "@/lib/resume";
+import { education, honors, otherRoles, roles, type Line } from "@/lib/resume";
 import { bioLines } from "@/lib/siteContent";
 import { classifyAssistantIntent } from "../../server/assistant";
 import { splitReply, tapbackFor } from "../../server/chat-manner";
@@ -34,6 +34,7 @@ const aboutHim = (text: string) => text.split(/(“[^”]*”|"[^"]*")/).map((pa
 /** Everything there is to read, by subject. */
 const SUBJECTS = [
   { id: "resume", title: "Isaac's résumé", tags: [] as string[], passages: [`Jobs, newest first: ${roles.map(line).join("; ")}.`, `Education: ${education.map(line).join("; ")}. Honors: ${honors.map(line).join("; ")}.`, bioLines.join(" ")] },
+  { id: "other-jobs", title: "Isaac's other jobs", tags: [], passages: otherRoles.map(({ said }) => said) },
   ...publicKnowledge.filter(({ id }) => id in PUBLISHED_BRIEFS && id !== "bio").map(({ id, title, content, metadata }) => ({
     id, title, tags: metadata?.tags ?? [],
     passages: [

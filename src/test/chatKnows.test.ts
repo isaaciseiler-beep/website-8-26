@@ -7,7 +7,7 @@ import { SITE_NOTES } from "../../server/site-notes";
 import { ranked } from "@/lib/aiIndexFindings";
 import { musicAlbums } from "@/lib/musicAlbums";
 import { albums } from "@/lib/photoAlbums";
-import { education, honors, roles } from "@/lib/resume";
+import { education, honors, otherRoles, roles } from "@/lib/resume";
 import { hiddenProjectIds, newsItems, projectItems } from "@/lib/siteContent";
 
 const shown = projectItems.filter(({ id }) => !hiddenProjectIds.has(id));
@@ -69,7 +69,7 @@ describe("what the chat always knows", () => {
   it("has everything on the site", () => {
     const missing = [
       ...shown.flatMap(({ title, summary }) => [title, summary]),
-      ...[...roles, ...education, ...honors].flatMap(({ name, detail = "", years = "" }) => [name, detail, years]),
+      ...[...roles, ...otherRoles, ...education, ...honors].flatMap(({ name, detail = "", years = "" }) => [name, detail, years]),
       ...albums.map(({ location }) => location),
       ...musicAlbums.flatMap(({ album, artist }) => [album, artist]),
       ...newsItems.map(({ title }) => title),

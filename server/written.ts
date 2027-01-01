@@ -1,4 +1,5 @@
 import { aiIndexStates } from "../src/lib/aiStateGovIndex.js";
+import { otherRoles } from "../src/lib/resume.js";
 import { wantsToWrite } from "../src/lib/wantsToWrite.js";
 import type { AssistantIntent } from "./assistant.js";
 import { albumAsked, articleAsked, pageAsked, recordAsked } from "./link-previews.js";
@@ -85,8 +86,18 @@ export const projectOnScreen = (value: unknown) => {
 const leading = [...aiIndexStates].sort((a, b) => b.compositeScore - a.compositeScore).slice(0, 5).map(({ state, compositeScore }) => `${state} (${Math.round(compositeScore)})`);
 const TOP_STATES = `${leading[0]} came out on top, then ${leading.slice(1, -1).join(", ")}, and ${leading[leading.length - 1]}. Scores are out of 100.`;
 
+/** No card: no page lists these. */
+const [assisting, consulting, reporting, scholten, turnout] = otherRoles.map(({ said }): BriefAnswer => ({ answer: said }));
+
 // Checked in order. A string points to a published brief. A broad topic gives way to a project that matches better.
 const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boolean]> = [
+  // The jobs the résumé leaves out.
+  [/\b(?:(?:head )?teaching assistant|(?:a|the|head) ta)\b/, assisting],
+  [/\bisaac seiler strategies\b|\bconsult(?:ancy|ing|ant)\b|\bdamikolas\b|\btustin\b|\b(?:own|start\w*|found\w*) (?:a |his own |any )?(?:company|business|firm)\b/, consulting],
+  [/\b(?:(?:write|writing|wrote|report\w*) (?:for )?)?student life\b|\bstaff writer\b|\b(?:student|campus|college|school) (?:newspaper|paper|reporter|journalist)\b/, reporting],
+  [/\bprogressive turnout(?: project)?\b|\bturnout project\b/, turnout],
+  [/\b(?:scholten(?:'s)?(?: for congress)?(?: campaign)?|(?:political|congressional|election) campaigns?)\b/, scholten],
+  [/\b(?:other|all(?: of)?(?: the| his)?) (?:jobs?|roles?)\b|\b(?:jobs?|roles?)\b.*\b(?:not|aren't|isn't|left off|missing)\b.*\br[eé]sum[eé]\b/, { answer: "A few aren’t on the résumé: teaching assistant at WashU, staff writer at Student Life, a 2022 congressional campaign, a Progressive Turnout Project fellowship, and his own small consultancy." }],
   [/^(?=.*\b(?:states?|governments?|index|benchmark)\b).*\b(?:highest|leading|rank(?:ed|s|ings?)?|most (?:ready|prepared)|(?:scor\w*|did) best|(?:top|best)(?: \w+)? (?:states?|governments?|scor\w*))\b/, { answer: TOP_STATES, source: { id: "artificial-intelligence-in-state-government-index", title: "Mapping the Rise of AI Across State Government", url: "/projects/artificial-intelligence-in-state-government-index" } }],
   [/\bhow old\b|\b(?:isaac's|his|their) age\b|\bwhat age\b/, { answer: "I don’t have a birthday, but I can guess. The college thesis was finished in 2025, so somewhere in the early to mid twenties." }],
   [/\b(?:republican|democrat|vote[sd]?|politic(?:s|al (?:views?|party))|girlfriend|boyfriend|single|married|dating|religio\w*)\b/, { answer: "That one’s Isaac’s to answer. I just work here." }],
@@ -96,7 +107,7 @@ const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boole
   [/\b(?:nice|cool|smart|funny|fun|a good person)\W*$/, { answer: "I’m biased, but a Truman Scholar who flies to Taiwan to teach AI and comes back with good photos? I’d get coffee with him." }],
   [/\b(?:photos?|photograph\w*|pictures?|camera|travel\w*)\b/, { answer: "Isaac takes photos too. The albums run from New Zealand to Portugal, and you can browse them all on the Photos page.", source: { id: "photos", title: "Photos", url: "/photos" } }],
   [/\b(?:music|albums?|songs?|artists?|bands?|listen\w*|records)\b/, { answer: "Isaac keeps a stack of favorite records on the site, with Cleo Sol, Kelela, Doja Cat, and Lucky Daye in it. Flip through them near the end of the homepage." }],
-  [/\b(?:awards?|honors(?! (?:thesis|research))|scholarships?|truman|rhodes)\b/, { answer: "Isaac was a Fulbright Scholar in Taiwan, won the Truman Scholarship, and was a Rhodes Scholarship finalist.", source: about }],
+  [/\b(?:awards?|honors(?! (?:thesis|research))|scholarships?|truman|rhodes)\b/, { answer: "Isaac was a Fulbright Scholar in Taiwan, won the Truman Scholarship in 2024, and was a Rhodes Scholarship finalist in 2025.", source: about }],
   [/\b(?:go|went) to (?:school|college|university)\b|\b(?:college|degrees?|majored|washu|alma mater)\b|\b(?:he|isaac|they) study\b(?! mode)|\b(?:his|their|isaac's) education\b(?! work)/, { answer: "Isaac graduated summa cum laude from Washington University in St. Louis, with a senior thesis on AI and local journalism in Australia.", source: about }],
   [/\bbefore summation\b|\b(?:past|previous|earlier) (?:jobs?|roles?|work|experience)\b|\bworked (?:with|for|at)\W*$/, { answer: "Before Summation, Isaac was a Fulbright Scholar in Taiwan and tested ChatGPT products with OpenAI. Earlier came Boehringer Ingelheim and the U.S. House.", source: about }],
   [/\b(?:live|lives|living|located|based|hometown)\b/, { answer: "Isaac is based in Seattle, WA.", source: about }],
