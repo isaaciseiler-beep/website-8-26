@@ -71,7 +71,7 @@ describe("search and answer engine identity", () => {
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://seiler.page/about");
     expect(document.head.querySelector('link[type="text/markdown"]')?.getAttribute("href")).toBe("https://seiler.page/about.md");
     fireEvent.click(screen.getByRole("link", { name: "Work" }));
-    expect(document.title).toBe("Work | Isaac Seiler");
+    expect(document.title).toBe("AI, Policy and Research Projects | Isaac Seiler");
     expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute("content")).toBe("https://seiler.page/work");
     expect(document.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(1);
     expect(document.head.querySelector('link[type="application/rss+xml"]')).toBe(feed);

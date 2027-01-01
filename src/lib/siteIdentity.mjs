@@ -3,7 +3,7 @@ export const SITE_URL = "https://seiler.page";
 export const SITE_NAME = "Isaac Seiler";
 export const SITE_TITLE = "Isaac Seiler | Generalist";
 export const SITE_DESCRIPTION =
-  "Isaac Seiler is a generalist in AI, public policy, education, and communications, now in operations at Summation. See projects, photos, music, and a résumé.";
+  "Isaac Seiler is a generalist in AI, public policy, education, and communications, now in operations at Summation. See projects, photos, and music.";
 export const PROFILE_SUMMARY =
   "Isaac Seiler is a generalist who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office. Isaac is most interested in interface design, local AI models and model alignment. Isaac is based in Seattle, WA.";
 /** Change this by hand when the profile's facts change. Never set it from the build. */
