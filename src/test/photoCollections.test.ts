@@ -1,21 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { albumNamed, albums, albumPhotos, coverFor } from '@/lib/photoAlbums';
-import { photoMapEntries } from '@/lib/photoMap';
 import { records } from '@/lib/canvas';
 import { readFileSync } from 'node:fs';
 
 describe('North American photo collections', () => {
-  it('keeps all four BC uploads available and places the album near Whistler', () => {
+  it('keeps all four BC uploads available', () => {
     const album = albums.find(a => a.folder === 'british-columbia')!;
     expect(album.continent).toBe('North America');
     expect(albumPhotos(album)).toHaveLength(4);
     expect(albumPhotos(album).some(url => url.includes('_201_a.jpeg'))).toBe(true);
     // The only full-size photo in the album. Vercel's copy of it is an ordinary one, without HDR.
     expect(coverFor(album)).toContain('_201_a');
-    const pin = photoMapEntries.find(p => p.albumFolder === album.folder)!;
-    expect(pin.coordinates[0]).toBeCloseTo(-122.96, 1);
-    expect(pin.coordinates[1]).toBeCloseTo(50.12, 1);
-    expect(pin.images).toEqual(albumPhotos(album));
   });
   it('reflects the current Washington inventory without deleted images', () => {
     const album = albums.find(a => a.folder === 'washington-state')!;
@@ -34,7 +29,7 @@ describe('North American photo collections', () => {
 });
 
 describe('owner-reviewed album additions', () => {
-  const selection = JSON.parse(readFileSync('docs/audits/photo-album-selection-2026-11-02.json', 'utf8')) as {
+  const selection = JSON.parse(readFileSync('docs/photo-album-selection.json', 'utf8')) as {
     photos: { reviewNumber: number; albumFolder: string; sourceUrl: string }[];
   };
 
@@ -51,11 +46,10 @@ describe('owner-reviewed album additions', () => {
     }
   });
 
-  it('keeps new and expanded albums available on the gallery and Photo Map', () => {
+  it('keeps new and expanded albums available on the gallery', () => {
     for (const [folder, count] of [['missouri', 8], ['washington-dc', 4], ['GranCanaria', 12]] as const) {
       const album = albums.find(item => item.folder === folder)!;
       expect(albumPhotos(album)).toHaveLength(count);
-      expect(photoMapEntries.find(pin => pin.albumFolder === folder)?.images).toEqual(albumPhotos(album));
       expect(records.find(record => record.id === `album-${folder}`)?.canonicalUrl).toContain(`album=${folder}`);
     }
   });

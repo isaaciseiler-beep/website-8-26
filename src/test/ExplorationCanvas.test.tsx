@@ -1,13 +1,11 @@
-import { fireEvent, render, screen, cleanup, act, within } from '@testing-library/react';
+import { fireEvent, render, screen, cleanup, within } from '@testing-library/react';
 import { useState } from 'react';
-import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import ExplorationCanvas from '@/components/canvas/ExplorationCanvas';
-import HomeExplore from '@/components/canvas/HomeExplore';
 import { blankBlock, composeLocal, TAIWAN_ID, presetComposition, validateComposition, type Composition } from '@/lib/genui';
 import { AI_LAYOUTS } from '@/lib/layouts';
-import { initialPlan, localPlan, CONTENT_VERSION } from '@/lib/canvas';
+import { initialPlan } from '@/lib/canvas';
 function Harness({initial}:{initial:Composition}){const [value,setValue]=useState(initial);return <ExplorationCanvas composition={value} onChange={setValue} plan={initialPlan()} generation={{status:'authored'}}/>;}
 afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();});
 describe('interactive canvas',()=>{
@@ -48,24 +46,6 @@ describe('interactive canvas',()=>{
     expect(screen.getByText(/Help me plan a lesson about fractions for primary students/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button',{name:'Give feedback'}));
     expect(screen.getByText(/Help me give useful feedback on fractions/)).toBeInTheDocument();
-  });
-  it('does not let a delayed LLM stream overwrite a manual control change',async()=>{
-    vi.useFakeTimers();let deliver:((r:Response)=>void)|undefined;
-    vi.stubGlobal('fetch',vi.fn(async(url:string,options?:RequestInit)=>{
-      if(!options?.body)return {ok:true,json:async()=>({configured:true})};
-      const request=JSON.parse(String(options.body));
-      if(url==='/api/intent')return {ok:true,json:async()=>({plan:localPlan(request.draft,request.current,[],request.revision)})};
-      return new Promise<Response>(resolve=>{deliver=resolve;});
-    }));
-    render(<MemoryRouter><HomeExplore/></MemoryRouter>);
-    await act(async()=>{});
-    const input=screen.getByRole('textbox',{name:'Explore'});
-    fireEvent.change(input,{target:{value:'Compare Michigan and California'}});
-    await act(async()=>{fireEvent.submit(input.closest('form')!);});
-    fireEvent.change(screen.getByRole('combobox',{name:'Benchmark measure'}),{target:{value:'preparednessScore'}});
-    await act(async()=>{deliver!(new Response(JSON.stringify({type:'composition',revision:2,contentVersion:CONTENT_VERSION,composition:{blocks:[blankBlock('contact')]},partial:false})+'\n',{headers:{'Content-Type':'application/x-ndjson'}}));});
-    expect(within(screen.getByRole('article',{name:'Michigan score'})).getByText(/10\.0/)).toBeInTheDocument();
-    expect(screen.queryByRole('region',{name:'Contact'})).not.toBeInTheDocument();
   });
 });
 

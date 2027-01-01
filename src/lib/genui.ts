@@ -80,9 +80,6 @@ export type Composition = z.infer<typeof compositionSchema>;
 export const blankBlock = (kind: CanvasBlock['kind']): CanvasBlock => ({kind,layout:defaultLayout[kind],projectIds:[],albumIds:[],states:[],region:'All',metric:'compositeScore',section:0,focus:'overview',roleId:'',search:'',expanded:false,band:null});
 export const POLICY_ID = 'artificial-intelligence-in-state-government-index';
 export const TAIWAN_ID = 'fulbright-focus-group-sponsored-by-openai';
-export function explicitProjects(text: string) {
-  return namedProjects(text);
-}
 export type CompositionValidationIssue='shape'|'answer_plan'|'duplicate_states'|'layout_kind'|'benchmark_states'|'career_reference'|'content_reference'|'project_count'|'section'|'paragraph_indices';
 export function validateComposition(value: unknown, reportInvalid?:(issue:CompositionValidationIssue)=>void): Composition | null {
   const reject=(issue:CompositionValidationIssue)=>{reportInvalid?.(issue);return null;};

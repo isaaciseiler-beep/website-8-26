@@ -74,7 +74,6 @@ describe("search index", () => {
     expect(ids).not.toContain("electric-vehicle-access-analysis");
     expect(ids).not.toContain("communications-consultancy-supporting-local-candidates");
     expect(ids).not.toContain("2022-institute-for-nonprofit-news-index-survey");
-    expect(ids).not.toContain("exclusive-interview-with-high-visibility-congressperson");
     expect(ids).not.toContain("fulbright-award-to-taiwan");
   });
 

@@ -11,8 +11,6 @@ export type SoundState = {
   url?: string;
 };
 
-const PREVIEW_SECONDS = 30;
-
 async function getJson<T>(url: string): Promise<T | null> {
   try {
     const response = await fetch(url);

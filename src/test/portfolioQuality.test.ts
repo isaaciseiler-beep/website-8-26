@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import cases from '../../evals/portfolio-cases.json';
+import cases from './fixtures/portfolioCases.json';
 import { initialPlan } from '@/lib/canvas';
 import { blankBlock, composeLocal, explorationGuidance, resolveCanvasPlan, validateComposition, TAIWAN_ID, POLICY_ID } from '@/lib/genui';
 

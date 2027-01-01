@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { providerStream, readProviderJson, waitForProvider } from '../../server/provider-response';
+import { readProviderJson, waitForProvider } from '../../server/provider-response';
 
 describe('bounded upstream responses', () => {
   it('reads JSON split across byte and multi-byte character boundaries', async () => {
@@ -55,15 +55,5 @@ describe('bounded upstream responses', () => {
   it('does not wait on an adapter when already canceled', async () => {
     const abort = new AbortController(); abort.abort();
     await expect(waitForProvider(new Promise(() => {}), abort.signal)).rejects.toMatchObject({ name: 'AbortError' });
-  });
-  it('stops waiting for a stalled chunk iterator and releases it without awaiting broken cleanup', async () => {
-    const abort = new AbortController();
-    const close = vi.fn(() => new Promise<IteratorResult<string>>(() => {}));
-    const iterable = { [Symbol.asyncIterator]: () => ({ next: () => new Promise<IteratorResult<string>>(() => {}), return: close }) };
-    const consume = async () => { for await (const _chunk of providerStream(iterable, abort.signal)) { /* Never receives a chunk. */ } };
-    const pending = consume();
-    abort.abort();
-    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
-    expect(close).toHaveBeenCalledOnce();
   });
 });

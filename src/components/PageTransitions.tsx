@@ -2,7 +2,6 @@ import { Suspense, startTransition, useCallback, useContext, useEffect, useLayou
 import { useLocation, useNavigationType, type Location } from 'react-router-dom';
 import { motionReduced, useMotionPreference } from '@/hooks/useMotionPreference';
 import { saveNavigationPosition } from '@/lib/navigationScroll';
-import { RouteNavigationContext } from '@/lib/routeNavigation';
 import { warmRoute } from '@/lib/routePreload';
 import { usePushedPage } from '@/hooks/usePushedPage';
 import { takeVersion, watchVersion } from '@/lib/siteVersion';
@@ -115,14 +114,12 @@ export default function PageTransitions({ children }: { children: (location: Loc
   useEffect(() => import.meta.env.PROD ? watchVersion() : undefined, []);
   useEffect(() => () => { serial.current++; stopFade.current?.(); document.body.removeAttribute('data-menu-leaving'); }, []);
 
-  return <RouteNavigationContext.Provider value={{ key: frame.location.key, restoring: frame.restoring }}>
-    <Suspense fallback={<RouteLoader />}>
-      <div ref={scene} className="route-scene" data-route-path={frame.location.pathname}>
-        {children(frame.location)}
-        <RouteArrival frame={frame} onReady={committed} />
-      </div>
-    </Suspense>
-  </RouteNavigationContext.Provider>;
+  return <Suspense fallback={<RouteLoader />}>
+    <div ref={scene} className="route-scene" data-route-path={frame.location.pathname}>
+      {children(frame.location)}
+      <RouteArrival frame={frame} onReady={committed} />
+    </div>
+  </Suspense>;
 }
 
 function RouteArrival({ frame, onReady }: { frame: Frame; onReady: (ticket: number) => void }) {

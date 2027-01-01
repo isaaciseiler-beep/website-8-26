@@ -12,7 +12,6 @@ const projectImg = {
   boehStrategy: `${PROJECT_IMG_BASE}/boehstrategy.jpg`,
   capHill: `${PROJECT_IMG_BASE}/caphill.jpg`,
   chatLab: `${PROJECT_IMG_BASE}/chatlab.jpg`,
-  congressInterview: `${PROJECT_IMG_BASE}/congressinterview.jpg`,
   firstWebsite: `${PROJECT_IMG_BASE}/firstwebsite.jpg`,
   firstWebsitePreview: `${PROJECT_IMG_BASE}/firstwebsitepreview.jpg`,
   nonprofitNews: `${PROJECT_IMG_BASE}/nonprofitnews.jpg`,
@@ -548,31 +547,6 @@ export const projectItems: ProjectItem[] = [
     ],
   },
   {
-    id: "exclusive-interview-with-high-visibility-congressperson",
-    title: "Exclusive Interview with High-Visibility Congressperson",
-    source: "REPORTING",
-    year: "2021",
-    summary:
-      "Early access-driven political reporting on then-Congressman Peter Meijer during a volatile post-impeachment period.",
-    image: projectImg.congressInterview,
-    sections: [
-      {
-        heading: "Overview",
-        paragraphs: [
-          "My reporting for The Calvin Chimes focused on then-Congressman Peter Meijer during a volatile period early in his tenure, following his vote to impeach President Trump.",
-          "As a college freshman, I conducted direct interviews and covered intra-party backlash, policy positions, and the political risks facing a first-term member of Congress.",
-        ],
-      },
-      {
-        heading: "Selected Stories",
-        links: [
-          { label: "Rep. Meijer defends filibuster, merit-based immigration, vote for impeachment", href: "https://calvinchimes.org/2021/04/08/rep-meijer-defends-filibuster-merit-based-immigration-vote-for-impeachment/" },
-          { label: "Rep. Meijer faces censures, primary challenge over impeachment vote", href: "https://calvinchimes.org/2021/02/24/rep-meijer-faces-censures-primary-challenge-over-impeachment-vote/" },
-        ],
-      },
-    ],
-  },
-  {
     id: "openai-product-testing-and-feedback",
     title: "Helping Shape OpenAI’s Products Before Launch",
     question: "What did Isaac test for OpenAI?",
@@ -725,7 +699,6 @@ export const projectItems: ProjectItem[] = [
 export const hiddenProjectIds = new Set([
   "communications-consultancy-supporting-local-candidates",
   "2022-institute-for-nonprofit-news-index-survey",
-  "exclusive-interview-with-high-visibility-congressperson",
 ]);
 
 const workProjectPriority = [

@@ -15,24 +15,6 @@ export function waitForProvider<T>(pending: PromiseLike<T>, signal: AbortSignal)
   });
 }
 
-/** A transport may ignore its abort signal while awaiting the next chunk. */
-export async function* providerStream<T>(stream: AsyncIterable<T>, signal: AbortSignal): AsyncGenerator<T> {
-  const iterator = stream[Symbol.asyncIterator]();
-  let complete = false;
-  try {
-    for (;;) {
-      const next = await waitForProvider(iterator.next(), signal);
-      if (next.done) { complete = true; return; }
-      yield next.value;
-    }
-  } finally {
-    if (!complete) {
-      try { void Promise.resolve(iterator.return?.()).catch(() => {}); }
-      catch { /* Preserve the original cancellation/provider failure. */ }
-    }
-  }
-}
-
 /** Check byte limits while reading, before allocating/parsing an unbounded body.
  * No provider response body is included in errors or visitor-facing diagnostics. */
 export async function readProviderJson(response: Response, signal: AbortSignal, maxBytes = 64_000): Promise<unknown> {

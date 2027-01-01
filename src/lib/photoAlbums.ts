@@ -450,12 +450,6 @@ export const coverFor = (album: Album) => {
   return photoUrl(album.folder, files.find((file) => album.cover && file.endsWith(album.cover)) ?? files[0] ?? album.photos[0], album.baseUrl);
 };
 
-// Curated picks: one image per album for home preview & featured tiles.
-export const curatedPicks = albums.map((a) => ({
-  location: a.location,
-  url: coverFor(a),
-}));
-
 // Hand-picked strongest frames for the homepage strip, chosen from every album.
 // Resized copies live in public/photo-strip as NN-s.jpg (420px), NN-l.jpg (up to 1400px), and
 // NN-c.webp (the visible slice at the large copy's resolution), in this order.
@@ -512,5 +506,5 @@ export const featuredPhotos = FEATURED.flatMap(([folder, file, ratio], index) =>
   if (!album || !stored) return [];
   const id = String(index).padStart(2, "0");
   const photo = photoUrl(album.folder, stored, album.baseUrl);
-  return [{ folder, location: album.location, photo, ratio, slice: `/photo-strip/${id}-c.webp`, small: `/photo-strip/${id}-s.jpg`, large: `/photo-strip/${id}-l.jpg` }];
+  return [{ folder, location: album.location, photo, ratio, large: `/photo-strip/${id}-l.jpg` }];
 });

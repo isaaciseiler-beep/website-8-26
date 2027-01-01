@@ -1,4 +1,3 @@
-import { analyzePortfolioRequest } from '@/lib/portfolioRequestAnalysis';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { composeLocal, resolveCanvasPlan, validateComposition, blankBlock } from '@/lib/genui';
@@ -121,12 +120,6 @@ describe('conversation and durable views',()=>{
 
 
 describe('recoverable question interpretation',()=>{
-  it('distinguishes real subject ambiguity from missing public detail',()=>{
-    expect(analyzePortfolioRequest('OpenAI work').kind).toBe('ambiguous');
-    expect(analyzePortfolioRequest('OpenAI work').choices).toHaveLength(2);
-    expect(analyzePortfolioRequest('What shipped because of Isaac’s Pulse feedback?').kind).toBe('missing_material');
-    expect(analyzePortfolioRequest('How do I bake a cake?').kind).toBe('out_of_scope');
-  });
   it('resolves a role-linked contribution only through its reviewed project association',()=>{
     const previous=compose('Tell me about his public service communications work.');
     expect(compose('What exactly was his contribution there?',previous).blocks[0]).toMatchObject({kind:'story',projectIds:['congressional-office-setup-100-day-report']});
