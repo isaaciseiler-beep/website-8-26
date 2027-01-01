@@ -876,9 +876,8 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
     });
   });
   near("#card-num", () => {
-    // one small story in one place: a question, a wrong number, the number caught, and what the visitor really gets
+    // One small story under a question that never leaves, so the card is never empty: a wrong number, the number caught, and what the visitor really gets
     const fig = $("#card-num"),
-      asked = $(".asked", fig),
       draft = $(".draft", fig),
       sent = $(".sent", fig),
       words = [...draft.children];
@@ -887,9 +886,7 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
     (async () => {
       while (!stop.signal.aborted) {
         await me.turn();
-        await wait(500);
-        asked.classList.add("in");
-        await wait(1500);
+        await wait(900);
         for (const word of words) {
           word.classList.add("in");
           await wait(110);
@@ -902,7 +899,6 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
         sent.classList.add("in");
         await wait(6500);
         await me.turn();
-        asked.classList.remove("in");
         sent.classList.remove("in");
         await wait(700);
         words.forEach((word) => word.classList.remove("in"));
