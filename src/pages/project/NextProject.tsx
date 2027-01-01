@@ -71,7 +71,7 @@ export default function NextProject({ id, image, onLeave }: { id: string; image:
 
   return (
     <Link className="project-next" to={to} aria-label={`Next project: ${title}`} onClick={event => { void glide(event); }}>
-      <div className="project-next-title">{title.slice(0, last)}<span>{title.slice(last)}<Arrows /></span></div>
+      <div className="project-next-title"><small>Next</small>{title.slice(0, last)}<span>{title.slice(last)}<Arrows /></span></div>
       <div ref={opening} className="project-opening">
         <div className="project-title-room" aria-hidden="true">{title}</div>
         <div className="project-opening-picture"><OpeningPicture id={id} src={image} alt="" arrives="later" /></div>

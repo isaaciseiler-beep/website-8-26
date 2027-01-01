@@ -91,11 +91,12 @@
 
 /* The way on: the next project's title over its own opening, whose picture is cut off by the foot of the window (NextProject.tsx).
    There are 40px above the title for it to rise into. */
-.project-next { --rise: 0px; display: flow-root; overflow: clip; margin-top: calc(var(--section-space) - 40px); margin-bottom: calc(-1 * var(--page-end)); padding-top: 40px; -webkit-tap-highlight-color: transparent; }
+.project-next { --rise: 0px; display: flow-root; overflow: clip; margin-top: calc(2 * var(--section-space) - 40px); margin-bottom: calc(-1 * var(--page-end)); padding-top: 40px; -webkit-tap-highlight-color: transparent; }
 .project-next[data-going] { overflow: visible; }
 .project-next > * { translate: 0 calc(-1 * var(--rise)); transition: translate 560ms var(--motion-ease); }
 .project-next[data-going] > * { transition: none; }
-.project-next-title { margin-bottom: clamp(20px, 2.8cqi, 30px); font-size: clamp(32px, 7cqi, 84px); line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
+.project-next-title { margin-bottom: 20px; font-size: clamp(28px, 3.8cqi, 44px); line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
+.project-next-title small { display: block; margin-bottom: 6px; color: var(--project-quiet); font-size: var(--note); line-height: 1.4; letter-spacing: 0; }
 .project-next-title > span { white-space: nowrap; }
 /* Its height is the next page's own, and only the top of it takes up room here. */
 .project-next .project-opening { --shown: 40svh; margin-bottom: calc(var(--shown) - 100svh + 2 * var(--home-edge)); }
