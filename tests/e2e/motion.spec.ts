@@ -14,5 +14,6 @@ test('photo viewer holds its image, supports rapid navigation, and restores focu
   await expect(page.locator('.photo-preview-stage')).toHaveAttribute('aria-busy', 'false');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(photo).toBeFocused();
+  // The viewer closes onto the photograph it was showing.
+  await expect(page.getByRole('button', { name: /^Open .* photograph 3$/ })).toBeFocused();
 });
