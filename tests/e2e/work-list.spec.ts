@@ -63,6 +63,40 @@ test('projects open and close in one wipe, and nothing flies between the pages',
   await expect(page.locator('html')).not.toHaveAttribute('data-page-change');
 });
 
+test('the next project glides into place, and the pages trade without a jump or a blink', async ({ page }) => {
+  for (const [width, height] of [[1440, 800], [390, 760]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/projects/senior-thesis-local-journalism');
+    const end = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await end();
+    await page.waitForTimeout(800);
+    await end();
+    await page.waitForTimeout(300);
+    const { last, landed, wiped } = await page.evaluate(() => new Promise<{ last: number[]; landed: number[][]; wiped: boolean }>(resolve => {
+      const link = document.querySelector<HTMLElement>('.project-next')!;
+      let last: number[] = [], wiped = false;
+      const landed: number[][] = [];
+      const read = (opening: Element) => {
+        const title = opening.querySelector('h1, .project-opening-title')!;
+        const boxes = [opening.querySelector('.project-opening-picture')!, title].flatMap(part => { const { left, top, width, height } = part.getBoundingClientRect(); return [left, top, width, height].map(Math.round); });
+        return [...boxes, Number(getComputedStyle(title).opacity)];
+      };
+      const look = () => {
+        wiped ||= document.documentElement.hasAttribute('data-page-change');
+        if (link.isConnected) last = read(link.querySelector('.project-opening')!);
+        else landed.push(read(document.querySelector('.project-opening')!));
+        if (landed.length < 12) requestAnimationFrame(look); else resolve({ last, landed, wiped });
+      };
+      link.click();
+      requestAnimationFrame(look);
+    }));
+    expect(wiped).toBe(false);
+    for (const frame of landed) expect(frame).toEqual(last);
+    await expect(page).toHaveURL(/boehringer/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  }
+});
+
 test('in the joined column, only the outer corners and an open photo are round', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/work');

@@ -16,18 +16,19 @@ const OPENINGS: Record<string, { title: string; focus: string }> = {
 export const openingTitle = (id: string) => OPENINGS[id]?.title ?? projectItems.find(project => project.id === id)?.title ?? "";
 
 /** The project's picture, in a frame that CSS alone sizes, so the page before it can show the same one. */
-export function OpeningPicture({ id, src, alt }: { id: string; src: string; alt: string }) {
-  return <ProjectPicture src={src} alt={alt} eager focus={OPENINGS[id]?.focus} />;
+export function OpeningPicture({ id, src, alt, arrives = "first" }: { id: string; src: string; alt: string; arrives?: "first" | "later" | "already" }) {
+  return <ProjectPicture src={src} alt={alt} eager={arrives !== "later"} atOnce={arrives === "already"} focus={OPENINGS[id]?.focus} />;
 }
 
 /** How far down the page the title has given way to the chat box. */
 const GIVES_WAY = 320;
 
 /** Keeps `--opened` on the page: 0 on the opening screen, and 1 once the chat box stands where the title was. */
-export function useOpening(page: RefObject<HTMLElement>) {
+export function useOpening(page: RefObject<HTMLElement>, inPlace = false) {
   useLayoutEffect(() => {
     const element = page.current;
     if (!element) return;
+    if (inPlace) window.scrollTo({ top: 0, behavior: "instant" });
     let frame = 0;
     const read = () => {
       frame = 0;
@@ -40,5 +41,5 @@ export function useOpening(page: RefObject<HTMLElement>) {
     addEventListener("scroll", schedule, { passive: true });
     addEventListener("resize", schedule);
     return () => { cancelAnimationFrame(frame); removeEventListener("scroll", schedule); removeEventListener("resize", schedule); };
-  }, [page]);
+  }, [page, inPlace]);
 }

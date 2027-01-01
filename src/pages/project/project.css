@@ -14,7 +14,7 @@
 .project { --opened: 1; }
 .project-page:has(> .project-opening) { padding-top: var(--home-edge); }
 .project-opening { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: calc(100svh - 2 * var(--home-edge)); min-height: 240px; }
-.project-page .project-opening h1 { position: absolute; right: 100%; bottom: calc((1cap - 1lh) / 2); width: calc(35.15vw - 2 * var(--home-edge) + 2.4px); margin-right: var(--home-edge); font-size: clamp(32px, min(4.25vw, 15svh), 104px); line-height: 1.08; letter-spacing: -.03em; opacity: calc(1 - var(--opened) / .5); transition: opacity 120ms linear; }
+.project-page .project-opening :is(h1, .project-opening-title) { position: absolute; right: 100%; bottom: calc((1cap - 1lh) / 2); width: calc(35.15vw - 2 * var(--home-edge) + 2.4px); margin-right: var(--home-edge); font-size: clamp(32px, min(4.25vw, 15svh), 104px); font-weight: 400; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; opacity: calc(1 - var(--opened) / .5); transition: opacity 120ms linear; }
 .project-opening-picture { position: relative; flex: 1 1 0; min-height: 0; max-height: 150cqi; }
 .project-opening-picture :is(.project-picture, .project-picture > div) { height: 100%; aspect-ratio: auto; }
 .project .home-pane .ask-box { opacity: calc((var(--opened) - .5) / .5); transition: opacity 120ms linear, visibility 0s; }
@@ -82,21 +82,34 @@
   .project-page [data-fade="out"]:not(:focus-within) { opacity: 0; }
 }
 
-/* The way on. */
-.project-next { display: grid; gap: 20px var(--columns); margin-top: var(--section-space); padding-top: 24px; box-shadow: inset 0 1px 0 hsl(var(--foreground) / .14); }
-.project-next-words { display: grid; align-content: start; gap: 6px; font-size: var(--heading); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
-.project-next-words > span:first-child { color: var(--project-quiet); font-size: var(--text-base); letter-spacing: 0; }
-.project-next svg { display: inline-block; width: 20px; height: 20px; margin-left: 5px; vertical-align: -3px; transition: transform var(--motion-base) var(--motion-ease); }
-.project-next-picture { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
-.project-next-picture img { width: 100%; height: 100%; object-fit: cover; }
-@media (hover: hover) { .project-next:hover svg { transform: translateX(4px); } }
+/* The way on: the next project's title over its own opening, whose picture is cut off by the foot of the window (NextProject.tsx).
+   There are 40px above the title for it to rise into. */
+.project-next { --rise: 0px; display: flow-root; overflow: clip; margin-top: calc(var(--section-space) - 40px); margin-bottom: calc(-1 * var(--page-end)); padding-top: 40px; -webkit-tap-highlight-color: transparent; }
+.project-next[data-going] { overflow: visible; }
+.project-next > * { translate: 0 calc(-1 * var(--rise)); transition: translate 560ms var(--motion-ease); }
+.project-next[data-going] > * { transition: none; }
+.project-next-title { margin-bottom: clamp(20px, 2.8cqi, 30px); font-size: clamp(32px, 7cqi, 84px); line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
+.project-next-title > span { white-space: nowrap; }
+/* Its height is the next page's own, and only the top of it takes up room here. */
+.project-next .project-opening { --shown: 40svh; margin-bottom: calc(var(--shown) - 100svh + 2 * var(--home-edge)); }
+.project-page .project-next .project-opening-title { opacity: 0; transition: none; }
+.project-next .project-opening-picture::after { content: none; }
+.project-next .arrow-button-window { display: inline-block; width: .72em; height: .72em; margin-left: .14em; vertical-align: -.04em; }
+.project-next .arrow-button-window svg { width: 100%; height: 100%; stroke-width: 2; }
+@media (hover: hover) { .project-next:hover { --rise: 24px; } }
+.project-next:focus-visible { --rise: 24px; }
+.project-next:active { --rise: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .project-next:is(:hover, :focus-visible) .arrow-button-window svg:first-child { translate: none; }
+  .project-next:is(:hover, :focus-visible) .arrow-button-window svg:last-child { translate: 130% 0; }
+}
+@media (prefers-reduced-motion: reduce) { .project-next { --rise: 0px !important; } }
 
 @container project (min-width: 640px) {
   .project-stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .project-stats:is([data-count="3"], [data-count="5"]) > :first-child { grid-column: auto; }
   .project-links { grid-template-columns: 1fr 1fr; }
   .project-link:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .project-next { grid-template-columns: 1fr 1fr; }
 
   /* Text is always one column. Under it, a picture can sit beside a post. */
   .project-section[data-layout="post"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -110,6 +123,8 @@
   .project-page:has(> .project-opening) { padding-top: var(--page-start); }
   .project-opening { justify-content: space-between; gap: 20px; height: calc(100svh - var(--page-start) - max(var(--home-edge), env(safe-area-inset-bottom))); }
   .project-opening-picture { order: -1; max-height: 140cqi; }
-  .project-page .project-opening h1 { position: static; width: auto; margin: 0 0 calc((1cap - 1lh) / 2); font-size: clamp(36px, 12cqi, 64px); }
+  .project-next { margin-bottom: 0; }
+  .project-next .project-opening { margin-bottom: calc(var(--shown) - 100svh + var(--page-start) + max(var(--home-edge), env(safe-area-inset-bottom))); }
+  .project-page .project-opening :is(h1, .project-opening-title) { position: static; width: auto; margin: 0 0 calc((1cap - 1lh) / 2); font-size: clamp(36px, 12cqi, 64px); }
   .project-page { margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end-pill) max(var(--home-edge), env(safe-area-inset-left)); }
 }
