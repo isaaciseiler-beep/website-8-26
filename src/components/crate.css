@@ -16,18 +16,11 @@
 .crate-caption { position: absolute; left: 0; bottom: 0; width: calc(var(--sleeve) - 44px); height: 44px; font-size: var(--text-base); line-height: 44px; }
 .crate-caption span span { color: hsl(var(--foreground) / var(--quiet)); }
 
-/* Play, with how far along it is. */
-.crate-sound { position: absolute; z-index: 3; left: calc(var(--sleeve) - 34px); bottom: 0; color: hsl(var(--foreground)); cursor: default; }
-.crate-sound button { position: relative; display: grid; place-items: center; height: 44px; transition: opacity var(--motion-fast) var(--motion-ease); }
-@media (hover: hover) { .crate-sound button:hover { opacity: .7; } }
-.crate-sound button:active { opacity: .5; }
+/* Play. The mark ends where the cover does. */
+.crate-sound { position: absolute; z-index: 3; left: calc(var(--sleeve) - 44px); bottom: 0; color: hsl(var(--foreground)); cursor: default; }
 .crate-sound button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 6px; }
-.crate-sound button { width: 44px; animation: crate-in var(--move) both; }
-.crate-sound button > svg:not(.crate-ring) { width: 10px; height: 10px; fill: currentColor; stroke-width: 0; }
-.crate-sound .lucide-play { translate: .5px 0; }
-.crate-ring { position: absolute; inset: 10px; width: 24px; height: 24px; overflow: visible; rotate: -90deg; }
-.crate-ring circle { fill: none; stroke: currentColor; stroke-width: 2.4; }
-.crate-ring circle:first-child { opacity: .22; }
+.crate-sound button { display: grid; place-items: center end; width: 44px; height: 44px; animation: crate-in var(--move) both; }
+.crate-sound .play-mark { margin-right: -4px; }
 @keyframes crate-in { from { opacity: 0; } }
 /* In a narrow row a name needs more than the cover's width, so the player moves to the end of the whole line. */
-@container (max-width: 640px) { .crate-caption { width: calc(100% - 44px); } .crate-sound { left: auto; right: -10px; } }
+@container (max-width: 640px) { .crate-caption { width: calc(100% - 44px); } .crate-sound { left: auto; right: 0; } }

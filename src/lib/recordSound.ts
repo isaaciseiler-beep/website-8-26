@@ -127,12 +127,6 @@ export function createRecordSound(onChange: (state: SoundState) => void) {
       if (state.status === "playing" || state.status === "loading") { quiet = true; stop(true); }
       else { quiet = false; void play(record); }
     },
-    /** How far through the preview it is, from 0 to 1. Previews are never longer than 30 seconds. */
-    progress(record: number) {
-      if (!player || record !== state.record || state.status !== "playing" && held !== record) return 0;
-      const length = Math.min(player.getPlaybackContext()?.actualDuration || PREVIEW_SECONDS, PREVIEW_SECONDS);
-      return Math.max(0, Math.min(1, player.getAssetPosition() / length));
-    },
     stop: () => stop(),
     dispose() {
       stop();

@@ -66,8 +66,8 @@
 /* X's page is a light one with a clear background. Any other scheme here paints white around the post. */
 .project-post iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; border-radius: 12px; color-scheme: light; }
 /* No words on the picture, only a play mark. The title is its caption. */
-.project-video > span { position: absolute; right: 14px; bottom: 14px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(0 0 0 / .6); color: white; }
-.project-video svg { width: 18px; height: 18px; }
+.project-video > span { position: absolute; right: 18px; bottom: 18px; z-index: 1; color: white; filter: drop-shadow(0 0 1px rgb(0 0 0 / .4)) drop-shadow(0 1px 7px rgb(0 0 0 / .45)); }
+.project-video .play-mark { width: 32px; height: 32px; }
 
 /* Each part of the story fades in quickly as it is scrolled to (useFadeIn.ts). */
 @media screen and (prefers-reduced-motion: no-preference) {
