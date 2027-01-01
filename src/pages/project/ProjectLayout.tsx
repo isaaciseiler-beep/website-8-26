@@ -16,6 +16,16 @@ import "./project.css";
 
 export const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
+/** The point of each opening picture that stays in view. Most windows show a wide strip of it, so the height matters most. */
+const FOCUS: Record<string, string> = {
+  "openai-product-testing-and-feedback": "50% 62%",
+  "congressional-office-setup-100-day-report": "50% 30%",
+  "artificial-intelligence-in-state-government-index": "30% 34%",
+  "senior-thesis-local-journalism": "50% 72%",
+  "fulbright-focus-group-sponsored-by-openai": "40% 22%",
+  "boehringer-cares-foundation-rebrand-strategy-shift": "35% 30%",
+};
+
 interface ProjectLayoutProps {
   id: string;
   title: string;
@@ -42,7 +52,7 @@ export default function ProjectLayout({ id, title, summary, image, children }: P
           <header className="project-opening">
             <h1 className="starts-page">{title}</h1>
             <p className="project-summary">{closeLine(summary)}</p>
-            <div className="project-opening-picture"><ProjectPicture {...image} eager /><ReadMore /></div>
+            <div className="project-opening-picture"><ProjectPicture {...image} eager focus={FOCUS[id]} /><ReadMore /></div>
           </header>
           {children}
           <NextProject after={id} />
@@ -90,13 +100,13 @@ export function ProjectSection({ heading, hideHeading, layout, children }: { hea
 }
 
 /** Every picture on a project page fills the column at one shape, unless it says otherwise. */
-export function ProjectPicture({ src, alt, natural, eager, credit }: { src: string; alt: string; natural?: boolean; eager?: boolean; credit?: ReactNode }) {
+export function ProjectPicture({ src, alt, natural, eager, focus, credit }: { src: string; alt: string; natural?: boolean; eager?: boolean; focus?: string; credit?: ReactNode }) {
   const [missing, setMissing] = useState(false);
   if (missing) return null;
   return (
     <figure className="project-picture">
       <div className="loading-frame" data-natural={natural || undefined}>
-        <img src={sizedPhoto(src, "card")} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" {...(eager ? { fetchpriority: "high" } : {})} onError={event => { if (event.currentTarget.getAttribute("src") !== src) showStoredPhoto(event.currentTarget, src); else if (!eager) setMissing(true); }} />
+        <img src={sizedPhoto(src, "card")} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" style={{ objectPosition: focus }} {...(eager ? { fetchpriority: "high" } : {})} onError={event => { if (event.currentTarget.getAttribute("src") !== src) showStoredPhoto(event.currentTarget, src); else if (!eager) setMissing(true); }} />
       </div>
       {credit && <figcaption>{credit}</figcaption>}
     </figure>
