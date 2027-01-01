@@ -10,6 +10,7 @@ const loaders: Record<string, () => Promise<unknown>> = {
   '/admin': () => import('@/pages/AdminPage'),
   '/site-card': () => import('@/pages/SiteCardPage'),
   '/privacy': () => import('@/pages/PrivacyPage'),
+  '/terms': () => import('@/pages/TermsPage'),
   '/writing/:slug': () => import('@/pages/PostPage'),
   '/photos': () => import('@/pages/PhotosPage'),
   '/projects/artificial-intelligence-in-state-government-index': () => import('@/pages/AIStateGovernmentIndexPage'),
