@@ -31,8 +31,8 @@ export default function SiteMetadata() {
     };
     meta("name", "description", metadata.description);
     for (const bot of ["robots", "googlebot", "bingbot"]) meta("name", bot, metadata.robots);
-    for (const [key, value] of Object.entries({ "og:title": metadata.title, "og:description": metadata.description, "og:url": metadata.canonical, "og:type": "website", "og:image": metadata.card.url, "og:image:url": metadata.card.url, "og:image:secure_url": metadata.card.url, "og:image:alt": metadata.card.alt })) meta("property", key, value);
-    for (const [key, value] of Object.entries({ "twitter:title": metadata.title, "twitter:description": metadata.description, "twitter:image": metadata.card.url, "twitter:image:alt": metadata.card.alt })) meta("name", key, value);
+    for (const [key, value] of Object.entries({ "og:title": metadata.shareTitle, "og:description": metadata.description, "og:url": metadata.canonical, "og:type": "website", "og:image": metadata.card.url, "og:image:url": metadata.card.url, "og:image:secure_url": metadata.card.url, "og:image:alt": metadata.card.alt })) meta("property", key, value);
+    for (const [key, value] of Object.entries({ "twitter:title": metadata.shareTitle, "twitter:description": metadata.description, "twitter:image": metadata.card.url, "twitter:image:alt": metadata.card.alt })) meta("name", key, value);
     for (const [key, value] of Object.entries({ name: metadata.title, description: metadata.description, image: metadata.card.url })) meta("itemprop", key, value);
     // Image dimensions vary by project; don't carry a previous route's dimensions.
     for (const key of ["og:image:width", "og:image:height", "og:image:type"]) document.head.querySelector(`meta[property="${key}"]`)?.remove();

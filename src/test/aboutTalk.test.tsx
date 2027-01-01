@@ -151,3 +151,9 @@ describe("the photos beside it", () => {
     });
   });
 });
+
+it("gives search engines the same four photos", async () => {
+  const { ABOUT_PHOTOS } = await import("@/lib/aboutPhotos");
+  const { PORTRAITS } = await import("@/lib/siteIdentity.mjs");
+  expect(ABOUT_PHOTOS.map(({ src, alt }) => ({ src, alt }))).toEqual(PORTRAITS);
+});

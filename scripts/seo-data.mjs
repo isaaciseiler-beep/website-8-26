@@ -1,5 +1,5 @@
 import { WRITING_OPEN } from "../src/lib/writing.mjs";
-import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from "../src/lib/siteIdentity.mjs";
+import { PORTRAIT, PORTRAITS, SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from "../src/lib/siteIdentity.mjs";
 export { SITE_URL, SITE_NAME, SITE_DESCRIPTION };
 export const CONTACT_EMAIL = "isaaciseiler@gmail.com";
 export const PREVIEW_IMAGE = {
@@ -12,6 +12,10 @@ export const PREVIEW_IMAGE = {
 
 /** A link preview, made by scripts/make-share-cards.mjs. Search engines get the plain photo instead, without words on it. */
 const card = (name, alt) => ({ url: `/share/${name}.jpg`, width: 1200, height: 630, type: "image/jpeg", alt });
+
+// Photos of the owner: whole for search engines and cropped wide for shared links, with no words on either.
+const portrait = { url: PORTRAIT.src, alt: PORTRAIT.alt };
+const portraitCard = card("isaac-seiler", PORTRAIT.alt);
 
 const PROJECT_IMG_BASE = "/project-images";
 const projectCardImages = {
@@ -44,23 +48,27 @@ export const topLevelPages = [
     path: "/",
     navTitle: "Home",
     title: SITE_TITLE,
+    // A shared link shows the description under this, which already says generalist.
+    shareTitle: SITE_NAME,
     description: SITE_DESCRIPTION,
     sitelinkDescription: "Projects, a short bio, photographs, and music.",
     priority: "1.0",
     changefreq: "weekly",
-    image: PREVIEW_IMAGE,
-    keywords: ["Isaac Seiler", "generalist", "AI", "public policy", "education", "research", "communications"],
+    image: portrait,
+    card: portraitCard,
+    keywords: ["Isaac Seiler", "generalist", "AI", "operations", "design"],
   },
   {
     path: "/about",
     navTitle: "About",
     title: "About Isaac Seiler | Generalist",
-    description: "Isaac Seiler works in operations at Summation in Seattle, after the U.S. House, Boehringer Ingelheim, and a Fulbright year in Taiwan.",
+    description: "Isaac Seiler is a generalist in AI, operations, and design at Summation, after the U.S. House, Boehringer Ingelheim, and a Fulbright year in Taiwan.",
     sitelinkDescription: "Bio, experience, education, and honors.",
     priority: "0.95",
     changefreq: "monthly",
-    image: PREVIEW_IMAGE,
-    keywords: ["Isaac Seiler", "generalist", "Summation", "Seattle", "AI", "public policy"],
+    image: { url: PORTRAITS[0].src, alt: PORTRAITS[0].alt },
+    card: card("about", PORTRAITS[0].alt),
+    keywords: ["Isaac Seiler", "generalist", "Summation", "Seattle", "AI", "operations", "design"],
   },
   {
     path: "/work",
@@ -87,6 +95,18 @@ export const topLevelPages = [
     image: { url: "/photo-strip/07-l.jpg", alt: "A yellow house below a steep mountain in Iceland, photographed by Isaac Seiler" },
     card: card("photos", "Travel photos by Isaac Seiler, open on a yellow house below a mountain in Iceland"),
     keywords: ["Isaac Seiler photos", "travel photography", "photo albums"],
+  },
+  {
+    path: "/portrait",
+    navTitle: "Portrait",
+    title: "Portrait of Isaac Seiler",
+    description: `A photo of Isaac Seiler in a cap and gown, by ${PORTRAIT.credit}.`,
+    sitelinkDescription: "A photo of Isaac Seiler.",
+    priority: "0.9",
+    changefreq: "monthly",
+    image: portrait,
+    card: portraitCard,
+    keywords: ["Isaac Seiler", "Isaac Seiler photo", "portrait"],
   },
   {
     path: "/site-card",
@@ -246,12 +266,11 @@ export const projectSeo = {
 
 export const priorityImages = [
   {
-    id: "isaac-seiler-home-preview",
-    url: "/share-isaac-seiler.jpg",
-    page: "/",
+    id: "isaac-seiler",
+    ...portrait,
+    page: "/portrait",
     title: "Isaac Seiler",
-    alt: "Isaac Seiler, beside a photograph of a road in Iceland",
-    caption: "Primary image for Isaac Seiler's portfolio.",
+    caption: PORTRAIT.alt,
   },
   {
     id: "chatgpt-lab",
