@@ -8,12 +8,12 @@ import { useNavigationMotion } from "@/hooks/useMotionPreference";
 import { useSiteChrome } from "@/lib/siteChrome";
 
 export interface SiteHeaderProps {
-  open: boolean;
-  onToggle: () => void;
+  open?: boolean;
+  /** Without it, there is no menu to open, only the way home. */
+  onToggle?: () => void;
 }
 
-
-export const SiteHeaderSurface = ({ open, onToggle }: SiteHeaderProps) => {
+export const SiteHeaderSurface = ({ open = false, onToggle }: SiteHeaderProps) => {
   const navigationMotion = useNavigationMotion(open);
   // Blend against the actual page, outside route transforms and isolated panels.
   return createPortal(
@@ -21,7 +21,7 @@ export const SiteHeaderSurface = ({ open, onToggle }: SiteHeaderProps) => {
       <Link to="/" className="site-home-link" aria-label="IIS home">
         <Logo />
       </Link>
-      <button
+      {onToggle && <button
         onClick={onToggle}
         className="site-nav-toggle-xray"
         data-overlay-trigger="sidebar"
@@ -29,7 +29,7 @@ export const SiteHeaderSurface = ({ open, onToggle }: SiteHeaderProps) => {
         aria-expanded={open}
       >
         <motion.span className="block" animate={{ rotate: open ? 180 : 0 }} transition={navigationMotion}><ChevronRight strokeWidth={2.1} /></motion.span>
-      </button>
+      </button>}
     </header>, document.body);
 };
 
