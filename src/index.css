@@ -628,10 +628,6 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 @media (hover: none) { .sidebar-bar.sidebar-bar { --rest: var(--icon-rest-touch); } }
 /* Contact on the left, light and dark on the right. The outer icons sit as far from the sides as from the top and bottom. */
 .sidebar-bar { --rest: var(--icon-rest); --icon: 16px; --between: 26px; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar-height); margin-top: 24px; padding: 0 calc((var(--bar-height) - var(--icon)) / 2); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-.sidebar-about-site { align-self: flex-start; padding: 10px 24px 10px 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 24px; transition: color var(--motion-fast) var(--motion-ease); }
-.sidebar-foot-links { display: flex; align-self: flex-start; }
-.sidebar-foot-links + .sidebar-bar { margin-top: 0; }
-@media (hover: hover) { .sidebar-about-site:hover { color: hsl(var(--foreground)); } }
 .sidebar-bar-links { display: flex; gap: var(--between); }
 .sidebar-bar :is(a, button) { position: relative; display: block; flex: none; height: var(--icon); border-radius: 2px; color: color-mix(in srgb, hsl(var(--foreground)) var(--rest), hsl(var(--bar-fill))); transition: color var(--motion-base) var(--motion-ease); }
 .sidebar-bar :is(a, button)::before { content: ''; position: absolute; inset: -12px calc(var(--between) / -2); }

@@ -624,6 +624,7 @@ const insertEarlyPictures = (html, routePath) => {
 const renderNav = () => `
       <nav aria-label="Primary">
         ${listedPages
+          .filter((page) => !page.offMenu)
           .map(
             (page) =>
               `<a href="${escapeHtml(page.path)}" title="${escapeHtml(page.sitelinkDescription ?? page.description)}">${escapeHtml(page.navTitle)}</a>`,
@@ -729,7 +730,7 @@ const renderPageFallback = (page) => {
       ${renderContact()}`,
     "/portrait": () => `<h1><a href="/">Isaac Seiler</a></h1><a href="/"><img src="${PORTRAIT.src}" alt="${escapeHtml(PORTRAIT.alt)}" width="${ownPortrait.width}" height="${ownPortrait.height}" /></a><p>Photo by ${PORTRAIT.credit}</p>`,
     "/photos": () => `<h1>Photos</h1><p>${escapeHtml(page.description)}</p>${renderAlbums()}`,
-    "/site-card": () => `<h1>${SITE_ESSAY.length ? escapeHtml(SITE_CARD_ENTRY.title) : "Site card"}</h1>${SITE_ESSAY.map(text => `<p>${escapeHtml(text)}</p>`).join("")}${siteCards.map(({ title, text }) => `<h2>${escapeHtml(title)}</h2><p>${escapeHtml(text)}</p>`).join("")}`,
+    "/site-card": () => `<h1>${SITE_ESSAY.length ? escapeHtml(SITE_CARD_ENTRY.title) : "Site card"}</h1>${SITE_ESSAY.map(text => `<p>${escapeHtml(text)}</p>`).join("")}${siteCards.map(({ title, text }) => `<h2>${escapeHtml(title)}</h2><p>${escapeHtml(text)}</p>`).join("")}<p><a href="/portrait">Portrait</a></p>`,
     "/writing": () => "<h1>Writing</h1><p>Coming soon</p>",
   }[page.path];
   return `
