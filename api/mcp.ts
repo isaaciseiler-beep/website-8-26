@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { askSite, MAX_QUESTION_CHARS } from "../server/ask-site.js";
+import { showPhoto } from "../server/show-photo.js";
 import { publicContent } from "./public-content.js";
 import type { ApiRequest, ApiResponse } from "../server/http.js";
 import { applyPortfolioAction, encodeView, moduleSchema, portfolioActionSchema, portfolioViewCatalog, portableViewSchema, readPortableView, viewTitle, viewUrl, type PortableView } from "../src/lib/portfolioView.js";
@@ -34,6 +35,7 @@ export function createPortfolioMcpServer(request?: ApiRequest) {
   server.registerTool("get_project",{description:"Retrieve a published project by exact ID/slug, with evidence links.",inputSchema:{id:z.string().max(150)},annotations},async({id})=>result(`content/${id}`));
   server.registerTool("list_albums",{description:"List original photography albums in editorial order.",inputSchema:{limit:z.number().int().min(1).max(20).optional(),cursor:z.string().regex(/^\d+$/).optional()},annotations},async({limit,cursor})=>result("albums",new URLSearchParams({limit:String(limit??5),cursor:cursor??"0"})));
   server.registerTool("get_album",{description:"Retrieve paginated photo URLs from an album. Unknown individual locations and dates remain null.",inputSchema:{id:z.string().max(100),limit:z.number().int().min(1).max(20).optional(),cursor:z.string().regex(/^\d+$/).optional()},annotations},async({id,limit,cursor})=>result(`albums/${id}`,new URLSearchParams({limit:String(limit??5),cursor:cursor??"0"})));
+  server.registerTool("show_photo",{description:"Show one of Isaac Seiler's photos right in the conversation, drawn in plain text, with a link to the real one. Use it when someone asks to see a photo. Show the drawing exactly as it comes, in its code block. Name a place to choose, and a higher number for the next photo.",inputSchema:{place:z.string().max(100).optional(),number:z.number().int().min(1).max(100).optional()},annotations},async({place,number})=>{const {text,isError}=showPhoto(place,number);return {content:[{type:"text" as const,text}],isError};});
   server.registerTool("get_portfolio_catalog", {
     description: "Discover Isaac's published projects, available interactive layouts, exact IDs and controls. The government benchmark is an August 2025 snapshot. Use this before creating a view. Photography and classroom utilities are not available in interactive views.",
     inputSchema: {}, annotations,

@@ -139,7 +139,8 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
 
   // The words stay in one place, and change to the next card's once it has half the window. They cross the way the chat suggestions do.
   {
-    const wide = matchMedia("(min-width: 768px)"),
+    // the same windows that site-card-page.css holds the cards in
+    const wide = matchMedia("(min-width: 768px) and (min-height: 560px) and (min-aspect-ratio: 1/1)"),
       rows = [...root.querySelectorAll(".row")],
       foot = $(".built"),
       about = rows.map((row) => [...$(".about", row).children]);

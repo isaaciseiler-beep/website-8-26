@@ -1,3 +1,5 @@
+import { albumPhotos, albums, featuredPhotos } from '@/lib/photoAlbums';
+import { photoText } from '../../server/photo-text';
 import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -27,6 +29,22 @@ describe('portfolio MCP protocol', () => {
     expect(asked.isError).toBe(false);
     expect(asked.content[0]).toMatchObject({ text: expect.stringContaining('Taiwan') });
     expect((await client.listResources()).resources.map(resource => resource.uri)).toContain(PORTFOLIO_APP_URI);
+  });
+  it('draws a photo in text, with the link to the real one', async () => {
+    const draw = async (args: Record<string, unknown>) => { const { content, isError } = await call({ name: 'show_photo', arguments: args }); return { text: (content as { text: string }[])[0].text, isError }; };
+    expect(photoText).toHaveLength(featuredPhotos.length);
+    for (let number = 1; number <= featuredPhotos.length; number++) {
+      const { text } = await draw({ number });
+      const [, drawing, rest] = text.split('```');
+      expect(Math.max(...drawing.split('\n').map(line => line.length))).toBeLessThanOrEqual(78);
+      expect(text.length).toBeLessThan(4200);
+      const photo = rest.match(/Photo: (\S+)/)![1];
+      const drawn = featuredPhotos.find(featured => featured.photo === photo)!;
+      expect(albums.some(album => albumPhotos(album).includes(photo))).toBe(true);
+      expect(drawing.trim()).toBe(photoText[featuredPhotos.indexOf(drawn)].trim());
+    }
+    expect((await draw({ place: 'new zealand' })).text).toContain('New Zealand, photographed by Isaac Seiler');
+    expect(await draw({ place: 'Atlantis' })).toMatchObject({ isError: true, text: expect.stringContaining('Taiwan') });
   });
   it('matches the tools the Terminal page lists', async () => {
     const { tools } = await client.listTools();
