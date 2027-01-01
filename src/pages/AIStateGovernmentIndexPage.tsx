@@ -92,10 +92,7 @@ function Rankings() {
 export default function AIStateGovernmentIndexPage() {
   const animate = !useMotionPreference();
   return (
-    <ProjectLayout id={project.id} title={project.title} headings={HEADINGS}>
-      <p className="project-summary">{closeLine(project.summary)}</p>
-      <div className="project-hero"><ProjectPicture src={project.image} alt="Pennsylvania Governor Josh Shapiro speaking at Carnegie Mellon University" eager /></div>
-
+    <ProjectLayout id={project.id} title={project.title} summary={project.summary} image={{ src: project.image, alt: "Pennsylvania Governor Josh Shapiro speaking at Carnegie Mellon University" }} headings={HEADINGS}>
       <ProjectSection heading={HEADINGS[0]}>
         <ProjectText paragraphs={overview.paragraphs!} />
         <ProjectStats stats={stats} />

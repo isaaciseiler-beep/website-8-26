@@ -61,7 +61,8 @@ function Contents({ headings, current, onChoose }: { headings: string[]; current
             event.preventDefault();
             onChoose?.();
             const section = document.getElementById(slugify(heading));
-            section?.scrollIntoView({ behavior: motionReduced() ? "instant" : "smooth", block: "start" });
+            // An introduction shows no heading, and is the top of the page to a reader.
+            (section?.querySelector("h2.sr-only") ? document.documentElement : section)?.scrollIntoView({ behavior: motionReduced() ? "instant" : "smooth", block: "start" });
             section?.focus({ preventScroll: true });
           }}>{heading}</a>
         </li>
@@ -73,13 +74,16 @@ function Contents({ headings, current, onChoose }: { headings: string[]; current
 interface ProjectLayoutProps {
   id: string;
   title: string;
+  summary: string;
+  /** The picture the page opens with. */
+  image: { src: string; alt: string };
   /** The page's sections, in order. */
   headings: string[];
   children: ReactNode;
 }
 
 /** Every project page: where you are and the AI pane on the left, the story on the right. */
-export default function ProjectLayout({ id, title, headings, children }: ProjectLayoutProps) {
+export default function ProjectLayout({ id, title, summary, image, headings, children }: ProjectLayoutProps) {
   const { back, label } = useProjectReturn();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
@@ -111,7 +115,11 @@ export default function ProjectLayout({ id, title, headings, children }: Project
           <AskBox about={id} suggestions={projectSets(id)} />
         </div></div>
         <main className="project-page">
-          <h1 className="starts-page">{title}</h1>
+          <header className="project-opening">
+            <ProjectPicture {...image} eager />
+            <h1>{title}</h1>
+            <p className="project-summary">{closeLine(summary)}</p>
+          </header>
           {children}
           <NextProject after={id} />
         </main>
