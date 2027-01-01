@@ -40,7 +40,10 @@
 
 /* The whole world in one view. It doesn't move, so a phone can scroll past it. */
 .admin-map { margin-top: 56px; }
-.admin-map > div { aspect-ratio: 2.1; }
+.admin-map > div { box-sizing: content-box; aspect-ratio: 2.3; padding-bottom: 28px; }
+.admin-map .mapboxgl-ctrl-attrib.mapboxgl-ctrl { padding: 0; background: none; font-size: 11px; }
+.admin-map .mapboxgl-ctrl-attrib a { color: hsl(var(--foreground) / var(--quiet)); }
+.admin-map :is(.mapboxgl-ctrl-bottom-left, .mapboxgl-ctrl-bottom-right) .mapboxgl-ctrl { margin: 0; }
 .admin-map .mapboxgl-canvas-container { cursor: default; }
 
 .admin-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 48px clamp(32px, 5vw, 72px); margin-top: 56px; }

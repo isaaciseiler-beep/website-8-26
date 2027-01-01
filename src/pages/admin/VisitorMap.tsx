@@ -1,24 +1,49 @@
 import { useEffect, useRef, useState } from "react";
-import type { ExpressionSpecification, FilterSpecification, StyleSpecification } from "mapbox-gl";
+import type { Map as MapboxMap, ExpressionSpecification, FilterSpecification, StyleSpecification } from "mapbox-gl";
 import { getMapboxToken } from "@/lib/mapboxToken";
 
-const WORLD: [[number, number], [number, number]] = [[-128, -48], [152, 68]];
+/** Everything but Antarctica, and a strip below it for Mapbox's logo and credit. */
+const TOP = 84, BOTTOM = -57, STRIP = 28;
+/** The world narrows towards the poles, so Mapbox's own fit, which looks at corners, cuts it off. This one measures it. */
+function fitWorld(map: MapboxMap) {
+  const { clientWidth: width, clientHeight } = map.getContainer(), height = clientHeight - STRIP;
+  const tall = () => [map.project([0, TOP]).y, map.project([0, BOTTOM]).y];
+  map.jumpTo({ center: [0, 0], zoom: 0 });
+  const [top, bottom] = tall();
+  const across = map.project([179.9, 0]).x - map.project([-179.9, 0]).x;
+  map.jumpTo({ zoom: Math.log2(Math.min((width - 2) / across, (height - 2) / (bottom - top))) });
+  const [up, down] = tall();
+  map.jumpTo({ center: map.unproject([width / 2, clientHeight / 2 + (up + down) / 2 - height / 2]) });
+}
+
+/** The page's ink at some strength, as one solid color, so an outline doesn't double what it overlaps. */
+function inks() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const pen = canvas.getContext("2d", { willReadFrequently: true })!;
+  const styles = getComputedStyle(document.documentElement);
+  const color = (name: string, strength: number) => `hsl(${styles.getPropertyValue(name).trim()} / ${strength})`;
+  return (strength: number) => {
+    for (const fill of [color("--background", 1), color("--foreground", strength)]) { pen.fillStyle = fill; pen.fillRect(0, 0, 1, 1); }
+    return `rgb(${[...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)].join(", ")})`;
+  };
+}
+
 /** One drawing of each country, with borders as the US draws them. */
 const ONE_EACH: FilterSpecification = ["all", ["==", ["get", "disputed"], "false"], ["any", ["==", ["get", "worldview"], "all"], ["in", "US", ["get", "worldview"]]]];
 
 /** Only land, in the page's own grey: the more views, the stronger. An outline in the same grey keeps small places in sight. */
-function mapStyle(views: Map<string, number>, ink: string): StyleSpecification {
+function mapStyle(views: Map<string, number>, ink: (strength: number) => string): StyleSpecification {
   const most = Math.max(...views.values());
-  const shade = (count: number) => `hsl(${ink} / ${(.4 + .6 * Math.sqrt(count / most)).toFixed(2)})`;
-  const seen = [...views].flatMap(([code, count]) => [code, shade(count)]);
+  const seen = [...views].flatMap(([code, count]) => [code, ink(.4 + .6 * Math.sqrt(count / most))]);
   const color = (rest: string) => ["match", ["get", "iso_3166_1"], ...seen, rest] as unknown as ExpressionSpecification;
   const layer = { source: "countries", "source-layer": "country_boundaries", filter: ONE_EACH };
   return {
     version: 8,
     sources: { countries: { type: "vector", url: "mapbox://mapbox.country-boundaries-v1" } },
     layers: [
-      { id: "land", type: "fill", ...layer, paint: { "fill-color": color(`hsl(${ink} / .12)`) } },
-      { id: "edge", type: "line", ...layer, paint: { "line-color": color("transparent"), "line-width": 1.5 } },
+      { id: "land", type: "fill", ...layer, paint: { "fill-color": color(ink(.12)) } },
+      { id: "edge", type: "line", ...layer, paint: { "line-color": color("transparent"), "line-width": 1 } },
     ],
   };
 }
@@ -39,24 +64,23 @@ export default function VisitorMap({ countries, nameOf }: { countries: { name: s
       if (gone || !box.current) return;
       if (!mapbox.supported()) { setFailed(true); return; }
       const counts = new Map<string, number>(JSON.parse(views));
-      // Mapbox reads the older way of writing a color.
-      const ink = getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim();
-      const style = JSON.parse(JSON.stringify(mapStyle(counts, ink)).replace(/hsl\(([^/)]+) \/ ([\d.]+)\)/g, (_, tone: string, strength: string) => `hsla(${tone.trim().split(/\s+/).join(", ")}, ${strength})`)) as StyleSpecification;
-      const fit = { padding: 0, animate: false };
       const map = new mapbox.Map({
-        container: box.current, accessToken: token, style, projection: "equalEarth", bounds: WORLD, fitBoundsOptions: fit, minZoom: -2,
+        container: box.current, accessToken: token, style: mapStyle(counts, inks()), projection: "equalEarth", minZoom: -2,
         renderWorldCopies: false, fadeDuration: 0, attributionControl: false,
         scrollZoom: false, boxZoom: false, doubleClickZoom: false, dragPan: false, dragRotate: false, touchZoomRotate: false, touchPitch: false, keyboard: false,
       });
       remove = () => map.remove();
-      map.addControl(new mapbox.AttributionControl({ compact: true }), "bottom-right");
+      map.addControl(new mapbox.AttributionControl({ compact: false, customAttribution: '<a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer">© Mapbox</a>' }), "bottom-right");
       map.getCanvas().tabIndex = -1;
       map.on("error", () => { if (!gone && !map.loaded()) setFailed(true); });
-      map.on("resize", () => map.fitBounds(WORLD, fit));
+      map.once("style.load", () => fitWorld(map));
+      map.on("resize", () => { if (map.isStyleLoaded()) fitWorld(map); });
       map.on(matchMedia("(hover: hover)").matches ? "mousemove" : "click", ({ point }) => {
         if (!map.getLayer("land")) return;
-        const code = map.queryRenderedFeatures(point, { layers: ["land"] })[0]?.properties?.iso_3166_1;
-        setAt(counts.has(code) ? code : null);
+        const { x, y } = point;
+        // What is right there, or else a small place close by, like Singapore.
+        const codes = (area: Parameters<MapboxMap["queryRenderedFeatures"]>[0]) => map.queryRenderedFeatures(area, { layers: ["land"] }).map(({ properties }) => String(properties?.iso_3166_1)).find(code => counts.has(code));
+        setAt(codes([x, y]) ?? codes([[x - 8, y - 8], [x + 8, y + 8]]) ?? null);
       });
       map.on("mouseout", () => setAt(null));
     };
