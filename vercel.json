@@ -52,6 +52,15 @@
       ]
     },
     {
+      "source": "/site-card.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://seiler.page/site-card>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
       "source": "/photos.md",
       "headers": [
         {
@@ -296,7 +305,7 @@
       ]
     },
     {
-      "source": "/:page(about|work|photos|writing|agents)",
+      "source": "/:page(about|work|photos|writing|agents|site-card)",
       "headers": [
         {
           "key": "Link",
@@ -541,7 +550,7 @@
       "permanent": false
     },
     {
-      "source": "/:page(about|work|photos|writing|agents)",
+      "source": "/:page(about|work|photos|writing|agents|site-card)",
       "has": [
         {
           "type": "header",
@@ -629,6 +638,10 @@
     {
       "source": "/photos",
       "destination": "/photos/index.html"
+    },
+    {
+      "source": "/site-card",
+      "destination": "/site-card/index.html"
     },
     {
       "source": "/photos/locations",

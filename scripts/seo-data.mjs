@@ -83,6 +83,17 @@ export const topLevelPages = [
     },
     keywords: ["Isaac Seiler photos", "travel photography", "photo albums"],
   },
+  {
+    path: "/site-card",
+    navTitle: "Site card",
+    title: "Site card | Isaac Seiler",
+    description: "How Isaac Seiler’s site works: an AI that can run on your laptop and checks its facts, private visits, pages AI can read, and motion that feels smooth.",
+    sitelinkDescription: "How this site is built.",
+    priority: "0.5",
+    changefreq: "monthly",
+    image: PREVIEW_IMAGE,
+    keywords: ["Isaac Seiler website", "local AI", "site card"],
+  },
 ];
 
 export const projectSeo = {

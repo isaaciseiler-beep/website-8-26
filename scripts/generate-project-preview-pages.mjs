@@ -7,6 +7,7 @@ import { build } from "esbuild";
 import { PROFILE_BIO, PROFILE_SUMMARY, PROFILE_UPDATED, llmsText, personNode } from "../src/lib/siteIdentity.mjs";
 import { agentGuideMarkdown } from "../src/lib/agentGuide.mjs";
 import { openApi } from "../src/lib/openApi.mjs";
+import { SITE_CARDS } from "../src/lib/siteCard.mjs";
 import { PLAIN_TEXT, TERMINAL, WHOLE_SITE_LINE, SKILL_FILE, apps, mcpCommands, mcpTools, endpoints, API_EXAMPLE, LIMITS, MCP_URL, skill, skillCommands, ANY_AGENT, skillIndex, terminalMarkdown, wholeSite } from "../src/lib/agentPages.mjs";
 import {
   CONTACT_EMAIL,
@@ -328,6 +329,7 @@ const priorityImageObjects = priorityImages.map((image, index) => {
   };
 });
 
+const siteCards = Object.values(SITE_CARDS);
 const listedPages = topLevelPages.filter((page) => !page.hidden);
 const topPageByPath = new Map(topLevelPages.map((page) => [page.path, page]));
 
@@ -709,6 +711,7 @@ const renderPageFallback = (page) => {
       ${renderResume()}
       ${renderContact()}`,
     "/photos": () => `<h1>Photos</h1><p>${escapeHtml(page.description)}</p>${renderAlbums()}`,
+    "/site-card": () => `<h1>Site card</h1>${siteCards.map(({ title, text }) => `<h2>${escapeHtml(title)}</h2><p>${escapeHtml(text)}</p>`).join("")}`,
     "/writing": () => "<h1>Writing</h1><p>Coming soon</p>",
   }[page.path];
   return `
@@ -911,6 +914,7 @@ writeGeneratedPublicFile("index.md", profileMarkdown(`${SITE_URL}/`));
 writeGeneratedPublicFile("about.md", profileMarkdown(`${SITE_URL}/about`));
 writeGeneratedPublicFile("photos.md", `# Photos by Isaac Seiler\n\nCanonical: ${SITE_URL}/photos\n\n${topPageByPath.get("/photos").description}\n\n${albums.map(({ folder, location, photos }) => `- [${location}](${SITE_URL}/photos?album=${encodeURIComponent(folder)}), ${photos.length} photographs`).join("\n")}\n${WHOLE_SITE_LINE}`);
 writeGeneratedPublicFile("work.md", `# Work by Isaac Seiler\n\nCanonical: ${SITE_URL}/work\n\n${topPageByPath.get("/work").description}\n\n${enrichedProjects.map((project) => `## ${project.title}\n\n${project.year} · ${project.source}\n\n${project.seoDescription}\n\n[Case study](${projectUrl(project)}) · [Full text](${projectUrl(project)}.md)`).join("\n\n")}\n${WHOLE_SITE_LINE}`);
+writeGeneratedPublicFile("site-card.md", `# Site card\n\nCanonical: ${SITE_URL}/site-card\n\n${topPageByPath.get("/site-card").description}\n\n${siteCards.map(({ title, text }) => `## ${title}\n\n${text}`).join("\n\n")}\n${WHOLE_SITE_LINE}`);
 writeGeneratedPublicFile("llms.txt", llmsText(enrichedProjects.map((project) => ({ title: project.title, url: projectUrl(project), description: project.seoDescription }))));
 enrichedProjects.forEach((project) => {
   const sections = (project.sections ?? []).map((section) => [
@@ -931,6 +935,7 @@ writeGeneratedPublicFile(PLAIN_TEXT.file.slice(1), wholeSite([
   writtenPage("about.md"),
   ...enrichedProjects.map((project) => writtenPage(`projects/${project.id}.md`)),
   writtenPage("photos.md"),
+  writtenPage("site-card.md"),
   `# Music\n\nRecords Isaac likes, from the homepage.\n\n${musicAlbums.map(({ album, artist }) => `- ${album}, ${artist}`).join("\n")}`,
   ...(WRITING_OPEN ? [writingIndexMarkdown] : []),
 ]));

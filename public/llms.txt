@@ -7,6 +7,7 @@
 - [About](https://seiler.page/about.md): Bio, experience, education, and honors
 - [Work](https://seiler.page/work.md): Every project, with links to its evidence
 - [Photos](https://seiler.page/photos.md): Albums from around the world
+- [Site card](https://seiler.page/site-card.md): How this site is built
 - [The whole site](https://seiler.page/site.md): Everything below in one file
 
 ## Projects

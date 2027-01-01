@@ -4790,9 +4790,9 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 @media (hover: none) { .sidebar-bar.sidebar-bar { --rest: var(--icon-rest-touch); } }
 /* Contact on the left, light and dark on the right. The outer icons sit as far from the sides as from the top and bottom. */
 .sidebar-bar { --rest: var(--icon-rest); --icon: 16px; --between: 26px; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar-height); margin-top: 24px; padding: 0 calc((var(--bar-height) - var(--icon)) / 2); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
-.sidebar-privacy { align-self: flex-start; padding: 10px 24px 10px 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 24px; transition: color var(--motion-fast) var(--motion-ease); }
-.sidebar-privacy + .sidebar-bar { margin-top: 0; }
-@media (hover: hover) { .sidebar-privacy:hover { color: hsl(var(--foreground)); } }
+.sidebar-about-site { align-self: flex-start; padding: 10px 24px 10px 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 24px; transition: color var(--motion-fast) var(--motion-ease); }
+.sidebar-about-site + .sidebar-bar { margin-top: 0; }
+@media (hover: hover) { .sidebar-about-site:hover { color: hsl(var(--foreground)); } }
 .sidebar-bar-links { display: flex; gap: var(--between); }
 .sidebar-bar :is(a, button) { position: relative; display: block; flex: none; height: var(--icon); border-radius: 2px; color: color-mix(in srgb, hsl(var(--foreground)) var(--rest), hsl(var(--bar-fill))); transition: color var(--motion-base) var(--motion-ease); }
 .sidebar-bar :is(a, button)::before { content: ''; position: absolute; inset: -12px calc(var(--between) / -2); }
@@ -4929,9 +4929,9 @@ img[data-image-state="error"] { visibility: hidden; }
 /* Every size of text on the site. Color, weight and space do the rest. The menu keeps its own. */
 :root { --text-title: 28px; --text-lead: 20px; --text-base: 16px; --text-small: 13px; }
 @media (max-width: 759px) { :root { --text-title: 24px; --text-lead: 18px; } }
-:root { --site-corner-inner: calc(var(--site-corner-radius) - 4px); --bar-height: 52px; --bar-fill: 0 0% 94%; --bar-fill-lit: 0 0% 90%; --icon-rest: 74%; --icon-rest-touch: 84%; }
+:root { --site-corner-inner: calc(var(--site-corner-radius) - 4px); --bar-height: 52px; --bar-fill: 0 0% 94%; --card-fill: 0 0% 95%; --bar-fill-lit: 0 0% 90%; --icon-rest: 74%; --icon-rest-touch: 84%; }
 @media (min-width: 768px) { :root { --bar-height: 56px; } }
-.dark { --bar-fill: 0 0% 13%; --bar-fill-lit: 0 0% 18%; --icon-rest: 58%; --icon-rest-touch: 74%; }
+.dark { --bar-fill: 0 0% 13%; --card-fill: 0 0% 8%; --bar-fill-lit: 0 0% 18%; --icon-rest: 58%; --icon-rest-touch: 74%; }
 
 /* Where every page starts: one line, level with the top of the logo's capitals. A picture starts its edge there and words start their capitals there.
    On a phone the logo has its own bar, so the line is just under it. */

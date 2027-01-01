@@ -57,6 +57,16 @@
     </image:image>
   </url>
   <url>
+    <loc>https://seiler.page/site-card</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://seiler.page/share-isaac-seiler.jpg</image:loc>
+      <image:title>Site card</image:title>
+      <image:caption>How Isaac Seiler’s site works: an AI that can run on your laptop and checks its facts, private visits, pages AI can read, and motion that feels smooth.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai</loc>
     <changefreq>monthly</changefreq>
     <priority>0.92</priority>

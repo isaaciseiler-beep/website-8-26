@@ -49,6 +49,7 @@ export const llmsText = (projects) => `# Isaac Seiler
 - [About](${SITE_URL}/about.md): Bio, experience, education, and honors
 - [Work](${SITE_URL}/work.md): Every project, with links to its evidence
 - [Photos](${SITE_URL}/photos.md): Albums from around the world
+- [Site card](${SITE_URL}/site-card.md): How this site is built
 - [The whole site](${SITE_URL}/site.md): Everything below in one file
 
 ## Projects

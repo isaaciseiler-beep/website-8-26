@@ -8,6 +8,7 @@ const loaders: Record<string, () => Promise<unknown>> = {
   '/work': () => import('@/pages/WorkPage'),
   '/writing': () => import('@/pages/WritingPage'),
   '/admin': () => import('@/pages/AdminPage'),
+  '/site-card': () => import('@/pages/SiteCardPage'),
   '/privacy': () => import('@/pages/PrivacyPage'),
   '/writing/:slug': () => import('@/pages/PostPage'),
   '/photos': () => import('@/pages/PhotosPage'),

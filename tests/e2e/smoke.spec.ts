@@ -7,6 +7,7 @@ const routes = [
   { path: "/photos/map", text: /Australia/i },
   { path: "/fulbrightmap", text: /New Taipei|Preparing the map|Add .*Mapbox/i },
   { path: "/experience/arcade", text: /Experience|Arcade|Start/i },
+  { path: "/site-card", text: /The AI checks its facts/i },
   { path: "/strike-tracker", text: /Strike Tracker/i },
 ];
 
@@ -175,4 +176,15 @@ test("reduced motion disables the ambient assistant loop", async ({ page }) => {
   await page.goto("/");
   const animationName = await page.locator(".ai-ambient-form").evaluate((element) => getComputedStyle(element).animationName);
   expect(animationName).toBe("none");
+});
+
+test("the menu leads to the site card, and its foot to Privacy", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/work");
+  await page.getByRole("button", { name: /menu/i }).first().click();
+  await page.getByRole("link", { name: "Site card" }).click();
+  await expect(page).toHaveURL(/\/site-card$/);
+  await expect(page.locator(".site-card .card")).toHaveCount(9);
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
 });

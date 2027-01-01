@@ -331,7 +331,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
 
         </SidebarSearch></div>
         {/* It shares its place with the AI box: same size, same spot, same grey. */}
-        <Link to="/privacy" className="sidebar-privacy">Privacy</Link>
+        <Link to="/site-card" className="sidebar-about-site">Site card</Link>
         <div className="sidebar-bar">
           <div className="sidebar-bar-links" role="group" aria-label="Contact links">
             <a href={CONTACT_MAILTO} aria-label="Email"><Mark d={MAIL} size={[19, 16]} /></a>
