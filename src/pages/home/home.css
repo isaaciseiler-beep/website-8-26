@@ -80,5 +80,5 @@
 }
 @media (max-width: 759px) {
   /* A plain strip under the logo, as on Photos, so nothing runs through it and no picture is shaded. */
-  .home:not(:has(.project-bar))::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(56px + env(safe-area-inset-top)); background: hsl(var(--background)); pointer-events: none; }
+  .home::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(56px + env(safe-area-inset-top)); background: hsl(var(--background)); pointer-events: none; }
 }

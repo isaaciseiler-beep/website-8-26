@@ -3,7 +3,7 @@ const OUT_MS = 160;
 const IN_MS = 320;
 const IN_EASE = "cubic-bezier(.3, 0, .3, 1)";
 /** Everything but the chat box, which is in the same place on most pages and so never blinks. */
-const CONTENT = ".home-body, main:not(.home-page), .project-side, .project-bar";
+const CONTENT = ".home-body, main:not(.home-page), .project-side";
 
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 
