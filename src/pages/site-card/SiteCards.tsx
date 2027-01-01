@@ -317,8 +317,8 @@ I built this benchmark to see which state and territory governments are preparin
         </h2>
         <ul>
           {TOOLS.map(({ name, box, d, wide }) => (
-            <li key={name} role="img" aria-label={name}>
-              <svg className={wide ? "wide" : undefined} viewBox={box} fill="currentColor" fillRule="evenodd" aria-hidden="true">
+            <li key={name}>
+              <svg className={wide ? "wide" : undefined} viewBox={box} fill="currentColor" fillRule="evenodd" role="img" aria-label={name}>
                 <path d={d} />
               </svg>
             </li>
