@@ -11,6 +11,7 @@ import { SITE_CARDS } from "../src/lib/siteCard.mjs";
 import { PLAIN_TEXT, TERMINAL, WHOLE_SITE_LINE, SKILL_FILE, apps, mcpCommands, mcpTools, endpoints, API_EXAMPLE, LIMITS, MCP_URL, skill, skillCommands, ANY_AGENT, skillIndex, terminalMarkdown, wholeSite } from "../src/lib/agentPages.mjs";
 import {
   CONTACT_EMAIL,
+  INDEX_CSV,
   PREVIEW_IMAGE,
   SAME_AS,
   SITE_DESCRIPTION,
@@ -546,7 +547,8 @@ const insertJsonLd = (html, data) =>
   );
 
 const applyHead = (html, route) => {
-  const image = normalizeImage(route.image, `${route.navTitle ?? route.title} preview image`);
+  // What a shared link shows. The plain photo goes in the structured data and the sitemaps.
+  const image = normalizeImage(route.card ?? PREVIEW_IMAGE, SITE_NAME);
   let nextHtml = removeJsonLd(html);
   nextHtml = setTitle(nextHtml, route.title);
   nextHtml = setLink(nextHtml, "canonical", absoluteUrl(route.path));
@@ -747,7 +749,7 @@ const routeForProject = (project) => ({
   title: project.seoTitle,
   description: project.seoDescription,
   keywords: project.keywords,
-  image: project.seoImage,
+  card: projectSeo[project.id]?.card,
   ogType: "website",
   section: project.source,
   year: project.year,
@@ -909,6 +911,8 @@ writeGeneratedPublicFile("feed.xml", rssFeedXml());
 // These resources must ship with the build, not depend on Vite's dev middleware.
 const markdownLines = (lines) => lines.map(({ name, full, detail, years, href }) => `- ${projectPaths.has(href) ? `[${full ?? name}](${SITE_URL}${href})` : full ?? name}${detail ? `, ${detail}` : ""}${years ? `, ${years}` : ""}`).join("\n");
 const profileMarkdown = (canonical) => `# Isaac Seiler\n\nCanonical: ${canonical}\nUpdated: ${PROFILE_UPDATED}\n\n${PROFILE_SUMMARY}\n\n## In Isaac's words\n\n${PROFILE_BIO.join("\n\n")}\n\n## Experience\n\n${markdownLines(roles)}\n\n## Education\n\n${markdownLines(education)}\n\n## Honors\n\n${markdownLines(honors)}\n\n[Work](${SITE_URL}/work) · [LinkedIn](${SAME_AS[0]}) · [Email](mailto:${CONTACT_EMAIL})\n${WHOLE_SITE_LINE}`;
+const csvCell = (value) => /[",\n]/.test(value) ? `"${String(value).replaceAll('"', '""')}"` : value;
+writeGeneratedPublicFile(INDEX_CSV.slice(1), `${[["Rank", "Government", "Score out of 100", "Annual budget in billions of dollars"], ...aiIndex.ranked.map((state) => [state.rank, state.state, aiIndex.score(state.compositeScore), state.budgetBillions])].map((row) => row.map(csvCell).join(",")).join("\n")}\n`);
 writeGeneratedPublicFile("index.md", profileMarkdown(`${SITE_URL}/`));
 writeGeneratedPublicFile("about.md", profileMarkdown(`${SITE_URL}/about`));
 writeGeneratedPublicFile("photos.md", `# Photos by Isaac Seiler\n\nCanonical: ${SITE_URL}/photos\n\n${topPageByPath.get("/photos").description}\n\n${albums.map(({ folder, location, photos }) => `- [${location}](${SITE_URL}/photos?album=${encodeURIComponent(folder)}), ${photos.length} photographs`).join("\n")}\n${WHOLE_SITE_LINE}`);

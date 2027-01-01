@@ -10,6 +10,9 @@ export const PREVIEW_IMAGE = {
   alt: "Isaac Seiler, beside a photograph of a road in Iceland",
 };
 
+/** A link preview, made by scripts/make-share-cards.mjs. Search engines get the plain photo instead, without words on it. */
+const card = (name, alt) => ({ url: `/share/${name}.jpg`, width: 1200, height: 630, type: "image/jpeg", alt });
+
 const PROJECT_IMG_BASE = "/project-images";
 const projectCardImages = {
   aiClassroom: `${PROJECT_IMG_BASE}/ai-classroom.jpg`,
@@ -17,6 +20,7 @@ const projectCardImages = {
   aiNews: `${PROJECT_IMG_BASE}/ainews.jpg`,
   biCares: `${PROJECT_IMG_BASE}/bicares.jpg`,
   boehStrategy: `${PROJECT_IMG_BASE}/boehstrategy.jpg`,
+  campaign: `${PROJECT_IMG_BASE}/chatgpt-campaign.jpg`,
   chatLab: `${PROJECT_IMG_BASE}/chatlab.jpg`,
   capHill: `${PROJECT_IMG_BASE}/caphill.jpg`,
   congressInterview: `${PROJECT_IMG_BASE}/congressinterview.jpg`,
@@ -30,6 +34,9 @@ export const SAME_AS = [
   "https://substack.com/@isaacseiler",
   "https://github.com/isaaciseiler-beep",
 ];
+
+/** The index's rankings as a file, for anyone citing them. The build writes it. */
+export const INDEX_CSV = "/data/state-government-ai-index-2025.csv";
 
 /** `hidden` pages keep their address but are left out of menus and sitemaps. */
 export const topLevelPages = [
@@ -49,7 +56,7 @@ export const topLevelPages = [
     path: "/about",
     navTitle: "About",
     title: "About Isaac Seiler | Generalist",
-    description: "Isaac Seiler works in operations at Summation in Seattle. Bio, experience at the U.S. House and Boehringer Ingelheim, a Fulbright year in Taiwan, education, and honors.",
+    description: "Isaac Seiler works in operations at Summation in Seattle, after the U.S. House, Boehringer Ingelheim, and a Fulbright year in Taiwan.",
     sitelinkDescription: "Bio, experience, education, and honors.",
     priority: "0.95",
     changefreq: "monthly",
@@ -59,28 +66,27 @@ export const topLevelPages = [
   {
     path: "/work",
     navTitle: "Work",
-    title: "Work | Isaac Seiler",
+    title: "AI, Policy and Research Projects | Isaac Seiler",
     description:
       "Projects by Isaac Seiler: a state government AI index, AI literacy in Taiwan, product feedback to OpenAI, a congressional office, and journalism research.",
     sitelinkDescription: "Selected work and case studies by Isaac Seiler.",
     priority: "0.94",
     changefreq: "weekly",
-    image: { url: projectCardImages.biCares },
+    image: { url: projectCardImages.biCares, alt: "Boehringer Cares volunteers packing shirts at a table" },
+    card: card("work", "Projects by Isaac Seiler, beside a row of project photos"),
     keywords: ["Isaac Seiler work", "Isaac Seiler projects", "communications", "research", "strategy"],
   },
   {
     path: "/photos",
     navTitle: "Photos",
-    title: "Photos | Isaac Seiler",
+    title: "Travel Photos | Isaac Seiler",
     description:
-      "Photo albums by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, New Zealand, Portugal, Thailand, Vietnam, Korea, and more, with a globe of where each was taken.",
+      "Travel photos by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, New Zealand, Portugal, Thailand, Vietnam, Korea, and more.",
     sitelinkDescription: "Photo albums from Asia, Europe, Oceania, and North America.",
     priority: "0.82",
     changefreq: "weekly",
-    image: {
-      url: "https://pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev/Taiwan/14BC8F70-A1CE-4D79-8FBE-665B57EB131F_1_105_c.jpeg",
-      alt: "Taiwan travel photography by Isaac Seiler",
-    },
+    image: { url: "/photo-strip/07-l.jpg", alt: "A yellow house below a steep mountain in Iceland, photographed by Isaac Seiler" },
+    card: card("photos", "Travel photos by Isaac Seiler, open on a yellow house below a mountain in Iceland"),
     keywords: ["Isaac Seiler photos", "travel photography", "photo albums"],
   },
   {
@@ -98,13 +104,14 @@ export const topLevelPages = [
 
 export const projectSeo = {
   "fulbright-focus-group-sponsored-by-openai": {
-    title: "Leading AI Literacy Efforts in Taiwan | Isaac Seiler",
+    title: "Fulbright Taiwan ChatGPT Lab: AI for Educators | Isaac Seiler",
     description:
-      "Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.",
+      "Isaac Seiler ran one of the first Local ChatGPT Labs: six sessions for educators in Taiwan, then nine practical uses published by OpenAI.",
     image: {
       url: projectCardImages.chatLab,
-      alt: "Educators participating in a Local ChatGPT Lab in Taiwan",
+      alt: "Two people holding the 100 Chats book in a cafe",
     },
+    card: card("taiwan", "Fulbright Taiwan ChatGPT Lab, beside two people holding the 100 Chats book"),
     keywords: [
       "OpenAI for Education",
       "ChatGPT for Education",
@@ -118,14 +125,15 @@ export const projectSeo = {
     about: ["ChatGPT", "OpenAI", "Fulbright Taiwan", "AI education", "teacher training", "AI literacy"],
   },
   "artificial-intelligence-in-state-government-index": {
-    title: "Mapping the Rise of AI Across State Government | Isaac Seiler",
-    schema: { "@type": "Dataset", temporalCoverage: "2025-08", spatialCoverage: { "@type": "Place", name: "United States" }, measurementTechnique: "15 criteria scored from public evidence" },
+    title: "State Government AI Index: All 50 States Ranked | Isaac Seiler",
+    schema: { "@type": "Dataset", temporalCoverage: "2025-08", spatialCoverage: { "@type": "Place", name: "United States" }, measurementTechnique: "15 criteria scored from public evidence", distribution: { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `${SITE_URL}${INDEX_CSV}` } },
     description:
-      "Isaac Seiler's August 2025 benchmark of generative AI adoption, training, governance, and preparedness across U.S. states and territories.",
+      "How ready are U.S. states for generative AI? Isaac Seiler scored 56 governments in August 2025. Maryland, California and Arizona lead, and most scored below 50.",
     image: {
       url: projectCardImages.aiIndex,
-      alt: "Mapping the Rise of AI Across State Government work preview",
+      alt: "Governor Josh Shapiro speaking at an event with OpenAI and Carnegie Mellon University",
     },
+    card: card("state-ai-index", "State Government AI Index, beside a map of states that is brighter where a government scored higher"),
     keywords: [
       "AI state government index",
       "generative AI government",
@@ -138,13 +146,14 @@ export const projectSeo = {
     about: ["generative AI", "state government", "AI governance", "public policy"],
   },
   "congressional-office-setup-100-day-report": {
-    title: "Building a Congressional Operation from Scratch | Isaac Seiler",
+    title: "Starting a Congressional Office: First 100 Days | Isaac Seiler",
     description:
-      "Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.",
+      "Isaac Seiler was the first staff member of a new congressional office, built its press network from scratch, and led its 100 Day Report in 2023.",
     image: {
       url: projectCardImages.capHill,
-      alt: "Building a Congressional Operation from Scratch work preview",
+      alt: "Isaac Seiler talking with a congressional colleague outside the U.S. Capitol",
     },
+    card: card("congress", "First 100 Days in Congress, beside Isaac Seiler outside the U.S. Capitol"),
     keywords: [
       "congressional communications",
       "press strategy",
@@ -156,14 +165,15 @@ export const projectSeo = {
     about: ["Congress", "communications", "media relations", "public service"],
   },
   "senior-thesis-local-journalism": {
-    title: "Investigating AI’s Impact on Journalism in Australia | Isaac Seiler",
+    title: "AI and Local News in Australia: Honors Thesis | Isaac Seiler",
     schema: { "@type": "Thesis", alternateName: "Holding the Line", inSupportOf: "Sociology honors degree, Washington University in St. Louis" },
     description:
-      "Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, democratic accountability, media policy, and newsroom labor through qualitative interviews.",
+      "Isaac Seiler interviewed 17 people in Australian journalism on why local news is shrinking, what platforms and AI change, and which policies help.",
     image: {
       url: projectCardImages.aiNews,
-      alt: "AI platforms and local journalism honors thesis project preview",
+      alt: "Hands reaching over newspapers on a stand",
     },
+    card: card("local-news", "AI and Local News in Australia, beside newspapers on a stand"),
     keywords: [
       "AI journalism research",
       "AI platforms journalism",
@@ -176,13 +186,14 @@ export const projectSeo = {
     about: ["AI", "journalism", "digital platforms", "local news", "media policy"],
   },
   "boehringer-cares-foundation-rebrand-strategy-shift": {
-    title: "Bringing the Boehringer Cares Rebrand to Life | Isaac Seiler",
+    title: "Boehringer Cares Foundation Rebrand | Isaac Seiler",
     description:
-      "Isaac Seiler helped carry the Boehringer Cares Foundation's new brand across its website, employee communications, newsletter, and volunteering programs.",
+      "Isaac Seiler helped roll out the Boehringer Cares Foundation's new brand. Annual volunteering rose 25% and its newsletter reached an 80% open rate.",
     image: {
       url: projectCardImages.biCares,
-      alt: "Boehringer Cares rebrand implementation case study preview",
+      alt: "Boehringer Cares volunteers packing shirts at a table",
     },
+    card: card("boehringer-cares", "Boehringer Cares Foundation Rebrand, beside volunteers packing shirts at a table"),
     keywords: [
       "Boehringer Cares Foundation",
       "rebrand implementation",
@@ -237,12 +248,14 @@ export const projectSeo = {
     about: ["political reporting", "Congress", "interview journalism"],
   },
   "openai-product-testing-and-feedback": {
+    title: "ChatGPT Lab: Testing OpenAI’s Products Early | Isaac Seiler",
+    card: card("chatgpt-lab", "ChatGPT Lab, beside OpenAI’s ChatGPT finals campaign on a street wall"),
     description:
-      "Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.",
+      "Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.",
     keywords: ["ChatGPT Lab", "OpenAI", "Study Mode", "ChatGPT Pulse", "ChatGPT Atlas", "product feedback"],
     about: ["ChatGPT", "OpenAI", "Study Mode", "ChatGPT Pulse", "ChatGPT Atlas"],
     // Link previews can't read the page's AVIF cover.
-    image: { url: `${PROJECT_IMG_BASE}/chatgpt-campaign.jpg`, alt: "OpenAI’s ChatGPT finals campaign on a street wall" },
+    image: { url: projectCardImages.campaign, alt: "OpenAI’s ChatGPT finals campaign on a street wall" },
   },
 };
 
@@ -256,11 +269,27 @@ export const priorityImages = [
     caption: "Primary image for Isaac Seiler's portfolio.",
   },
   {
+    id: "chatgpt-lab",
+    url: projectCardImages.campaign,
+    page: "/projects/openai-product-testing-and-feedback",
+    title: "ChatGPT Lab",
+    alt: "OpenAI’s ChatGPT finals campaign on a street wall",
+    caption: "Testing OpenAI's products before launch in the first ChatGPT Lab.",
+  },
+  {
+    id: "fulbright-taiwan-chatgpt-lab",
+    url: projectCardImages.chatLab,
+    page: "/projects/fulbright-focus-group-sponsored-by-openai",
+    title: "Fulbright Taiwan ChatGPT Lab",
+    alt: "Two people holding the 100 Chats book in a cafe",
+    caption: "A local ChatGPT Lab for educators in Taiwan.",
+  },
+  {
     id: "ai-state-government-index",
     url: projectCardImages.aiIndex,
     page: "/projects/artificial-intelligence-in-state-government-index",
     title: "Mapping the Rise of AI Across State Government",
-    alt: "Mapping the Rise of AI Across State Government work preview",
+    alt: "Governor Josh Shapiro speaking at an event with OpenAI and Carnegie Mellon University",
     caption:
       "A public benchmark measuring generative AI adoption across U.S. states and territories.",
   },
@@ -269,7 +298,7 @@ export const priorityImages = [
     url: projectCardImages.capHill,
     page: "/projects/congressional-office-setup-100-day-report",
     title: "Building a Congressional Operation from Scratch",
-    alt: "Building a Congressional Operation from Scratch work preview",
+    alt: "Isaac Seiler talking with a congressional colleague outside the U.S. Capitol",
     caption:
       "Launching a congressional office and building its local, statewide, and national press network.",
   },
@@ -278,7 +307,7 @@ export const priorityImages = [
     url: projectCardImages.aiNews,
     page: "/projects/senior-thesis-local-journalism",
     title: "Investigating AI’s Impact on Journalism in Australia",
-    alt: "AI platforms and local journalism honors thesis project preview",
+    alt: "Hands reaching over newspapers on a stand",
     caption:
       "Honors research on AI, digital platforms, local journalism, democracy, and media policy.",
   },
@@ -294,6 +323,7 @@ export const projectPriorityOrder = [
 ];
 
 export const rssProjectIds = [
+  "openai-product-testing-and-feedback",
   "fulbright-focus-group-sponsored-by-openai",
   "artificial-intelligence-in-state-government-index",
   "congressional-office-setup-100-day-report",

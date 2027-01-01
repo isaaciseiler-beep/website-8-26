@@ -4,7 +4,7 @@ Canonical: https://seiler.page/projects/senior-thesis-local-journalism
 Year: 2025
 Author: Isaac Seiler
 
-Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, democratic accountability, media policy, and newsroom labor through qualitative interviews.
+Isaac Seiler interviewed 17 people in Australian journalism on why local news is shrinking, what platforms and AI change, and which policies help.
 
 ## Overview
 

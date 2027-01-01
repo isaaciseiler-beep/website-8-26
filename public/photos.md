@@ -2,7 +2,7 @@
 
 Canonical: https://seiler.page/photos
 
-Photo albums by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, New Zealand, Portugal, Thailand, Vietnam, Korea, and more, with a globe of where each was taken.
+Travel photos by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, New Zealand, Portugal, Thailand, Vietnam, Korea, and more.
 
 - [Australia](https://seiler.page/photos?album=Australia), 10 photographs
 - [Canary Islands](https://seiler.page/photos?album=GranCanaria), 12 photographs

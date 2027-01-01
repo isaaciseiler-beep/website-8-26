@@ -4,7 +4,7 @@ Canonical: https://seiler.page/projects/openai-product-testing-and-feedback
 Year: 2025 cohort
 Author: Isaac Seiler
 
-Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.
+Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.
 
 In spring 2025, I joined the first cohort of OpenAI’s ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.
 

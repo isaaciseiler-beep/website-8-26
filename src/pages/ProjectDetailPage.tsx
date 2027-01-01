@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { useParams } from "react-router-dom";
+import { Arrows } from "@/components/ArrowButton";
 import ProjectSourceLinks from "@/components/ProjectSourceLinks";
 import { useTheme } from "@/components/ThemeProvider";
 import { closeLine } from "@/lib/closeLine";
@@ -27,9 +28,8 @@ function Post({ href, title, theme }: { href: string; title: string; theme: stri
   }, []);
   if (!asked) return (
     <div className="project-post-card">
-      <p>{title}</p>
-      <button type="button" onClick={() => setAsked(true)}>Load the post from X</button>
-      <a href={href} target="_blank" rel="noopener noreferrer">See it on X</a>
+      <button type="button" className="arrow-button project-link" onClick={() => setAsked(true)}><span><span className="project-link-outlet">Load the post from X<span className="sr-only">: </span></span>{title}</span></button>
+      <a href={href} target="_blank" rel="noopener noreferrer" className="arrow-button project-link"><span>See it on X</span><Arrows /></a>
     </div>
   );
   return (

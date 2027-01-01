@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Arrows } from "@/components/ArrowButton";
 import { motionReduced } from "@/hooks/useMotionPreference";
 
 const WAIT_MS = 2000;
@@ -30,5 +30,7 @@ export default function ReadMore() {
     story.scrollIntoView({ behavior: motionReduced() ? "instant" : "smooth", block: "start" });
   };
 
-  return <button ref={button} type="button" className="project-read-more" data-shown={shown || undefined} onClick={read}>Read more<ChevronDown aria-hidden="true" strokeWidth={2} /></button>;
+  return <button ref={button} type="button" className="arrow-button project-read-more" data-shown={shown || undefined} onClick={read}>
+    Read more<Arrows />
+  </button>;
 }

@@ -11,6 +11,16 @@
       <image:caption>Primary image for Isaac Seiler&apos;s portfolio.</image:caption>
     </image:image>
     <image:image>
+      <image:loc>https://seiler.page/project-images/chatgpt-campaign.jpg</image:loc>
+      <image:title>ChatGPT Lab</image:title>
+      <image:caption>Testing OpenAI&apos;s products before launch in the first ChatGPT Lab.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://seiler.page/project-images/chatlab.jpg</image:loc>
+      <image:title>Fulbright Taiwan ChatGPT Lab</image:title>
+      <image:caption>A local ChatGPT Lab for educators in Taiwan.</image:caption>
+    </image:image>
+    <image:image>
       <image:loc>https://seiler.page/project-images/aiindex.jpg</image:loc>
       <image:title>Mapping the Rise of AI Across State Government</image:title>
       <image:caption>A public benchmark measuring generative AI adoption across U.S. states and territories.</image:caption>
@@ -33,7 +43,7 @@
     <image:image>
       <image:loc>https://seiler.page/share-isaac-seiler.jpg</image:loc>
       <image:title>About</image:title>
-      <image:caption>Isaac Seiler works in operations at Summation in Seattle. Bio, experience at the U.S. House and Boehringer Ingelheim, a Fulbright year in Taiwan, education, and honors.</image:caption>
+      <image:caption>Isaac Seiler works in operations at Summation in Seattle, after the U.S. House, Boehringer Ingelheim, and a Fulbright year in Taiwan.</image:caption>
     </image:image>
   </url>
   <url>
@@ -51,9 +61,9 @@
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
     <image:image>
-      <image:loc>https://pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev/Taiwan/14BC8F70-A1CE-4D79-8FBE-665B57EB131F_1_105_c.jpeg</image:loc>
+      <image:loc>https://seiler.page/photo-strip/07-l.jpg</image:loc>
       <image:title>Photos</image:title>
-      <image:caption>Photo albums by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, New Zealand, Portugal, Thailand, Vietnam, Korea, and more, with a globe of where each was taken.</image:caption>
+      <image:caption>Travel photos by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, New Zealand, Portugal, Thailand, Vietnam, Korea, and more.</image:caption>
     </image:image>
   </url>
   <url>
@@ -73,7 +83,7 @@
     <image:image>
       <image:loc>https://seiler.page/project-images/chatlab.jpg</image:loc>
       <image:title>Leading AI Literacy Efforts in Taiwan</image:title>
-      <image:caption>Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.</image:caption>
+      <image:caption>Isaac Seiler ran one of the first Local ChatGPT Labs: six sessions for educators in Taiwan, then nine practical uses published by OpenAI.</image:caption>
     </image:image>
   </url>
   <url>
@@ -83,7 +93,7 @@
     <image:image>
       <image:loc>https://seiler.page/project-images/aiindex.jpg</image:loc>
       <image:title>Mapping the Rise of AI Across State Government</image:title>
-      <image:caption>Isaac Seiler&apos;s August 2025 benchmark of generative AI adoption, training, governance, and preparedness across U.S. states and territories.</image:caption>
+      <image:caption>How ready are U.S. states for generative AI? Isaac Seiler scored 56 governments in August 2025. Maryland, California and Arizona lead, and most scored below 50.</image:caption>
     </image:image>
   </url>
   <url>
@@ -93,7 +103,7 @@
     <image:image>
       <image:loc>https://seiler.page/project-images/ainews.jpg</image:loc>
       <image:title>Investigating AI’s Impact on Journalism in Australia</image:title>
-      <image:caption>Isaac Seiler&apos;s honors thesis analyzed AI, digital platforms, local journalism, democratic accountability, media policy, and newsroom labor through qualitative interviews.</image:caption>
+      <image:caption>Isaac Seiler interviewed 17 people in Australian journalism on why local news is shrinking, what platforms and AI change, and which policies help.</image:caption>
     </image:image>
   </url>
   <url>
@@ -103,7 +113,7 @@
     <image:image>
       <image:loc>https://seiler.page/project-images/caphill.jpg</image:loc>
       <image:title>Building a Congressional Operation from Scratch</image:title>
-      <image:caption>Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.</image:caption>
+      <image:caption>Isaac Seiler was the first staff member of a new congressional office, built its press network from scratch, and led its 100 Day Report in 2023.</image:caption>
     </image:image>
   </url>
   <url>
@@ -113,7 +123,7 @@
     <image:image>
       <image:loc>https://seiler.page/project-images/bicares.jpg</image:loc>
       <image:title>Bringing the Boehringer Cares Rebrand to Life</image:title>
-      <image:caption>Isaac Seiler helped carry the Boehringer Cares Foundation&apos;s new brand across its website, employee communications, newsletter, and volunteering programs.</image:caption>
+      <image:caption>Isaac Seiler helped roll out the Boehringer Cares Foundation&apos;s new brand. Annual volunteering rose 25% and its newsletter reached an 80% open rate.</image:caption>
     </image:image>
   </url>
   <url>
@@ -123,7 +133,7 @@
     <image:image>
       <image:loc>https://seiler.page/project-images/chatgpt-campaign.jpg</image:loc>
       <image:title>Helping Shape OpenAI’s Products Before Launch</image:title>
-      <image:caption>Isaac Seiler joined the first cohort of OpenAI&apos;s ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.</image:caption>
+      <image:caption>Isaac Seiler joined the first cohort of OpenAI&apos;s ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.</image:caption>
     </image:image>
   </url>
 </urlset>

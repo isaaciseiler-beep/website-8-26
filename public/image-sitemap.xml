@@ -12,6 +12,26 @@
     </image:image>
   </url>
   <url>
+    <loc>https://seiler.page/projects/openai-product-testing-and-feedback</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <image:image>
+      <image:loc>https://seiler.page/project-images/chatgpt-campaign.jpg</image:loc>
+      <image:title>ChatGPT Lab</image:title>
+      <image:caption>Testing OpenAI&apos;s products before launch in the first ChatGPT Lab.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <image:image>
+      <image:loc>https://seiler.page/project-images/chatlab.jpg</image:loc>
+      <image:title>Fulbright Taiwan ChatGPT Lab</image:title>
+      <image:caption>A local ChatGPT Lab for educators in Taiwan.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://seiler.page/projects/artificial-intelligence-in-state-government-index</loc>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
@@ -42,33 +62,13 @@
     </image:image>
   </url>
   <url>
-    <loc>https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.92</priority>
-    <image:image>
-      <image:loc>https://seiler.page/project-images/chatlab.jpg</image:loc>
-      <image:title>Leading AI Literacy Efforts in Taiwan</image:title>
-      <image:caption>Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift</loc>
     <changefreq>monthly</changefreq>
     <priority>0.76</priority>
     <image:image>
       <image:loc>https://seiler.page/project-images/bicares.jpg</image:loc>
       <image:title>Bringing the Boehringer Cares Rebrand to Life</image:title>
-      <image:caption>Isaac Seiler helped carry the Boehringer Cares Foundation&apos;s new brand across its website, employee communications, newsletter, and volunteering programs.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://seiler.page/projects/openai-product-testing-and-feedback</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.76</priority>
-    <image:image>
-      <image:loc>https://seiler.page/project-images/chatgpt-campaign.jpg</image:loc>
-      <image:title>Helping Shape OpenAI’s Products Before Launch</image:title>
-      <image:caption>Isaac Seiler joined the first cohort of OpenAI&apos;s ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.</image:caption>
+      <image:caption>Isaac Seiler helped roll out the Boehringer Cares Foundation&apos;s new brand. Annual volunteering rose 25% and its newsletter reached an 80% open rate.</image:caption>
     </image:image>
   </url>
 </urlset>

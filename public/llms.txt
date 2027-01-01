@@ -11,12 +11,12 @@
 - [The whole site](https://seiler.page/site.md): Everything below in one file
 
 ## Projects
-- [Leading AI Literacy Efforts in Taiwan](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai.md): Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.
-- [Mapping the Rise of AI Across State Government](https://seiler.page/projects/artificial-intelligence-in-state-government-index.md): Isaac Seiler's August 2025 benchmark of generative AI adoption, training, governance, and preparedness across U.S. states and territories.
-- [Investigating AI’s Impact on Journalism in Australia](https://seiler.page/projects/senior-thesis-local-journalism.md): Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, democratic accountability, media policy, and newsroom labor through qualitative interviews.
-- [Building a Congressional Operation from Scratch](https://seiler.page/projects/congressional-office-setup-100-day-report.md): Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.
-- [Bringing the Boehringer Cares Rebrand to Life](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md): Isaac Seiler helped carry the Boehringer Cares Foundation's new brand across its website, employee communications, newsletter, and volunteering programs.
-- [Helping Shape OpenAI’s Products Before Launch](https://seiler.page/projects/openai-product-testing-and-feedback.md): Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.
+- [Leading AI Literacy Efforts in Taiwan](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai.md): Isaac Seiler ran one of the first Local ChatGPT Labs: six sessions for educators in Taiwan, then nine practical uses published by OpenAI.
+- [Mapping the Rise of AI Across State Government](https://seiler.page/projects/artificial-intelligence-in-state-government-index.md): How ready are U.S. states for generative AI? Isaac Seiler scored 56 governments in August 2025. Maryland, California and Arizona lead, and most scored below 50.
+- [Investigating AI’s Impact on Journalism in Australia](https://seiler.page/projects/senior-thesis-local-journalism.md): Isaac Seiler interviewed 17 people in Australian journalism on why local news is shrinking, what platforms and AI change, and which policies help.
+- [Building a Congressional Operation from Scratch](https://seiler.page/projects/congressional-office-setup-100-day-report.md): Isaac Seiler was the first staff member of a new congressional office, built its press network from scratch, and led its 100 Day Report in 2023.
+- [Bringing the Boehringer Cares Rebrand to Life](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md): Isaac Seiler helped roll out the Boehringer Cares Foundation's new brand. Annual volunteering rose 25% and its newsletter reached an 80% open rate.
+- [Helping Shape OpenAI’s Products Before Launch](https://seiler.page/projects/openai-product-testing-and-feedback.md): Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.
 
 ## Notes on accuracy
 - Isaac took part in OpenAI's ChatGPT Lab and provided product feedback. That was a program, not a job at OpenAI.

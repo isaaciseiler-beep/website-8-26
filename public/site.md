@@ -53,7 +53,7 @@ Canonical: https://seiler.page/projects/fulbright-focus-group-sponsored-by-opena
 Year: 2026
 Author: Isaac Seiler
 
-Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.
+Isaac Seiler ran one of the first Local ChatGPT Labs: six sessions for educators in Taiwan, then nine practical uses published by OpenAI.
 
 During my Fulbright year in Taiwan, I kept noticing a gap between the general conversation about AI in education and the questions educators were asking.
 
@@ -103,7 +103,7 @@ Canonical: https://seiler.page/projects/artificial-intelligence-in-state-governm
 Year: 2025
 Author: Isaac Seiler
 
-Isaac Seiler's August 2025 benchmark of generative AI adoption, training, governance, and preparedness across U.S. states and territories.
+How ready are U.S. states for generative AI? Isaac Seiler scored 56 governments in August 2025. Maryland, California and Arizona lead, and most scored below 50.
 
 ### Overview
 
@@ -234,7 +234,7 @@ Canonical: https://seiler.page/projects/senior-thesis-local-journalism
 Year: 2025
 Author: Isaac Seiler
 
-Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, democratic accountability, media policy, and newsroom labor through qualitative interviews.
+Isaac Seiler interviewed 17 people in Australian journalism on why local news is shrinking, what platforms and AI change, and which policies help.
 
 ### Overview
 
@@ -314,7 +314,7 @@ Canonical: https://seiler.page/projects/congressional-office-setup-100-day-repor
 Year: 2023
 Author: Isaac Seiler
 
-Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.
+Isaac Seiler was the first staff member of a new congressional office, built its press network from scratch, and led its 100 Day Report in 2023.
 
 I joined the campaign as an intern. A year later, I was running communications for a new congressional office.
 
@@ -391,7 +391,7 @@ Canonical: https://seiler.page/projects/boehringer-cares-foundation-rebrand-stra
 Year: 2025
 Author: Isaac Seiler
 
-Isaac Seiler helped carry the Boehringer Cares Foundation's new brand across its website, employee communications, newsletter, and volunteering programs.
+Isaac Seiler helped roll out the Boehringer Cares Foundation's new brand. Annual volunteering rose 25% and its newsletter reached an 80% open rate.
 
 The Boehringer Cares Foundation had a new brand direction. My job was to help turn it into finished work that employees and the public could see and use.
 
@@ -423,7 +423,7 @@ Canonical: https://seiler.page/projects/openai-product-testing-and-feedback
 Year: 2025 cohort
 Author: Isaac Seiler
 
-Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.
+Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.
 
 In spring 2025, I joined the first cohort of OpenAI’s ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.
 
@@ -500,7 +500,7 @@ I kept asking the same questions. Does this make someone more capable? Can they 
 
 Canonical: https://seiler.page/photos
 
-Photo albums by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, New Zealand, Portugal, Thailand, Vietnam, Korea, and more, with a globe of where each was taken.
+Travel photos by Isaac Seiler from Taiwan, Japan, Hong Kong, Iceland, Australia, New Zealand, Portugal, Thailand, Vietnam, Korea, and more.
 
 - [Australia](https://seiler.page/photos?album=Australia), 10 photographs
 - [Canary Islands](https://seiler.page/photos?album=GranCanaria), 12 photographs

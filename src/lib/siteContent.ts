@@ -47,8 +47,8 @@ export interface ProjectSection {
   pullQuote?: string;
   /** Who said it. */
   quoteBy?: string;
-  /** Side by side only when each side has its own picture: a paragraph under each of two pictures, or a picture beside a post. Otherwise everything is one column. */
-  layout?: "pair" | "post";
+  /** Puts a picture beside a post, under the text. Text is always one column. */
+  layout?: "post";
   /** The last paragraph asks questions, and each gets its own line. */
   questions?: boolean;
   stats?: {
@@ -250,7 +250,7 @@ export const projectItems: ProjectItem[] = [
             src: `${CAP_COMMS_ASSET_BASE}/3ch.jpeg`,
             alt: "Isaac documenting the press scrum at the 2023 State of the Union.",
             caption: "The press scrum at the 2023 State of the Union.",
-            placement: "top",
+            placement: "before-links",
           },
           {
             type: "x-post",
@@ -601,7 +601,6 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "100 Chats",
-        layout: "pair",
         paragraphs: [
           "The first big project asked what college students are using ChatGPT for. Together, the Lab collected 100 real examples of students learning, creating, researching, and getting unstuck.",
           "Mine came from places I was already using it: research, writing, policy, and the small technical problems that can derail a day. I helped turn the examples into a public book.",
