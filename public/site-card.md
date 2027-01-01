@@ -26,7 +26,7 @@ That last resort is Inkling 2 Mini, an open model from Thinking Machines. It run
 
 ## Optimized for your agent
 
-Read the whole site from a terminal. Connect with one line, ask a question, and the answer comes straight from my pages. It can look through my photos too.
+Read the whole site from a terminal. Connect with one line, ask a question, and the answer comes straight from my pages. Even the photos come back as text.
 
 ## AI search can read every page
 
