@@ -103,6 +103,9 @@ describe("typed questions with an answer to touch", () => {
     expect(typedAnswer("what about dc's score")?.pick).toBeUndefined();
     expect(typedAnswer("how did washington dc score")?.pick).toBe("District of Columbia");
   });
+  it("knows the jobs the résumé leaves out", () => {
+    for (const question of ["What other jobs has he had?", "other roles", "Any other jobs?"]) expect(typedAnswer(question)?.text).toMatch(/Student Life/);
+  });
   it.each(["what is journalism?", "hello", "what is photography", "what should I cook in Ohio?", "who are you", "what does Isaac think about congress?", "is Georgia nice", "what camera does Isaac use for photos", "I want to hire Isaac"])("leaves “%s” to the chat", question => expect(typedAnswer(question)).toBeUndefined());
   it("shows nothing that doesn’t exist", () => {
     const all = [...READY, ...HOME_SETS.flatMap(({ ready }) => ready), ...projectItems.flatMap(({ id }) => projectSets(id)?.flatMap(({ ready }) => ready) ?? [])];

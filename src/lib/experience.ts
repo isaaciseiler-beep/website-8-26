@@ -13,17 +13,6 @@ export interface ExperienceEntry {
 
 }
 
-export const experienceIntro = {
-  title: "The work that motivates me",
-  paragraphs: [
-    "I work in operations at Summation, a decision-grade AI company in the Seattle area.",
-    "My work sits at the intersection of AI, emerging tech, communications, operations, and the systems people use every day.",
-    "For me, that has meant building programs around AI literacy, supporting early product feedback, researching how technology changes society, designing digital and IRL communications systems, and helping teams leverage communication tools to achieve their goals.",
-    "I do not come from a traditional technical background. A lot of my growth has come from learning quickly, figuring out new tools, and using AI to build systems I would not have been able to build a few years ago.",
-    "That is the part I'm most excited by: not just what new technology can do, but the ways it can enable people to do good.",
-  ],
-};
-
 export const experienceEntries: ExperienceEntry[] = [
   {
     id: "summation-ai",
@@ -185,22 +174,6 @@ export const experienceEntries: ExperienceEntry[] = [
     ],
     focus: ["operational setup", "communications strategy", "rapid execution", "stakeholder management"],
     projectIds: ["congressional-office-setup-100-day-report"],
-    newsIds: [],
-  },
-  {
-    id: "scholten-campaign",
-    organization: "Scholten for Congress",
-    organizationUrl: "https://hillaryscholten.com/",
-    role: "Communications Director and Transition Aide",
-    period: "Jun 2022-Nov 2022",
-    location: "Grand Rapids, Michigan, United States",
-    image: "/experience/campaignscholten.jpeg",
-    paragraphs: [
-      "I worked across digital communications, content, events, and logistics on a competitive congressional campaign.",
-      "I helped run a cross-platform digital program generating 1M+ weekly impressions and $30k+ in organic fundraising. I also supported logistics for 100+ events with elected officials, cabinet secretaries, senators, and community leaders.",
-    ],
-    focus: ["digital strategy", "campaign operations", "audience growth", "event logistics"],
-    projectIds: [],
     newsIds: [],
   },
   {

@@ -306,9 +306,10 @@ I built this benchmark to see which state and territory governments are preparin
             </li>
           ))}
         </ul>
-        <Link className="privacy" to="/privacy">
-          Privacy
-        </Link>
+        <p className="small-print">
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+        </p>
       </footer>
     </>
   );

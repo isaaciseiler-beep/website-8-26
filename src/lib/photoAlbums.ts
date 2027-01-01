@@ -18,6 +18,8 @@ export interface Album {
   includeHdr?: boolean;
   /** The end of the cover's filename. Without one, the first photo is the cover. Covers are drawn large, so pick a full-size photo. */
   cover?: string;
+  /** Which part of the cover its tall frame shows, from 0 (left) to 100 (right). The middle, unless it says. */
+  coverAcross?: number;
   /** Relative filenames or authored absolute HTTPS URLs for mixed-source albums. */
   photos: string[];
 }
@@ -42,7 +44,8 @@ export const albums: Album[] = [
   },
   {
     folder: "GranCanaria",
-    cover: "image_105.JPG",
+    cover: "9F96FDA9-2B24-4527-ADD6-0637BAAB210A_1_105_c.jpeg",
+    coverAcross: 75,
     location: "Canary Islands",
     continent: "Europe",
     photos: [
@@ -414,6 +417,8 @@ export const albums: Album[] = [
   },
   {
     folder: "washington-dc",
+    cover: "image_87.JPG",
+    coverAcross: 35,
     location: "Washington, D.C.",
     continent: "North America",
     photos: [
@@ -444,12 +449,6 @@ export const coverFor = (album: Album) => {
   const files = albumPhotoFiles(album);
   return photoUrl(album.folder, files.find((file) => album.cover && file.endsWith(album.cover)) ?? files[0] ?? album.photos[0], album.baseUrl);
 };
-
-// Curated picks: one image per album for home preview & featured tiles.
-export const curatedPicks = albums.map((a) => ({
-  location: a.location,
-  url: coverFor(a),
-}));
 
 // Hand-picked strongest frames for the homepage strip, chosen from every album.
 // Resized copies live in public/photo-strip as NN-s.jpg (420px), NN-l.jpg (up to 1400px), and
@@ -507,5 +506,5 @@ export const featuredPhotos = FEATURED.flatMap(([folder, file, ratio], index) =>
   if (!album || !stored) return [];
   const id = String(index).padStart(2, "0");
   const photo = photoUrl(album.folder, stored, album.baseUrl);
-  return [{ folder, location: album.location, photo, ratio, slice: `/photo-strip/${id}-c.webp`, small: `/photo-strip/${id}-s.jpg`, large: `/photo-strip/${id}-l.jpg` }];
+  return [{ folder, location: album.location, photo, ratio, large: `/photo-strip/${id}-l.jpg` }];
 });

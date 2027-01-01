@@ -68,6 +68,8 @@
 .project-link .arrow-button-window { flex: none; }
 .project-link-outlet { display: block; color: var(--project-quiet); font-size: var(--note); line-height: 1.25; }
 @media (hover: hover) { .project-link.arrow-button:hover { background: hsl(var(--bar-fill-lit)); } }
+.project-post-card { display: grid; gap: 10px; align-content: start; max-width: 550px; }
+.project-post-card button { text-align: left; }
 .project-post { position: relative; width: 100%; max-width: 550px; height: 600px; }
 .project-post a { position: absolute; inset: 0 0 auto; display: flex; align-items: center; min-height: var(--bar-height); padding-inline: 18px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
 /* X's page is a light one with a clear background. Any other scheme here paints white around the post. */

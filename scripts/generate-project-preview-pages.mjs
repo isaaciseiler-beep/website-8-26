@@ -855,8 +855,6 @@ ${[...aiCrawlerAgents, "*"].map((agent) => `User-agent: ${agent}`).join("\n")}
 Allow: /
 Allow: /api/public/
 Allow: /api/public-content
-Disallow: /fulbrightmap
-Disallow: /strike-tracker
 Disallow: /api/
 
 Sitemap: ${SITE_URL}/sitemap.xml

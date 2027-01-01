@@ -1,4 +1,4 @@
-import { providerCallLimit } from "./composition-policy.js";
+import { providerCallLimit } from "./call-limit.js";
 import { database } from "./db.js";
 
 /** What Isaac agreed to pay for in a day, across every copy of the site and the preview. A setting can lower it, never raise it. */

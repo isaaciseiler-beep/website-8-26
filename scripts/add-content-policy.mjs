@@ -9,12 +9,12 @@ const RULES = {
   "default-src": ["'self'"],
   // The on-device AI is WebAssembly. Nothing may run text as code.
   "script-src": ["'self'", "'wasm-unsafe-eval'"],
-  "style-src": ["'self'", "'unsafe-inline'", "https://api.fontshare.com", "https://fonts.googleapis.com"],
-  "font-src": ["'self'", "data:", "https://cdn.fontshare.com", "https://fonts.gstatic.com"],
+  "style-src": ["'self'", "'unsafe-inline'"],
+  "font-src": ["'self'", "data:"],
   // Pictures in posts can come from anywhere Substack keeps them.
   "img-src": ["'self'", "data:", "blob:", "https:"],
   "media-src": ["'self'", "data:", "blob:", "https:"],
-  "connect-src": ["'self'", "data:", "blob:", "https://*.tidal.com", "https://*.mapbox.com", "https://*.supabase.co", "wss://*.supabase.co"],
+  "connect-src": ["'self'", "data:", "blob:", "https://*.tidal.com", "https://*.mapbox.com"],
   "worker-src": ["'self'", "blob:"],
   "frame-src": ["https://www.youtube-nocookie.com", "https://platform.twitter.com"],
   "object-src": ["'none'"],

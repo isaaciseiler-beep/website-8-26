@@ -30,7 +30,12 @@ describe("search and answer engine identity", () => {
     expect(project.description).toContain("August 2025");
     expect(JSON.stringify(project.structuredData)).not.toContain("2025-01-01");
     expect(metadataForPath("/does-not-exist").robots).toContain("noindex");
-    expect(metadataForPath("/fulbrightmap").robots).toContain("noindex");
+  });
+
+  it("keeps single albums out of search results, so Photos is the one result", () => {
+    for (const source of ["/", "/photos"]) {
+      expect(vercelConfig.headers).toContainEqual({ source, has: [{ type: "query", key: "album" }], headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] });
+    }
   });
 
   it("serves the public profile through the production rewrite target", () => {

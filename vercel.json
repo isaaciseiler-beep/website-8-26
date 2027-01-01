@@ -216,11 +216,31 @@
       ]
     },
     {
-      "source": "/fulbrightmap",
+      "source": "/terms",
       "headers": [
         {
           "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "album" }],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/photos",
+      "has": [{ "type": "query", "key": "album" }],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
         }
       ]
     },
@@ -234,20 +254,20 @@
       ]
     },
     {
-      "source": "/isaac-seiler-resume(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        }
-      ]
-    },
-    {
       "source": "/assets/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
         }
       ]
     },
@@ -382,7 +402,7 @@
     {
       "source": "/photos/:page(music|music\\.md)",
       "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/:path*",
@@ -528,6 +548,11 @@
       "permanent": false
     },
     {
+      "source": "/photos/locations",
+      "destination": "/photos",
+      "permanent": true
+    },
+    {
       "source": "/photos/map",
       "destination": "/photos",
       "permanent": true
@@ -620,10 +645,6 @@
       "destination": "/projects/boehringer-cares-foundation-rebrand-strategy-shift/index.html"
     },
     {
-      "source": "/projects/stl-immigrant-refugee-support-grant-process",
-      "destination": "/projects/stl-immigrant-refugee-support-grant-process/index.html"
-    },
-    {
       "source": "/projects/openai-product-testing-and-feedback",
       "destination": "/projects/openai-product-testing-and-feedback/index.html"
     },
@@ -644,14 +665,6 @@
       "destination": "/site-card/index.html"
     },
     {
-      "source": "/photos/locations",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/experience/arcade",
-      "destination": "/index.html"
-    },
-    {
       "source": "/api/visits",
       "destination": "/api/chat-feedback?visits=1"
     },
@@ -669,11 +682,7 @@
       "destination": "/index.html"
     },
     {
-      "source": "/fulbrightmap",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/strike-tracker",
+      "source": "/terms",
       "destination": "/index.html"
     }
   ],

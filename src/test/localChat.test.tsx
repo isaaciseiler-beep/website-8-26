@@ -229,7 +229,7 @@ it("takes the offer away when something else is asked, and leaves the button", a
 }, 15000);
 
 it("answers about the jobs the résumé leaves out", () => {
-  for (const [question, expected] of [["When did he write for Student Life?", /2023 to 2025/], ["Was Isaac a teaching assistant?", /150-person/], ["What did he do for Scholten?", /2022/]] as const) {
+  for (const [question, expected] of [["When did he write for Student Life?", /2023 to 2025/], ["Was Isaac a teaching assistant?", /150-person/], ["Has he worked on a political campaign?", /DCCC/]] as const) {
     const plan = planLocal([{ role: "user", content: question }]);
     expect("reply" in plan && plan.reply.message).toMatch(expected);
   }

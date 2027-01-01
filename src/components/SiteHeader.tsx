@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
@@ -14,8 +15,19 @@ export interface SiteHeaderProps {
   onToggle?: () => void;
 }
 
+/** Ahead of the page in the document, so the menu is the first thing the Tab key reaches. */
+const beforePage = () => {
+  const root = document.getElementById("root");
+  if (!root) return document.body;
+  const before = document.getElementById("site-header") ?? document.createElement("div");
+  before.id = "site-header";
+  if (!before.isConnected) root.before(before);
+  return before;
+};
+
 export const SiteHeaderSurface = ({ open = false, onToggle }: SiteHeaderProps) => {
   const navigationMotion = useNavigationMotion(open);
+  const [place] = useState(beforePage);
   // Blend against the actual page, outside route transforms and isolated panels.
   return createPortal(
     <header className="site-header-xray fixed left-0 top-0 z-[60] flex items-center px-6 py-4">
@@ -31,7 +43,7 @@ export const SiteHeaderSurface = ({ open = false, onToggle }: SiteHeaderProps) =
       >
         <motion.span className="block" animate={{ rotate: open ? 180 : 0 }} transition={navigationMotion}><ChevronRight strokeWidth={2.1} /></motion.span>
       </button>}
-    </header>, document.body);
+    </header>, place);
 };
 
 export default function SiteHeader(props: SiteHeaderProps) {

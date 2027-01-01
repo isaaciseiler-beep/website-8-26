@@ -1,5 +1,5 @@
 import { useSidebarState } from "@/lib/siteChrome";
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import '@/pages/home/home.css';
 import Sidebar from './Sidebar';

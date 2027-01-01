@@ -23,7 +23,6 @@ const projectCardImages = {
   campaign: `${PROJECT_IMG_BASE}/chatgpt-campaign.jpg`,
   chatLab: `${PROJECT_IMG_BASE}/chatlab.jpg`,
   capHill: `${PROJECT_IMG_BASE}/caphill.jpg`,
-  congressInterview: `${PROJECT_IMG_BASE}/congressinterview.jpg`,
   nonprofitNews: `${PROJECT_IMG_BASE}/nonprofitnews.jpg`,
   politicalConsult: `${PROJECT_IMG_BASE}/politicalconsult.jpg`,
   reporting: `${PROJECT_IMG_BASE}/reporting.jpg`,
@@ -233,20 +232,6 @@ export const projectSeo = {
     ],
     about: ["nonprofit journalism", "survey research", "newsrooms", "media economics"],
   },
-  "exclusive-interview-with-high-visibility-congressperson": {
-    image: {
-      url: projectCardImages.congressInterview,
-      alt: "Exclusive political interview reporting project preview",
-    },
-    keywords: [
-      "Peter Meijer interview",
-      "political reporting",
-      "Congress interview",
-      "impeachment vote",
-      "Calvin Chimes",
-    ],
-    about: ["political reporting", "Congress", "interview journalism"],
-  },
   "openai-product-testing-and-feedback": {
     title: "ChatGPT Lab: Testing OpenAI’s Products Early | Isaac Seiler",
     card: card("chatgpt-lab", "ChatGPT Lab, beside OpenAI’s ChatGPT finals campaign on a street wall"),
@@ -256,19 +241,6 @@ export const projectSeo = {
     about: ["ChatGPT", "OpenAI", "Study Mode", "ChatGPT Pulse", "ChatGPT Atlas"],
     // Link previews can't read the page's AVIF cover.
     image: { url: projectCardImages.campaign, alt: "OpenAI’s ChatGPT finals campaign on a street wall" },
-  },
-  "stl-immigrant-refugee-support-grant-process": {
-    title: "St. Louis Immigrant and Refugee Support Grant Process | Isaac Seiler",
-    description:
-      "A student-led philanthropy process by Isaac Seiler's WashU team evaluating and supporting St. Louis immigrant and refugee-serving nonprofits.",
-    keywords: [
-      "St. Louis immigrant refugee support",
-      "Philanthropy Lab",
-      "Casa de Salud",
-      "WashU philanthropy",
-      "student grantmaking",
-    ],
-    about: ["philanthropy", "St. Louis", "immigrant support", "nonprofits"],
   },
 };
 
@@ -332,7 +304,6 @@ export const projectPriorityOrder = [
   "senior-thesis-local-journalism",
   "congressional-office-setup-100-day-report",
   "boehringer-cares-foundation-rebrand-strategy-shift",
-  "stl-immigrant-refugee-support-grant-process",
   "openai-product-testing-and-feedback",
 ];
 
@@ -341,7 +312,6 @@ export const rssProjectIds = [
   "fulbright-focus-group-sponsored-by-openai",
   "artificial-intelligence-in-state-government-index",
   "congressional-office-setup-100-day-report",
-  "stl-immigrant-refugee-support-grant-process",
   "senior-thesis-local-journalism",
   "boehringer-cares-foundation-rebrand-strategy-shift",
 ];

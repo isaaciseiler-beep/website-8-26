@@ -1,7 +1,8 @@
 import type { SuggestionSet } from "@/components/Suggestions";
 import { OPENING, READY, type Ready } from "./aboutTalk";
+import { OTHER_JOBS } from "./resume";
 import { ANSWER_CHOICES } from "./answerChoices";
-import { counts, leader, medianScore, ranked, score } from "./aiIndexFindings";
+import { counts, leader, ranked, score } from "./aiIndexFindings";
 import type { LinkPreview } from "./chatClient";
 import type { LiveName } from "./live";
 import { projectItems } from "./siteContent";
@@ -225,6 +226,7 @@ const ASKED: [RegExp, Ready][] = [
   [/^where (?:has|did) isaac (?:been|gone|go|travel|traveled|travelled)$/, photos],
   [topic("career|career path|resume|cv|work history|job history|experience|work experience|background|jobs|roles"), career],
   [/^where (?:has|did) isaac (?:work|worked)(?: before)?$/, career],
+  [/^(?:(?:what|which|any) )?other (?:jobs?|roles?)(?: (?:has|did|does) isaac (?:had|have|held|hold|done|do|worked|work))?$/, { id: "other-jobs", ask: "What other jobs has Isaac had?", text: OTHER_JOBS }],
   [topic("projects?|work|portfolio|case studies|best work"), worked],
   [/^what (?:has|did) isaac (?:worked on|work on|done|made|make|built|build)$/, worked],
   [topic("strengths|skills|superpowers?|specialty"), best],

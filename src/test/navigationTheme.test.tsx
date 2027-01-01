@@ -24,16 +24,15 @@ describe("navigation and theme defaults", () => {
 
   afterEach(() => {
     window.localStorage.clear();
-    document.documentElement.classList.remove("dark", "light", "skull");
+    document.documentElement.classList.remove("dark", "light");
     delete document.documentElement.dataset.themePreference;
   });
 
-  it("keeps About linked directly and migrates the retired theme", () => {
+  it("keeps About linked directly and ignores a retired theme", () => {
     expect(sitemapItems.find(item => item.id === "about")).toMatchObject({ href: "/about" });
     window.localStorage.setItem("theme", "skull");
     render(<ThemeProvider><ThemeValue /></ThemeProvider>);
     expect(screen.getByText("dark:dark")).toBeInTheDocument();
-    expect(document.documentElement).not.toHaveClass("skull");
   });
 
   it("lists Photos last, with no Music or Photo Map page", () => {

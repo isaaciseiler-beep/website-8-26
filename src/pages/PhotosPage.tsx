@@ -3,7 +3,6 @@ import { fadeOut } from "@/lib/projectFade";
 import { blend, canBlend } from "@/lib/pageChange";
 import { TerminalContext, useSidebarState } from "@/lib/siteChrome";
 import { usePageVisible } from "@/hooks/useMotionPreference";
-import { motionReduced } from "@/hooks/useMotionPreference";
 import { useMotionPreference as useReducedMotion } from "@/hooks/useMotionPreference";
 import { useContext, useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -19,7 +18,6 @@ import { albumOrder, prepareAlbum, shuffleArray } from "@/lib/albumOrder";
 import { albumNamed, albums, coverFor, type Album, type Continent } from "@/lib/photoAlbums";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
 import { HEADER_SCROLL_OFFSET } from "@/lib/scroll";
-import { shouldRestoreInitialScrollFor } from "@/lib/navigationScroll";
 import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
 
 declare global { interface Window { albumOrder?: string[] } }
@@ -28,7 +26,6 @@ const continents: ("All" | Continent)[] = ["All", "Asia", "Europe", "Oceania", "
 
 const GALLERY_SCROLL_OFFSET = HEADER_SCROLL_OFFSET + 12;
 const EASE = MOTION_EASE_ENTER;
-const EASE_TEXT = MOTION_EASE;
 
 // One order per document load; filtering and opening an album never reshuffle it.
 // The page may have picked it already, to start the first covers early (generate-project-preview-pages).
@@ -117,6 +114,7 @@ const AlbumCover = ({ album, first }: { album: Album; first: boolean }) => {
             alt=""
             className="absolute inset-0 w-full h-full object-cover"
             style={{
+              objectPosition: src === cover && album.coverAcross !== undefined ? `${album.coverAcross}% 50%` : undefined,
               opacity: arrived && (src === cover || src === activeImage) ? 1 : 0,
               transition: reduced || (atOnce && src === cover) ? "none" : "opacity var(--motion-base) var(--motion-ease)",
             }}
