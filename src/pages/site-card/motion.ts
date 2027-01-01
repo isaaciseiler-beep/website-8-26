@@ -1,3 +1,5 @@
+import { frameTime } from "@/lib/spring";
+import { AFTER, moveLines, paintWords, STAYS } from "@/lib/wordsCross";
 import { glide, driftOf, homeOf, layoutRoll, letGo, openWidth, photoAt, rollRest, rollSizes } from "@/lib/photoRoll";
 import { openAt } from "@/lib/photoFade";
 import { startPointers } from "@/lib/pointers";
@@ -17,6 +19,20 @@ const curve = (a, b, c) => (x) => {
   },
   bez = curve(0.45, 0.05, 0.2),
   turnPage = curve(0.3, 0.35, 0.3);
+
+const soft = (v) => v * v * (3 - 2 * v);
+/** A line of light: it fades in along its tail and comes to a soft point at the front. `at` gives the place along a path. */
+const light = (g, at, tail, head, parts = 56) => {
+  g.lineCap = "butt";
+  for (let i = 0; i < parts; i++) {
+    const k = (i + 0.5) / parts;
+    g.globalAlpha = k ** 1.5 * soft(clamp((1 - k) / 0.22));
+    g.beginPath();
+    g.moveTo(...at(tail + ((head - tail) * i) / parts));
+    g.lineTo(...at(tail + ((head - tail) * (i + 1)) / parts));
+    g.stroke();
+  }
+};
 
 /** Draws and moves everything on the cards. Each one starts as it comes near the window and rests while it is out of sight.
  * `still` is for people who turn motion off: every card goes straight to how it ends. Returns what stops it all. */
@@ -38,6 +54,27 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
       if (!stop.signal.aborted) act();
     }, ms);
   const wait = (ms: number) => new Promise<void>((r) => later(r, ms));
+  /** Only the card in the middle of the window moves, so the page never has two things asking to be watched. The rest hold where they are. */
+  const stage = (fig: Element) => {
+    const calls: (() => void)[] = [];
+    const me = {
+      on: false,
+      change: (act: () => void) => calls.push(act),
+      turn: () => new Promise<void>((done) => (me.on && !document.hidden ? done() : calls.push(() => me.on && !document.hidden && done()))),
+    };
+    const tell = () => calls.forEach((act) => act());
+    watch(
+      new IntersectionObserver(
+        (e) => {
+          me.on = e[e.length - 1].isIntersecting;
+          tell();
+        },
+        { rootMargin: "-45% 0px -45% 0px" },
+      ),
+    ).observe(fig);
+    document.addEventListener("visibilitychange", tell, { signal: stop.signal });
+    return me;
+  };
   const near = (s: string, start: () => void) => {
     const o = watch(
       new IntersectionObserver(
@@ -100,6 +137,66 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
     watch(new MutationObserver(size)).observe(document.documentElement, { attributes: true });
   };
 
+  // The words stay in one place, and change to the next card's once it has half the window. They cross the way the chat suggestions do.
+  {
+    const wide = matchMedia("(min-width: 768px)"),
+      rows = [...root.querySelectorAll(".row")],
+      foot = $(".built"),
+      about = rows.map((row) => [...$(".about", row).children]);
+    let shown = 0,
+      coming = 0,
+      way = 1,
+      goal = 1,
+      lines = [],
+      busy = false,
+      timer = 0;
+    // The last words leave before the foot arrives under them.
+    const want = () => {
+      if (foot.getBoundingClientRect().top < innerHeight) return rows.length;
+      let at = 0;
+      rows.forEach((row, i) => i && row.getBoundingClientRect().top < innerHeight / 2 && (at = i));
+      return at;
+    };
+    const rest = () => about.forEach((words, i) => words.forEach((word) => ((word.style.cssText = ""), word.parentElement.classList.toggle("now", i === shown))));
+    const follow = () => {
+      if (!wide.matches) return;
+      const at = want();
+      if (busy) {
+        // Turning back midway turns the words back from wherever they are.
+        goal = at === shown ? 0 : 1;
+        return;
+      }
+      clearTimeout(timer);
+      if (at !== shown) timer = window.setTimeout(change, STAYS);
+    };
+    const change = () => {
+      const at = want();
+      if (busy || at === shown || stop.signal.aborted) return;
+      coming = at;
+      way = at > shown ? 1 : -1;
+      goal = 1;
+      busy = true;
+      let last = performance.now();
+      lines = [0, 1].map((i) => ({ at: 0, speed: 0, due: last + i * AFTER }));
+      const paint = () => [shown, coming].forEach((set, k) => about[set]?.forEach((word, i) => paintWords(word, lines[i].at, !k, way, still)));
+      const step = (now) => {
+        const moving = moveLines(lines, goal, now, frameTime(now, last));
+        last = now;
+        paint();
+        if (moving) return nextFrame(step);
+        busy = false;
+        if (goal) shown = coming;
+        rest();
+        follow();
+      };
+      paint();
+      nextFrame(step);
+    };
+    shown = want();
+    rest();
+    addEventListener("scroll", follow, { passive: true, signal: stop.signal });
+    addEventListener("resize", follow, { signal: stop.signal });
+  }
   near("#card-move", () => {
     // the model: 675 squares, one per megabyte. Row by row, each falls in one unbroken curve, and the cloud floats up as it empties.
     const fig = $("#card-move"),
@@ -280,28 +377,20 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
         press();
       }
     };
-    watch(
-      new IntersectionObserver((e) => {
-        seen = e[0].isIntersecting;
-        if (seen) wake();
-      }),
-    ).observe(fig);
-    document.addEventListener(
-      "visibilitychange",
-      () => {
-        if (!document.hidden) wake();
-      },
-      { signal: stop.signal },
-    );
-    // It goes back and forth by itself until someone takes over.
-    once(fig, async () => {
-      if (still) return;
-      wake();
-      while (!used) {
-        await wait(8000);
-        if (!used && seen && !document.hidden) send(to ? 0 : 1);
-      }
+    const me = stage(fig);
+    me.change(() => {
+      seen = me.on;
+      if (seen && !document.hidden) wake();
     });
+    // It goes back and forth by itself until someone takes over.
+    (async () => {
+      if (still) return;
+      while (!used) {
+        await me.turn();
+        await wait(8000);
+        if (!used && me.on && !document.hidden) send(to ? 0 : 1);
+      }
+    })();
   });
   once($("#card-kept"), () => $("#card-kept").classList.add("in"));
   near("#card-motion", () => {
@@ -474,25 +563,26 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
       }
     };
     // By itself the row goes from one photo to the next, slowly, to one end and back. It waits while someone is using it, and carries on once they stop.
-    let seen = false,
-      held = false,
+    let held = false,
       way = 1;
-    watch(new IntersectionObserver((e) => (seen = e[0].isIntersecting), { threshold: 0.3 })).observe(fig);
+    const me = stage(fig);
     box.addEventListener("pointerenter", (e) => (held = e.pointerType === "mouse"));
     box.addEventListener("pointerleave", () => {
       held = false;
       used = true;
     });
-    once(fig, async () => {
+    (async () => {
       if (still) return;
+      await me.turn();
       await Promise.all(pics.map((p) => p.decode().catch(() => {})));
       while (!stop.signal.aborted) {
+        await me.turn();
         await wait(1500);
         if (used) {
           used = false;
           await wait(2500);
         }
-        if (used || held || drag || frame || busy || !seen || document.hidden || order[at] !== box) continue;
+        if (used || held || drag || frame || busy || !me.on || document.hidden || order[at] !== box) continue;
         if (!pics[to + way]) way = -way;
         const from = to;
         to += way;
@@ -506,86 +596,126 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
         // Someone took over and left it between two photos.
         if (!frame && !drag && !Number.isInteger(m.at)) go(to);
       }
-    });
+    })();
   });
   near("#card-ink", () => {
-    // Inkling: 24 stored layers. The middle twelve are used three times, so 48 run.
+    // Inkling: 24 layers in a row. The light goes around the middle twelve three times, and each layer it passes counts once: 6 + 12 + 12 + 12 + 6.
     const fig = $("#card-ink"),
-      [store, runs] = fig.querySelectorAll(".bars"),
-      label = fig.querySelectorAll("p")[1],
-      mid = (i) => i > 5 && i < 18,
-      bar = (box, i) => {
-        const b = document.createElement("i");
-        if (mid(i)) b.className = "mid";
-        box.append(b);
-        return b;
-      };
-    const from = [
-        ...Array(6).keys(),
-        ...Array(36)
-          .fill(0)
-          .map((_, i) => 6 + (i % 12)),
-        ...Array(6)
-          .fill(0)
-          .map((_, i) => 18 + i),
-      ],
-      top = Array.from({ length: 24 }, (_, i) => bar(store, i)),
-      low = from.map((n, i) => {
-        const b = bar(runs, n);
-        if (i === 18 || i === 30) b.classList.add("gap");
-        return b;
-      });
-    let acts = [];
-    // The 24 come down as one piece. Then the middle twelve slide out from under themselves, like a drawer, once and once more.
-    const curve = "cubic-bezier(.65,0,.2,1)",
-      pass = low.map((_, i) => (i < 18 ? 0 : i < 30 ? 1 : 2));
-    low.forEach((b, i) => (b.style.zIndex = String(i < 18 ? 4 : i < 30 ? 3 : i < 42 ? 2 : 1)));
-    let turn = 0;
-    const play = async () => {
-      if (still) return;
-      const my = ++turn;
-      if (acts.length) {
-        label.style.opacity = 0;
-        await Promise.all(low.map((b) => b.animate({ opacity: 0 }, { duration: 360, easing: "ease-in-out", fill: "forwards" }).finished));
-        if (my !== turn) return;
+      count = $("p", fig),
+      me = stage(fig),
+      RUN = 12.5,
+      HOLD = 3.4,
+      FADE = 0.9;
+    let g,
+      W,
+      H,
+      ink,
+      path = [],
+      far = [],
+      visits = [],
+      bars = [],
+      guide = [],
+      time = 0,
+      frame = 0,
+      last = 0;
+    const at = (s) => {
+      const end = far.length - 1,
+        want = clamp(s, 0, far[end]);
+      let a = 0,
+        b = end;
+      while (b - a > 1) {
+        const m = (a + b) >> 1;
+        if (far[m] < want) a = m;
+        else b = m;
       }
-      low.forEach((b) => b.getAnimations().forEach((a) => a.cancel()));
-      label.style.opacity = 0;
-      const a = top.map((b) => b.getBoundingClientRect()),
-        c = low.map((b) => b.getBoundingClientRect()),
-        pitch = c[1].left - c[0].left;
-      const at = (i) => c[i].left - c[0].left;
-      fig.style.setProperty("--gap", pitch - c[0].width + "px");
-      acts = low.map((b, i) => {
-        const n = from[i],
-          far = pass[i],
-          home = n * pitch,
-          mine = at(i),
-          half = far === 2 ? (i < 42 ? at(i - 12) : at(30) + (i - 42) * pitch) : mine,
-          t = { delay: 300, fill: "backwards" as const },
-          to = (x, y = 0) => `translate(${x - mine}px,${y}px)`;
-        b.animate({ opacity: [0, 1] }, { ...t, duration: 380, easing: "ease-in-out" });
-        return b.animate(
-          [
-            { transform: to(home + a[0].left - c[0].left, a[n].top - c[i].top), easing: curve },
-            { transform: to(home), offset: 0.34, easing: curve },
-            { transform: to(half), offset: 0.67, easing: curve },
-            { transform: "none" },
-          ],
-          { ...t, duration: 3600 },
-        );
-      });
-      await wait(1450);
-      if (my === turn) label.style.opacity = "";
+      const f = (want - far[a]) / (far[b] - far[a] || 1);
+      return [path[a][0] + (path[b][0] - path[a][0]) * f, path[a][1] + (path[b][1] - path[a][1]) * f];
     };
-    fig.onclick = play;
-    fig.onkeydown = (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        play();
+    const draw = () => {
+      if (!g) return;
+      const whole = far[far.length - 1],
+        tail = W * 0.42,
+        k = clamp(time / RUN),
+        // It sets off and lands gently, and holds one pace in between.
+        pace = k < 0.08 ? (k * k) / 0.16 : k > 0.92 ? 0.92 - (1 - k) ** 2 / 0.16 : k - 0.04,
+        head = still ? Infinity : (pace / 0.92) * (whole + tail),
+        out = still ? 0 : soft(clamp((time - RUN - HOLD) / FADE));
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = g.strokeStyle = ink;
+      g.lineWidth = 2;
+      // the way the light goes
+      g.globalAlpha = 0.16;
+      for (const line of guide) {
+        g.beginPath();
+        line.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p)));
+        g.stroke();
       }
+      bars.forEach(([x, y, w, h], i) => {
+        let glow = 0;
+        for (const v of visits) if (v.i === i) glow += soft(clamp((head - v.s) / (W * 0.07) + 0.3));
+        g.globalAlpha = 0.16 + (glow / 3) * 0.8 * (1 - out);
+        g.beginPath();
+        g.roundRect(x, y, w, h, Math.min(3, w / 3));
+        g.fill();
+      });
+      if (!still && head - tail < whole) light(g, at, Math.max(0, head - tail), Math.min(head, whole + 1), 90);
+      g.globalAlpha = 1;
+      const n = String(visits.filter((v) => v.s <= head).length);
+      if (out >= 1) count.textContent = "0";
+      else if (count.textContent !== n) count.textContent = n;
+      count.style.opacity = 1 - out;
     };
-    once(fig, play);
+    const step = (t) => {
+      time += Math.min(0.034, (t - last) / 1000);
+      last = t;
+      if (time > RUN + HOLD + FADE + 0.5) time = 0;
+      draw();
+      frame = me.on && !document.hidden ? nextFrame(step) : 0;
+    };
+    canvas(fig, (a, b, c, d) => {
+      g = a;
+      W = b;
+      H = c;
+      ink = d;
+      const pitch = W / 24,
+        w = pitch * 0.62,
+        high = H * 0.34,
+        top = H - high,
+        y = top - Math.max(14, H * 0.04),
+        roof = 1,
+        bend = Math.min((y - roof) / 2, pitch * 2.4),
+        mid = (i) => (i + 0.5) * pitch,
+        left = 6 * pitch,
+        right = 18 * pitch;
+      bars = Array.from({ length: 24 }, (_, i) => [i * pitch + (pitch - w) / 2, top, w, high]);
+      const arc = (x, c, from, to) => Array.from({ length: 25 }, (_, i) => [x + Math.cos(from + ((to - from) * i) / 24) * bend, c + Math.sin(from + ((to - from) * i) / 24) * bend]),
+        // off the end of the middle, up, back over the top and down to its start
+        back = [...arc(right, y - bend, Math.PI / 2, 0), ...arc(right, roof + bend, 0, -Math.PI / 2), ...arc(left, roof + bend, -Math.PI / 2, -Math.PI), ...arc(left, y - bend, Math.PI, Math.PI / 2)];
+      guide = [
+        [
+          [0, y],
+          [W, y],
+        ],
+        back,
+      ];
+      path = [[0, y], [right, y], ...back, [right, y], ...back, [right, y], [W, y]];
+      far = [0];
+      path.forEach((p, i) => i && far.push(far[i - 1] + Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1])));
+      let round = 0;
+      for (let i = 1; i < back.length; i++) round += Math.hypot(back[i][0] - back[i - 1][0], back[i][1] - back[i - 1][1]);
+      visits = [];
+      for (let i = 0; i < 18; i++) visits.push({ i, s: mid(i) });
+      for (const n of [1, 2]) for (let i = 6; i < 18; i++) visits.push({ i, s: n * (round + right - left) + mid(i) });
+      for (let i = 18; i < 24; i++) visits.push({ i, s: 2 * (round + right - left) + mid(i) });
+      draw();
+    });
+    if (still) return;
+    const wake = () => {
+      if (frame || !me.on || document.hidden) return;
+      last = performance.now();
+      frame = nextFrame(step);
+    };
+    me.change(wake);
   });
   near("#card-chat", () => {
     // the chat: one question at a time glides to the stop that answers it, and its path lights up behind it
@@ -593,7 +723,7 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
       list = $("ul", fig),
       stops = [...list.children],
       plan = [0, 2, 1, 0, 1, 2],
-      TIME = [1.5, 1.9, 3.6],
+      TIME = [1.9, 2.4, 4.4],
       TAIL = 0.45;
     let g,
       W,
@@ -625,43 +755,26 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
         q.forEach((v, i) => (i ? g.lineTo(...v) : g.moveTo(...v)));
         g.stroke();
       });
-      // Each answer has a square waiting. One arrives, it lights up, then settles back.
-      const soft = (v) => v * v * (3 - 2 * v),
-        lit = [0, 0, 0];
+      // The light runs along one path. The square at its end brightens as the light reaches it, then settles back.
+      const lit = [0, 0, 0];
       for (const { r, t } of runs) {
-        const q = paths[r],
-          k = bez(clamp(t)),
-          after = (t - 1) * TIME[r],
-          from = k - TAIL * (1 - soft(clamp(after / 0.6)));
-        if (after < 0.6)
-          for (let i = 0; i < 48; i++) {
-            const a = from + ((k - from) * i) / 48,
-              b = from + ((k - from) * (i + 1)) / 48;
-            if (b <= 0) continue;
-            g.globalAlpha = (i / 48) ** 1.6;
-            g.beginPath();
-            g.moveTo(...at(q, a));
-            g.lineTo(...at(q, b));
-            g.stroke();
-          }
-        if (after < 0) {
-          const [x, y] = at(q, k);
-          g.globalAlpha = soft(clamp(t * 6));
-          g.beginPath();
-          g.roundRect(x - size / 2, y - size / 2, size, size, size * 0.22);
-          g.fill();
-        } else lit[r] = Math.max(lit[r], 1 - soft(clamp((after - 0.5) / 0.9)));
+        const after = (t - 1) * TIME[r],
+          k = bez(clamp(t)) * (1 + TAIL);
+        g.globalAlpha = 1;
+        light(g, (v) => at(paths[r], v), k - TAIL, k);
+        lit[r] = Math.max(lit[r], soft(clamp((k - 0.94) / 0.14)) * (1 - soft(clamp((after - 0.5) / 1))));
       }
       paths.forEach((q, i) => {
         const [x, y] = q[200];
+        g.globalAlpha = 1;
+        g.clearRect(x - size / 2, y - size / 2, size + 2, size);
         g.globalAlpha = 0.3 + 0.7 * lit[i];
-        if (!runs.some((o) => o.r === i && o.t < 1 && o.t > 0.7)) g.clearRect(x - size / 2, y - size / 2, size + 1, size);
         g.beginPath();
         g.roundRect(x - size / 2, y - size / 2, size, size, size * 0.22);
         g.fill();
       });
       g.globalAlpha = 1;
-      stops.forEach((e, j) => (e.style.opacity = 0.7 + 0.3 * Math.max(lit[j], ...runs.filter((o) => o.r === j && o.t < 1).map((o) => soft(clamp(1 - ((1 - o.t) * TIME[j]) / 0.3))))));
+      stops.forEach((e, j) => (e.style.opacity = 0.7 + 0.3 * lit[j]));
     };
     const add = () => {
       runs.push({ r: plan[n], t: 0 });
@@ -679,7 +792,7 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
     };
     const wake = () => {
       if (still) {
-        runs = [{ r: 0, t: 1 }];
+        runs = [{ r: 0, t: 1 + 0.45 / TIME[0] }];
         draw();
         return;
       }
@@ -716,109 +829,47 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
       });
       draw();
     });
-    watch(
-      new IntersectionObserver((e) => {
-        seen = e[0].isIntersecting;
-        if (seen) wake();
-      }),
-    ).observe(fig);
-    document.addEventListener(
-      "visibilitychange",
-      () => {
-        if (!document.hidden) wake();
-      },
-      { signal: stop.signal },
-    );
+    const me = stage(fig);
+    me.change(() => {
+      seen = me.on;
+      if (seen && !document.hidden) wake();
+    });
   });
   near("#card-num", () => {
-    // the local model's check: each number and name it wrote is looked up in the notes
+    // one small story in one place: a question, a wrong number, the number caught, and what the visitor really gets
     const fig = $("#card-num"),
-      svg = $("svg", fig),
-      [notes, says, see] = fig.querySelectorAll("div"),
-      [n0, n1] = notes.querySelectorAll("b"),
-      [m0, m1] = says.querySelectorAll("b"),
-      out = $("p", see),
-      NS = "http://www.w3.org/2000/svg";
-    let turn = 0,
-      right = false,
-      timer;
-    const link = (a, b) => {
-      const r = fig.getBoundingClientRect(),
-        p = a.getBoundingClientRect(),
-        q = b.getBoundingClientRect(),
-        x = p.left + p.width / 2 - r.left,
-        e = document.createElementNS(NS, "path");
-      e.setAttribute("d", `M${x} ${p.top - r.top - 6}V${q.bottom - r.top + 6}`);
-      e.setAttribute("pathLength", "1");
-      e.style.strokeDasharray = "1";
-      e.style.strokeDashoffset = "1";
-      svg.append(e);
-      return e;
-    };
-    const play = async () => {
-      const mine = ++turn,
-        w = async (ms) => {
-          await wait(still ? 0 : ms);
-          return mine !== turn;
-        };
-      clearTimeout(timer);
-      says.style.opacity = see.style.opacity = svg.style.opacity = 0;
-      [n0, n1].forEach((b) => (b.className = ""));
-      if (await w(650)) return;
-      svg.replaceChildren();
-      svg.style.opacity = 1;
-      m0.className = m1.className = "";
-      m0.textContent = right ? "20" : "25";
-      says.style.opacity = 1;
-      if (await w(900)) return;
-      const grow = async (a, b, ok) => {
-        const e = link(a, b);
-        await run(still ? 1 : 900, (k) => (e.style.strokeDashoffset = String(1 - bez(k))));
-        if (mine !== turn) return;
-        a.className = ok ? "ok" : "no";
-        if (ok) b.className = "ok";
-        else {
-          b.className = "ok";
-          e.setAttribute("class", "no");
+      asked = $(".asked", fig),
+      draft = $(".draft", fig),
+      sent = $(".sent", fig),
+      words = [...draft.children];
+    if (still) return;
+    const me = stage(fig);
+    (async () => {
+      while (!stop.signal.aborted) {
+        await me.turn();
+        await wait(500);
+        asked.classList.add("in");
+        await wait(1500);
+        for (const word of words) {
+          word.classList.add("in");
+          await wait(110);
         }
-      };
-      const one = grow(m0, n0, right);
-      if (await w(350)) return;
-      await Promise.all([one, grow(m1, n1, true)]);
-      if (await w(700)) return;
-      out.textContent = right ? "Isaac taught 20 educators in Taiwan" : "I’m not sure about that part.";
-      see.style.opacity = 1;
-      if (!still)
-        timer = later(() => {
-          if (mine === turn && seen) {
-            right = !right;
-            play();
-          }
-        }, 3800);
-    };
-    let seen = false,
-      begun = false;
-    watch(
-      new IntersectionObserver(
-        (e) => {
-          seen = e[0].isIntersecting;
-          if (seen && begun) {
-            right = false;
-            play();
-          }
-        },
-        { threshold: 0.5 },
-      ),
-    ).observe(fig);
-    watch(new ResizeObserver(() => svg.replaceChildren())).observe(fig);
-    fig.onclick = () => {
-      right = !right;
-      play();
-    };
-    once(fig, () => {
-      begun = true;
-      play();
-    });
+        await wait(1500);
+        draft.classList.add("caught");
+        await wait(2800);
+        draft.classList.add("gone");
+        await wait(450);
+        sent.classList.add("in");
+        await wait(6500);
+        await me.turn();
+        asked.classList.remove("in");
+        sent.classList.remove("in");
+        await wait(700);
+        words.forEach((word) => word.classList.remove("in"));
+        draft.classList.remove("caught", "gone");
+        await wait(500);
+      }
+    })();
   });
   near("#card-term", () => {
     // terminal: the real line for each app, then a photo from the site, printed in characters
@@ -835,14 +886,15 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
       asks = "Who is Isaac Seiler?",
       answer = "Isaac Seiler is a generalist who works in operations at Summation, an AI company.",
       shot = "Show me a photo",
-      ids = ["11", "39", "41"];
+      body = $(".shell-body", card),
+      ids = ["39", "11", "10"];
     const apps = ["claude", "codex", "zsh"];
     const lines = ["claude mcp add -s user -t http isaac https://seiler.page/mcp", "codex mcp add isaac --url https://seiler.page/mcp", "npx skills add https://seiler.page"];
-    // Letters as big as the ones above, so only bold shapes read: peaks against the sky, a low sun. Which part of each: [across, down, how close].
+    // Small letters and bold shapes, so each reads at a glance: a low sun, peaks against the sky, graffiti on an orange wall. Which part of each: [across, down, how close].
     const focus = [
-      [0.45, 0.47, 1.3],
-      [0.5, 0.62, 1.5],
-      [0.4, 0.3, 1.7],
+      [0.5, 0.62, 1.35],
+      [0.45, 0.47, 1.2],
+      [0.3, 0.45, 1.15],
     ];
     let lo = 0,
       hi = 1,
@@ -860,8 +912,7 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
     const read = () => {
       cells = [];
       if (!g || !pic?.naturalWidth) return;
-      const light = !document.documentElement.classList.contains("dark"),
-        size = W < 560 ? 13 : 16;
+      const size = W < 560 ? 6.5 : 9;
       g.font = `500 ${size}px ui-monospace,SFMono-Regular,Menlo,monospace`;
       const cols = Math.floor(W / g.measureText("M").width);
       cw = W / cols;
@@ -890,27 +941,30 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
           const o = (r * cols + q) * 4,
             [R, G, B] = d.subarray(o, o + 3),
             l = clamp(((R * 0.3 + G * 0.59 + B * 0.11) / 255 - lo) / (hi - lo)),
-            t = light ? 1 - l : l,
             m = Math.max(R, G, B, 1),
-            up = light ? Math.min(1, 150 / m) : (255 / m) * (0.5 + 0.5 * l);
-          row.push([ramp[Math.round(Math.min(1, 0.06 + t * 0.94) * 15)], `rgb(${(R * up) | 0} ${(G * up) | 0} ${(B * up) | 0})`]);
+            up = (255 / m) * (0.5 + 0.5 * l);
+          row.push([ramp[Math.round(Math.min(1, 0.06 + l * 0.94) * 15)], `rgb(${(R * up) | 0} ${(G * up) | 0} ${(B * up) | 0})`]);
         }
         cells.push(row);
       }
     };
-    const draw = () => {
+    let drawn = 0;
+    // Each frame adds the letters since the last one, so nothing is drawn twice.
+    const draw = (afresh = true) => {
       if (!g) return;
-      g.clearRect(0, 0, W, H);
+      if (afresh) {
+        g.clearRect(0, 0, W, H);
+        drawn = 0;
+      }
       g.textBaseline = "top";
-      const size = W < 560 ? 13 : 16;
-      g.font = `500 ${size}px ui-monospace,SFMono-Regular,Menlo,monospace`;
-      const upto = rows * cells.length;
-      for (let r = 0; r < cells.length && r < upto; r++)
-        for (let q = 0, end = r + 1 > upto ? (upto - r) * cells[r].length : cells[r].length; q < end; q++) {
-          const [t, c] = cells[r][q];
-          g.fillStyle = c;
-          g.fillText(t, q * cw, r * ch);
-        }
+      g.font = `500 ${W < 560 ? 6.5 : 9}px ui-monospace,SFMono-Regular,Menlo,monospace`;
+      const cols = cells[0]?.length ?? 0,
+        upto = Math.round(rows * cells.length * cols);
+      for (; drawn < upto; drawn++) {
+        const [t, c] = cells[(drawn / cols) | 0][drawn % cols];
+        g.fillStyle = c;
+        g.fillText(t, (drawn % cols) * cw, ((drawn / cols) | 0) * ch);
+      }
     };
     canvas(fig, (c, w, h) => {
       g = c;
@@ -927,10 +981,11 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
       pic = i;
       rows = 0;
       read();
+      draw();
       await run(still ? 1 : 1500, (k) => {
         if (mine === turn) {
           rows = k;
-          draw();
+          draw(false);
         }
       });
       if (mine !== turn) return;
@@ -952,14 +1007,22 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
           await wait(still ? 0 : ms);
           return mine !== turn;
         };
-      which++;
+      // What was there fades before the next one starts, and the next logo lights up as it goes.
       [...tabs.children].forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+      if (which >= 0) {
+        body.style.opacity = 0;
+        if (await hold(500)) return;
+      }
+      which = i;
       app.textContent = apps[i];
       next.style.opacity = 0;
-      says.textContent = reply.textContent = photo.textContent = "";
+      line.textContent = says.textContent = reply.textContent = photo.textContent = "";
       mark.style.opacity = mark2.style.opacity = 0;
+      line.after(caret);
       rows = 0;
       draw();
+      body.style.opacity = 1;
+      if (await hold(400)) return;
       await type(line, lines[i], mine);
       if (await hold(350)) return;
       mark.style.opacity = 1;
@@ -970,26 +1033,28 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
       mark2.style.opacity = 1;
       await type(photo, shot, mine);
       if (await hold(300)) return;
-      print(mine);
+      await print(mine);
+      if (still || (await hold(5200))) return;
+      // A logo someone pressed keeps its place for a while.
+      if (pressed && (await hold(12000))) return;
+      await me.turn();
+      if (mine === turn) show((i + 1) % 3);
     };
-    const more = () => {
-      which++;
-      mark.style.opacity = mark2.style.opacity = 1;
-      line.textContent ||= lines[0];
-      says.textContent = asks;
-      reply.textContent = answer;
-      photo.textContent = shot;
-      print(++turn);
+    const press = (i) => {
+      pressed = true;
+      show(i);
     };
-    [...tabs.children].forEach((b, i) => (b.onclick = () => show(i)));
-    fig.onclick = more;
+    [...tabs.children].forEach((b, i) => (b.onclick = () => press(i)));
+    fig.onclick = () => press((which + 1) % 3);
     fig.onkeydown = (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        more();
+        fig.onclick();
       }
     };
-    once(fig, () => show(0));
+    const me = stage(fig);
+    let pressed = false;
+    me.turn().then(() => which < 0 && show(0));
   });
   near("#card-twin", () => {
     // The page turns into the text AI reads, and back, behind one soft edge. Only transforms move, so the browser can run it by itself:
@@ -1010,7 +1075,8 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
     if (still) return;
     const acts = [slide($(".sweep", fig), "-100%"), slide($(".seen", fig), "var(--reach)"), slide($(".haze", fig), "-100%")];
     acts.forEach((a) => a.pause());
-    watch(new IntersectionObserver((e) => acts.forEach((a) => (e[0].isIntersecting ? a.play() : a.pause())), { threshold: 0.2 })).observe(fig);
+    const me = stage(fig);
+    me.change(() => acts.forEach((a) => (me.on ? a.play() : a.pause())));
   });
   once($("#card-lost"), () => {
     stops.push(startPointers($("#card-lost canvas"), still));

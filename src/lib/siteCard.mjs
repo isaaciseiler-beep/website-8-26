@@ -1,12 +1,12 @@
 /** What each card on /site-card says. The page and its plain-text copy (site-card.md) both read it from here. */
 export const SITE_CARDS = {
   laptop: { title: "Your questions can stay on your laptop", text: "Move the model over, and nothing you ask goes to the cloud. Each square is about a megabyte of it." },
-  facts: { title: "The AI checks its facts", text: "Small models make things up. So the one on your laptop, LFM2.5, answers from my notes, and plain code looks up every number and name it writes." },
+  facts: { title: "The AI checks its facts", text: "Small models make things up. So what this one says about me is checked against my notes before you see a word." },
   privacy: { title: "Your data stays yours", text: "It’s never sold, and there are no ads. In Europe, the law backs you up." },
   routes: { title: "Every question takes the fastest route", text: "A router sends each question to the quickest thing that can answer it. The big model is the last resort." },
   layers: {
     title: "A small model thinks deeper",
-    text: "That last resort is Inkling 2 Mini, an open model from Thinking Machines. Its 12 middle layers run three times per word, so 24 stored layers do the work of 48.",
+    text: "That last resort is Inkling 2 Mini, an open model from Thinking Machines. It runs its middle layers three times for every word, so 24 layers do the work of 48.",
   },
   agents: {
     title: "Optimized for your agent",
