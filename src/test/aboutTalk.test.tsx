@@ -4,11 +4,10 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import AskBox, { forgetConversation } from "@/components/AskBox";
 import { OPENING, READY, readyFor } from "@/lib/aboutTalk";
-import { ABOUT_PHOTOS } from "@/lib/aboutPhotos";
 import { education, honors, roles } from "@/lib/resume";
 import { ABOUT_SETS } from "@/lib/suggestions";
 import { loadLive } from "@/lib/live";
-import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
+import { ABOUT_PHOTO, PORTRAITS, PROFILE_BIO } from "@/lib/siteIdentity.mjs";
 
 const talk = (open?: string) => <MemoryRouter><AskBox talk={{ opening: OPENING, ready: READY, open }} /></MemoryRouter>;
 /** Everything in the newest answer. A list is written word by word, so no one element holds a whole name. */
@@ -140,20 +139,11 @@ describe("About on a phone", () => {
   });
 });
 
-describe("the photos beside it", () => {
-  it("are four, each with a crop, a description and its light copies, and carry no camera or location data", () => {
-    expect(ABOUT_PHOTOS).toHaveLength(4);
-    ABOUT_PHOTOS.forEach(({ src, alt, focus }) => {
-      expect(focus).toMatch(/^\d+% \d+%$/);
-      expect(alt).toMatch(/^Isaac Seiler /);
-      [960, 1600].forEach(width => expect(existsSync(`public${src.replace(".jpg", `-${width}.avif`)}`)).toBe(true));
-      expect(readFileSync(`public${src}`).includes("Exif")).toBe(false);
-    });
+it("shows one photo with a description and light copies, and none of the owner's photos carries camera or location data", () => {
+  expect(ABOUT_PHOTO).toBe(PORTRAITS[0]);
+  PORTRAITS.forEach(({ src, alt }) => {
+    expect(alt).toMatch(/^Isaac Seiler /);
+    [960, 1600].forEach(width => expect(existsSync(`public${src.replace(".jpg", `-${width}.avif`)}`)).toBe(true));
+    expect(readFileSync(`public${src}`).includes("Exif")).toBe(false);
   });
-});
-
-it("gives search engines the same four photos", async () => {
-  const { ABOUT_PHOTOS } = await import("@/lib/aboutPhotos");
-  const { PORTRAITS } = await import("@/lib/siteIdentity.mjs");
-  expect(ABOUT_PHOTOS.map(({ src, alt }) => ({ src, alt }))).toEqual(PORTRAITS);
 });
