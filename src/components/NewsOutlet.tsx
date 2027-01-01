@@ -8,7 +8,7 @@ export default function NewsOutlet({ name }: { name: string }) {
   return (
     <span className="news-outlet">
       <span className="sr-only">{name}</span>
-      <svg viewBox={logo.box} style={{ height: `${logo.tall * 100}%` }} aria-hidden="true"><path d={logo.d} /></svg>
+      <svg viewBox={logo.box} style={{ height: `${logo.tall * 100}%` }} aria-hidden="true"><path d={logo.d} fillRule={logo.holes} /></svg>
     </span>
   );
 }
