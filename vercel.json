@@ -61,6 +61,15 @@
       ]
     },
     {
+      "source": "/portrait.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://seiler.page/portrait>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
       "source": "/photos.md",
       "headers": [
         {
@@ -325,7 +334,7 @@
       ]
     },
     {
-      "source": "/:page(about|work|photos|writing|agents|site-card)",
+      "source": "/:page(about|work|photos|writing|agents|site-card|portrait)",
       "headers": [
         {
           "key": "Link",
@@ -575,7 +584,7 @@
       "permanent": false
     },
     {
-      "source": "/:page(about|work|photos|writing|agents|site-card)",
+      "source": "/:page(about|work|photos|writing|agents|site-card|portrait)",
       "has": [
         {
           "type": "header",
@@ -663,6 +672,10 @@
     {
       "source": "/site-card",
       "destination": "/site-card/index.html"
+    },
+    {
+      "source": "/portrait",
+      "destination": "/portrait/index.html"
     },
     {
       "source": "/api/visits",

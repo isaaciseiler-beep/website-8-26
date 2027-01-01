@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { ABOUT_IMAGES, PORTRAIT, PORTRAITS } from "../src/lib/siteIdentity.mjs";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -33,6 +34,19 @@ for (const route of routes) {
   const markdown = read(`${route === "/" ? "index" : route.slice(1)}.md`);
   assert.ok(markdown.includes("Canonical:") || route === "/agents", `Markdown: ${route}`);
 }
+const about = read("about/index.html");
+for (const { src, alt } of PORTRAITS) {
+  assert.ok(Math.min(...jpegSize(src)) >= 1200, `Large enough for image search: ${src}`);
+  assert.ok(about.includes(`<img src="${src}" alt="${alt}"`), `About shows it without JavaScript: ${src}`);
+  for (const map of ["sitemap.xml", "image-sitemap.xml"]) assert.ok(read(map).includes(`<image:loc>${SITE_URL}${src}<`), `${map} lists ${src}`);
+}
+for (const [route, photos] of [["index.html", [PORTRAIT.src, PORTRAIT.square, ...ABOUT_IMAGES]], ["portrait/index.html", [PORTRAIT.src, PORTRAIT.square, ...ABOUT_IMAGES]], ["about/index.html", ABOUT_IMAGES]]) {
+  const portraits = photos.map(src => SITE_URL + src);
+  const graph = JSON.parse(read(route).match(/data-site-structured-data>([\s\S]*?)<\/script>/)[1])["@graph"];
+  assert.deepEqual(graph.find(node => node["@type"] === "Person").image, portraits, `The person's photos: ${route}`);
+  assert.equal(graph.find(node => /Page$/.test(node["@type"])).primaryImageOfPage.url, portraits[0], `The lead photo: ${route}`);
+}
+assert.ok(!about.includes("graduation") && !read("about.md").includes("graduation"), "The owner keeps the portrait off About");
 const index = "projects/artificial-intelligence-in-state-government-index";
 for (const file of [`${index}/index.html`, `${index}.md`]) {
   assert.ok(["Maryland", "Alabama", "75.6", "How it was scored"].every(text => read(file).includes(text)), `Rankings are readable without JavaScript: ${file}`);

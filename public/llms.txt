@@ -6,6 +6,7 @@
 - [Home](https://seiler.page/): Selected projects, a short bio, photographs, and music
 - [About](https://seiler.page/about.md): Bio, experience, education, and honors
 - [Work](https://seiler.page/work.md): Every project, with links to its evidence
+- [Portrait](https://seiler.page/portrait.md): A photo of Isaac
 - [Photos](https://seiler.page/photos.md): Albums from around the world
 - [Site card](https://seiler.page/site-card.md): How this site is built
 - [The whole site](https://seiler.page/site.md): Everything below in one file
@@ -17,6 +18,13 @@
 - [Building a Congressional Operation from Scratch](https://seiler.page/projects/congressional-office-setup-100-day-report.md): Isaac Seiler was the first staff member of a new congressional office, built its press network from scratch, and led its 100 Day Report in 2023.
 - [Bringing the Boehringer Cares Rebrand to Life](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md): Isaac Seiler helped roll out the Boehringer Cares Foundation's new brand. Annual volunteering rose 25% and its newsletter reached an 80% open rate.
 - [Helping Shape OpenAI’s Products Before Launch](https://seiler.page/projects/openai-product-testing-and-feedback.md): Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.
+
+## Photos of Isaac
+- [Isaac Seiler smiling in a cap and gown, sitting on steps under a stone arch](https://seiler.page/project-images/isaac-seiler-graduation.jpg)
+- [Isaac Seiler laughing, with one hand over half of his face](https://seiler.page/project-images/isaac-seiler-portrait.jpg)
+- [Isaac Seiler taking a photo in a mirror, in red light](https://seiler.page/project-images/isaac-seiler-mirror.jpg)
+- [Isaac Seiler looking down at a glass on a marble café table](https://seiler.page/project-images/isaac-seiler-cafe.jpg)
+- [Isaac Seiler in red sunglasses, standing on snow in front of a helicopter](https://seiler.page/project-images/isaac-seiler-helicopter.jpg)
 
 ## Notes on accuracy
 - Isaac took part in OpenAI's ChatGPT Lab and provided product feedback. That was a program, not a job at OpenAI.

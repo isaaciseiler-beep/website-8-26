@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { build } from "esbuild";
-import { PROFILE_BIO, PROFILE_SUMMARY, PROFILE_UPDATED, llmsText, personNode } from "../src/lib/siteIdentity.mjs";
+import { ABOUT_IMAGES, PORTRAIT, PORTRAITS, PROFILE_BIO, PROFILE_SUMMARY, PROFILE_UPDATED, llmsText, personNode } from "../src/lib/siteIdentity.mjs";
 import { agentGuideMarkdown } from "../src/lib/agentGuide.mjs";
 import { openApi } from "../src/lib/openApi.mjs";
 import { SITE_CARDS } from "../src/lib/siteCard.mjs";
@@ -345,7 +345,7 @@ const breadcrumbFor = (items) => ({
   })),
 });
 
-const globalGraph = () => [
+const globalGraph = (photos) => [
   {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
@@ -357,7 +357,7 @@ const globalGraph = () => [
     publisher: { "@id": `${SITE_URL}/#person` },
     hasPart: listedPages.map((page) => ({ "@id": `${absoluteUrl(page.path)}#webpage` })),
   },
-  personNode(SAME_AS),
+  personNode(SAME_AS, photos),
 ];
 
 const imageObjectFor = (image) => ({
@@ -372,9 +372,13 @@ const imageObjectFor = (image) => ({
   name: image.title ?? image.alt,
   caption: image.caption ?? image.alt,
   representativeOfPage: image.position <= 6,
-  acquireLicensePage: SITE_URL,
-  creator: { "@id": `${SITE_URL}/#person` },
 });
+
+/** About's four photos. Who took them isn't known, so nothing here says. */
+const portraits = PORTRAITS.map(({ src, alt }, index) => ({ ...normalizeImage({ url: src, alt }), title: "Isaac Seiler", caption: alt, position: index + 1 }));
+const portraitNode = (image, page) => ({ ...imageObjectFor(image), representativeOfPage: image.position === 1, creditText: "Courtesy of Isaac Seiler", about: { "@id": `${SITE_URL}/#person` }, mainEntityOfPage: { "@id": `${absoluteUrl(page)}#webpage` } });
+
+const ownPortrait = { ...normalizeImage({ url: PORTRAIT.src, alt: PORTRAIT.alt }), title: "Isaac Seiler", caption: PORTRAIT.alt, position: 1 };
 
 const projectStructuredData = (project) => ({
   "@context": "https://schema.org",
@@ -472,7 +476,7 @@ const projectsPageStructuredData = () => ({
 const pageStructuredData = (page) => {
   const image = normalizeImage(page.image ?? PREVIEW_IMAGE, `${page.navTitle} preview image`);
   const graph = [
-    ...globalGraph(),
+    ...globalGraph(page.path === "/about" ? ABOUT_IMAGES : undefined),
     breadcrumbFor(
       page.path === "/"
         ? [{ name: "Home", path: "/" }]
@@ -501,6 +505,9 @@ const pageStructuredData = (page) => {
         .map((candidate) => absoluteUrl(candidate.path)),
     },
   ];
+
+  if (page.path === "/portrait") graph.push({ ...portraitNode(ownPortrait, page.path), creditText: PORTRAIT.credit, creator: { "@type": "Organization", name: PORTRAIT.credit }, copyrightNotice: `© 2025 ${PORTRAIT.credit}` });
+  if (page.path === "/about") graph.push(...portraits.map((image) => portraitNode(image, page.path)));
 
   if (page.path === "/") {
     graph.push({
@@ -638,6 +645,7 @@ const renderLines = (lines) => `<ul>${lines.map(({ name, full, detail, years, hr
   return `<li>${projectPaths.has(href) ? `<a href="${href}">${place}</a>` : place}${detail ? `, ${escapeHtml(detail)}` : ""}${years ? `, ${years}` : ""}</li>`;
 }).join("")}</ul>`;
 const renderBio = () => PROFILE_BIO.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("\n      ");
+const renderPortraits = () => portraits.map(({ url, alt, width, height }) => `<a href="/"><img src="${htmlImageSrc(url)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" decoding="async" /></a>`).join("\n      ");
 const renderResume = () => `<h2>Experience</h2>${renderLines(roles)}
       <h2>Education</h2>${renderLines(education)}
       <h2>Honors</h2>${renderLines(honors)}`;
@@ -709,9 +717,11 @@ const renderPageFallback = (page) => {
   if (page.path === "/work") return renderProjectsFallback();
   const body = {
     "/about": () => `<h1>About Isaac Seiler</h1>
+      ${renderPortraits()}
       ${renderBio()}
       ${renderResume()}
       ${renderContact()}`,
+    "/portrait": () => `<h1><a href="/">Isaac Seiler</a></h1><a href="/"><img src="${PORTRAIT.src}" alt="${escapeHtml(PORTRAIT.alt)}" width="${ownPortrait.width}" height="${ownPortrait.height}" /></a><p>Photo by ${PORTRAIT.credit}</p>`,
     "/photos": () => `<h1>Photos</h1><p>${escapeHtml(page.description)}</p>${renderAlbums()}`,
     "/site-card": () => `<h1>Site card</h1>${siteCards.map(({ title, text }) => `<h2>${escapeHtml(title)}</h2><p>${escapeHtml(text)}</p>`).join("")}`,
     "/writing": () => "<h1>Writing</h1><p>Coming soon</p>",
@@ -782,7 +792,7 @@ const urlEntry = ({ loc, changefreq, priority, images = [] }) => `
 const sitemapXml = () => {
   const pageEntries = listedPages.map((page) => {
     const image = normalizeImage(page.image ?? PREVIEW_IMAGE, `${page.navTitle} preview image`);
-    const images = page.path === "/" ? priorityImageObjects : [{ ...image, title: page.navTitle, caption: page.description }];
+    const images = page.path === "/" ? priorityImageObjects : page.path === "/about" ? portraits : [{ ...image, title: page.navTitle, caption: page.description }];
     return urlEntry({
       loc: absoluteUrl(page.path),
       changefreq: page.changefreq,
@@ -818,6 +828,8 @@ const imageSitemapXml = () => {
   const addEntry = (entry) => {
     if (!entries.has(entry.loc)) entries.set(entry.loc, entry);
   };
+
+  addEntry({ loc: absoluteUrl("/about"), changefreq: "monthly", priority: "1.0", images: portraits });
 
   priorityImageObjects.forEach((image) => {
     addEntry({
@@ -909,13 +921,14 @@ writeGeneratedPublicFile("feed.xml", rssFeedXml());
 
 // These resources must ship with the build, not depend on Vite's dev middleware.
 const markdownLines = (lines) => lines.map(({ name, full, detail, years, href }) => `- ${projectPaths.has(href) ? `[${full ?? name}](${SITE_URL}${href})` : full ?? name}${detail ? `, ${detail}` : ""}${years ? `, ${years}` : ""}`).join("\n");
-const profileMarkdown = (canonical) => `# Isaac Seiler\n\nCanonical: ${canonical}\nUpdated: ${PROFILE_UPDATED}\n\n${PROFILE_SUMMARY}\n\n## In Isaac's words\n\n${PROFILE_BIO.join("\n\n")}\n\n## Experience\n\n${markdownLines(roles)}\n\n## Education\n\n${markdownLines(education)}\n\n## Honors\n\n${markdownLines(honors)}\n\n[Work](${SITE_URL}/work) · [LinkedIn](${SAME_AS[0]}) · [Email](mailto:${CONTACT_EMAIL})\n${WHOLE_SITE_LINE}`;
+const profileMarkdown = (canonical) => `# Isaac Seiler\n\nCanonical: ${canonical}\nUpdated: ${PROFILE_UPDATED}\n\n${PROFILE_SUMMARY}\n\n## In Isaac's words\n\n${PROFILE_BIO.join("\n\n")}\n\n## Experience\n\n${markdownLines(roles)}\n\n## Education\n\n${markdownLines(education)}\n\n## Honors\n\n${markdownLines(honors)}\n\n## Photos\n\n${portraits.map(({ url, alt }) => `![${alt}](${url})`).join("\n\n")}\n\n[Work](${SITE_URL}/work) · [LinkedIn](${SAME_AS[0]}) · [Email](mailto:${CONTACT_EMAIL})\n${WHOLE_SITE_LINE}`;
 const csvCell = (value) => /[",\n]/.test(value) ? `"${String(value).replaceAll('"', '""')}"` : value;
 writeGeneratedPublicFile(INDEX_CSV.slice(1), `${[["Rank", "Government", "Score out of 100", "Annual budget in billions of dollars"], ...aiIndex.ranked.map((state) => [state.rank, state.state, aiIndex.score(state.compositeScore), state.budgetBillions])].map((row) => row.map(csvCell).join(",")).join("\n")}\n`);
 writeGeneratedPublicFile("index.md", profileMarkdown(`${SITE_URL}/`));
 writeGeneratedPublicFile("about.md", profileMarkdown(`${SITE_URL}/about`));
 writeGeneratedPublicFile("photos.md", `# Photos by Isaac Seiler\n\nCanonical: ${SITE_URL}/photos\n\n${topPageByPath.get("/photos").description}\n\n${albums.map(({ folder, location, photos }) => `- [${location}](${SITE_URL}/photos?album=${encodeURIComponent(folder)}), ${photos.length} photographs`).join("\n")}\n${WHOLE_SITE_LINE}`);
 writeGeneratedPublicFile("work.md", `# Work by Isaac Seiler\n\nCanonical: ${SITE_URL}/work\n\n${topPageByPath.get("/work").description}\n\n${enrichedProjects.map((project) => `## ${project.title}\n\n${project.year} · ${project.source}\n\n${project.seoDescription}\n\n[Case study](${projectUrl(project)}) · [Full text](${projectUrl(project)}.md)`).join("\n\n")}\n${WHOLE_SITE_LINE}`);
+writeGeneratedPublicFile("portrait.md", `# Portrait of Isaac Seiler\n\nCanonical: ${SITE_URL}/portrait\n\n![${PORTRAIT.alt}](${SITE_URL}${PORTRAIT.src})\n\nPhoto by ${PORTRAIT.credit}\n${WHOLE_SITE_LINE}`);
 writeGeneratedPublicFile("site-card.md", `# Site card\n\nCanonical: ${SITE_URL}/site-card\n\n${topPageByPath.get("/site-card").description}\n\n${siteCards.map(({ title, text }) => `## ${title}\n\n${text}`).join("\n\n")}\n${WHOLE_SITE_LINE}`);
 writeGeneratedPublicFile("llms.txt", llmsText(enrichedProjects.map((project) => ({ title: project.title, url: projectUrl(project), description: project.seoDescription }))));
 enrichedProjects.forEach((project) => {
@@ -936,6 +949,7 @@ const writtenPage = (file) => fs.readFileSync(path.join(publicDir, file), "utf8"
 writeGeneratedPublicFile(PLAIN_TEXT.file.slice(1), wholeSite([
   writtenPage("about.md"),
   ...enrichedProjects.map((project) => writtenPage(`projects/${project.id}.md`)),
+  writtenPage("portrait.md"),
   writtenPage("photos.md"),
   writtenPage("site-card.md"),
   `# Music\n\nRecords Isaac likes, from the homepage.\n\n${musicAlbums.map(({ album, artist }) => `- ${album}, ${artist}`).join("\n")}`,

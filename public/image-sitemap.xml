@@ -2,13 +2,38 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://seiler.page/</loc>
+    <loc>https://seiler.page/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://seiler.page/project-images/isaac-seiler-portrait.jpg</image:loc>
+      <image:title>Isaac Seiler</image:title>
+      <image:caption>Isaac Seiler laughing, with one hand over half of his face</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://seiler.page/project-images/isaac-seiler-mirror.jpg</image:loc>
+      <image:title>Isaac Seiler</image:title>
+      <image:caption>Isaac Seiler taking a photo in a mirror, in red light</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://seiler.page/project-images/isaac-seiler-cafe.jpg</image:loc>
+      <image:title>Isaac Seiler</image:title>
+      <image:caption>Isaac Seiler looking down at a glass on a marble café table</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://seiler.page/project-images/isaac-seiler-helicopter.jpg</image:loc>
+      <image:title>Isaac Seiler</image:title>
+      <image:caption>Isaac Seiler in red sunglasses, standing on snow in front of a helicopter</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://seiler.page/portrait</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://seiler.page/share-isaac-seiler.jpg</image:loc>
+      <image:loc>https://seiler.page/project-images/isaac-seiler-graduation.jpg</image:loc>
       <image:title>Isaac Seiler</image:title>
-      <image:caption>Primary image for Isaac Seiler&apos;s portfolio.</image:caption>
+      <image:caption>Isaac Seiler smiling in a cap and gown, sitting on steps under a stone arch</image:caption>
     </image:image>
   </url>
   <url>

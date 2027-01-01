@@ -54,6 +54,13 @@ for (const [name, [title, picture]] of Object.entries(cards)) {
   await page.screenshot({ path: `public/share/${name}.jpg`, type: "jpeg", quality: 88 });
 }
 
+// Photos of the owner, cropped wide with no words: one for the homepage and Portrait, one for About.
+for (const [name, file, place] of [["isaac-seiler", "isaac-seiler-graduation", "55% 51.5%/1700px"], ["about", "isaac-seiler-portrait", "50% 37%/cover"]]) {
+  await page.setContent(`<style>body{margin:0;height:630px;background:url(${data(project(file))}) ${place}}</style>`);
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: `public/share/${name}.jpg`, type: "jpeg", quality: 90 });
+}
+
 const icon = readFileSync("public/icon.svg", "utf8");
 for (const [file, size] of [["apple-touch-icon.png", 180], ["icon-192.png", 192]]) {
   await page.setViewportSize({ width: size, height: size });

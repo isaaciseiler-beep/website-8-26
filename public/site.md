@@ -43,6 +43,16 @@ Based in Seattle, WA
 - Rhodes Scholarship Finalist, Rhodes Trust, 2025
 - Truman Scholarship, Truman Foundation, 2024
 
+### Photos
+
+![Isaac Seiler laughing, with one hand over half of his face](https://seiler.page/project-images/isaac-seiler-portrait.jpg)
+
+![Isaac Seiler taking a photo in a mirror, in red light](https://seiler.page/project-images/isaac-seiler-mirror.jpg)
+
+![Isaac Seiler looking down at a glass on a marble café table](https://seiler.page/project-images/isaac-seiler-cafe.jpg)
+
+![Isaac Seiler in red sunglasses, standing on snow in front of a helicopter](https://seiler.page/project-images/isaac-seiler-helicopter.jpg)
+
 [Work](https://seiler.page/work) · [LinkedIn](https://www.linkedin.com/in/isaacseiler/) · [Email](mailto:isaaciseiler@gmail.com)
 
 ---
@@ -491,6 +501,16 @@ OpenAI’s community team invited me to DevDay in San Francisco on September 29,
 It was the biggest DevDay ever, with more than 20 major announcements. One was dots, always-on agents that get to know what matters to you and keep working on your behalf.
 
 - [Read the DevDay 2026 recap](https://openai.com/index/devday-2026-recap/)
+
+---
+
+## Portrait of Isaac Seiler
+
+Canonical: https://seiler.page/portrait
+
+![Isaac Seiler smiling in a cap and gown, sitting on steps under a stone arch](https://seiler.page/project-images/isaac-seiler-graduation.jpg)
+
+Photo by Nicole Maric Photography
 
 ---
 

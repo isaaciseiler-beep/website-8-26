@@ -25,6 +25,7 @@ const PostPage = lazyPart(() => import("./pages/PostPage.tsx"));
 const ProjectDetailPage = lazyPart(() => import("./pages/ProjectDetailPage.tsx"));
 const AIStateGovernmentIndexPage = lazyPart(() => import("./pages/AIStateGovernmentIndexPage.tsx"));
 const SiteCardPage = lazyPart(() => import("./pages/SiteCardPage.tsx"));
+const PortraitPage = lazyPart(() => import("./pages/PortraitPage.tsx"));
 const PrivacyPage = lazyPart(() => import("./pages/PrivacyPage.tsx"));
 const TermsPage = lazyPart(() => import("./pages/TermsPage.tsx"));
 const AdminPage = lazyPart(() => import("./pages/AdminPage.tsx"));
@@ -83,6 +84,7 @@ const AnimatedRoutes = () => {
           <Route path="/writing" element={<WritingPage />} />
           <Route path="/writing/:slug" element={<PostPage />} />
           {HAS_ADMIN && <Route path="/admin" element={<AdminPage />} />}
+          <Route path="/portrait" element={<PortraitPage />} />
           <Route path="/site-card" element={<SiteCardPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />

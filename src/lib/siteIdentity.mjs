@@ -3,14 +3,14 @@ export const SITE_URL = "https://seiler.page";
 export const SITE_NAME = "Isaac Seiler";
 export const SITE_TITLE = "Isaac Seiler | Generalist";
 export const SITE_DESCRIPTION =
-  "Isaac Seiler is a generalist in AI, public policy, education, and communications, now in operations at Summation. See projects, photos, and music.";
+  "Isaac Seiler is a generalist in AI, operations, and design, currently at Summation. See projects, photos, and music.";
 export const PROFILE_SUMMARY =
-  "Isaac Seiler is a generalist who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office. Isaac is most interested in interface design, local AI models and model alignment. Isaac is based in Seattle, WA.";
+  "Isaac Seiler is a generalist in AI, operations, and design who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office. Isaac is most interested in interface design, local AI models and model alignment. Isaac is based in Seattle, WA.";
 /** Change this by hand when the profile's facts change. Never set it from the build. */
-export const PROFILE_UPDATED = "2026-12-30";
+export const PROFILE_UPDATED = "2026-12-31";
 export const PROFILE_EXPERTISE = [
-  "artificial intelligence", "AI literacy", "public policy", "education",
-  "research", "journalism", "communications", "operations", "strategy",
+  "artificial intelligence", "operations", "design", "AI literacy", "public policy", "education",
+  "research", "journalism", "communications", "strategy",
 ];
 /** The homepage's one line about the owner. About doesn't use it. */
 export const HOME_INTRO = "I help people make sense of AI, and put it to work.";
@@ -28,10 +28,29 @@ const PRESS = [
   ["Congressional Record, May 30, 2023, page E504", "U.S. Congress", "https://www.congress.gov/118/crec/2023/05/30/169/92/CREC-2023-05-30-pt1-PgE504-3.pdf"],
 ];
 
+/** The owner's portrait. It has its own page, /portrait, and leads the photos that search engines are given.
+ * The owner wants it kept off About. The credit comes from the photo's own file. */
+export const PORTRAIT = {
+  src: "/project-images/isaac-seiler-graduation.jpg", square: "/project-images/isaac-seiler-graduation-square.jpg",
+  alt: "Isaac Seiler smiling in a cap and gown, sitting on steps under a stone arch", credit: "Nicole Maric Photography",
+};
+
+/** Photos of the owner, best first, for image search and AI tools. About shows the same four (aboutPhotos.ts).
+ * Never rename these files: image search ranks the address. */
+export const PORTRAITS = [
+  { src: "/project-images/isaac-seiler-portrait.jpg", alt: "Isaac Seiler laughing, with one hand over half of his face" },
+  { src: "/project-images/isaac-seiler-mirror.jpg", alt: "Isaac Seiler taking a photo in a mirror, in red light" },
+  { src: "/project-images/isaac-seiler-cafe.jpg", alt: "Isaac Seiler looking down at a glass on a marble café table" },
+  { src: "/project-images/isaac-seiler-helicopter.jpg", alt: "Isaac Seiler in red sunglasses, standing on snow in front of a helicopter" },
+];
+
+/** The only photos About may name. */
+export const ABOUT_IMAGES = PORTRAITS.map(({ src }) => src);
+
 /** One description of the person for search engines, shared by the app and the built pages. */
-export const personNode = (sameAs) => ({
+export const personNode = (sameAs, photos = [PORTRAIT.src, PORTRAIT.square, ...ABOUT_IMAGES]) => ({
   "@type": "Person", "@id": `${SITE_URL}/#person`, name: SITE_NAME, url: `${SITE_URL}/`,
-  description: PROFILE_SUMMARY, email: "mailto:isaaciseiler@gmail.com", image: `${SITE_URL}/share-isaac-seiler.jpg`,
+  description: PROFILE_SUMMARY, email: "mailto:isaaciseiler@gmail.com", image: photos.map((src) => `${SITE_URL}${src}`),
   jobTitle: "Operations", worksFor: { "@type": "Organization", name: "Summation", url: "https://www.summation.com/" },
   homeLocation: { "@type": "Place", name: "Seattle, WA", address: { "@type": "PostalAddress", addressLocality: "Seattle", addressRegion: "WA", addressCountry: "US" } },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Washington University in St. Louis", url: "https://washu.edu/" },
@@ -48,12 +67,16 @@ export const llmsText = (projects) => `# Isaac Seiler
 - [Home](${SITE_URL}/): Selected projects, a short bio, photographs, and music
 - [About](${SITE_URL}/about.md): Bio, experience, education, and honors
 - [Work](${SITE_URL}/work.md): Every project, with links to its evidence
+- [Portrait](${SITE_URL}/portrait.md): A photo of Isaac
 - [Photos](${SITE_URL}/photos.md): Albums from around the world
 - [Site card](${SITE_URL}/site-card.md): How this site is built
 - [The whole site](${SITE_URL}/site.md): Everything below in one file
 
 ## Projects
 ${projects.map(({ title, url, description }) => `- [${title}](${url}.md): ${description}`).join("\n")}
+
+## Photos of Isaac
+${[PORTRAIT, ...PORTRAITS].map(({ src, alt }) => `- [${alt}](${SITE_URL}${src})`).join("\n")}
 
 ## Notes on accuracy
 - Isaac took part in OpenAI's ChatGPT Lab and provided product feedback. That was a program, not a job at OpenAI.
