@@ -40,15 +40,10 @@ it("remembers a no, and sends no taps after it", async () => {
   expect(sent.some(({ body }) => body?.kind === "question")).toBe(false);
   expect(JSON.parse(localStorage.getItem("cookies")!).said).toBe("no");
 });
-it("remembers nobody on Writing before the note, and leaves Isaac's own browser out", async () => {
+it("remembers nobody on Writing before the note", async () => {
   const visits = await open("ask");
   act(() => visits.countPage("/writing"));
   await waitFor(() => expect(sent.at(-1)?.body).toMatchObject({ name: "/writing", said: "no" }));
-  act(() => visits.leaveMeOut());
-  const before = sent.length;
-  act(() => visits.countPage("/about"));
-  await new Promise(resolve => setTimeout(resolve, 20));
-  expect(sent).toHaveLength(before);
 });
 it("says so elsewhere, and can be opted out of, and leaves once it has been read", async () => {
   const visits = await open("tell");

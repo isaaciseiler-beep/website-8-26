@@ -10,6 +10,8 @@ export const DAYS = 180;
 /** Where a visitor has to say yes first: the EU, the rest of the EEA, the UK and Switzerland with their territories, and other places that ask for it or may soon. */
 const ASKS_FIRST = new Set(("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH "
   + "GG JE IM GI AX GF GP MQ RE YT MF BL PM AD MC SM VA BR CN ID IN KR SA TH TR VN").split(" "));
+/** Isaac's own browser, once it has signed in to the admin page (admin.ts). It isn't counted, on any seiler.page address. */
+export const UNCOUNTED = "uncounted";
 const PAGE = /^\/(?:(?:about|work|photos|agents|projects\/[a-z0-9-]{1,100}|writing(?:\/[a-z0-9-]{1,100})?)\/?)?$/;
 const QUESTION = /^[a-z0-9-]{1,100}$/;
 const HOST = /^[a-z0-9.-]{1,100}$/;
@@ -55,7 +57,8 @@ export async function visitsHandler(request: ApiRequest, response: ApiResponse) 
     }
     const agent = header(request, "user-agent");
     // With nowhere to keep visits, the live site sets no cookie and asks for nothing.
-    if (BOT.test(agent) || production() && !query) { sendJson(response, 200, { note: null }); return; }
+    const own = header(request, "cookie").split("; ").includes(`${UNCOUNTED}=1`) && !(!production() && body.as);
+    if (own || BOT.test(agent) || production() && !query) { sendJson(response, 200, { note: null }); return; }
     const country = header(request, "x-vercel-ip-country");
     const refused = said === "no" || header(request, "sec-gpc") === "1";
     // Previews can show either note.

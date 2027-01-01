@@ -2,7 +2,6 @@ import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react
 import { renderSVG } from "uqr";
 import SiteHeader from "@/components/SiteHeader";
 import { askOf } from "@/lib/suggestions";
-import { leaveMeOut } from "@/lib/visits";
 import "./admin-page.css";
 
 interface Count { name: string; count: number }
@@ -143,11 +142,12 @@ export default function AdminPage() {
     try {
       const response = await fetch(`/api/admin?days=${days}`);
       const answer = await response.json();
-      if (answer.state === "in") { leaveMeOut(); setDoor({ state: "in", numbers: answer }); }
+      if (answer.state === "in") setDoor({ state: "in", numbers: answer });
       else setDoor(answer);
     } catch { setDoor({ state: "down" }); }
   }, []);
   useEffect(() => { if (!again) void load(); }, [again, load]);
+  useEffect(() => { document.title = "Admin | Isaac Seiler"; }, []);
   const enter = async (code: string) => {
     try {
       const response = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });

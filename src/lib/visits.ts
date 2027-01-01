@@ -46,13 +46,7 @@ const send = (method: "POST" | "DELETE", body?: () => object) => line = line.the
   change({ note: now.said === "yes" || now.said && note === "tell" ? null : note ?? null, on: Boolean(on) });
 }).catch(() => { /* A visit that can't be counted is only not counted. */ });
 
-/** Isaac's own browser, once it has been in /admin. It isn't counted. */
-const MINE = "mine";
-export const leaveMeOut = () => { try { localStorage.setItem(MINE, "yes"); } catch { /* Then it is counted. */ } change({ note: null }); };
-const mine = () => { try { return localStorage.getItem(MINE) === "yes" && !wanted(); } catch { return false; } };
-
 const count = (kind: "page" | "accept" | "question", name: string, from?: string) => {
-  if (mine()) return;
   const as = wanted() ?? undefined;
   // Writing has no room for the note, so until it has been answered or read elsewhere, nobody is remembered there.
   void send("POST", () => ({ kind, name, from, as, said: browserSaysNo() ? "no" : now.said ?? (name.startsWith("/writing") ? "no" : null) }));
