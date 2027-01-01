@@ -14,8 +14,10 @@
 .project-opening { display: flex; flex-direction: column; min-height: calc(100svh - var(--page-start) - var(--opening-end)); }
 /* The title starts a third of the way down. Where that would leave the picture too thin, as on phones, the title moves up instead: this space grows first, and the picture takes the rest. */
 .project-opening::before { content: ''; flex: 1000 0 0; max-height: var(--opening-drop); }
-.project-page .project-opening h1 { font-size: clamp(36px, min(7.9cqi, 9svh), 96px); line-height: 1.02; letter-spacing: -.035em; }
-.project-page .project-summary { margin-top: clamp(14px, 2.2cqi, 24px); color: var(--project-quiet); }
+.project-page .project-opening-title { font-weight: 400; text-wrap: balance; font-size: clamp(36px, min(7.9cqi, 9svh), 96px); line-height: 1.02; letter-spacing: -.035em; }
+/* The same opening stands at the foot of the page before, inside a link, where its parts are spans. */
+span:is(.project-opening-title, .project-summary, .project-opening-picture) { display: block; }
+.project-page .project-summary { font-size: var(--read); line-height: var(--read-line); text-wrap: pretty; margin-top: clamp(14px, 2.2cqi, 24px); color: var(--project-quiet); }
 .project-opening-picture { position: relative; --picture: 180px; flex: 1 0 var(--picture); min-height: var(--picture); max-height: 125cqi; margin-top: clamp(20px, 3.4cqi, 38px); }
 .project-opening-picture :is(.project-picture, .project-picture > div) { height: 100%; aspect-ratio: auto; }
 /* White words in the picture's corner. The fade behind them is dark enough for the lightest picture, and arrives with them. */
@@ -66,21 +68,31 @@
 .project-video > span { position: absolute; right: 14px; bottom: 14px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(0 0 0 / .6); color: white; }
 .project-video svg { width: 18px; height: 18px; }
 
-/* The way on. */
-.project-next { display: grid; gap: 20px var(--columns); margin-top: var(--section-space); padding-top: 24px; box-shadow: inset 0 1px 0 hsl(var(--foreground) / .14); }
-.project-next-words { display: grid; align-content: start; gap: 6px; font-size: var(--heading); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
-.project-next-words > span:first-child { color: var(--project-quiet); font-size: var(--text-base); letter-spacing: 0; }
-.project-next svg { display: inline-block; width: 20px; height: 20px; margin-left: 5px; vertical-align: -3px; transition: transform var(--motion-base) var(--motion-ease); }
-.project-next-picture { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
-.project-next-picture img { width: 100%; height: 100%; object-fit: cover; }
-@media (hover: hover) { .project-next:hover svg { transform: translateX(4px); } }
+/* The way on: the next page's own opening, cut off by the foot of the window (NextProject.tsx). The title has 40px above it to rise into.
+   --drop is how far down its page the title starts, and --tuck the height of the summary, which the picture covers until the press. */
+.project-next { --rise: 0px; position: relative; display: block; overflow: clip; height: calc(40px + 50svh); margin-top: calc(var(--section-space) - 40px); margin-bottom: calc(-1 * var(--page-end)); -webkit-tap-highlight-color: transparent; }
+.project-next[data-going] { overflow: visible; }
+.project-next .project-opening { position: absolute; inset: 40px 0 auto; translate: 0 calc(-1 * var(--drop, 0px) - var(--rise)); transition: translate 560ms var(--motion-ease); }
+.project-next .project-summary { opacity: 0; translate: 0 -10px; }
+.project-next .project-opening-picture { translate: 0 calc(-1 * var(--tuck, 0px)); }
+.project-next .project-opening-picture::after { content: none; }
+.project-next-end { white-space: nowrap; }
+.project-next .arrow-button-window { display: inline-block; width: .72em; height: .72em; margin-left: .14em; vertical-align: -.04em; }
+.project-next .arrow-button-window svg { width: 100%; height: 100%; }
+@media (hover: hover) { .project-next:hover { --rise: 24px; } }
+.project-next:focus-visible { --rise: 24px; }
+.project-next:active { --rise: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .project-next:is(:hover, :focus-visible) .arrow-button-window svg:first-child { translate: none; }
+  .project-next:is(:hover, :focus-visible) .arrow-button-window svg:last-child { translate: 130% 0; }
+}
+@media (prefers-reduced-motion: reduce) { .project-next { --rise: 0px !important; } .project-next .project-opening { transition: none; } }
 
 @container project (min-width: 640px) {
   .project-stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .project-stats:is([data-count="3"], [data-count="5"]) > :first-child { grid-column: auto; }
   .project-source-link-press { display: grid; grid-template-columns: 2fr 3fr; gap: var(--columns); margin-right: -32px; }
   .project-source-link-press > span:last-child { padding-right: 32px; }
-  .project-next { grid-template-columns: 1fr 1fr; }
 
   /* Two columns only where each has its own picture: a paragraph under each one, or a picture beside a post. */
   .project-section[data-layout="pair"] > .project-text { grid-template-columns: 1fr 1fr; gap: var(--columns); }
@@ -93,6 +105,7 @@
 
 @container home (max-width: 759px) {
   .project-page:has(> .project-opening) { --opening-end: var(--page-end-pill); }
+  .project-next { margin-bottom: 0; }
   .project-opening-picture { --picture: 56cqi; }
   .project-page { margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end-pill) max(var(--home-edge), env(safe-area-inset-left)); }
 }

@@ -84,6 +84,12 @@ export default function PageTransitions({ children }: { children: (location: Loc
       const next: Frame = { location: requested, restoring, arrival: ticket };
       // Suspense retains the outgoing page until the destination commits.
       const arrive = () => startTransition(() => setFrame(() => ticket === serial.current ? next : current.current));
+      // The next project has already glided into place (NextProject.tsx), so the two pages look the same and simply trade.
+      if (requested.state?.inPlace === true && navigationType !== 'POP') {
+        saveNavigationPosition(current.current.location);
+        arrive();
+        return;
+      }
       if (canBlend(navigationType === 'POP')) {
         const wanted = () => !cancelled && ticket === serial.current;
         await blend(() => new Promise<void>(resolve => {
