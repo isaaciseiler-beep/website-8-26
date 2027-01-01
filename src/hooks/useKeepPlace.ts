@@ -23,7 +23,7 @@ export function useKeepPlace() {
       const eye = window.innerHeight * EYE;
       // The chat, the menu and the bars float over the page, so look past them for the page's own content.
       const element = [.75, .5, .25].flatMap(across => document.elementsFromPoint(window.innerWidth * across, eye))
-        .find(each => each.closest("main") && !each.closest(".home-pane, .project-bar, .photo-track") && each.clientHeight > 0 && each.clientHeight < window.innerHeight * 2);
+        .find(each => each.closest("main") && !each.closest(".home-pane, .photo-track") && each.clientHeight > 0 && each.clientHeight < window.innerHeight * 2);
       if (!element) return;
       const { top, height } = element.getBoundingClientRect();
       mark = { element, along: height ? (eye - top) / height : 0 };
