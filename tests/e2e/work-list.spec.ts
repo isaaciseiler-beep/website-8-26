@@ -3,10 +3,10 @@ import { expect, test } from '@playwright/test';
 test('a project’s photo stretches on hover, opens its page, and keeps its place after coming back', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/work');
-  const row = page.locator('.work-item').nth(1);
+  const row = page.locator('.work-item').nth(2);
   const window = row.locator('.work-photo-window');
   const left = () => window.evaluate(element => Math.round(element.getBoundingClientRect().left));
-  await expect(page.locator('.work-item')).toHaveCount(6);
+  await expect(page.locator('.work-item')).toHaveCount(7);
   const closed = await left();
   await row.hover();
   await expect(row.locator('.work-item-chevron')).toHaveCSS('opacity', '1');
@@ -56,7 +56,7 @@ test('projects open and close in one wipe, and nothing flies between the pages',
   await page.goBack();
   await page.waitForTimeout(700);
   await page.goBack();
-  await expect(page.locator('.work-item')).toHaveCount(6);
+  await expect(page.locator('.work-item')).toHaveCount(7);
   await page.waitForTimeout(700);
   expect(await page.evaluate(() => (window as unknown as { seen: object }).seen)).toEqual({ strays: 0, moved: 0, faded: true });
   await expect(page.locator('main')).toHaveCSS('opacity', '1');
@@ -107,7 +107,7 @@ test('in the joined column, only the outer corners and an open photo are round',
   await page.locator('.work-photo').last().waitFor();
   expect(await corners(0)).toEqual([10, 0]);
   expect(await corners(2)).toEqual([0, 0]);
-  expect(await corners(5)).toEqual([0, 10]);
+  expect(await corners(6)).toEqual([0, 10]);
   await page.locator('.work-item').nth(2).hover();
   await expect.poll(() => corners(2)).toEqual([10, 10]);
   const height = (selector: string) => page.locator(selector).last().evaluate(element => element.getBoundingClientRect());
@@ -124,7 +124,7 @@ test('the list fills the window at any height, and scrolls when it is too short'
     await page.locator('.work-photo').last().waitFor();
     const { first, last, box, scroll } = await page.evaluate(() => {
       const photos = [...document.querySelectorAll('.work-photo')].map(element => element.getBoundingClientRect());
-      return { first: photos[0].top, last: photos[5].bottom, box: document.querySelector('.ask-box-form')!.getBoundingClientRect().bottom, scroll: document.documentElement.scrollHeight - innerHeight };
+      return { first: photos[0].top, last: photos[6].bottom, box: document.querySelector('.ask-box-form')!.getBoundingClientRect().bottom, scroll: document.documentElement.scrollHeight - innerHeight };
     });
     expect(Math.abs(first - 24)).toBeLessThan(1);
     if (height > 500) {

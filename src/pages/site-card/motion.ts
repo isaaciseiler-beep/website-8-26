@@ -21,6 +21,10 @@ const curve = (a, b, c) => (x) => {
   turnPage = curve(0.3, 0.35, 0.3);
 
 const soft = (v) => v * v * (3 - 2 * v);
+/** The windows where a card fills the height. site-card-page.css has the same line. */
+const HOLDS = "(min-width: 768px) and (min-height: 560px) and (min-aspect-ratio: 1/1)";
+/** How firmly a card holds as it lands: 0 is plain scrolling, and 1 would stop it dead. */
+const GRIP = 0.62;
 /** A line of light: it fades in along its tail and comes to a soft point at the front. `at` gives the place along a path. */
 const light = (g, at, tail, head, parts = 56) => {
   g.lineCap = "butt";
@@ -137,10 +141,45 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
     watch(new MutationObserver(size)).observe(document.documentElement, { attributes: true });
   };
 
+  // Each card slows as it lands and eases away again. The page itself scrolls as ever: the cards only run a little behind it, then a little ahead, and are exactly in place at every stop.
+  if (!still && "ScrollTimeline" in window) {
+    const wide = matchMedia(HOLDS),
+      foot = $(".built"),
+      moving = [...root.querySelectorAll(".row .card"), foot],
+      timeline = new (window as unknown as { ScrollTimeline: new (options: object) => AnimationTimeline }).ScrollTimeline({ source: document.scrollingElement, axis: "block" });
+    let runs = [],
+      size = "";
+    const lay = () => {
+      const end = document.documentElement.scrollHeight - innerHeight,
+        now = `${wide.matches} ${innerHeight} ${end}`;
+      if (now === size) return;
+      size = now;
+      runs.forEach((run) => run.cancel());
+      runs = [];
+      if (!wide.matches || end < 1) return;
+      const rows = [...root.querySelectorAll<HTMLElement>(".row")],
+        first = Math.round(rows[0].getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(root).paddingTop)),
+        marks = [...rows.map((row) => row.offsetTop - rows[0].offsetTop + first), end],
+        // an essay above them goes by as plain text
+        frames = first ? [{ offset: 0, transform: "translateY(0px)" }] : [];
+      for (let i = 0; i < marks.length - 1; i++) {
+        const long = marks[i + 1] - marks[i];
+        for (let j = 0; j < 24; j++) {
+          const share = j / 24;
+          frames.push({ offset: (marks[i] + long * share) / end, transform: `translateY(${((GRIP * long * Math.sin(share * Math.PI * 2)) / (Math.PI * 2)).toFixed(2)}px)` });
+        }
+      }
+      frames.push({ offset: 1, transform: "translateY(0px)" });
+      runs = moving.map((e) => e.animate(frames, { timeline, fill: "both" }));
+    };
+    lay();
+    watch(new ResizeObserver(lay)).observe(root);
+    addEventListener("resize", lay, { signal: stop.signal });
+    stops.push(() => runs.forEach((run) => run.cancel()));
+  }
   // The words stay in one place, and change to the next card's once it has half the window. They cross the way the chat suggestions do.
   {
-    // the same windows that site-card-page.css holds the cards in
-    const wide = matchMedia("(min-width: 768px) and (min-height: 560px) and (min-aspect-ratio: 1/1)"),
+    const wide = matchMedia(HOLDS),
       rows = [...root.querySelectorAll(".row")],
       foot = $(".built"),
       about = rows.map((row) => [...$(".about", row).children]);
@@ -154,8 +193,8 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
     // The last words leave before the foot arrives under them.
     const want = () => {
       if (foot.getBoundingClientRect().top < innerHeight) return rows.length;
-      let at = 0;
-      rows.forEach((row, i) => i && row.getBoundingClientRect().top < innerHeight / 2 && (at = i));
+      let at = $(".essay", root) ? -1 : 0;
+      rows.forEach((row, i) => (i || at < 0) && row.getBoundingClientRect().top < innerHeight / 2 && (at = i));
       return at;
     };
     const rest = () => about.forEach((words, i) => words.forEach((word) => ((word.style.cssText = ""), word.parentElement.classList.toggle("now", i === shown))));

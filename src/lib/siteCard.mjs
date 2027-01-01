@@ -1,3 +1,10 @@
+/** The site card as an entry in the lists of work. It has no project page: the entry opens the card itself. */
+export const SITE_CARD_ENTRY = { id: "site-card", title: "Designing for People in the Agentic Age", year: "2026", image: "/project-images/site-card.jpg", href: "/site-card" };
+
+/** The owner's essay above the cards, one string for each paragraph, in his own words only. While it is empty the page is just the cards.
+ * @type {string[]} */
+export const SITE_ESSAY = [];
+
 /** What each card on /site-card says. The page and its plain-text copy (site-card.md) both read it from here. */
 export const SITE_CARDS = {
   laptop: { title: "Your questions can stay on your laptop", text: "Move the model over, and nothing you ask goes to the cloud. Each square is about a megabyte of it." },

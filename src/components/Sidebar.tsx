@@ -332,7 +332,6 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
         </SidebarSearch></div>
         {/* It shares its place with the AI box: same size, same spot, same grey. */}
         <div className="sidebar-foot-links">
-          <Link to="/site-card" className="sidebar-about-site">Site card</Link>
           <Link to="/portrait" className="sidebar-about-site">Portrait</Link>
         </div>
         <div className="sidebar-bar">

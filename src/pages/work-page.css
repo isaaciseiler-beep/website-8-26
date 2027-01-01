@@ -4,7 +4,7 @@
 .work-list {
   /* The corners at the photo column's top and bottom, and the free corners of an open photo. */
   --photo-corners: var(--site-corner-radius);
-  --rows: 6;
+  --rows: 7;
   --tall: max(80px, (100svh - var(--page-start) - var(--page-end) - 3px * (var(--rows) - 1)) / var(--rows));
   /* How wide a photo is at rest, and open. An open one stops short of the longest title on one line. */
   --shut-width: min(var(--tall), 12cqi);

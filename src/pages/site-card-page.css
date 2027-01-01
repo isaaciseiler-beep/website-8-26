@@ -58,17 +58,22 @@
   background: hsl(var(--card-fill));
   overflow: hidden;
 }
-/* Each card fills the window and holds for a fifth of it before the next one pushes it on. This is ordinary scrolling, so a flick goes straight through. */
+/* Each card fills the window. motion.ts slows it as it lands and eases it away, tied to ordinary scrolling, so a flick goes straight through. */
 @media (min-width: 768px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
-  .site-card .row {
-    grid-auto-rows: minmax(calc(100svh - 2 * var(--page-start) + 20svh), auto);
-  }
   .site-card .card {
     --h: calc(100svh - 2 * var(--page-start));
-    position: sticky;
-    top: var(--page-start);
-    align-self: start;
     height: var(--h);
+  }
+  /* Browsers that can't tie motion to the scroll hold each card for a moment instead. */
+  @supports not (animation-timeline: scroll()) {
+    .site-card .row {
+      grid-auto-rows: minmax(calc(100svh - 2 * var(--page-start) + 12svh), auto);
+    }
+    .site-card .card {
+      position: sticky;
+      top: var(--page-start);
+      align-self: start;
+    }
   }
   /* Every card's words share one spot at the foot of the left column, and only the current card's show. The rest stay readable to a screen reader. */
   .site-card .about {
@@ -98,7 +103,7 @@
 .site-card .card.bare {
   padding: 0;
 }
-.site-card h1 + .row .card {
+.site-card :is(h1, .essay) + .row .card {
   border-radius: var(--site-corner-radius) var(--site-corner-radius) 0 0;
 }
 .site-card .row:nth-last-child(2) .card {
@@ -700,7 +705,7 @@ html:not(.dark) .site-card #card-num .asked {
     max-width: 34em;
   }
   .site-card .card,
-  .site-card h1 + .row .card,
+  .site-card :is(h1, .essay) + .row .card,
   .site-card .row:nth-last-child(2) .card {
     min-height: 0;
     padding: 20px;
@@ -829,4 +834,93 @@ html:not(.dark) .site-card #card-num .asked {
 }
 .site-card.is-still * {
   transition: none !important;
+}
+
+/* The essay reads like a project page: its title holds at the foot of the left column while the text goes by, and then the cards begin. */
+.site-card .essay {
+  display: grid;
+  grid-template-columns: var(--page-side) minmax(0, 1fr) max(24px, env(safe-area-inset-right));
+  padding-bottom: 120px;
+}
+.site-card .essay-title {
+  position: sticky;
+  top: var(--page-start);
+  display: flex;
+  align-items: flex-end;
+  align-self: start;
+  height: calc(100svh - 2 * var(--page-start));
+  padding: 0 24px;
+}
+.site-card .essay h1 {
+  font-size: clamp(32px, 3.4vw, 64px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.site-card .essay p {
+  max-width: 40em;
+  text-wrap: pretty;
+}
+.site-card .essay p + p {
+  margin-top: 1em;
+}
+@media (max-width: 767px) {
+  .site-card .essay {
+    display: block;
+    padding-bottom: 72px;
+  }
+  .site-card .essay-title {
+    position: static;
+    height: auto;
+    padding: 0 0 24px;
+  }
+}
+
+/* The opening line. Its words come in like the titles change, rest, and give way to the page. */
+.site-card .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  padding: 0 24px;
+  background: hsl(var(--background));
+  font-size: clamp(32px, 5.2vw, 96px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  pointer-events: none;
+  animation: intro-leave 900ms cubic-bezier(0.3, 0, 0.3, 1) 2450ms both;
+}
+.site-card .intro[data-skipped] {
+  opacity: 0;
+  animation: none;
+  transition: opacity 280ms ease;
+}
+.site-card .intro span {
+  display: inline-block;
+  white-space: pre;
+  animation:
+    intro-word 900ms cubic-bezier(0.2, 0.6, 0.2, 1) calc(150ms + var(--n) * 170ms) backwards,
+    intro-gone 420ms cubic-bezier(0.4, 0, 0.6, 1) 2100ms forwards;
+}
+@keyframes intro-word {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(5px);
+  }
+}
+@keyframes intro-gone {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+    filter: blur(5px);
+  }
+}
+@keyframes intro-leave {
+  to {
+    opacity: 0;
+  }
 }
