@@ -10,17 +10,23 @@
 .project-page :is(p, li) { color: hsl(var(--foreground)); font-size: var(--read); line-height: var(--read-line); text-wrap: pretty; }
 .project-page h1 { font-size: clamp(28px, 3.8cqi, 44px); font-weight: 400; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; outline: none; }
 /* A project opens with its title, level with the logo, its summary and its picture. Together they fill the first screen down to the foot of the chat box, so the story starts below the fold. The picture takes the height that is left. */
-.project-page:has(> .project-opening) { --opening-end: var(--home-edge); }
+.project-page:has(> .project-opening) { --opening-end: var(--home-edge); --opening-drop: calc(33svh - var(--page-start)); }
 .project-opening { display: flex; flex-direction: column; min-height: calc(100svh - var(--page-start) - var(--opening-end)); }
-.project-page .project-opening h1 { font-size: clamp(36px, min(8.6cqi, 10svh), 96px); line-height: 1.02; letter-spacing: -.035em; }
+/* The title starts a third of the way down. Where that would leave the picture too thin, as on phones, the title moves up instead: this space grows first, and the picture takes the rest. */
+.project-opening::before { content: ''; flex: 1000 0 0; max-height: var(--opening-drop); }
+.project-page .project-opening h1 { font-size: clamp(36px, min(7.9cqi, 9svh), 96px); line-height: 1.02; letter-spacing: -.035em; }
 .project-page .project-summary { margin-top: clamp(14px, 2.2cqi, 24px); color: var(--project-quiet); }
-.project-opening-picture { position: relative; flex: 1 1 0; min-height: 120px; max-height: 125cqi; margin-top: clamp(20px, 3.4cqi, 38px); }
+.project-opening-picture { position: relative; --picture: 180px; flex: 1 0 var(--picture); min-height: var(--picture); max-height: 125cqi; margin-top: clamp(20px, 3.4cqi, 38px); }
 .project-opening-picture :is(.project-picture, .project-picture > div) { height: 100%; aspect-ratio: auto; }
-.project-read-more { position: absolute; bottom: 16px; left: 50%; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 18px; border-radius: 999px; background: rgb(0 0 0 / .6); color: white; font-size: var(--note); white-space: nowrap; translate: -50%; visibility: hidden; opacity: 0; transition: opacity 400ms var(--motion-ease), visibility 0s 400ms; }
-.project-read-more[data-shown] { visibility: visible; opacity: 1; transition: opacity 600ms var(--motion-ease), visibility 0s; }
-.project-read-more:focus-visible { outline: 2px solid white; outline-offset: -4px; }
-.project-read-more svg { width: 16px; height: 16px; }
-@media (pointer: coarse) { .project-read-more { min-height: 44px; } }
+/* White words in the picture's corner. The fade behind them is dark enough for the lightest picture, and arrives with them. */
+.project-opening-picture::after { content: ''; position: absolute; inset: auto 0 0; height: min(180px, 70%); border-radius: 0 0 var(--site-corner-radius) var(--site-corner-radius); background: linear-gradient(to top, rgb(0 0 0 / .72), rgb(0 0 0 / .64) 18%, rgb(0 0 0 / .5) 34%, rgb(0 0 0 / .28) 56%, rgb(0 0 0 / .1) 78%, transparent); pointer-events: none; opacity: 0; transition: opacity 400ms var(--motion-ease); }
+.project-opening-picture:has(.project-read-more[data-shown])::after { opacity: 1; transition-duration: 1200ms; }
+.arrow-button.project-read-more { position: absolute; bottom: 0; left: 0; z-index: 1; padding: 20px; color: white; white-space: nowrap; visibility: hidden; opacity: 0; transition: opacity 400ms var(--motion-ease), visibility 0s 400ms; }
+.arrow-button.project-read-more[data-shown] { visibility: visible; opacity: 1; transition: opacity 1200ms var(--motion-ease), visibility 0s; }
+.arrow-button.project-read-more:focus-visible { outline-offset: -10px; }
+.project-read-more::before { content: none; }
+/* The arrow every link here has, pointing down. */
+.project-read-more .arrow-button-window { rotate: 90deg; }
 .project-picture { margin: 0; }
 .project-picture > div, .project-video { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); }
 .project-picture img, .project-video img { width: 100%; height: 100%; object-fit: cover; }
@@ -87,5 +93,6 @@
 
 @container home (max-width: 759px) {
   .project-page:has(> .project-opening) { --opening-end: var(--page-end-pill); }
+  .project-opening-picture { --picture: 56cqi; }
   .project-page { margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end-pill) max(var(--home-edge), env(safe-area-inset-left)); }
 }
