@@ -665,7 +665,7 @@ const renderHomepageFallback = () => `
       ${renderNav()}
       <h1>Isaac Seiler</h1>
       <h2>Work</h2>
-      ${homeProjects.map(({ key }) => projectById.get(key)).filter(Boolean).map(renderProjectSummary).join("")}${renderSiteEntry()}
+      ${renderSiteEntry()}${homeProjects.map(({ key }) => projectById.get(key)).filter(Boolean).map(renderProjectSummary).join("")}
       <p><a href="/work">Projects</a></p>
       <h2>About</h2>
       ${renderBio()}
