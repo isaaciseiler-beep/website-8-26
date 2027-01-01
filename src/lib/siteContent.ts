@@ -689,7 +689,7 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "DevDay 2026",
         paragraphs: [
-          "OpenAI's community team invited me to DevDay in San Francisco on September 29, 2026. I was able to talk about education and AI with Sam Altman, with a group of other students and people in education who came from across the United States and the world.",
+          "OpenAI’s community team invited me to DevDay in San Francisco on September 29, 2026. I was able to talk about education and AI with Sam Altman, with a group of other students and people in education who came from across the United States and the world.",
           "It was the biggest DevDay ever, with more than 20 major announcements. One was dots, always-on agents that get to know what matters to you and keep working on your behalf.",
         ],
         links: [
