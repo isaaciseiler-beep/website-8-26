@@ -1,7 +1,6 @@
 /** Warm code on navigation intent, without mounting a destination or changing history. */
 const loaders: Record<string, () => Promise<unknown>> = {
   '/about': () => import('@/pages/AboutPage'),
-  '/fulbrightmap': () => import('@/pages/FulbrightMapPage'),
   '/404': () => import('@/pages/NotFound'),
   '/work': () => import('@/pages/WorkPage'),
   '/writing': () => import('@/pages/WritingPage'),

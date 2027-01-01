@@ -1,6 +1,4 @@
 import { projectAngleAnswer } from './portfolioEvidence.js';
-import { experienceEntries } from './experience.js';
-import { projectEvidenceScope } from './portfolioEvidenceManifest.js';
 import { z } from 'zod';
 import { projectItems, hiddenProjectIds } from './siteContent.js';
 
@@ -84,12 +82,6 @@ export function resolveAnswerPlan(block:{answerPlan?:AnswerPlan;projectIds?:read
   });
 }
 
-export const portfolioCoverageMatrix = projectItems.filter(project=>!hiddenProjectIds.has(project.id)).map(project=>({
-  projectId:project.id,title:project.title,year:project.year,roles:experienceEntries.filter(role=>role.projectIds.includes(project.id)).map(role=>role.id),outcomeTypes:projectEvidenceScope[project.id]?.outcomeTypes??[],
-  sections:project.sections.map((section,index)=>({id:stableSectionId(project.id,section.heading),index,heading:section.heading,
-    passages:evidenceForSection(project.id,index).map(record=>record.id),artifacts:evidenceForSection(project.id,index).filter(record=>record.kind==='link').map(record=>record.id)})),
-}));
-
 /** Content maintenance can surface exactly which stable citations now need a
  * review. No stale citation is rebound to nearby text or an identically numbered paragraph. */
 export function evidenceChangeEffects(previousIds:readonly string[]){
@@ -97,4 +89,3 @@ export function evidenceChangeEffects(previousIds:readonly string[]){
   return {retained:[...previous].filter(id=>byId.has(id)),removed:[...previous].filter(id=>!byId.has(id)),added:portfolioEvidenceRegistry.filter(record=>!previous.has(record.id)).map(record=>record.id)};
 }
 
-export const portfolioRoleCoverage=experienceEntries.map(role=>({id:role.id,organization:role.organization,period:role.period,projectIds:role.projectIds.filter(id=>!hiddenProjectIds.has(id))}));

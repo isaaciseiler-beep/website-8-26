@@ -14,7 +14,7 @@ const RULES = {
   // Pictures in posts can come from anywhere Substack keeps them.
   "img-src": ["'self'", "data:", "blob:", "https:"],
   "media-src": ["'self'", "data:", "blob:", "https:"],
-  "connect-src": ["'self'", "data:", "blob:", "https://*.tidal.com", "https://*.mapbox.com", "https://*.supabase.co", "wss://*.supabase.co"],
+  "connect-src": ["'self'", "data:", "blob:", "https://*.tidal.com", "https://*.mapbox.com"],
   "worker-src": ["'self'", "blob:"],
   "frame-src": ["https://www.youtube-nocookie.com", "https://platform.twitter.com"],
   "object-src": ["'none'"],

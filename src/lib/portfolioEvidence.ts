@@ -1,5 +1,4 @@
 import { projectItems, hiddenProjectIds } from './siteContent.js';
-import { experienceEntries } from './experience.js';
 import { hasPublishedMaterial } from './portfolioRetrieval.js';
 
 export const evidenceFocuses = ['overview', 'role', 'process', 'outcomes', 'evidence'] as const;
@@ -108,7 +107,6 @@ export const portfolioCatalog = projectItems.filter(item => !hiddenProjectIds.ha
     processSections: evidence.processSections, outcomeSections: evidence.outcomeSections,
   };
 });
-export const roleCatalog = experienceEntries.map(({ id, organization, role, period, paragraphs, focus }) => ({ id, organization, role, period, paragraphs, focus }));
 
 /** Editorial comparison of published responsibilities and methods, independent of display order. */
 export function comparisonInsight(ids: string[], focus: EvidenceFocus): string {
@@ -133,7 +131,6 @@ export function comparisonInsight(ids: string[], focus: EvidenceFocus): string {
   if (insights) return insights[focus === 'process' || focus === 'outcomes' ? focus : 'role'];
   return '';
 }
-
 
 /** Choose the paragraphs carrying the answer; keep the entire passage available on expansion. */
 export function sectionPreview(id:string,section:number,focus?:EvidenceFocus,angle?:string):number[] {

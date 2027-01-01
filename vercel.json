@@ -216,11 +216,22 @@
       ]
     },
     {
-      "source": "/fulbrightmap",
+      "source": "/",
+      "has": [{ "type": "query", "key": "album" }],
       "headers": [
         {
           "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/photos",
+      "has": [{ "type": "query", "key": "album" }],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
         }
       ]
     },
@@ -659,10 +670,6 @@
     },
     {
       "source": "/privacy",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/fulbrightmap",
       "destination": "/index.html"
     }
   ],

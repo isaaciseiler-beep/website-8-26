@@ -15,12 +15,6 @@ export const MOTION_DURATION = {
   swap: 0.32,
 } as const;
 
-export const MOTION_REVEAL = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  transition: { duration: MOTION_DURATION.reveal, ease: MOTION_EASE_ENTER },
-} as const;
-
 export const shouldFoldChatForPageScroll = ({
   currentScrollY,
   initialScrollY,

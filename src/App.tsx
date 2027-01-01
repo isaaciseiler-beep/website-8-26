@@ -7,7 +7,6 @@ import AdaptiveHome from "./components/canvas/AdaptiveHome";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { useKeepPlace } from "@/hooks/useKeepPlace";
-import RouteLoader from "@/components/RouteLoader";
 import PageTransitions from "@/components/PageTransitions";
 import SiteChromeProvider from "@/components/SiteChromeProvider";
 import ImagePreloader from "@/components/ImagePreloader";
@@ -25,7 +24,6 @@ const WritingPage = lazyPart(() => import("./pages/WritingPage.tsx"));
 const PostPage = lazyPart(() => import("./pages/PostPage.tsx"));
 const ProjectDetailPage = lazyPart(() => import("./pages/ProjectDetailPage.tsx"));
 const AIStateGovernmentIndexPage = lazyPart(() => import("./pages/AIStateGovernmentIndexPage.tsx"));
-const FulbrightMapPage = lazyPart(() => import("./pages/FulbrightMapPage.tsx"));
 const SiteCardPage = lazyPart(() => import("./pages/SiteCardPage.tsx"));
 const PrivacyPage = lazyPart(() => import("./pages/PrivacyPage.tsx"));
 const AdminPage = lazyPart(() => import("./pages/AdminPage.tsx"));
@@ -57,13 +55,8 @@ class RouteErrorBoundary extends Component<
   }
 }
 
-const RouteFallback = () => {
-  return <RouteLoader />;
-};
-
-
-const RouteRenderErrorFallback = ({ isMap }: { isMap: boolean }) => (
-  <PageNotice title={isMap ? "The map could not load" : "This page could not load"} href={isMap ? "/photos" : "/work"} action={isMap ? "Browse photographs" : "Explore the work"} onRetry={() => window.location.reload()}>
+const RouteRenderErrorFallback = () => (
+  <PageNotice title="This page could not load" href="/work" action="Explore the work" onRetry={() => window.location.reload()}>
     Something interrupted loading. You can try again or continue exploring.
   </PageNotice>
 );
@@ -74,7 +67,7 @@ const AnimatedRoutes = () => {
   const renderRoutes = (presented: typeof location) => (
     <RouteErrorBoundary
       resetKey={presented.pathname}
-      fallback={<RouteRenderErrorFallback isMap={presented.pathname === "/fulbrightmap"} />}
+      fallback={<RouteRenderErrorFallback />}
     >
         <Routes location={presented}>
           <Route path="/" element={<AdaptiveHome />} />
@@ -98,7 +91,6 @@ const AnimatedRoutes = () => {
           <Route path="/experience" element={<Navigate to="/about" replace />} />
           <Route path="/latest" element={<Navigate to="/work" replace />} />
           <Route path="/latest/:slug" element={<Navigate to="/work" replace />} />
-          <Route path="/fulbrightmap" element={<FulbrightMapPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
     </RouteErrorBoundary>

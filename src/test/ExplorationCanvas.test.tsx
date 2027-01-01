@@ -1,12 +1,11 @@
-import { fireEvent, render, screen, cleanup, act, within } from '@testing-library/react';
+import { fireEvent, render, screen, cleanup, within } from '@testing-library/react';
 import { useState } from 'react';
-import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import ExplorationCanvas from '@/components/canvas/ExplorationCanvas';
 import { blankBlock, composeLocal, TAIWAN_ID, presetComposition, validateComposition, type Composition } from '@/lib/genui';
 import { AI_LAYOUTS } from '@/lib/layouts';
-import { initialPlan, localPlan, CONTENT_VERSION } from '@/lib/canvas';
+import { initialPlan } from '@/lib/canvas';
 function Harness({initial}:{initial:Composition}){const [value,setValue]=useState(initial);return <ExplorationCanvas composition={value} onChange={setValue} plan={initialPlan()} generation={{status:'authored'}}/>;}
 afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();});
 describe('interactive canvas',()=>{

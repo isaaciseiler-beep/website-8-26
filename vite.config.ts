@@ -138,7 +138,6 @@ export default defineConfig(({ mode }) => ({
           ) return "react-vendor";
           if (id.includes("mapbox-gl")) return "mapbox";
           if (id.includes("recharts")) return "charts";
-          if (id.includes("@supabase")) return "supabase";
           return undefined;
         },
       },

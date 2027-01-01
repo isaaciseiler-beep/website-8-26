@@ -30,6 +30,6 @@ ASSISTANT_EVAL_URL=https://your-domain/api/chat npm run eval:assistant   # Ask t
 - `scripts/`: the build steps and checks.
 - `public/`: pictures and files served as they are. The build writes the `.md`, sitemap and feed files.
 - `knowledge/`: extra notes the chat reads.
-- `supabase/`: the tables for the Fulbright map and chat feedback.
+- `supabase/`: the table for chat feedback.
 
 `AGENTS.md` has the design decisions and how each part works. Read it before changing anything.

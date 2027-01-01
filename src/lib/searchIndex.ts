@@ -39,8 +39,6 @@ const CATEGORY_LABELS: Record<SearchCategory, string> = {
   inspiration: "Inspiration",
 };
 
-export const SEARCH_CATEGORY_ORDER: SearchCategory[] = ["projects", "news", "photos", "about", "inspiration"];
-
 const STOP_WORDS = new Set([
   "a",
   "about",
@@ -189,11 +187,6 @@ const projectMetadata: Record<string, { date: string; topics: string[]; tags: st
     date: "2022",
     topics: ["nonprofit journalism", "survey research", "media economics", "data collection"],
     tags: ["INN Index", "Institute for Nonprofit News", "stakeholder outreach", "survey synthesis", "database"],
-  },
-  "exclusive-interview-with-high-visibility-congressperson": {
-    date: "2021",
-    topics: ["political reporting", "congress", "interview", "post-impeachment politics"],
-    tags: ["Peter Meijer", "Calvin Chimes", "filibuster", "immigration", "primary challenge", "impeachment"],
   },
 };
 

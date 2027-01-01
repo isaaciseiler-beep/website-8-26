@@ -5,7 +5,7 @@ import SiteHeader from '@/components/SiteHeader';
 import Sidebar from '@/components/Sidebar';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, Link, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PageTransitions from '@/components/PageTransitions';
 import { readNavigationPosition, saveNavigationPosition } from '@/lib/navigationScroll';

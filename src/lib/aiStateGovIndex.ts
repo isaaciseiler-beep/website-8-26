@@ -176,21 +176,3 @@ export const aiIndexCriteria: Array<{
   { key: "approval", label: "Approval system", category: "Employee Policy", max: 1 },
 ];
 
-export const aiIndexSources = [
-  {
-    label: "GenAI Benchmark Data",
-    href: "https://docs.google.com/spreadsheets/d/1BhOYYJF75hnKdcfi5IejWD8tHovsdnay/edit?gid=804851104#gid=804851104",
-  },
-  {
-    label: "Methodology and Background",
-    href: "https://docs.google.com/document/d/1jvnT2yJo47LchswQmj4DRZGEHYOoMGZB/edit",
-  },
-  {
-    label: "Recommendations to State Leaders",
-    href: "https://docs.google.com/document/d/1z1hLEEtHXN6JlZp3XSpEGSV2wMdmoTHD/edit",
-  },
-  {
-    label: "Executive Summary Presentation",
-    href: "https://docs.google.com/presentation/d/1jAaItGFd-F7s-wUSZRsxjfbmZnqmAT5V/edit?slide=id.p1#slide=id.p1",
-  },
-];
