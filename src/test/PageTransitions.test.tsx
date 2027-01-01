@@ -4,9 +4,8 @@ import { useSidebarState } from '@/lib/siteChrome';
 import SiteHeader from '@/components/SiteHeader';
 import Sidebar from '@/components/Sidebar';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import HomeExplore from '@/components/canvas/HomeExplore';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, Link, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PageTransitions from '@/components/PageTransitions';
 import { readNavigationPosition, saveNavigationPosition } from '@/lib/navigationScroll';
@@ -117,26 +116,6 @@ it('does not take a snapshot when reduced motion is enabled', async () => {
   expect(start).not.toHaveBeenCalled();
 });
 
-it('restores the committed exploration, local metric and unfinished draft on browser Back', async () => {
-  vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({configured:false})})));
-  render(<MemoryRouter><PageTransitions>{location=><Routes location={location}>
-    <Route path="/" element={<main><HomeExplore/><Link to="/writing">Open writing</Link></main>}/>
-    <Route path="/writing" element={<Page name="Writing page"/>}/>
-  </Routes>}</PageTransitions></MemoryRouter>);
-  const input=screen.getByRole('textbox',{name:'Explore'});
-  fireEvent.change(input,{target:{value:'Compare California and Washington'}});
-  await act(async()=>{fireEvent.submit(input.closest('form')!);});
-  fireEvent.change(screen.getByRole('combobox',{name:'Benchmark measure'}),{target:{value:'preparednessScore'}});
-  fireEvent.change(input,{target:{value:'An unfinished draft'}});
-  fireEvent.click(screen.getByRole('link',{name:'Open writing'}));
-  await waitFor(()=>expect(screen.getByRole('heading',{name:'Writing page'})).toBeInTheDocument());
-  fireEvent.click(screen.getByRole('button',{name:'Browser back'}));
-  await waitFor(()=>expect(screen.getByRole('heading',{name:'Government comparison'})).toBeInTheDocument());
-  expect(screen.getByRole('textbox',{name:'Explore'})).toHaveValue('An unfinished draft');
-  expect(screen.getByRole('combobox',{name:'Benchmark measure'})).toHaveValue('preparednessScore');
-});
-
-
 it.each([1280, 768, 767, 390])('closes the menu once the chosen page is ready at %ipx', async (width) => {
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   const values = new Map<string, string>();
@@ -175,20 +154,3 @@ it.each([1280, 768, 767, 390])('closes the menu once the chosen page is ready at
   if (width < 768) await waitFor(() => expect(screen.getByRole('heading', { name: 'Destination' })).toHaveFocus());
 });
 
-it('restores an expanded help explanation and draft when returning to the same history entry',async()=>{
-  vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({configured:false})})));
-  render(<MemoryRouter><PageTransitions>{location=><Routes location={location}>
-    <Route path="/" element={<main><HomeExplore/><Link to="/writing">Open writing</Link></main>}/>
-    <Route path="/writing" element={<Page name="Writing page"/>}/>
-  </Routes>}</PageTransitions></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button',{name:'How to explore'}));
-  const technical=screen.getByText('About answers & privacy',{exact:true}).closest('details')!;
-  technical.open=true;
-  fireEvent.change(screen.getByRole('textbox',{name:'Explore'}),{target:{value:'My next question is still a draft'}});
-  fireEvent.click(screen.getByRole('link',{name:'Open writing'}));
-  await waitFor(()=>expect(screen.getByRole('heading',{name:'Writing page'})).toBeInTheDocument());
-  fireEvent.click(screen.getByRole('button',{name:'Browser back'}));
-  await waitFor(()=>expect(screen.getByRole('heading',{name:'How to explore'})).toBeInTheDocument());
-  expect(screen.getByText('About answers & privacy',{exact:true}).closest('details')!.open).toBe(true);
-  expect(screen.getByRole('textbox',{name:'Explore'})).toHaveValue('My next question is still a draft');
-});

@@ -225,11 +225,22 @@
       ]
     },
     {
-      "source": "/fulbrightmap",
+      "source": "/",
+      "has": [{ "type": "query", "key": "album" }],
       "headers": [
         {
           "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/photos",
+      "has": [{ "type": "query", "key": "album" }],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
         }
       ]
     },
@@ -391,7 +402,7 @@
     {
       "source": "/photos/:page(music|music\\.md)",
       "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/:path*",
@@ -537,6 +548,11 @@
       "permanent": false
     },
     {
+      "source": "/photos/locations",
+      "destination": "/photos",
+      "permanent": true
+    },
+    {
       "source": "/photos/map",
       "destination": "/photos",
       "permanent": true
@@ -649,10 +665,6 @@
       "destination": "/site-card/index.html"
     },
     {
-      "source": "/photos/locations",
-      "destination": "/index.html"
-    },
-    {
       "source": "/api/visits",
       "destination": "/api/chat-feedback?visits=1"
     },
@@ -671,10 +683,6 @@
     },
     {
       "source": "/terms",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/fulbrightmap",
       "destination": "/index.html"
     }
   ],

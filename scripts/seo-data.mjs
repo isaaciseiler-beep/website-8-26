@@ -23,7 +23,6 @@ const projectCardImages = {
   campaign: `${PROJECT_IMG_BASE}/chatgpt-campaign.jpg`,
   chatLab: `${PROJECT_IMG_BASE}/chatlab.jpg`,
   capHill: `${PROJECT_IMG_BASE}/caphill.jpg`,
-  congressInterview: `${PROJECT_IMG_BASE}/congressinterview.jpg`,
   nonprofitNews: `${PROJECT_IMG_BASE}/nonprofitnews.jpg`,
   politicalConsult: `${PROJECT_IMG_BASE}/politicalconsult.jpg`,
   reporting: `${PROJECT_IMG_BASE}/reporting.jpg`,
@@ -232,20 +231,6 @@ export const projectSeo = {
       "journalism data",
     ],
     about: ["nonprofit journalism", "survey research", "newsrooms", "media economics"],
-  },
-  "exclusive-interview-with-high-visibility-congressperson": {
-    image: {
-      url: projectCardImages.congressInterview,
-      alt: "Exclusive political interview reporting project preview",
-    },
-    keywords: [
-      "Peter Meijer interview",
-      "political reporting",
-      "Congress interview",
-      "impeachment vote",
-      "Calvin Chimes",
-    ],
-    about: ["political reporting", "Congress", "interview journalism"],
   },
   "openai-product-testing-and-feedback": {
     title: "ChatGPT Lab: Testing OpenAI’s Products Early | Isaac Seiler",

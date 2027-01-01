@@ -13,17 +13,6 @@ export interface ExperienceEntry {
 
 }
 
-export const experienceIntro = {
-  title: "The work that motivates me",
-  paragraphs: [
-    "I work in operations at Summation, a decision-grade AI company in the Seattle area.",
-    "My work sits at the intersection of AI, emerging tech, communications, operations, and the systems people use every day.",
-    "For me, that has meant building programs around AI literacy, supporting early product feedback, researching how technology changes society, designing digital and IRL communications systems, and helping teams leverage communication tools to achieve their goals.",
-    "I do not come from a traditional technical background. A lot of my growth has come from learning quickly, figuring out new tools, and using AI to build systems I would not have been able to build a few years ago.",
-    "That is the part I'm most excited by: not just what new technology can do, but the ways it can enable people to do good.",
-  ],
-};
-
 export const experienceEntries: ExperienceEntry[] = [
   {
     id: "summation-ai",

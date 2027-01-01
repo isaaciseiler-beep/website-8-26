@@ -1,4 +1,4 @@
-import { providerCallLimit } from "./composition-policy.js";
+import { providerCallLimit } from "./call-limit.js";
 import type { ApiRequest } from "./http.js";
 
 /** Per-instance safeguards for a paid key: a few calls a minute for each visitor, and a ceiling for the day. `each` is one visitor's share of that day. */

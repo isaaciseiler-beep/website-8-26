@@ -1,7 +1,5 @@
-export const MAX_CHAT_USER_MESSAGES = 5;
 /** The chat beside the page remembers further back, so a tangent can go somewhere. */
 export const MAX_TEXTS = 8;
-export const CHAT_LIMIT_MESSAGE = "Interactions with this AI assistant are limited to 5 messages.";
 
 export type ChatRole = "user" | "assistant";
 
@@ -61,12 +59,6 @@ export interface ChatApiResponse {
 
 const GENERIC_CHAT_ERROR = "The AI assistant is temporarily unavailable. Please try again shortly.";
 
-export const countUserMessages = (messages: ChatRequestMessage[]) =>
-  messages.filter((message) => message.role === "user").length;
-
-export const isChatLimitReached = (messages: ChatRequestMessage[]) =>
-  countUserMessages(messages) >= MAX_CHAT_USER_MESSAGES;
-
 export const askSiteAssistant = async (messages: ChatRequestMessage[], pageContext?: ChatPageContext, options: { brief?: boolean; about?: string; shown?: string[] } = {}) => {
   const response = await fetch("/api/chat", {
     method: "POST",
@@ -92,26 +84,6 @@ export const askSiteAssistant = async (messages: ChatRequestMessage[], pageConte
   }
 
   return data;
-};
-
-export type AssistantFeedbackRating = "up" | "down";
-
-export const sendAssistantFeedback = async (feedback: {
-  requestId: string;
-  rating: AssistantFeedbackRating;
-  reason?: string;
-  route: string;
-  intent?: string;
-  model?: string;
-  latencyMs?: number;
-  sourceIds: string[];
-}) => {
-  const response = await fetch("/api/chat-feedback", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(feedback),
-  });
-  if (!response.ok) throw new Error("Feedback could not be recorded.");
 };
 
 export interface ContactNote { id: string; name: string; email: string; message: string; website: string; took: number }

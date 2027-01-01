@@ -2,7 +2,7 @@ import type { SuggestionSet } from "@/components/Suggestions";
 import { OPENING, READY, type Ready } from "./aboutTalk";
 import { OTHER_JOBS } from "./resume";
 import { ANSWER_CHOICES } from "./answerChoices";
-import { counts, leader, medianScore, ranked, score } from "./aiIndexFindings";
+import { counts, leader, ranked, score } from "./aiIndexFindings";
 import type { LinkPreview } from "./chatClient";
 import type { LiveName } from "./live";
 import { projectItems } from "./siteContent";

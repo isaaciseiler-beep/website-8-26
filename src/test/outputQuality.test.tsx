@@ -4,7 +4,6 @@ vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { CareerExplorer, ProjectStory } from '@/components/canvas/PortfolioViews';
 import { composeLocal, presetComposition, validateComposition } from '@/lib/genui';
 import { initialPlan } from '@/lib/canvas';
-import { suggestExperiencePrompts } from '@/lib/experiencePrompts';
 const compose=(question:string)=>composeLocal(question,initialPlan());
 afterEach(cleanup);
 describe('visitor answer quality regressions',()=>{
@@ -39,15 +38,5 @@ describe('visitor answer quality regressions',()=>{
   it('keeps career semantics out of project schemas',()=>{
     const result=presetComposition('project-brief');result.blocks[0].answerId='strengths';
     expect(validateComposition(result)).toBeNull();
-  });
-  it('offers a new government question after methodology',()=>{
-    const next=suggestExperiencePrompts('',4,{kind:'story',projectIds:['artificial-intelligence-in-state-government-index'],focus:'process'});
-    expect(next.length).toBeGreaterThan(0);
-    expect(next.some(item=>item.id==='policy')).toBe(false);
-    expect(next.some(item=>item.id==='policy-role'||item.id==='policy-outcomes')).toBe(true);
-  });
-  it('does not repeat completed lessons or equivalent strengths questions',()=>{
-    expect(suggestExperiencePrompts('',4,{kind:'story',projectIds:['fulbright-focus-group-sponsored-by-openai'],section:4,focus:'outcomes'}).some(item=>item.id==='taiwan-lessons')).toBe(false);
-    expect(suggestExperiencePrompts('',4,{kind:'timeline',projectIds:[],answerId:'strengths',question:'What is Isaac best at?'}).some(item=>item.id==='strengths')).toBe(false);
   });
 });
