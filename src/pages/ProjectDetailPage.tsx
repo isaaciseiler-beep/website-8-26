@@ -5,7 +5,8 @@ import ProjectSourceLinks from "@/components/ProjectSourceLinks";
 import { useTheme } from "@/components/ThemeProvider";
 import { closeLine } from "@/lib/closeLine";
 import { projectItems, type ProjectMedia } from "@/lib/siteContent";
-import ProjectLayout, { ProjectPicture, ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
+import { ProjectPicture } from "./project/ProjectPicture";
+import ProjectLayout, { ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
 
 /** A post from X, as tall as X says it is, so it never scrolls inside its frame. Without scrolling="no", some browsers leave a white strip for a scroll bar. A plain link waits behind it, for when X is blocked. */
 function Post({ href, title, theme }: { href: string; title: string; theme: string }) {
@@ -53,7 +54,7 @@ export default function ProjectDetailPage() {
   if (!project) return <Navigate to="/work" replace />;
 
   return (
-    <ProjectLayout key={project.id} id={project.id} title={project.title} summary={project.summary} image={{ src: project.image, alt: project.imageAlt ?? project.title }}>
+    <ProjectLayout key={project.id} id={project.id} summary={project.summary} image={{ src: project.image, alt: project.imageAlt ?? project.title }}>
       {project.lead && <ProjectText paragraphs={[project.lead]} />}
       {project.sections.map(section => {
         const media = (top: boolean) => section.media?.filter(item => (item.placement === "top") === top).map((item, index) => <Media key={index} media={item} />);
