@@ -228,6 +228,13 @@ it("takes the offer away when something else is asked, and leaves the button", a
   expect(engines.openLocal).not.toHaveBeenCalled();
 }, 15000);
 
+it("answers about the jobs the résumé leaves out", () => {
+  for (const [question, expected] of [["When did he write for Student Life?", /2023 to 2025/], ["Was Isaac a teaching assistant?", /150-person/], ["What did he do for Scholten?", /2022/]] as const) {
+    const plan = planLocal([{ role: "user", content: question }]);
+    expect("reply" in plan && plan.reply.message).toMatch(expected);
+  }
+});
+
 it("waits for someone to finish speaking before it switches", async () => {
   let finish = () => {};
   vi.mocked(engines.openLocal).mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve({ ask: reply, close: vi.fn() }); }));

@@ -1,6 +1,6 @@
 import { musicAlbums } from "../src/lib/musicAlbums.js";
 import { albumPhotos, albums } from "../src/lib/photoAlbums.js";
-import { education, honors, roles, type Line } from "../src/lib/resume.js";
+import { education, honors, otherRoles, roles, type Line } from "../src/lib/resume.js";
 import { hiddenProjectIds, newsItems, projectItems } from "../src/lib/siteContent.js";
 import { SETUP_NOTES } from "../src/lib/agentPages.mjs";
 import { WRITING_OPEN } from "../src/lib/writing.mjs";
@@ -24,6 +24,8 @@ Résumé
 ${roles.map((role) => `- ${line(role)}`).join("\n")}
 Education: ${education.map(line).join("; ")}
 Honors: ${honors.map(line).join("; ")}
+Other jobs, which the résumé leaves out. Mention them when they fit. They say nothing about Isaac's own politics.
+${otherRoles.map(({ name, detail, years, said }) => `- ${name} (${detail}, ${years}): ${said}`).join("\n")}
 Isaac is most interested in interface design, local AI models and model alignment.
 OpenAI's ChatGPT Lab was a program Isaac took part in, not a job there.
 
