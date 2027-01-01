@@ -10,6 +10,8 @@ In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as 
 
 I kept product diaries, joined feedback sessions, and worked on launch campaigns. I also brought a student's view to OpenAI leaders as they decided how to launch products and talk about them.
 
+- [Read my one-year ChatGPT Lab reflection](https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf)
+
 ## 100 Chats
 
 The first big project asked what college students are using ChatGPT for. Together, the Lab collected 100 real examples of students learning, creating, researching, and getting unstuck.
@@ -67,12 +69,8 @@ I tested it as the person running the group. The assistant often said too little
 
 - [Explore group chats in ChatGPT](https://openai.com/index/group-chats-in-chatgpt/)
 
-## What I learned
+## DevDay 2026
 
-Before the Lab, I thought product feedback mostly meant finding bugs or asking for features. The more useful part was connecting what a team built to the messy way people learn, plan, and make decisions.
-
-I kept asking the same questions. Does this make someone more capable? Can they see where the answer came from? Do they know what to do next? Does the launch story match the real experience?
-
-- [Read my one-year ChatGPT Lab reflection](https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf)
+I attended OpenAI's DevDay in San Francisco on September 29, 2026, and met Sam Altman.
 
 The whole site in one file: https://seiler.page/site.md

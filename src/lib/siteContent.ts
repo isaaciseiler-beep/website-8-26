@@ -642,6 +642,9 @@ export const projectItems: ProjectItem[] = [
           "In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.",
           "I kept product diaries, joined feedback sessions, and worked on launch campaigns. I also brought a student's view to OpenAI leaders as they decided how to launch products and talk about them.",
         ],
+        links: [
+          { label: "Read my one-year ChatGPT Lab reflection", href: "https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf" },
+        ],
       },
       {
         heading: "100 Chats",
@@ -765,14 +768,9 @@ export const projectItems: ProjectItem[] = [
         ],
       },
       {
-        heading: "What I learned",
-        questions: true,
+        heading: "DevDay 2026",
         paragraphs: [
-          "Before the Lab, I thought product feedback mostly meant finding bugs or asking for features. The more useful part was connecting what a team built to the messy way people learn, plan, and make decisions.",
-          "I kept asking the same questions. Does this make someone more capable? Can they see where the answer came from? Do they know what to do next? Does the launch story match the real experience?",
-        ],
-        links: [
-          { label: "Read my one-year ChatGPT Lab reflection", href: "https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf" },
+          "I attended OpenAI's DevDay in San Francisco on September 29, 2026, and met Sam Altman.",
         ],
       },
     ],
