@@ -438,7 +438,6 @@ The first big project asked what college students are using ChatGPT for. Togethe
 Mine came from places I was already using it: research, writing, policy, and the small technical problems that can derail a day. I helped turn the examples into a public book.
 
 - [Explore the 100 Chats Project](https://chatgpt.com/100chats-project)
-- [Read 100 ways college students use ChatGPT](https://edunewsletter.openai.com/p/100-ways-college-students-are-using)
 
 ### Study Mode
 
@@ -448,9 +447,8 @@ I used the early version to think through graduate school and a five-year career
 
 When Study Mode launched, OpenAI featured my use case in its student stories.
 
-- [Explore Study Mode at OpenAI](https://openai.com/index/chatgpt-study-mode/)
+- [Explore Study Mode](https://openai.com/index/chatgpt-study-mode/)
 - [Watch the ChatGPT Instagram feature](https://www.instagram.com/chatgpt/reel/DNyG5VvXEZM/)
-- [Read my launch reflection](https://www.linkedin.com/posts/isaacseiler_this-is-a-game-changer-for-studentsand-learners-activity-7356073209227603973-IpU6)
 
 ### Back to School
 
