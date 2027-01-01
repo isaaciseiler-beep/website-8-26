@@ -43,6 +43,7 @@ export default function ProjectLayout({ id, summary, image, children }: ProjectL
   const [leaving, setLeaving] = useState(false);
   useOpening(root, inPlace);
   useFadeIn(page);
+  const title = openingTitle(leaving ? next.id : id);
   const toggleSidebar = () => setSidebarOpen(open => !open);
 
   return (
@@ -53,7 +54,7 @@ export default function ProjectLayout({ id, summary, image, children }: ProjectL
           <AskBox about={id} suggestions={projectSets(id)} />
         </div></div>
         <main ref={page} className="project-page">
-          <div className="project-title"><h1>{openingTitle(leaving ? next.id : id)}</h1></div>
+          <div className="project-title"><h1 data-hangs={/[gjpqy]\S*$/.test(title) || undefined}>{title}</h1></div>
           <header className="project-opening">
             <div className="project-title-room" aria-hidden="true">{openingTitle(id)}</div>
             <div className="project-opening-picture"><OpeningPicture id={id} {...image} arrives={inPlace ? "already" : "first"} /><ReadMore /></div>

@@ -15,7 +15,9 @@
 .project-opening { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: calc(100svh - 2 * var(--home-edge)); min-height: 240px; }
 /* As tall as the opening and laid over it, but it stays in the window. */
 .project-title { position: sticky; top: var(--home-edge); z-index: 2; height: calc(100svh - 2 * var(--home-edge)); min-height: 240px; margin-bottom: calc(-1 * max(240px, 100svh - 2 * var(--home-edge))); pointer-events: none; }
-.project-page .project-title h1 { position: absolute; right: 100%; bottom: calc((1cap - 1lh) / 2 + .55lh); width: calc(35.15vw - 2 * var(--home-edge) + 2.4px); margin-right: var(--home-edge); font-size: clamp(32px, min(4.25vw, 15svh), 104px); line-height: 1.08; letter-spacing: -.03em; opacity: 0; }
+.project-page .project-title h1 { position: absolute; right: 100%; bottom: calc((1cap - 1lh) / 2 + var(--hang, .02em)); width: calc(35.15vw - 2 * var(--home-edge) + 2.4px); margin-right: var(--home-edge); font-size: clamp(32px, min(4.25vw, 15svh), 104px); line-height: 1.08; letter-spacing: -.03em; opacity: 0; }
+/* The lowest ink in the title stands on the picture's bottom edge, so a last word with a hanging letter, like the g in Congress, sits that much higher. */
+.project-title h1[data-hangs] { --hang: .235em; }
 .project[data-at-start] .project-title h1 { opacity: 1; pointer-events: auto; transition: opacity 120ms linear; }
 .project-title-room { display: none; }
 .project-opening-picture { position: relative; flex: 1 1 0; min-height: 0; max-height: 150cqi; }
