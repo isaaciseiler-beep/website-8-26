@@ -18,7 +18,7 @@ function Media({ media }: { media: ProjectMedia }) {
     </figure>
   );
   if (media.images?.length) return <div className="project-pair" data-shape={media.layout}>{media.images.map(({ src, alt }) => <ProjectPicture key={src} src={src} alt={alt} />)}</div>;
-  if (media.src) return <ProjectPicture src={media.src} alt={media.alt ?? ""} natural={media.natural} width={media.width} height={media.height} credit={media.caption} />;
+  if (media.src) return <ProjectPicture src={media.src} alt={media.alt ?? ""} natural={media.natural} width={media.width} height={media.height} focus={media.focus} credit={media.caption} />;
   return null;
 }
 

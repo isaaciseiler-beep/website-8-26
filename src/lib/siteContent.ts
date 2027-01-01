@@ -68,6 +68,8 @@ export interface ProjectMedia {
   placement?: "top" | "before-links" | "bottom";
   /** Shown at its own proportions, for screenshots that would lose their edges. */
   natural?: boolean;
+  /** Which part stays in view when the picture is cropped. */
+  focus?: string;
   layout?: "full" | "half-left" | "half-right" | "two-up" | "two-up-square" | "three-up";
   placeholderAspect?: "landscape" | "wide" | "portrait" | "square";
   images?: {
@@ -696,8 +698,8 @@ export const projectItems: ProjectItem[] = [
           { label: "Read the DevDay 2026 recap", href: "https://openai.com/index/devday-2026-recap/" },
         ],
         media: [
-          { type: "image", placement: "top", natural: true, src: "/project-images/devday-keynote.jpg", width: 1600, height: 1200, alt: "A speaker on stage at DevDay beside a large screen reading “dots”, seen over a full crowd" },
-          { type: "image", placement: "bottom", natural: true, src: "/project-images/devday-group.jpg", width: 1600, height: 1200, alt: "A large group wearing blue lanyards, smiling and waving in front of tall windows" },
+          { type: "image", placement: "top", focus: "50% 40%", src: "/project-images/devday-keynote.jpg", width: 1600, height: 1200, alt: "A speaker on stage at DevDay beside a large screen reading “dots”, seen over a full crowd" },
+          { type: "image", placement: "bottom", focus: "50% 88%", src: "/project-images/devday-group.jpg", width: 1600, height: 1200, alt: "A large group wearing blue lanyards, smiling and waving in front of tall windows" },
         ],
       },
     ],
