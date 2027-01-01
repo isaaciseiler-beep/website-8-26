@@ -24,8 +24,8 @@
 /* The cloud fills from its floor as the download comes in. */
 .mind-cloud svg + svg { clip-path: inset(calc((19 - 14 * var(--at)) / 24 * 100%) 0 0 0); opacity: 0; transition: opacity 340ms var(--motion-ease), clip-path 500ms linear; }
 .mind-button[data-stage="starting"] .mind-cloud svg + svg { opacity: 1; }
-/* The old chat window's pulse, at its own pace, crossing the whole cloud from left to right. */
-.mind-button[data-stage="starting"] .mind-cloud { --sweep: linear-gradient(90deg, #000 36%, rgb(0 0 0 / .3) 50%, #000 64%); -webkit-mask: var(--sweep) 100% 0 / 300% 100% no-repeat; mask: var(--sweep) 100% 0 / 300% 100% no-repeat; animation: mind-sweep 1800ms ease-in-out 500ms infinite; }
+/* A slow, shallow pulse that crosses the whole cloud from left to right. It is wider than the cloud, so no edge ever shows. */
+.mind-button[data-stage="starting"] .mind-cloud { --sweep: linear-gradient(90deg, rgb(0 0 0 / 1) 20%, rgb(0 0 0 / 0.973) 25%, rgb(0 0 0 / 0.9) 30%, rgb(0 0 0 / 0.8) 35%, rgb(0 0 0 / 0.7) 40%, rgb(0 0 0 / 0.627) 45%, rgb(0 0 0 / 0.6) 50%, rgb(0 0 0 / 0.627) 55%, rgb(0 0 0 / 0.7) 60%, rgb(0 0 0 / 0.8) 65%, rgb(0 0 0 / 0.9) 70%, rgb(0 0 0 / 0.973) 75%, rgb(0 0 0 / 1) 80%); -webkit-mask: var(--sweep) 100% 0 / 500% 100% no-repeat; mask: var(--sweep) 100% 0 / 500% 100% no-repeat; animation: mind-sweep 2600ms cubic-bezier(.4, 0, .6, 1) 500ms infinite; }
 @keyframes mind-sweep { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .mind-button .mind-cloud.mind-cloud { animation: none; } }
 .mind-much { flex: none; overflow: hidden; width: 0; height: var(--bar-height); opacity: 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); font-variant-numeric: tabular-nums; line-height: var(--bar-height); text-align: right; white-space: nowrap; transition: width 340ms var(--motion-ease), opacity 340ms var(--motion-ease); }
@@ -88,7 +88,7 @@
 .lab-logo { display: block; flex: none; }
 @media (min-width: 760px) and (max-width: 1000px), (max-width: 340px) { .mind-labs { display: none; } }
 /* The offer, once, in the conversation: its words and the switch on one card. */
-.mind-card { width: fit-content; max-width: min(330px, 100%); padding: 14px 16px 6px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); }
+.mind-card { width: fit-content; max-width: min(360px, 100%); padding: 14px 16px 6px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); }
 .mind-card p { margin-bottom: 4px; text-wrap: balance; }
 .ask-reply[data-waited] > .mind-card { animation: ask-appear 340ms cubic-bezier(.3, 0, .4, 1) backwards; }
 

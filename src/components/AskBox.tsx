@@ -92,9 +92,9 @@ const LEAVE = 160;
 const OFFER_AFTER = 1100;
 /** Long enough to see the switch go over. */
 const SETTLE = 700;
-const OFFER = "Want me on your computer? It’s a quick download.";
+const OFFER = "Want to chat privately? I can run on your computer after a quick download.";
 /** Nothing to download: the browser has it, or an earlier visit does. */
-const OFFER_READY = "Want me on your computer? I’m ready when you are.";
+const OFFER_READY = "Want to chat privately? I can run on your computer.";
 const NEWS: Record<News, (size?: string) => string> = {
   downloading: size => `Downloading${size ? `, ${size}` : ""}. We will let you know when it is complete.`,
   complete: () => "It’s complete. I’m on your computer now.",

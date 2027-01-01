@@ -42,7 +42,7 @@ export default function MindPane({ open }: { open: boolean }) {
   );
 }
 
-/** Beside the mic: the cloud, or this computer. While it downloads, the cloud fills from its floor, with the number beside it, and the old chat window's pulse crosses it from left to right. */
+/** Beside the mic: the cloud, or this computer. While it downloads, the cloud fills from its floor, with the number beside it, and a soft pulse crosses it from left to right. */
 export function MindButton({ shown, open, onPress }: { shown: boolean; open: boolean; onPress: () => void }) {
   const mind = useChatMind();
   const { stage, progress } = mind;

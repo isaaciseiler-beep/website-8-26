@@ -19,25 +19,35 @@ beforeEach(() => {
   vi.spyOn(engines, "findLocal").mockResolvedValue(offer);
   vi.spyOn(engines, "openLocal").mockImplementation(async () => ({ ask: reply, close: vi.fn() }));
 });
-afterEach(() => { cleanup(); forgetConversation(); resetMind(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); localStorage.clear(); forgetConversation(); resetMind(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 const open = () => render(<MemoryRouter><AskBox /></MemoryRouter>);
 const say = (text: string) => { const box = screen.getByRole("textbox"); fireEvent.change(box, { target: { value: text } }); fireEvent.submit(box.closest("form")!); };
 const settled = () => waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"), { timeout: 6000 });
+/** The offer comes once, after the first answer. */
+const offered = async (first = "Who is Isaac?") => { say(first); return screen.findByText(/^Want to chat privately/, {}, { timeout: 8000 }); };
+const flip = () => fireEvent.click(screen.getByRole("switch", { name: /^Run the AI on this computer/ }));
+/** The button by the mic, then the switch in the text pane. */
+const change = async () => { fireEvent.click(await screen.findByRole("button", { name: /Change$/ }, { timeout: 6000 })); flip(); };
 const goLocal = async () => {
-  fireEvent.click(await screen.findByRole("button", { name: "This computer" }));
+  await offered();
   expect(engines.openLocal).not.toHaveBeenCalled();
-  expect(screen.getByText("700 MB download")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /^Move the AI here/ }));
-  await screen.findByText(/New messages stay here/);
+  flip();
+  await screen.findByText(/on your computer now/, {}, { timeout: 8000 });
+  await waitFor(() => expect(screen.queryByText(/^Want to chat privately/)).not.toBeInTheDocument());
+  fetcher.mockClear();
 };
 
 it("shows no choice where a model can't run", async () => {
   vi.mocked(engines.findLocal).mockResolvedValue(null);
   open();
   await waitFor(() => expect(engines.findLocal).toHaveBeenCalled());
-  expect(screen.queryByRole("button", { name: "This computer" })).not.toBeInTheDocument();
-});
+  say("Who is Isaac?");
+  await settled();
+  await new Promise(resolve => setTimeout(resolve, 4500));
+  expect(screen.queryByText(/^Want to chat privately/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Change$/ })).not.toBeInTheDocument();
+}, 15000);
 
 it("keeps local questions off the network, and out of what the hosted chat sees later", async () => {
   vi.spyOn(voice, "voiceSupported").mockReturnValue(true);
@@ -48,11 +58,11 @@ it("keeps local questions off the network, and out of what the hosted chat sees 
   await screen.findByText("Local answer.", {}, { timeout: 6000 });
   await settled();
   expect(fetcher).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Cloud" }));
+  await change();
   say("A public question");
   await screen.findByText("Hosted answer.", {}, { timeout: 6000 });
   const sent = String(fetcher.mock.calls[0][1].body);
-  expect(JSON.parse(sent).messages).toEqual([{ role: "user", content: "A public question" }]);
+  expect(JSON.parse(sent).messages.filter(({ role }: { role: string }) => role === "user").map(({ content }: { content: string }) => content)).toEqual(["Who is Isaac?", "A public question"]);
   expect(sent).not.toContain("secret");
 }, 20000);
 
@@ -68,19 +78,19 @@ it("never hands a failed local question to the hosted chat", async () => {
 it("goes back to hosted when the model won't start or is stopped", async () => {
   vi.mocked(engines.openLocal).mockRejectedValueOnce(new Error("no GPU"));
   open();
-  fireEvent.click(await screen.findByRole("button", { name: "This computer" }));
-  fireEvent.click(screen.getByRole("button", { name: /^Move the AI here/ }));
-  expect(await screen.findByText(/Still in the cloud/)).toBeInTheDocument();
+  await offered();
+  flip();
+  expect(await screen.findByText(/still in the cloud/, {}, { timeout: 8000 })).toBeInTheDocument();
   let signal: AbortSignal | undefined;
   vi.mocked(engines.openLocal).mockImplementationOnce((_offer, progress, given) => { signal = given; progress(.34); return new Promise(() => undefined); });
-  fireEvent.click(screen.getByRole("button", { name: "This computer" }));
-  fireEvent.click(screen.getByRole("button", { name: /^Move the AI here/ }));
+  await change();
   await waitFor(() => expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "34"));
-  expect(screen.getByRole("button", { name: "Cloud" })).toHaveAttribute("aria-pressed", "true");
-  fireEvent.click(screen.getByRole("button", { name: "Cloud" }));
+  expect(screen.getByText("34%")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /moving to this computer/ })).toBeInTheDocument();
+  flip();
   expect(signal?.aborted).toBe(true);
-  expect(screen.getByRole("button", { name: "This computer" })).toBeInTheDocument();
-});
+  expect(screen.getByRole("button", { name: /runs in the cloud/ })).toBeInTheDocument();
+}, 25000);
 
 it("offers a model that WebLLM really has, with or without the faster number format", async () => {
   vi.mocked(engines.findLocal).mockRestore();
@@ -146,20 +156,24 @@ it("throws out a reply its notes don't back", () => {
   expect(JSON.stringify(plan("Show me the Portugal photos"))).not.toMatch(/image/);
 });
 
-it("starts straight away when its files are already here, and asks again if they have gone", async () => {
+it("starts straight away when its files are already here, and waits for another click if they have gone", async () => {
   vi.mocked(engines.findLocal).mockResolvedValue({ ...offer, saved: true });
   const saved = vi.spyOn(engines, "isSaved").mockResolvedValueOnce(false);
+  localStorage.setItem("chat-offered", "1");
   open();
-  fireEvent.click(await screen.findByRole("button", { name: "This computer" }));
-  expect(await screen.findByText("700 MB download")).toBeInTheDocument();
+  say("Who is Isaac?");
+  await change();
+  expect(await screen.findByRole("switch", { name: /Downloads 700 MB once/ })).toBeInTheDocument();
   expect(engines.openLocal).not.toHaveBeenCalled();
-  cleanup(); resetMind();
+  cleanup(); forgetConversation(); resetMind();
   saved.mockResolvedValue(true);
   open();
-  fireEvent.click(await screen.findByRole("button", { name: "This computer" }));
-  await screen.findByText(/New messages stay here/);
-  expect(screen.queryByText("700 MB download")).not.toBeInTheDocument();
-});
+  say("Who is Isaac?");
+  await change();
+  await screen.findByRole("button", { name: /runs on this computer/ });
+  await new Promise(resolve => setTimeout(resolve, 900));
+  expect(screen.queryByText(/^Downloading|^It’s complete|^Want to chat/)).not.toBeInTheDocument();
+}, 20000);
 
 it("knows a finished download from a partial one", async () => {
   const home = "https://huggingface.co/mlc-ai/m/resolve/main/";
@@ -171,32 +185,48 @@ it("knows a finished download from a partial one", async () => {
   expect(await engines.isSaved(offer)).toBe(true);
 });
 
-it("offers the choice first, answers hosted while it downloads, then switches by itself and says so", async () => {
+it("offers once, answers hosted while it downloads, then switches by itself and says so", async () => {
   let finish = () => {};
   vi.mocked(engines.openLocal).mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve({ ask: reply, close: vi.fn() }); }));
   const shown = vi.fn();
-  class Note { static permission = "default"; static requestPermission = vi.fn(async () => "granted"); onclick = null; close() {} constructor(title: string) { shown(title); } }
+  class Note { static permission = "default"; static requestPermission = vi.fn(async () => Note.permission = "granted"); onclick = null; close() {} constructor(title: string) { shown(title); } }
   vi.stubGlobal("Notification", Note);
   open();
-  fireEvent.click(await screen.findByRole("button", { name: "This computer" }));
+  await offered();
   expect(Note.requestPermission).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: /^Move the AI here/ }));
-  fireEvent.click(await screen.findByRole("button", { name: /^Notify me/ }));
-  await screen.findByRole("button", { name: "You’ll get a notification" });
+  expect(screen.queryByRole("button", { name: /Change$/ })).not.toBeInTheDocument();
+  flip();
+  expect(Note.requestPermission).toHaveBeenCalledTimes(1);
+  expect(await screen.findByText("Downloading, about 700 MB. We will let you know when it is complete.", {}, { timeout: 6000 })).toBeInTheDocument();
+  fetcher.mockClear();
   say("While waiting");
   await screen.findByText("Hosted answer.", {}, { timeout: 6000 });
   await settled();
+  // What the chat says about itself never goes to an AI.
+  expect(String(fetcher.mock.calls[0][1].body)).not.toMatch(/Want to chat|Downloading/);
   vi.spyOn(document, "hidden", "get").mockReturnValue(true);
-  await waitFor(() => expect(engines.openLocal).toHaveBeenCalled());
   finish();
-  await screen.findByText(/New messages stay here/);
+  await screen.findByText(/on your computer now/, {}, { timeout: 6000 });
   expect(shown).toHaveBeenCalledTimes(1);
   say("Now private");
   await screen.findByText("Local answer.", {}, { timeout: 6000 });
   expect(fetcher).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText(/New messages stay here/)).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "This computer" })).toHaveAttribute("aria-pressed", "true");
-}, 20000);
+  // Asked and answered, so a later visit isn't asked again.
+  cleanup(); forgetConversation(); resetMind();
+  open();
+  say("Who is Isaac?");
+  await screen.findByRole("button", { name: /runs in the cloud/ }, { timeout: 6000 });
+  expect(screen.queryByText(/^Want to chat/)).not.toBeInTheDocument();
+}, 40000);
+
+it("takes the offer away when something else is asked, and leaves the button", async () => {
+  open();
+  await offered();
+  say("Where does Isaac live?");
+  await waitFor(() => expect(screen.queryByText(/^Want to chat/)).not.toBeInTheDocument());
+  await screen.findByRole("button", { name: /runs in the cloud/ }, { timeout: 6000 });
+  expect(engines.openLocal).not.toHaveBeenCalled();
+}, 15000);
 
 it("waits for someone to finish speaking before it switches", async () => {
   let finish = () => {};
@@ -208,8 +238,8 @@ it("waits for someone to finish speaking before it switches", async () => {
   vi.spyOn(voice, "listen").mockImplementation(({ onStart }) => { begin = onStart; return { stop: vi.fn(), cancel, text: new Promise<string>(resolve => { heard = resolve; }) }; });
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   open();
-  fireEvent.click(await screen.findByRole("button", { name: "This computer" }));
-  fireEvent.click(screen.getByRole("button", { name: /^Move the AI here/ }));
+  await offered();
+  flip();
   await waitFor(() => expect(engines.openLocal).toHaveBeenCalled());
   fireEvent.click(screen.getByRole("button", { name: "Ask out loud" }));
   finish();
@@ -217,10 +247,10 @@ it("waits for someone to finish speaking before it switches", async () => {
   // The mic starts only once it is allowed, and that must not let the switch through.
   act(() => begin());
   await new Promise(resolve => setTimeout(resolve, 50));
-  expect(screen.queryByText(/New messages stay here/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /runs on this computer/ })).not.toBeInTheDocument();
   expect(cancel).not.toHaveBeenCalled();
   heard("Hello");
-  await screen.findByText(/New messages stay here/);
+  await screen.findByRole("button", { name: /runs on this computer/ });
   expect(screen.getByRole("textbox")).toHaveValue("Hello");
 });
 
@@ -231,7 +261,7 @@ it("keeps a failed local message here when it is tried again from the cloud", as
   say("My secret question");
   await screen.findByText("Not delivered", {}, { timeout: 6000 });
   await settled();
-  fireEvent.click(screen.getByRole("button", { name: "Cloud" }));
+  await change();
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   await screen.findByText("Local answer.", {}, { timeout: 6000 });
   expect(fetcher).not.toHaveBeenCalled();
@@ -243,7 +273,7 @@ it("lets go of a local question when the model has crashed and the visitor moves
   await goLocal();
   say("Anyone there?");
   await waitFor(() => expect(reply).toHaveBeenCalled());
-  fireEvent.click(screen.getByRole("button", { name: "Cloud" }));
+  await change();
   expect(await screen.findByText("Not delivered", {}, { timeout: 6000 })).toBeInTheDocument();
   expect(fetcher).not.toHaveBeenCalled();
 }, 12000);
@@ -252,7 +282,8 @@ it("still shows the answers to touch, without asking anyone", async () => {
   open();
   await goLocal();
   say("How did Ohio score?");
-  expect(await screen.findByRole("slider", {}, { timeout: 6000 })).toHaveAttribute("aria-valuetext", expect.stringContaining("Ohio"));
+  // The first answer brings its own timeline, so look for the one this question asked for.
+  await waitFor(() => expect(screen.getAllByRole("slider").map(slider => slider.getAttribute("aria-valuetext")).join()).toContain("Ohio"), { timeout: 6000 });
   expect(fetcher).not.toHaveBeenCalled();
   expect(reply).not.toHaveBeenCalled();
 }, 12000);
