@@ -176,7 +176,7 @@ test("reduced motion disables the ambient assistant loop", async ({ page }) => {
   expect(animationName).toBe("none");
 });
 
-test("the menu leads to the site card, and its foot to Privacy", async ({ page }) => {
+test("the menu leads to the site card, and its foot to Privacy and Terms", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/work");
   await page.getByRole("button", { name: /menu/i }).first().click();
@@ -185,4 +185,8 @@ test("the menu leads to the site card, and its foot to Privacy", async ({ page }
   await expect(page.locator(".site-card .card")).toHaveCount(9);
   await page.getByRole("link", { name: "Privacy" }).click();
   await expect(page).toHaveURL(/\/privacy$/);
+  await page.goBack();
+  await page.getByRole("link", { name: "Terms" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Terms" })).toBeVisible();
 });

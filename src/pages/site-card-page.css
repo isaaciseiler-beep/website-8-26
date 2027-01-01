@@ -502,18 +502,22 @@
 .site-card .built li.on {
   opacity: 1;
 }
-.site-card .built .privacy {
-  position: relative;
+.site-card .built .small-print {
+  display: flex;
+  gap: 24px;
   grid-column: 2;
   justify-self: start;
   margin: 56px 0 0 32px;
+}
+.site-card .small-print a {
+  position: relative;
   color: var(--soft);
   transition: color 0.22s var(--motion-ease);
 }
-.site-card .privacy:hover {
+.site-card .small-print a:hover {
   color: hsl(var(--foreground));
 }
-.site-card .privacy::before {
+.site-card .small-print a::before {
   content: "";
   position: absolute;
   inset: -10px -8px;
@@ -621,8 +625,7 @@
   .site-card .card-terminal .who {
     margin-top: 16px;
   }
-  .site-card .built .privacy {
-    display: inline-block;
+  .site-card .built .small-print {
     margin: 48px 0 0;
   }
   .site-card .built {

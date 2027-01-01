@@ -216,6 +216,15 @@
       ]
     },
     {
+      "source": "/terms",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
       "source": "/fulbrightmap",
       "headers": [
         {
@@ -658,6 +667,10 @@
     },
     {
       "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/terms",
       "destination": "/index.html"
     },
     {
