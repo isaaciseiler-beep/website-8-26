@@ -17,22 +17,21 @@
   display: grid;
   grid-template-columns: var(--page-side) minmax(0, 1fr) max(24px, env(safe-area-inset-right));
 }
-/* Every card's words share one spot at the foot of the left column, and only the current card's show. The rest stay readable to a screen reader. */
+/* Where cards don't hold, words sit beside their own card, and a plain strip under the logo keeps them from running through it. */
 .site-card .about {
+  align-self: end;
+  padding: 0 24px 32px;
+}
+.site-card::before {
+  content: "";
   position: fixed;
-  bottom: max(var(--page-start), env(safe-area-inset-bottom));
-  left: 24px;
-  width: calc(var(--page-side) - 48px);
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: calc(var(--page-side) - 8px);
+  height: 56px;
+  background: hsl(var(--background));
   pointer-events: none;
-}
-.site-card .about > * {
-  opacity: 0;
-}
-.site-card .about.now > * {
-  opacity: 1;
-}
-.site-card .about.now {
-  pointer-events: auto;
 }
 .site-card :is(h2, h3) {
   font-weight: 400;
@@ -70,6 +69,27 @@
     top: var(--page-start);
     align-self: start;
     height: var(--h);
+  }
+  /* Every card's words share one spot at the foot of the left column, and only the current card's show. The rest stay readable to a screen reader. */
+  .site-card .about {
+    position: fixed;
+    bottom: max(var(--page-start), env(safe-area-inset-bottom));
+    left: 24px;
+    width: calc(var(--page-side) - 48px);
+    padding: 0;
+    pointer-events: none;
+  }
+  .site-card .about > * {
+    opacity: 0;
+  }
+  .site-card .about.now > * {
+    opacity: 1;
+  }
+  .site-card .about.now {
+    pointer-events: auto;
+  }
+  .site-card::before {
+    content: none;
   }
 }
 .site-card .card {
@@ -668,13 +688,10 @@ html:not(.dark) .site-card #card-num .asked {
     width: 100%;
   }
   .site-card .about {
-    position: static;
-    width: auto;
     padding: 0 0 20px;
-    pointer-events: auto;
   }
-  .site-card .about > * {
-    opacity: 1;
+  .site-card::before {
+    width: 100%;
   }
   .site-card .about h2 {
     margin-bottom: 8px;
