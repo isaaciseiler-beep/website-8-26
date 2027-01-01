@@ -4,7 +4,7 @@ Canonical: https://seiler.page/projects/artificial-intelligence-in-state-governm
 Year: 2025
 Author: Isaac Seiler
 
-Isaac Seiler's August 2025 benchmark of generative AI adoption, training, governance, and preparedness across U.S. states and territories.
+How ready are U.S. states for generative AI? Isaac Seiler scored 56 governments in August 2025. Maryland, California and Arizona lead, and most scored below 50.
 
 ## Overview
 

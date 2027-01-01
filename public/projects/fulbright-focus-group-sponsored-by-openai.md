@@ -4,7 +4,7 @@ Canonical: https://seiler.page/projects/fulbright-focus-group-sponsored-by-opena
 Year: 2026
 Author: Isaac Seiler
 
-Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.
+Isaac Seiler ran one of the first Local ChatGPT Labs: six sessions for educators in Taiwan, then nine practical uses published by OpenAI.
 
 During my Fulbright year in Taiwan, I kept noticing a gap between the general conversation about AI in education and the questions educators were asking.
 
