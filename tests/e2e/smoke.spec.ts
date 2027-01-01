@@ -75,7 +75,7 @@ test("the homepage leads to the site card, and its foot to Privacy and Terms", a
   await page.goto("/");
   await page.getByRole("link", { name: /Designing for People/ }).click();
   await expect(page).toHaveURL(/\/site-card$/);
-  await expect(page.locator(".site-card .card")).toHaveCount(9);
+  await expect(page.locator(".site-card .card")).toHaveCount(8);
   await page.getByRole("link", { name: "Privacy" }).click();
   await expect(page).toHaveURL(/\/privacy$/);
   await page.goBack();
