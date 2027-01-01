@@ -1,7 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { database, type Query } from "./db.js";
 import { fromThisSite, readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "./http.js";
-import { forgetOld, production, UNCOUNTED } from "./visits.js";
+import { forgetOld, forgetVisitor, knownVisitor, production, UNCOUNTED } from "./visits.js";
 import { visitorLimit } from "./visitor-limit.js";
 
 const COOKIE = "admin";
@@ -67,24 +67,23 @@ const DAY = "(at at time zone 'America/Los_Angeles')::date";
 export async function visitorNumbers(query: Query, days: number, live: boolean) {
   const from = `${DAY} > (now() at time zone 'America/Los_Angeles')::date - $1::int and live = $2`;
   const ask = (text: string) => query(text, [days, live]);
-  const top = (column: string, where: string) => ask(`select ${column} as name, count(*)::int as count from site_visits where ${from} and ${where} group by 1 order by 2 desc, 1 limit 12`);
-  const [totals, daily, pages, sources, countries, devices, questions, returning] = await Promise.all([
-    ask(`select count(*) filter (where kind = 'page')::int as views, count(distinct visitor)::int as visitors,
+  const top = (column: string, where: string, most = 5) => ask(`select ${column} as name, count(*)::int as count from site_visits where ${from} and ${where} group by 1 order by 2 desc, 1 limit ${most}`);
+  const [totals, daily, pages, sources, countries, questions, returning] = await Promise.all([
+    ask(`select count(*) filter (where kind = 'page')::int as views, count(*) filter (where kind = 'page' and device = 'phone')::int as phones, count(distinct visitor)::int as visitors,
       count(distinct visitor) filter (where visitor in (select visitor from site_visits where visitor is not null and live = $2 group by visitor having count(distinct ${DAY}) > 1))::int as returning
       from site_visits where ${from}`),
     ask(`select to_char(day, 'YYYY-MM-DD') as day, (select count(*)::int from site_visits where ${DAY} = day::date and live = $2 and kind = 'page') as views
       from generate_series((now() at time zone 'America/Los_Angeles')::date - $1::int + 1, (now() at time zone 'America/Los_Angeles')::date, interval '1 day') as day order by 1`),
     top("name", "kind = 'page'"),
     top("came_from", "kind = 'page' and came_from is not null"),
-    top("country", "kind = 'page' and country is not null"),
-    top("device", "kind = 'page'"),
+    top("country", "kind = 'page' and country is not null", 250),
     top("name", "kind = 'question'"),
     ask(`select (array_agg(came_from order by at) filter (where came_from is not null))[1] as "from", count(distinct ${DAY})::int as days,
       to_char(max(at) at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as last, (array_agg(name order by at) filter (where kind <> 'question'))[1:30] as pages
       from site_visits where visitor is not null and live = $2 group by visitor
-      having count(distinct ${DAY}) > 1 and max(${DAY}) > (now() at time zone 'America/Los_Angeles')::date - $1::int order by max(at) desc limit 10`),
+      having count(distinct ${DAY}) > 1 and max(${DAY}) > (now() at time zone 'America/Los_Angeles')::date - $1::int order by max(at) desc limit 5`),
   ]);
-  return { totals: totals[0], daily, pages, sources, countries, devices, questions, returning };
+  return { totals: totals[0], daily, pages, sources, countries, questions, returning };
 }
 
 /** The door to /admin, and what is behind it. */
@@ -110,6 +109,10 @@ export async function adminHandler(request: ApiRequest, response: ApiResponse) {
     if (!signedIn(request, key)) { sendJson(response, 401, { state: "code" }); return; }
     const asked = Number(new URL(request.url ?? "/", "http://localhost").searchParams.get("days"));
     const days = [7, 30, 90].includes(asked) ? asked : 30;
+    // Renewed on every visit here, so it outlasts the session. What this browser did before goes from the numbers.
+    response.setHeader("Set-Cookie", uncounted(request));
+    const visitor = knownVisitor(request);
+    if (visitor) await forgetVisitor(visitor);
     await forgetOld();
     sendJson(response, 200, { state: "in", days, ...await visitorNumbers(query, days, production()) });
   } catch (error) {

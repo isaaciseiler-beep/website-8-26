@@ -22,6 +22,13 @@ const allowed = visitorLimit({ perMinute: 60, perDay: 20_000, dailySetting: "VIS
 const header = (request: ApiRequest, name: string) => String(request.headers[name] ?? "");
 export const production = () => process.env.VERCEL_ENV === "production";
 
+/** The visitor's number, if this browser has one. */
+export const knownVisitor = (request: ApiRequest) => {
+  const kept = header(request, "cookie").split("; ").find(part => part.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? "";
+  return UUID.test(kept) ? kept : undefined;
+};
+export const forgetVisitor = async (id: string) => { await database()?.("delete from site_visits where visitor = $1", [id]); };
+
 /** Unknown counts as somewhere that asks first. Quebec does, and the rest of Canada doesn't. */
 export const asksFirst = (country: string, region = "") => !/^[A-Z]{2}$/.test(country) || country === "XX" || ASKS_FIRST.has(country) || country === "CA" && region === "QC";
 
@@ -37,14 +44,13 @@ export async function visitsHandler(request: ApiRequest, response: ApiResponse) 
   if (!["POST", "DELETE"].includes(request.method ?? "")) { sendJson(response, 405, { error: "Method not allowed" }); return; }
   if (!fromThisSite(request)) { sendJson(response, 403, { error: "Not allowed." }); return; }
   if (!allowed(request)) { sendJson(response, 429, { error: "Too many visits." }); return; }
-  const kept = header(request, "cookie").split("; ").find(part => part.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? "";
-  const known = UUID.test(kept) ? kept : undefined;
+  const known = knownVisitor(request);
   const query = database();
   try {
     // Turning cookies off forgets the past too.
     if (request.method === "DELETE") {
       setCookie(response, "", 0);
-      if (known) await query?.("delete from site_visits where visitor = $1", [known]);
+      if (known) await forgetVisitor(known);
       sendJson(response, 200, { note: null });
       return;
     }
@@ -58,6 +64,8 @@ export async function visitsHandler(request: ApiRequest, response: ApiResponse) 
     const agent = header(request, "user-agent");
     // With nowhere to keep visits, the live site sets no cookie and asks for nothing.
     const own = header(request, "cookie").split("; ").includes(`${UNCOUNTED}=1`) && !(!production() && body.as);
+    // What was counted in this browser before he signed in goes too.
+    if (own && known) { setCookie(response, "", 0); await forgetVisitor(known); }
     if (own || BOT.test(agent) || production() && !query) { sendJson(response, 200, { note: null }); return; }
     const country = header(request, "x-vercel-ip-country");
     const refused = said === "no" || header(request, "sec-gpc") === "1";

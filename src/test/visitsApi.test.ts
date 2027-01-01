@@ -120,6 +120,14 @@ it("answers only at its own address once live, and keeps Isaac out of the count 
   const answer = await visit(page, { cookie: "a=b; uncounted=1" });
   expect(answer).toMatchObject({ status: 200, note: null, cookies: [] });
   expect(await rows("select count(*)::int as n from site_visits")).toEqual([{ n: 0 }]);
+  // What either side already knew of this browser goes, and nobody else's.
+  const session = cookies[0].split(";")[0], id = "3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b";
+  await visit(page);
+  for (const open of [() => visit(page, { cookie: `visitor=${id}; uncounted=1` }), () => call("admin", "GET", {}, { cookie: `${session}; visitor=${id}` })]) {
+    await visit(page, { cookie: `visitor=${id}` });
+    expect((await open()).cookie).toMatch(/^(?:visitor=; .*Max-Age=0|uncounted=1)/);
+    expect(await rows("select count(*)::int as n from site_visits")).toEqual([{ n: 1 }]);
+  }
   // A preview answers wherever it is, and can still show the notes.
   vi.stubEnv("VERCEL_ENV", "preview");
   const preview = { host: "website.vercel.app", origin: "https://website.vercel.app" };
@@ -161,7 +169,7 @@ it("adds up the numbers", async () => {
   const { cookie } = await enter(codeAt(SECRET, step()));
   const numbers = await call("admin", "GET", {}, { cookie: cookie!.split(";")[0] }, "&days=7");
   expect(numbers).toMatchObject({
-    days: 7, totals: { views: 3, visitors: 2, returning: 1 }, pages: [{ name: "/work", count: 2 }, { name: "/", count: 1 }],
+    days: 7, totals: { views: 3, phones: 3, visitors: 2, returning: 1 }, pages: [{ name: "/work", count: 2 }, { name: "/", count: 1 }],
     sources: [{ name: "linkedin.com", count: 1 }], questions: [{ name: "taiwan", count: 1 }],
     returning: [{ from: "linkedin.com", days: 2, pages: ["/", "/work"] }],
   });

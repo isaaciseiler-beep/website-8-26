@@ -1,19 +1,20 @@
 /* Isaac's own page, in the site's two greys and two sizes of text. */
-.admin-page { padding: var(--page-start) max(24px, env(safe-area-inset-right)) var(--page-end) var(--page-side); font-size: var(--text-base); line-height: 1.5; }
+.admin-page { max-width: 1008px; margin: 0 auto; padding: var(--page-start) max(24px, env(safe-area-inset-right)) 48px max(24px, env(safe-area-inset-left)); font-size: var(--text-base); line-height: 1.5; }
 .admin-page h1 { font-size: var(--text-title); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; }
 .admin-page h2 { margin-bottom: 8px; font-weight: 400; }
 .admin-page section { min-width: 0; }
 .admin-page > section { max-width: 34em; margin-top: 32px; }
 .admin-page > section p + :is(p, button), .admin-qr + p { margin-top: 16px; }
 .admin-page code { font-size: .9em; }
-.admin-quiet, .admin-list li span + span, .admin-days figcaption p, .admin-ends, .admin-totals dt, .admin-back p span { color: hsl(var(--foreground) / var(--quiet)); }
+.admin-quiet, .admin-lists li span + span, .admin-page figcaption p, .admin-ends, .admin-totals dt, .admin-foot { color: hsl(var(--foreground) / var(--quiet)); }
 .admin-button { min-height: 44px; margin-top: 24px; padding: 0 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); transition: background-color var(--motion-fast) var(--motion-ease); }
 .admin-button:is(:hover, :focus-visible) { background: hsl(var(--bar-fill-lit)); }
 /* A camera reads it best dark on white, whatever the theme. */
 .admin-qr { width: 208px; margin-top: 16px; padding: 8px; border-radius: var(--site-corner-radius); background: white; }
 .admin-qr svg { display: block; width: 100%; height: auto; }
 
-.admin-code { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 352px; margin-bottom: 12px; }
+.admin-door { display: grid; justify-items: center; padding-top: calc(36svh - var(--page-start)); text-align: center; }
+.admin-code { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; max-width: 352px; margin-bottom: 16px; }
 .admin-code span { display: grid; place-items: center; height: 64px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); font-size: var(--text-title); font-variant-numeric: tabular-nums; transition: background-color var(--motion-fast) var(--motion-ease); }
 .admin-code input:focus ~ span[data-next] { background: hsl(var(--bar-fill-lit)); }
 /* The field itself lies over the cards, unseen. Its type stays over 16px, so a phone doesn't zoom in. */
@@ -24,12 +25,11 @@
 .admin-top button { min-height: 44px; transition: color var(--motion-fast) var(--motion-ease); }
 .admin-top button[aria-pressed="false"] { color: hsl(var(--foreground) / var(--quiet)); }
 .admin-top button:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
-.admin-totals { display: flex; flex-wrap: wrap; gap: 24px clamp(32px, 6vw, 88px); margin: 32px 0 16px; }
+.admin-totals { display: flex; flex-wrap: wrap; gap: 24px clamp(32px, 6vw, 88px); margin: 32px 0 56px; }
 .admin-totals dd { font-size: 44px; line-height: 1.1; letter-spacing: -.03em; }
 
-.admin-days { margin: 48px 0; }
-.admin-days figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; margin-bottom: 12px; }
-.admin-days h2 { margin: 0; }
+.admin-page figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; margin-bottom: 12px; }
+.admin-page figcaption h2 { margin: 0; }
 /* Each day takes its whole column, so it is easy to point at, and its bar is thinner. */
 .admin-bars { display: flex; height: 168px; border-bottom: 1px solid hsl(var(--foreground) / .2); outline: none; touch-action: pan-y; }
 .admin-bars:focus-visible { box-shadow: 0 0 0 2px hsl(var(--foreground) / .4); border-radius: 4px; }
@@ -38,10 +38,22 @@
 .admin-bars span[data-at] i { background: hsl(var(--foreground)); }
 .admin-ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: var(--text-small); }
 
-.admin-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 48px clamp(32px, 5vw, 72px); }
-.admin-list li { display: flex; justify-content: space-between; gap: 24px; padding: 6px 0; }
-.admin-list li span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.admin-list li span + span { flex: none; font-variant-numeric: tabular-nums; }
+/* The whole world in one view. It doesn't move, so a phone can scroll past it. */
+.admin-map { margin-top: 56px; }
+.admin-map > div { aspect-ratio: 2.1; }
+.admin-map .mapboxgl-canvas-container { cursor: default; }
+
+.admin-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 48px clamp(32px, 5vw, 72px); margin-top: 56px; }
+.admin-lists :is(.admin-back p:first-child, section:not(.admin-back) li) { display: flex; justify-content: space-between; gap: 24px; }
+.admin-lists li { padding: 6px 0; }
+.admin-lists li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-lists li span + span { flex: none; font-variant-numeric: tabular-nums; }
 .admin-back { grid-column: 1 / -1; }
-.admin-back li { padding: 10px 0; }
-.admin-back p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; }
+
+.admin-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-top: 64px; font-size: var(--text-small); }
+.admin-foot button { min-height: 44px; transition: color var(--motion-fast) var(--motion-ease); }
+.admin-foot button:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
+@media (max-width: 767px) {
+  .admin-door { padding-top: 14svh; }
+  .admin-totals { display: grid; grid-template-columns: 1fr 1fr; }
+}
