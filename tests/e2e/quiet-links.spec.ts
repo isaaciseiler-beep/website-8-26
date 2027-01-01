@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /** The browser prints a hovered link's address in the corner of the window. src/lib/quietLinks.ts takes it off meanwhile. */
 
-const row = (page: Page) => page.locator("main .work-item").nth(1);
+const row = (page: Page) => page.locator("main .work-item").nth(2);
 const ROW = "/projects/artificial-intelligence-in-state-government-index";
 
 async function rest(page: Page) {
@@ -50,7 +50,7 @@ test("clicks, new tabs, the right-click menu and drags see a real link", async (
   await page.evaluate(() => {
     const seen: Record<string, string | null> = {};
     Object.assign(window, { seen });
-    const link = document.querySelectorAll<HTMLElement>("main .work-item")[1];
+    const link = document.querySelectorAll<HTMLElement>("main .work-item")[2];
     link.draggable = true;
     document.addEventListener("contextmenu", event => { seen.menu = link.getAttribute("href"); event.preventDefault(); });
     document.addEventListener("dragstart", event => { seen.drag = event.dataTransfer!.getData("text/uri-list"); });
