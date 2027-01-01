@@ -654,7 +654,6 @@ export const projectItems: ProjectItem[] = [
         ],
         links: [
           { label: "Explore the 100 Chats Project", href: "https://chatgpt.com/100chats-project" },
-          { label: "Read 100 ways college students use ChatGPT", href: "https://edunewsletter.openai.com/p/100-ways-college-students-are-using" },
         ],
         media: [
           {
@@ -676,9 +675,8 @@ export const projectItems: ProjectItem[] = [
           "When Study Mode launched, OpenAI featured my use case in its student stories.",
         ],
         links: [
-          { label: "Explore Study Mode at OpenAI", href: "https://openai.com/index/chatgpt-study-mode/" },
+          { label: "Explore Study Mode", href: "https://openai.com/index/chatgpt-study-mode/" },
           { label: "Watch the ChatGPT Instagram feature", href: "https://www.instagram.com/chatgpt/reel/DNyG5VvXEZM/" },
-          { label: "Read my launch reflection", href: "https://www.linkedin.com/posts/isaacseiler_this-is-a-game-changer-for-studentsand-learners-activity-7356073209227603973-IpU6" },
         ],
         media: [
           {
