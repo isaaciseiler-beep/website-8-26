@@ -1,6 +1,7 @@
 /* One page wiped over by the next (pageChange.ts). Both are pictures of the whole window, so nothing in them moves.
    Only transform and opacity animate, so the graphics chip runs all of it and a page busy starting up can't make it stutter.
-   Never animate a filter, mask or clip-path here: the browser draws those again on every frame. */
+   Never animate a filter, mask or clip-path here: the browser draws those again on every frame.
+   It always wipes down, going back too: the owner's request. */
 html { view-transition-name: none; }
 html[data-page-change] { --page-ms: 320ms; --page-ease: cubic-bezier(.3, .35, .3, 1); }
 html[data-page-change="old"] { view-transition-name: page-old; }
@@ -28,13 +29,9 @@ html[data-from-menu] :is(.site-sidebar-panel, .sidebar-stage, .home-pane *) { tr
 ::view-transition-group(page-new) { z-index: -1; }
 ::view-transition-image-pair(page-new) { inset: 0 0 auto; height: 300%; overflow: clip; -webkit-mask-image: linear-gradient(#000 33.4%, rgb(0 0 0 / .84) 42%, rgb(0 0 0 / .5) 55%, rgb(0 0 0 / .16) 69%, transparent 80%); mask-image: linear-gradient(#000 33.4%, rgb(0 0 0 / .84) 42%, rgb(0 0 0 / .5) 55%, rgb(0 0 0 / .16) 69%, transparent 80%); animation: wipe-from-above var(--page-ms) var(--page-ease) both; }
 ::view-transition-new(page-new) { height: calc(100% / 3); animation: page-stays var(--page-ms) var(--page-ease) both; }
-html[data-page-back]::view-transition-image-pair(page-new) { top: -200%; -webkit-mask-image: linear-gradient(to top, #000 33.4%, rgb(0 0 0 / .84) 42%, rgb(0 0 0 / .5) 55%, rgb(0 0 0 / .16) 69%, transparent 80%); mask-image: linear-gradient(to top, #000 33.4%, rgb(0 0 0 / .84) 42%, rgb(0 0 0 / .5) 55%, rgb(0 0 0 / .16) 69%, transparent 80%); animation-name: wipe-from-below; }
-html[data-page-back]::view-transition-new(page-new) { inset-block: auto 0; animation-name: page-stays-back; }
 @keyframes wipe-from-above { from { transform: translateY(-100%); } to { transform: translateY(0); } }
-@keyframes wipe-from-below { from { transform: translateY(100%); } to { transform: translateY(0); } }
 /* The page is a third as tall as its window, so the same distance is three times the share. */
 @keyframes page-stays { from { transform: translateY(300%); } to { transform: translateY(0); } }
-@keyframes page-stays-back { from { transform: translateY(-300%); } to { transform: translateY(0); } }
 
 /* A veil in the page's own color goes a little ahead of the edge, so the old page has mostly gone where the new one comes in. Without it,
    words and photos from both show through each other. There is no blur anywhere: the owner tried it and took it out. */
@@ -42,15 +39,12 @@ html[data-page-back]::view-transition-new(page-new) { inset-block: auto 0; anima
 ::view-transition-group(page-edge) { z-index: -2; }
 ::view-transition-image-pair(page-edge) { inset: 0 0 auto; height: 300%; background: linear-gradient(hsl(var(--background)) 57%, hsl(var(--background) / .84) 65%, hsl(var(--background) / .5) 77%, hsl(var(--background) / .16) 90%, hsl(var(--background) / 0)); animation: wipe-from-above var(--page-ms) var(--page-ease) both; }
 ::view-transition-old(page-edge), ::view-transition-new(page-edge) { display: none; }
-html[data-page-back]::view-transition-image-pair(page-edge) { top: -200%; background: linear-gradient(to top, hsl(var(--background)) 57%, hsl(var(--background) / .84) 65%, hsl(var(--background) / .5) 77%, hsl(var(--background) / .16) 90%, hsl(var(--background) / 0)); animation-name: wipe-from-below; }
 
-/* These cross in place as the edge goes by them at the foot of the screen: late on the way down, early on the way back.
+/* These cross in place late, as the edge goes by them at the foot of the screen.
    Their light always adds up to one, so what is the same on both pages never flickers
    and no page shows through. That takes plus-lighter, which the browser only sets along with its own fade. */
 ::view-transition-old(ask-box), ::view-transition-old(ask-words), ::view-transition-old(photo-places) { mix-blend-mode: plus-lighter; animation: goes-late var(--page-ms) var(--page-ease) both; }
 ::view-transition-new(ask-box), ::view-transition-new(ask-words), ::view-transition-new(photo-places) { mix-blend-mode: plus-lighter; animation: comes-late var(--page-ms) var(--page-ease) both; }
-html[data-page-back]::view-transition-old(ask-box), html[data-page-back]::view-transition-old(photo-places) { animation-name: goes-early; }
-html[data-page-back]::view-transition-new(ask-box), html[data-page-back]::view-transition-new(photo-places) { animation-name: comes-early; }
 /* The questions cross quickly in the middle, so the two sets hardly show together. Both use the same stretch of time:
    on a phone they stand on a strip that hides the page, and it stays solid only while the two add up to one. */
 html[data-page-change]::view-transition-old(ask-words) { animation-name: words-go; }
@@ -61,8 +55,6 @@ html[data-page-change]::view-transition-new(ask-words) { animation-name: words-c
 ::view-transition-old(ask-box), ::view-transition-new(ask-box), ::view-transition-old(ask-words), ::view-transition-new(ask-words) { inset-block: auto 0; height: auto; }
 @keyframes goes-late { from, 20% { opacity: 1; } to { opacity: 0; } }
 @keyframes comes-late { from, 20% { opacity: 0; } to { opacity: 1; } }
-@keyframes goes-early { from { opacity: 1; } 80%, to { opacity: 0; } }
-@keyframes comes-early { from { opacity: 0; } 80%, to { opacity: 1; } }
 
 /* The logo is the same on every page, and its arrow keeps turning. */
 ::view-transition-old(site-logo) { display: none; }

@@ -84,8 +84,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
       const next: Frame = { location: requested, restoring, arrival: ticket };
       // Suspense retains the outgoing page until the destination commits.
       const arrive = () => startTransition(() => setFrame(() => ticket === serial.current ? next : current.current));
-      const back = navigationType === 'POP';
-      if (canBlend(back)) {
+      if (canBlend(navigationType === 'POP')) {
         const wanted = () => !cancelled && ticket === serial.current;
         await blend(() => new Promise<void>(resolve => {
           if (!wanted()) { resolve(); return; }
@@ -94,7 +93,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
           // The screen holds still meanwhile, so never for long.
           window.setTimeout(resolve, HOLD_MS);
           arrive();
-        }), { back, wanted });
+        }), { wanted });
         return;
       }
       if (scene.current && !fullMenu && !motionReduced()) {
