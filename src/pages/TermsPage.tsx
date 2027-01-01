@@ -5,7 +5,7 @@ import { CONTACT_MAILTO } from "@/lib/site";
 import { useSidebarState } from "@/lib/siteChrome";
 import "./privacy-page.css";
 
-/** The owner approved these words as they stand, so ask before changing any. */
+/** The owner approved this draft. One phrase changed since: the chat “answers from” his work, because no model is trained on it. Ask before changing more. */
 export default function TermsPage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const toggleSidebar = () => setSidebarOpen(open => !open);
@@ -15,7 +15,7 @@ export default function TermsPage() {
       <h1 className="starts-page">Terms</h1>
       <p>This is my personal site. Look around, ask it things, and share what you like. A few ground rules come with that.</p>
       <h2>The chat</h2>
-      <p>The chat is an AI trained on my work. It can get things wrong, and it doesn’t speak for me. If an answer matters, check it against the pages here or ask me.</p>
+      <p>The chat is an AI that answers from my work. It can get things wrong, and it doesn’t speak for me. If an answer matters, check it against the pages here or ask me.</p>
       <p>Please leave out anything secret or sensitive, about you or anyone else. The <Link to="/privacy">Privacy page</Link> explains where your messages go.</p>
       <h2>My work</h2>
       <p>Unless I say otherwise, the writing and photos here are mine. Link to them and quote them with credit. Ask me before you republish a photo or a whole piece, or use either to sell something. Logos and other people’s work belong to them.</p>
