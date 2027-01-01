@@ -1,4 +1,4 @@
-import { projectSeo, projectYear, topLevelPages, SAME_AS } from "../../scripts/seo-data.mjs";
+import { PREVIEW_IMAGE, projectSeo, projectYear, topLevelPages, SAME_AS } from "../../scripts/seo-data.mjs";
 import { projectItems, hiddenProjectIds } from "./siteContent";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, PREVIEW_IMAGE_URL } from "./site";
 import { TERMINAL } from "./agentPages.mjs";
@@ -13,6 +13,8 @@ export function metadataForPath(pathname: string) {
   const title = page?.title ?? (project ? override?.title ?? `${project.title} | ${SITE_NAME}` : agentPage?.title ?? (path === "/privacy" ? `Privacy | ${SITE_NAME}` : path === "/admin" ? `Admin | ${SITE_NAME}` : SITE_TITLE));
   const description = page?.description ?? (project ? override?.description ?? project.summary : agentPage?.description ?? SITE_DESCRIPTION);
   const image = new URL(override?.image?.url ?? project?.image ?? page?.image?.url ?? PREVIEW_IMAGE_URL, SITE_URL).href;
+  // What a shared link shows, which for a project has its name on it. `image` is the plain photo.
+  const card = override?.card ?? page?.card ?? PREVIEW_IMAGE;
   const canonical = new URL(path, SITE_URL).href;
   const indexable = Boolean(page && !page.hidden || project || agentPage);
   const personId = `${SITE_URL}/#person`;
@@ -26,5 +28,5 @@ export function metadataForPath(pathname: string) {
       { "@type": path === "/about" ? "ProfilePage" : path === "/work" ? "CollectionPage" : "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description, isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": project ? workId : personId }, ...(path === "/about" ? { dateModified: PROFILE_UPDATED } : {}), ...(path === "/about" || project ? { mainEntity: { "@id": project ? workId : personId } } : {}) },
     ],
   };
-  return { title, description, image, canonical, structuredData, robots: indexable ? "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" : "noindex,follow" };
+  return { title, description, card: { url: new URL(card.url, SITE_URL).href, alt: card.alt }, canonical, structuredData, robots: indexable ? "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" : "noindex,follow" };
 }

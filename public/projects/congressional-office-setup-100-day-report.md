@@ -4,7 +4,7 @@ Canonical: https://seiler.page/projects/congressional-office-setup-100-day-repor
 Year: 2023
 Author: Isaac Seiler
 
-Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.
+Isaac Seiler was the first staff member of a new congressional office, built its press network from scratch, and led its 100 Day Report in 2023.
 
 I joined the campaign as an intern. A year later, I was running communications for a new congressional office.
 

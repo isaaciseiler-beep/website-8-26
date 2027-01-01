@@ -8,7 +8,7 @@ Projects by Isaac Seiler: a state government AI index, AI literacy in Taiwan, pr
 
 2026 · PROJECT
 
-Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.
+Isaac Seiler ran one of the first Local ChatGPT Labs: six sessions for educators in Taiwan, then nine practical uses published by OpenAI.
 
 [Case study](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai) · [Full text](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai.md)
 
@@ -16,7 +16,7 @@ Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned wh
 
 2025 · RESEARCH
 
-Isaac Seiler's August 2025 benchmark of generative AI adoption, training, governance, and preparedness across U.S. states and territories.
+How ready are U.S. states for generative AI? Isaac Seiler scored 56 governments in August 2025. Maryland, California and Arizona lead, and most scored below 50.
 
 [Case study](https://seiler.page/projects/artificial-intelligence-in-state-government-index) · [Full text](https://seiler.page/projects/artificial-intelligence-in-state-government-index.md)
 
@@ -24,7 +24,7 @@ Isaac Seiler's August 2025 benchmark of generative AI adoption, training, govern
 
 2025 · RESEARCH
 
-Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, democratic accountability, media policy, and newsroom labor through qualitative interviews.
+Isaac Seiler interviewed 17 people in Australian journalism on why local news is shrinking, what platforms and AI change, and which policies help.
 
 [Case study](https://seiler.page/projects/senior-thesis-local-journalism) · [Full text](https://seiler.page/projects/senior-thesis-local-journalism.md)
 
@@ -32,7 +32,7 @@ Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, d
 
 2023 · WORK
 
-Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.
+Isaac Seiler was the first staff member of a new congressional office, built its press network from scratch, and led its 100 Day Report in 2023.
 
 [Case study](https://seiler.page/projects/congressional-office-setup-100-day-report) · [Full text](https://seiler.page/projects/congressional-office-setup-100-day-report.md)
 
@@ -40,7 +40,7 @@ Isaac Seiler helped launch a congressional office and built a press network span
 
 2025 · WORK
 
-Isaac Seiler helped carry the Boehringer Cares Foundation's new brand across its website, employee communications, newsletter, and volunteering programs.
+Isaac Seiler helped roll out the Boehringer Cares Foundation's new brand. Annual volunteering rose 25% and its newsletter reached an 80% open rate.
 
 [Case study](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift) · [Full text](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md)
 
@@ -56,7 +56,7 @@ A student-led philanthropy process by Isaac Seiler's WashU team evaluating and s
 
 2025 cohort · PROJECT
 
-Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.
+Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.
 
 [Case study](https://seiler.page/projects/openai-product-testing-and-feedback) · [Full text](https://seiler.page/projects/openai-product-testing-and-feedback.md)
 

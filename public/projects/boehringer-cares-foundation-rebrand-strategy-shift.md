@@ -4,7 +4,7 @@ Canonical: https://seiler.page/projects/boehringer-cares-foundation-rebrand-stra
 Year: 2025
 Author: Isaac Seiler
 
-Isaac Seiler helped carry the Boehringer Cares Foundation's new brand across its website, employee communications, newsletter, and volunteering programs.
+Isaac Seiler helped roll out the Boehringer Cares Foundation's new brand. Annual volunteering rose 25% and its newsletter reached an 80% open rate.
 
 The Boehringer Cares Foundation had a new brand direction. My job was to help turn it into finished work that employees and the public could see and use.
 
