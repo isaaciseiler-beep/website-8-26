@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -140,8 +141,13 @@ describe("About on a phone", () => {
 });
 
 describe("the photos beside it", () => {
-  it("are four, each with a crop position, and a description once there is a file", () => {
+  it("are four, each with a crop, a description and its light copies, and carry no camera or location data", () => {
     expect(ABOUT_PHOTOS).toHaveLength(4);
-    ABOUT_PHOTOS.forEach(({ src, alt, focus }) => { expect(focus).toMatch(/^\d+% \d+%$/); if (src) expect(alt).not.toBe(""); });
+    ABOUT_PHOTOS.forEach(({ src, alt, focus }) => {
+      expect(focus).toMatch(/^\d+% \d+%$/);
+      expect(alt).toMatch(/^Isaac Seiler /);
+      [960, 1600].forEach(width => expect(existsSync(`public${src.replace(".jpg", `-${width}.avif`)}`)).toBe(true));
+      expect(readFileSync(`public${src}`).includes("Exif")).toBe(false);
+    });
   });
 });

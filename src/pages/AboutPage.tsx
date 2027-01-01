@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import AskBox from '@/components/AskBox';
 import { Rows } from '@/components/AboutText';
 import Sidebar from '@/components/Sidebar';
@@ -7,7 +7,6 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { usePhoneLayout } from '@/hooks/usePhoneLayout';
 import { ABOUT_PHOTOS } from '@/lib/aboutPhotos';
 import { OPENING, READY } from '@/lib/aboutTalk';
-import { showStoredPhoto, sizedPhoto } from '@/lib/photoSize';
 import { useSidebarState } from '@/lib/siteChrome';
 import { ABOUT_SETS } from '@/lib/suggestions';
 import { PROFILE_BIO } from '@/lib/siteIdentity.mjs';
@@ -35,9 +34,13 @@ export default function AboutPage() {
         <main className="about-beside">
           <h1 className="sr-only">About Isaac Seiler</h1>
           <div className="about-grid">
-            {ABOUT_PHOTOS.map(({ src, alt, focus }, place) => src
-              ? <span key={place} className="loading-frame"><img src={sizedPhoto(src, 'card')} alt={alt} style={{ objectPosition: focus }} onError={event => showStoredPhoto(event.currentTarget, src)} decoding="async" draggable={false} /></span>
-              : <span key={place} />)}
+            {/* The address in `src` is the one search engines keep. */}
+            {ABOUT_PHOTOS.map(({ src, alt, focus }, place) => <Link key={src} to="/" aria-label={`${alt}. Go to the homepage`} draggable={false}>
+              <picture className="loading-frame">
+                <source type="image/avif" srcSet={[960, 1600].map(width => `${src.replace('.jpg', `-${width}.avif`)} ${width}w`).join(', ')} sizes="(max-width: 759px) 38vh, max(32vw, 48vh)" />
+                <img src={src} alt={alt} width={2000} height={2000} style={{ objectPosition: focus }} {...(place ? {} : { fetchpriority: 'high' })} decoding="async" draggable={false} />
+              </picture>
+            </Link>)}
           </div>
           {/* What the conversation can say, for search engines and screen readers. */}
           <div className="sr-only">
