@@ -48,6 +48,7 @@ for (const [route, photos] of [["index.html", [PORTRAIT.src, PORTRAIT.square, ..
 }
 assert.ok(!about.includes("graduation") && !read("about.md").includes("graduation"), "The owner keeps the portrait off About");
 assert.ok(read("index.html").includes('property="og:title" content="Isaac Seiler"') && read("index.html").includes('property="og:description" content="Generalist in AI, operations, and design"'), "The homepage's link preview keeps the owner's words");
+assert.ok(read("site-card/index.html").includes('<a href="/portrait">') && !about.includes('"/portrait"'), "The portrait is linked from the site card and not from About");
 const index = "projects/artificial-intelligence-in-state-government-index";
 for (const file of [`${index}/index.html`, `${index}.md`]) {
   assert.ok(["Maryland", "Alabama", "75.6", "How it was scored"].every(text => read(file).includes(text)), `Rankings are readable without JavaScript: ${file}`);

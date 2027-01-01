@@ -98,6 +98,8 @@ export const topLevelPages = [
   },
   {
     path: "/portrait",
+    // Linked only from the foot of the site card, where the owner wants it.
+    offMenu: true,
     navTitle: "Portrait",
     title: "Portrait of Isaac Seiler",
     description: `A photo of Isaac Seiler in a cap and gown, by ${PORTRAIT.credit}.`,
