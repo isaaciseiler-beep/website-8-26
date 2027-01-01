@@ -72,7 +72,7 @@ test("clicks, new tabs, the right-click menu and drags see a real link", async (
 test("a focused link keeps focus under the mouse, and Enter opens it", async ({ page }) => {
   await page.goto("/work");
   await expect(row(page)).toBeVisible();
-  await page.locator("main .work-item").first().focus();
+  await page.locator("main .work-item").nth(1).focus();
   await page.keyboard.press("Tab");
   await expect(row(page)).toBeFocused();
   await row(page).evaluate(link => link.addEventListener("blur", () => link.setAttribute("data-blurred", "")));
