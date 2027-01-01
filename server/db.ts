@@ -19,7 +19,7 @@ const TABLES = [
   )`,
   "create index if not exists site_visits_visitor on site_visits (visitor, at)",
   "create index if not exists site_visits_at on site_visits (at)",
-  // Wrong codes, counted across everyone who tries. A new secret starts a new row.
+  // For signing in to the admin page (admin.ts).
   `create table if not exists admin_door (
     secret text primary key,
     misses int not null default 0,
