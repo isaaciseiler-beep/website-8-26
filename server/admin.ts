@@ -1,7 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { database, type Query } from "./db.js";
 import { fromThisSite, readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "./http.js";
-import { forgetOld, production } from "./visits.js";
+import { forgetOld, production, UNCOUNTED } from "./visits.js";
 import { visitorLimit } from "./visitor-limit.js";
 
 const COOKIE = "admin";
@@ -37,8 +37,14 @@ const signedIn = (request: ApiRequest, key: string) => {
   const until = Number(kept.split(".")[0]);
   return Number.isSafeInteger(until) && until > Date.now() && same(kept, signed(key, until));
 };
-const setCookie = (response: ApiResponse, value: string, seconds: number) =>
-  response.setHeader("Set-Cookie", `${COOKIE}=${value}; Path=/api/admin; Max-Age=${seconds}; HttpOnly; Secure; SameSite=Strict`);
+/** With no Domain, the browser sends it to this one address and no other. */
+const session = (value: string, seconds: number) => `${COOKIE}=${value}; Path=/api/admin; Max-Age=${seconds}; HttpOnly; Secure; SameSite=Strict`;
+
+/** Once the site is live, this answers only at its own address. Previews answer anywhere. */
+const ADDRESS = "admin.seiler.page";
+const hostOf = (request: ApiRequest) => String(request.headers.host ?? "").toLowerCase();
+/** Unlike the session, this one covers seiler.page too, and holds nothing but a 1. */
+const uncounted = (request: ApiRequest) => `${UNCOUNTED}=1; Path=/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax${hostOf(request) === ADDRESS ? "; Domain=seiler.page" : ""}`;
 
 /** Every try is counted before the code is looked at, so many at once can't slip past the lock. */
 async function tryCode(query: Query, key: string, code: string): Promise<"in" | "wrong" | "locked"> {
@@ -84,9 +90,10 @@ export async function visitorNumbers(query: Query, days: number, live: boolean) 
 /** The door to /admin, and what is behind it. */
 export async function adminHandler(request: ApiRequest, response: ApiResponse) {
   const { method } = request;
+  if (production() && hostOf(request) !== ADDRESS) { sendJson(response, 404, { error: "Not found" }); return; }
   if (!["GET", "POST", "DELETE"].includes(method ?? "")) { sendJson(response, 405, { error: "Method not allowed" }); return; }
   if (method !== "GET" && !fromThisSite(request)) { sendJson(response, 403, { error: "Not allowed." }); return; }
-  if (method === "DELETE") { setCookie(response, "", 0); sendJson(response, 200, { state: "code" }); return; }
+  if (method === "DELETE") { response.setHeader("Set-Cookie", session("", 0)); sendJson(response, 200, { state: "code" }); return; }
   const key = secret(), query = database();
   if (!key || !query) { sendJson(response, 503, { state: "setup", secret: Boolean(key), database: Boolean(query) }); return; }
   try {
@@ -96,7 +103,7 @@ export async function adminHandler(request: ApiRequest, response: ApiResponse) {
       if (typeof code !== "string" || !/^\d{6}$/.test(code)) { sendJson(response, 400, { state: "wrong" }); return; }
       const answer = await tryCode(query, key, code);
       if (answer !== "in") { sendJson(response, answer === "locked" ? 429 : 401, { state: answer }); return; }
-      setCookie(response, signed(key, Date.now() + HOURS * 3_600_000), HOURS * 3600);
+      response.setHeader("Set-Cookie", [session(signed(key, Date.now() + HOURS * 3_600_000), HOURS * 3600), uncounted(request)]);
       sendJson(response, 200, { state: "in" });
       return;
     }

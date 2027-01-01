@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import Logo from "@/components/Logo";
+import { AT_ADMIN, SITE } from "@/lib/adminAddress";
 import "./arrow-button.css";
 import { useNavigationMotion } from "@/hooks/useMotionPreference";
 import { useSiteChrome } from "@/lib/siteChrome";
@@ -18,7 +19,7 @@ export const SiteHeaderSurface = ({ open = false, onToggle }: SiteHeaderProps) =
   // Blend against the actual page, outside route transforms and isolated panels.
   return createPortal(
     <header className="site-header-xray fixed left-0 top-0 z-[60] flex items-center px-6 py-4">
-      <Link to="/" className="site-home-link" aria-label="IIS home">
+      <Link to={AT_ADMIN ? SITE : "/"} className="site-home-link" aria-label="IIS home">
         <Logo />
       </Link>
       {onToggle && <button

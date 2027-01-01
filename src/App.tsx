@@ -16,6 +16,7 @@ import SiteChromeProvider from "@/components/SiteChromeProvider";
 import ImagePreloader from "@/components/ImagePreloader";
 import SiteMetadata from "@/components/SiteMetadata";
 import { lazyPart } from "@/lib/lazyPart";
+import { AT_ADMIN, HAS_ADMIN } from "@/lib/adminAddress";
 import { countPage } from "@/lib/visits";
 import { warmRoute } from "@/lib/routePreload";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
@@ -122,7 +123,7 @@ const AnimatedRoutes = () => {
           <Route path="/work" element={<WorkPage />} />
           <Route path="/writing" element={<WritingPage />} />
           <Route path="/writing/:slug" element={<PostPage />} />
-          <Route path="/admin" element={<AdminPage />} />
+          {HAS_ADMIN && <Route path="/admin" element={<AdminPage />} />}
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/projects" element={<Navigate to="/work" replace />} />
           <Route path="/projects/artificial-intelligence-in-state-government-index" element={<AIStateGovernmentIndexPage />} />
@@ -203,6 +204,9 @@ const AppShell = () => {
   );
 };
 
+/** All there is at admin.seiler.page: no menu, no chat, and nothing counted. */
+const AdminShell = () => <BrowserRouter><Suspense fallback={null}><AdminPage /></Suspense></BrowserRouter>;
+
 const App = () => {
   const reduced = useReducedMotion();
   return (
@@ -211,7 +215,7 @@ const App = () => {
     transition={{ type: "tween", duration: MOTION_DURATION.base, ease: MOTION_EASE }}
   >
     <ThemeProvider>
-      <AppShell />
+      {AT_ADMIN ? <AdminShell /> : <AppShell />}
     </ThemeProvider>
   </MotionConfig>
 );

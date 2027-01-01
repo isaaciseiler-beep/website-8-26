@@ -8,15 +8,16 @@ import type { ApiRequest, ApiResponse } from "../../server/http";
 import { asksFirst } from "../../server/visits";
 
 const SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+const HOST = { visits: "seiler.page", admin: "admin.seiler.page" };
 let store: PGlite;
 const rows = async (text: string, values: unknown[] = []) => (await store.query<Row>(text, values)).rows;
 const call = async (where: "visits" | "admin", method: string, body: object = {}, headers: Record<string, string> = {}, more = "") => {
-  const request = Object.assign(Readable.from([]), { method, url: `/api/chat-feedback?${where}=1${more}`, body, headers: { host: "seiler.page", origin: "https://seiler.page", "x-vercel-ip-country": "US", "user-agent": "Mozilla/5.0 (iPhone)", "x-forwarded-for": `203.0.113.${Math.floor(Math.random() * 1e9)}`, ...headers } }) as unknown as ApiRequest;
-  const set: Record<string, string> = {};
+  const request = Object.assign(Readable.from([]), { method, url: `/api/chat-feedback?${where}=1${more}`, body, headers: { host: HOST[where], origin: `https://${HOST[where]}`, "x-vercel-ip-country": "US", "user-agent": "Mozilla/5.0 (iPhone)", "x-forwarded-for": `203.0.113.${Math.floor(Math.random() * 1e9)}`, ...headers } }) as unknown as ApiRequest;
+  const set: Record<string, string | string[]> = {};
   let text = "";
-  const response = { statusCode: 0, setHeader: (name: string, value: string) => { set[name] = value; }, end: (value: string) => { text = value; } } as unknown as ApiResponse;
+  const response = { statusCode: 0, setHeader: (name: string, value: string | string[]) => { set[name] = value; }, end: (value: string) => { text = value; } } as unknown as ApiResponse;
   await handler(request, response);
-  return { status: response.statusCode, cookie: set["Set-Cookie"], ...JSON.parse(text) as { note?: string | null; state?: string; daily?: unknown[] } };
+  return { status: response.statusCode, cookie: [set["Set-Cookie"] ?? []].flat()[0] as string | undefined, cookies: [set["Set-Cookie"] ?? []].flat(), ...JSON.parse(text) as { note?: string | null; state?: string; daily?: unknown[] } };
 };
 const visit = (body: object, headers?: Record<string, string>) => call("visits", "POST", body, headers);
 const page = { kind: "page", name: "/", said: null };
@@ -96,7 +97,7 @@ it("makes the codes Google Authenticator does", () => {
   expect([1, 37037036, 41152263].map(at => codeAt(SECRET, at))).toEqual(["287082", "081804", "005924"]);
 });
 it("opens for the right code, once, and shows nothing before", async () => {
-  expect(await call("admin", "GET")).toEqual({ status: 401, cookie: undefined, state: "code" });
+  expect(await call("admin", "GET")).toEqual({ status: 401, cookie: undefined, cookies: [], state: "code" });
   const code = codeAt(SECRET, step());
   const { cookie } = await enter(code);
   expect(cookie).toMatch(/; Path=\/api\/admin; Max-Age=43200; HttpOnly; Secure; SameSite=Strict$/);
@@ -110,6 +111,20 @@ it("opens for the right code, once, and shows nothing before", async () => {
   vi.stubEnv("ADMIN_SECRET", SECRET);
   vi.useFakeTimers({ now: Date.now() + 13 * 3_600_000, toFake: ["Date"] });
   expect((await call("admin", "GET", {}, { cookie: kept })).status).toBe(401);
+});
+it("answers only at its own address once live, and keeps Isaac out of the count on both", async () => {
+  for (const host of ["seiler.page", "www.seiler.page", "website.vercel.app"]) expect(await call("admin", "GET", {}, { host })).toMatchObject({ status: 404 });
+  const { cookies } = await enter(codeAt(SECRET, step()));
+  expect(cookies[0]).not.toContain("Domain");
+  expect(cookies[1]).toBe("uncounted=1; Path=/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax; Domain=seiler.page");
+  const answer = await visit(page, { cookie: "a=b; uncounted=1" });
+  expect(answer).toMatchObject({ status: 200, note: null, cookies: [] });
+  expect(await rows("select count(*)::int as n from site_visits")).toEqual([{ n: 0 }]);
+  // A preview answers wherever it is, and can still show the notes.
+  vi.stubEnv("VERCEL_ENV", "preview");
+  const preview = { host: "website.vercel.app", origin: "https://website.vercel.app" };
+  expect((await call("admin", "GET", {}, preview)).state).toBe("code");
+  expect((await visit({ ...page, as: "ask" }, { ...preview, cookie: "uncounted=1" })).note).toBe("ask");
 });
 it("locks for everyone after five wrong codes, for longer each time", async () => {
   // All at once, from different places, still only gets five.
