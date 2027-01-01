@@ -192,8 +192,6 @@
   padding: 0.5em 0.75em;
   border-radius: var(--site-corner-radius);
   background: hsl(var(--bar-fill));
-  opacity: 0;
-  transition: opacity var(--fade);
 }
 .site-card #card-num .reply {
   display: grid;
@@ -209,7 +207,7 @@
   opacity: 0;
   transition: opacity var(--fade);
 }
-.site-card #card-num :is(.asked, .draft > span, .sent).in {
+.site-card #card-num :is(.draft > span, .sent).in {
   opacity: 1;
 }
 .site-card #card-num .sent {
@@ -263,7 +261,7 @@ html:not(.dark) .site-card #card-num .asked {
   background: hsl(var(--foreground) / 0.08);
 }
 /* Without motion the whole story shows at once. */
-.site-card.is-still #card-num :is(.asked, .draft > span, .sent, .wrong small) {
+.site-card.is-still #card-num :is(.draft > span, .sent, .wrong small) {
   opacity: 1;
 }
 .site-card.is-still #card-num .wrong i {
