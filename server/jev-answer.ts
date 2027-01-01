@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ANSWER_CHOICES } from "../src/lib/answerChoices.js";
-import { providerCallLimit } from "./composition-policy.js";
+import { providerCallLimit } from "./call-limit.js";
 import { readProviderJson, waitForProvider } from "./provider-response.js";
 
 /** Longer than this and the AI answers as usual. */

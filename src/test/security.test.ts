@@ -1,12 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import chatHandler from "../../api/chat";
-import composeHandler from "../../api/compose";
-import intentHandler from "../../api/intent";
 import type { ApiRequest, ApiResponse } from "../../server/http";
 import { withoutPrivateDetails } from "../../server/private-details";
 import { visitorLimit } from "../../server/visitor-limit";
-import { blankBlock } from "@/lib/genui";
-import { CONTENT_VERSION } from "@/lib/canvas";
 import { sealOnQuestion } from "@/lib/localSeal";
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -57,20 +53,6 @@ it("takes private details out before any AI company reads a message", async () =
 it("knows a private detail from an ordinary number", () => {
   expect(withoutPrivateDetails("Call +44 20 7946 0958 or (206) 555-0142, card 4111 1111 1111 1111, SSN 078-05-1120")).toBe("Call [phone number] or [phone number], card [card number], SSN [ID number]");
   for (const same of ["From 2019-2023, 1,234,567 people", "What is 1234567890 * 2?", "isaaciseiler@gmail.com", "On 2026-12-31 at 10:30", "1 + 200 300 400", "pi is 3.14159265358979"]) expect(withoutPrivateDetails(same)).toBe(same);
-});
-
-it("spends one budget at every door that costs money", async () => {
-  vi.stubEnv("CHAT_DAILY_CALL_LIMIT", "0"); vi.stubEnv("TYPESAFE_API_KEY", "jev-key");
-  listen();
-  const fetcher = vi.fn(async () => new Response("{}"));
-  vi.stubGlobal("fetch", fetcher);
-  const spec = { blocks: [{ ...blankBlock("benchmark"), layout: "benchmark-compare", states: ["Michigan", "California"] }] };
-  const draft = { draft: "How did the thesis interviews get coded?", revision: 1, contentVersion: CONTENT_VERSION };
-  vi.stubEnv("MISTRAL_API_KEY", "");
-  expect(JSON.parse((await call(intentHandler, { body: draft })).body).reason).toBe("daily_limit");
-  vi.stubEnv("MISTRAL_API_KEY", "mistral-key");
-  expect((await call(composeHandler, { body: { ...draft, current: spec, proposed: spec } })).status).toBe(429);
-  expect(fetcher).not.toHaveBeenCalled();
 });
 
 it("gives one visitor only a share of the day", () => {

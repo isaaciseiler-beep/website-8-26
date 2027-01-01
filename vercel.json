@@ -382,7 +382,7 @@
     {
       "source": "/photos/:page(music|music\\.md)",
       "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/:path*",
@@ -528,6 +528,11 @@
       "permanent": false
     },
     {
+      "source": "/photos/locations",
+      "destination": "/photos",
+      "permanent": true
+    },
+    {
       "source": "/photos/map",
       "destination": "/photos",
       "permanent": true
@@ -642,10 +647,6 @@
     {
       "source": "/site-card",
       "destination": "/site-card/index.html"
-    },
-    {
-      "source": "/photos/locations",
-      "destination": "/index.html"
     },
     {
       "source": "/experience/arcade",

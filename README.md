@@ -1,144 +1,35 @@
 # Isaac Seiler Portfolio
 
-Personal portfolio for [Isaac Seiler](https://seiler.page), built to present work across AI, public technology, communications, journalism, research, and Fulbright projects.
+The code behind [seiler.page](https://seiler.page).
 
 ![Isaac Seiler portfolio preview](public/share-isaac-seiler.jpg)
 
-## What This Site Includes
-
-- A plain Ask box that answers questions about the work in a few sentences, alongside the permanent photography gallery.
-- Project case studies covering AI governance, local journalism, public-sector research, communications strategy, and reporting.
-- Source-bound contributions, processes, outcomes, comparisons, and government benchmark views; shareable state and read-only MCP tools.
-- A separate legacy page-aware chat assistant on `/classic`.
-- Photo and map routes for visual work and location-based storytelling.
-- SEO assets, sitemap files, Open Graph previews, `llms.txt`, and structured metadata.
-
-## Tech Stack
-
-- React 18, TypeScript, Vite
-- Tailwind CSS and shadcn/ui primitives
-- Framer Motion for interaction and page transitions
-- Vercel Serverless Functions for API routes
-- Mistral structured composition with optional Typesafe/Jev advice; OpenAI powers the separate legacy chat
-- Mapbox GL for map experiences
-- Supabase for optional shared Fulbright map persistence
-- Vitest and Testing Library for focused tests
-
-## Local Development
-
-Install dependencies:
+## Run it
 
 ```bash
-npm install
-```
-
-The core site and authored Explore views run without keys. Optional integrations are documented in `.env.example`; never replace an existing local environment file or restore keys removed by the owner. Production provider keys are kept in Vercel.
-
-For a fresh checkout only, create an optional local environment file:
-
-```bash
-cp .env.example .env.local
-```
-
-Start the dev server:
-
-```bash
+npm ci
 npm run dev
 ```
 
-Then open the local Vite URL printed in your terminal.
+It runs without keys. To add any, copy `.env.example` to `.env.local` and read the notes in it. Keys belong on the server, never in `VITE_` variables, and the live ones are kept in Vercel.
 
-## Environment Variables
-
-All provider credentials belong on the server, never in VITE-prefixed variables.
-
-### Homepage Ask Box
-
-Set `TINKER_API_KEY` on the server to answer with Inkling from Thinking Machines. `INKLING_MODEL` is optional. `MISTRAL_API_KEY` covers when Inkling is slow or down. On capable computers, visitors can also run a small model in their own browser. The homepage Ask box uses `api/chat.ts`, described under Legacy Chat Assistant. Without a key it answers from published content.
-
-### Explore (not currently on any page)
+## Commands
 
 ```bash
-MISTRAL_API_KEY=
-MISTRAL_MODEL=mistral-large-4
-TYPESAFE_API_KEY=
-JEV_MODEL=jev-latest
-COMPOSE_DAILY_CALL_LIMIT=250
-INTENT_DAILY_CALL_LIMIT=0
-MCP_ENABLED=true
+npm run build     # Build the site, its plain HTML pages and the files search and AI tools read
+npm run check     # Lint, types, tests, build and browser tests
+npm run test      # Tests only
+npm run test:e2e  # Browser tests against the built site
+ASSISTANT_EVAL_URL=https://your-domain/api/chat npm run eval:assistant   # Ask the live chat 63 questions and score it
 ```
 
-Typing, autocomplete, and manual controls remain local. Submitting a question produces an immediate authored preview. When configured, Mistral selects known layouts, public projects, section indices, and paragraph references; React renders the published evidence. Optional Jev advice is time-bounded and cannot block composition indefinitely. Jev also provides a routing fallback when Mistral is not configured. There is no OpenAI fallback for homepage composition.
+## What's where
 
-All six published case studies and their 32 sections are available, including late passages, statistics, quotes, and source-only materials. Linked external documents are accessible as sources; their contents are not newly fetched or indexed. Photography and general-purpose classroom utilities are outside Explore.
+- `src/`: the site, in React and TypeScript. `src/mcp` is the small app shown inside AI tools.
+- `api/` and `server/`: the chat, notes to Isaac, Writing, records, visits and the MCP server. Vercel's free plan allows 12 files in `api/`.
+- `scripts/`: the build steps and checks.
+- `public/`: pictures and files served as they are. The build writes the `.md`, sitemap and feed files.
+- `knowledge/`: extra notes the chat reads.
+- `supabase/`: the tables for the Fulbright map and chat feedback.
 
-Key files:
-
-- `src/lib/siteContent.ts` and `portfolioEvidence.ts`: published content and reviewed editorial lenses.
-- `src/lib/portfolioIntent.ts`, `portfolioRetrieval.ts`, and `genui.ts`: authored routing, passage selection, and validation.
-- `server/composition-evidence.ts` and `composition-schema.ts`: complete provider context and constrained generation schema.
-- `api/intent.ts` and `api/compose.ts`: routing, bounded provider work, and validated streamed compositions.
-- `src/lib/portfolioView.ts`: portable view contract, sharing, and deterministic actions.
-
-Manual edits cancel pending responses. Revision and content-version guards prevent stale responses from replacing them. Process-local caches and quotas are development safeguards, not distributed spending limits. API GET responses report configuration and process-local observations; they do not prove live provider health.
-
-### Legacy Chat Assistant
-
-```bash
-MISTRAL_API_KEY=
-MISTRAL_CHAT_MODEL=mistral-small-2603
-```
-
-These settings are optional because the API has the same defaults. Without a valid key, the assistant returns a deterministic answer from local evidence rather than failing.
-
-The assistant uses Vercel Serverless Functions in `api/chat.ts`, builds evidence from the live case-study records, reads additional public grounding files from `knowledge/`, and receives structured context from the current rendered page. Useful local test prompts:
-
-- `Who is Isaac?`
-- `What is Isaac's AI work?`
-- `How can I contact Isaac?`
-- `Tell me about the Fulbright educator lab.`
-
-### Strike Tracker
-
-```bash
-STRIKE_TRACKER_ACCESS_CODE=replace-this
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your_anon_key
-# SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-```
-
-The Strike Tracker uses `api/strike-tracker.ts` for shared reads and writes. The page falls back to device-local counts when server storage is unavailable.
-
-Assistant feedback can use the same Supabase project. Run `supabase/assistant_feedback.sql`, set `SUPABASE_SERVICE_ROLE_KEY`. It keeps the rating and how the answer was made, never the question, the answer, or who asked.
-
-## Scripts
-
-```bash
-npm run dev       # Start local development
-npm run build     # Build production assets and generated project previews
-npm run check     # Run lint, typecheck, unit tests, build, and browser smoke tests
-npm run preview   # Preview the production build
-npm run typecheck # Run TypeScript without emitting files
-npm run test:e2e  # Run Playwright smoke tests against the production preview
-npm run test      # Run Vitest tests
-npm run lint      # Run ESLint
-npm run eval:assistant # Run the live 63-case assistant evaluation against ASSISTANT_EVAL_URL
-npm run eval:portfolio # Offline authored routing evaluation; no model calls
-npm run eval:portfolio -- --corpus=sections # Evaluate passage coverage across all public sections
-```
-
-## Deployment
-
-The site is configured for Vercel and canonical domain `seiler.page`. Production deployments should include the relevant server-side variables above. Push and publish only when the owner requests them.
-
-After deploying, verify:
-
-- The homepage loads quickly on mobile and desktop.
-- Project pages render their case-study content and preview assets.
-- Explore reaches each published project and its contribution, process, outcomes, and source materials, rather than only the most common projects.
-- Follow-ups preserve controls; manual edits survive delayed responses; shared views restore without generation.
-- The chat summarizes the current page, cites the right case-study sources, and redirects private or sensitive questions.
-- Mobile chat remains stable while the on-screen keyboard opens, resizes, and closes.
-- `ASSISTANT_EVAL_URL=https://your-domain/api/chat npm run eval:assistant` passes its intent and evidence thresholds.
-
-`npm run eval:portfolio -- --help` documents explicitly opted-in live evaluation and request budgets. Local authored tests and mocked provider contracts do not establish deployed model quality. See [the backend research and verification record](docs/audits/genui-backend-2026-11-02.md) for architecture decisions and limits.
+`AGENTS.md` has the design decisions and how each part works. Read it before changing anything.

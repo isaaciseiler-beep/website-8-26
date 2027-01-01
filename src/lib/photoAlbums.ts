@@ -507,5 +507,5 @@ export const featuredPhotos = FEATURED.flatMap(([folder, file, ratio], index) =>
   if (!album || !stored) return [];
   const id = String(index).padStart(2, "0");
   const photo = photoUrl(album.folder, stored, album.baseUrl);
-  return [{ folder, location: album.location, photo, ratio, slice: `/photo-strip/${id}-c.webp`, small: `/photo-strip/${id}-s.jpg`, large: `/photo-strip/${id}-l.jpg` }];
+  return [{ folder, location: album.location, photo, ratio, large: `/photo-strip/${id}-l.jpg` }];
 });

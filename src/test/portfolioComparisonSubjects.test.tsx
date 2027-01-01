@@ -3,8 +3,6 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { ProjectComparison } from '@/components/canvas/PortfolioViews';
 import { initialPlan, localPlan } from '@/lib/canvas';
 import { composeLocal, POLICY_ID, TAIWAN_ID, reconcileComposition, resolveCanvasPlan, type Composition } from '@/lib/genui';
-import { analyzePortfolioRequest } from '@/lib/portfolioRequestAnalysis';
-import { suggestExperiencePrompts } from '@/lib/experiencePrompts';
 
 afterEach(cleanup);
 const compose=(question:string,previous?:Composition)=>composeLocal(question,resolveCanvasPlan(question,initialPlan(),1,previous),previous);
@@ -40,10 +38,6 @@ describe('comparison subjects survive natural wording and benchmark history',()=
     expect(compose(question as string).blocks[0]).toMatchObject({kind:'comparison',projectIds:ids});
   });
 
-  it('keeps an unqualified standalone research request ambiguous',()=>{
-    expect(analyzePortfolioRequest('Show his research').kind).toBe('ambiguous');
-  });
-
   it('rejects a provider replay of the old scorecard for an unrelated new question',()=>{
     const history=compose('Show Michigan AI score');
     const question='What should I cook for dinner?';
@@ -71,11 +65,6 @@ describe('unspecified comparisons choose a subject before composing an answer',(
   it('clarifies generic experience comparisons without inventing a pair',()=>{
     for(const question of ['Compare experiences','Comparing experiences','Compare his projects']){
       const previous=compose('Show Michigan AI score');
-      const analysis=analyzePortfolioRequest(question);
-      expect(analysis.kind).toBe('ambiguous');
-      expect(analysis.projectIds).toEqual([]);
-      expect(analysis.choices.map(choice=>choice.projectId)).toContain(TAIWAN_ID);
-      expect(analysis.choices.map(choice=>choice.projectId)).toContain(POLICY_ID);
       expect(resolveCanvasPlan(question,initialPlan(),1,previous).layout).toBe('empty');
       expect(localPlan(question,initialPlan(),[],1).projectIds).toEqual([]);
       expect(reconcileComposition(question,compose('Compare Taiwan teaching and AI policy'),compose(question,previous),previous)).toBeNull();
@@ -84,16 +73,5 @@ describe('unspecified comparisons choose a subject before composing an answer',(
   it('keeps a clear current comparison and its actual subjects',()=>{
     const previous=compose('Compare Isaac’s Congress and Boehringer work');
     expect(compose('Compare experiences',previous).blocks[0]).toMatchObject({kind:'comparison',projectIds:previous.blocks[0].projectIds});
-    expect(analyzePortfolioRequest('Compare experiences',{projectIds:previous.blocks[0].projectIds,task:'comparison'}).kind).toBe('recognized');
-  });
-  it('suggests subject-first questions until two comparison subjects are established',()=>{
-    for(const question of ['compare','compare experiences','compare Taiwan']){
-      const suggestions=suggestExperiencePrompts(question);
-      expect(suggestions.length).toBeGreaterThan(0);
-      expect(suggestions.every(item=>item.aspect!=='comparison')).toBe(true);
-    }
-    const explicit=suggestExperiencePrompts('compare Congress and Boehringer');
-    expect(explicit[0]).toMatchObject({id:'compare-comms',topics:['congress','rebrand']});
-    expect(explicit[0].text).toMatch(/communications/);
   });
 });

@@ -1,7 +1,5 @@
 export const MOTION_EASE: [number, number, number, number] = [0.2, 0.78, 0.22, 1];
 export const MOTION_EASE_ENTER: [number, number, number, number] = [0.16, 1, 0.3, 1];
-export const MOTION_EASE_EXPLORE: [number, number, number, number] = [0.2, 0.85, 0.3, 1];
-export const MOTION_EASE_FOLD: [number, number, number, number] = [0.2, 0.85, 0.3, 1];
 export const MOTION_EASE_NAVIGATION: [number, number, number, number] = [0.12, 1, 0.22, 1];
 
 export const MOTION_DURATION = {
