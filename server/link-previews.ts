@@ -42,7 +42,7 @@ const NAMED: Array<[RegExp, title: string, url: string]> = [
   [/\bgroup chats?\b/, "Group chats in ChatGPT", "https://openai.com/index/group-chats-in-chatgpt/"],
   [/\b100 chats\b/, "The 100 Chats Project", "https://chatgpt.com/100chats-project"],
   [/\b(?:field guide|nine use cases)\b/, "Top chats from the Fulbright Taiwan lab", "https://edunewsletter.openai.com/p/top-chats-from-the-fulbright-taiwan"],
-  [/\bholding the line\b|\b(?:read|full|whole|pdf|copy)\b.*\bthesis\b/, "Holding the Line", "https://drive.google.com/file/d/1Z6-RR1Zw7z2RieJwVHdk0yOtycRIN1ia/view?usp=sharing"],
+  [/\bholding the line\b|\b(?:read|full|whole|pdf|copy)\b.*\bthesis\b/, "Holding the Line", "/files/holding-the-line.pdf"],
 ];
 /** The picture that sits beside a link on its project page, so its card shows the same one. */
 const PICTURES = new Map(projects.flatMap(project => project.sections.flatMap(section => {
@@ -50,7 +50,7 @@ const PICTURES = new Map(projects.flatMap(project => project.sections.flatMap(se
   const picture = !first ? undefined : first.type === "gallery" ? first.images?.[0]?.src : first.type === "video" ? first.poster : first.type === "image" ? first.src : undefined;
   return picture ? (section.links ?? []).slice(0, 1).map((link): [string, string] => [link.href, picture]) : [];
 })));
-const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+const host = (url: string) => new URL(url, `https://${HOME}`).hostname.replace(/^www\./, "");
 const linked = new Set(published.map(link => link.href));
 const news = (pattern: RegExp, id: number): [RegExp, LinkPreview | undefined] => {
   const item = newsItems.find(entry => entry.id === id);

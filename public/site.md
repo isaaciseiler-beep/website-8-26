@@ -102,7 +102,7 @@ I also came away more convinced that AI adoption lasts when it starts with the p
 ### Program materials
 
 - [Program workspace](https://notion.so/ChatGPT-Lab-x-Fulbright-Taiwan-261aaef174d680579138e8c1c658ab41)
-- [Program introduction](https://docs.google.com/presentation/d/1ZqOp_1KQte52BNBR5OBmOJThCufkNnBtVLBhNW_rkps/edit?slide=id.g38cd4d0aa4c_0_33#slide=id.g38cd4d0aa4c_0_33)
+- [Program introduction](https://seiler.page/files/chatgpt-lab-introduction.pdf)
 - [Conference workshop](https://pub-fa8ebd83ba8d4bf99e2e7f12e394fc2f.r2.dev/Artificial%20Intelligence%20in%20the%20Classroom.pdf)
 
 ---
@@ -231,9 +231,9 @@ There are 15 criteria worth 20 points, covering adoption, infrastructure, and em
 
 Only public evidence about generative AI counts. Internal tools, private memos, and other kinds of machine learning do not. The data is from August 2025 and is not updated live.
 
-- [Benchmark data](https://docs.google.com/spreadsheets/d/1BhOYYJF75hnKdcfi5IejWD8tHovsdnay/edit?usp=sharing&ouid=107923489516143255873&rtpof=true&sd=true)
-- [Methodology and background](https://docs.google.com/document/d/1jvnT2yJo47LchswQmj4DRZGEHYOoMGZB/edit)
-- [Recommendations to state leaders](https://docs.google.com/document/d/1z1hLEEtHXN6JlZp3XSpEGSV2wMdmoTHD/edit)
+- [Benchmark data](https://seiler.page/files/genai-benchmark-data.xlsx)
+- [Methodology and background](https://seiler.page/files/genai-benchmark-methodology.pdf)
+- [Recommendations to state leaders](https://seiler.page/files/genai-recommendations-to-state-leaders.pdf)
 - [Executive summary slides](https://docs.google.com/presentation/d/1jAaItGFd-F7s-wUSZRsxjfbmZnqmAT5V/edit?slide=id.p1#slide=id.p1)
 
 ---
@@ -314,7 +314,7 @@ Direct payments, advertising subsidies, and platform regulation are each controv
 
 ### Full thesis
 
-- [Read Holding the Line](https://drive.google.com/file/d/1Z6-RR1Zw7z2RieJwVHdk0yOtycRIN1ia/view?usp=sharing)
+- [Read Holding the Line](https://seiler.page/files/holding-the-line.pdf)
 
 ---
 

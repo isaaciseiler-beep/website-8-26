@@ -122,9 +122,9 @@ There are 15 criteria worth 20 points, covering adoption, infrastructure, and em
 
 Only public evidence about generative AI counts. Internal tools, private memos, and other kinds of machine learning do not. The data is from August 2025 and is not updated live.
 
-- [Benchmark data](https://docs.google.com/spreadsheets/d/1BhOYYJF75hnKdcfi5IejWD8tHovsdnay/edit?usp=sharing&ouid=107923489516143255873&rtpof=true&sd=true)
-- [Methodology and background](https://docs.google.com/document/d/1jvnT2yJo47LchswQmj4DRZGEHYOoMGZB/edit)
-- [Recommendations to state leaders](https://docs.google.com/document/d/1z1hLEEtHXN6JlZp3XSpEGSV2wMdmoTHD/edit)
+- [Benchmark data](https://seiler.page/files/genai-benchmark-data.xlsx)
+- [Methodology and background](https://seiler.page/files/genai-benchmark-methodology.pdf)
+- [Recommendations to state leaders](https://seiler.page/files/genai-recommendations-to-state-leaders.pdf)
 - [Executive summary slides](https://docs.google.com/presentation/d/1jAaItGFd-F7s-wUSZRsxjfbmZnqmAT5V/edit?slide=id.p1#slide=id.p1)
 
 The whole site in one file: https://seiler.page/site.md

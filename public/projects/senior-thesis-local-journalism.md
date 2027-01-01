@@ -74,6 +74,6 @@ Direct payments, advertising subsidies, and platform regulation are each controv
 
 ## Full thesis
 
-- [Read Holding the Line](https://drive.google.com/file/d/1Z6-RR1Zw7z2RieJwVHdk0yOtycRIN1ia/view?usp=sharing)
+- [Read Holding the Line](https://seiler.page/files/holding-the-line.pdf)
 
 The whole site in one file: https://seiler.page/site.md

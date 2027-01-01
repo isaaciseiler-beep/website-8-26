@@ -21,6 +21,6 @@ export default function LinkCard({ card }: { card: LinkPreview }) {
     </>
   );
   // Pages on this site open here. A file, or anywhere else, gets its own tab.
-  return url.startsWith("/") && !url.endsWith(".md") ? <Link className="ask-card" draggable={false} to={url}>{inside}</Link>
+  return url.startsWith("/") && !/\.\w+$/.test(url) ? <Link className="ask-card" draggable={false} to={url}>{inside}</Link>
     : <a className="ask-card" draggable={false} href={url} target="_blank" rel="noopener noreferrer">{inside}<span className="sr-only"> (opens in a new tab)</span></a>;
 }
