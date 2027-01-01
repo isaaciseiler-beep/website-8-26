@@ -5,6 +5,7 @@ import { ANSWER_CHOICES } from "./answerChoices";
 import { counts, leader, ranked, score } from "./aiIndexFindings";
 import type { LinkPreview } from "./chatClient";
 import type { LiveName } from "./live";
+import { SITE_CARD_ENTRY } from "./siteCard.mjs";
 import { projectItems } from "./siteContent";
 
 /**
@@ -160,12 +161,21 @@ const photos = say("Where has Isaac taken photos?", "Swipe through a few places.
 const guess = say("Can I guess Isaac’s top states?", "Which one scored higher?", "guess", project(STATES));
 const who = say("Who is Isaac?", "A generalist in AI, operations, and design, now at Summation.", "career");
 
+/** About the site itself, in the words of its own card. */
+const site: LinkPreview = { url: SITE_CARD_ENTRY.href, title: SITE_CARD_ENTRY.title, site: "Work", image: SITE_CARD_ENTRY.image };
+const aboutSite = [
+  say("What makes Isaac’s website different?", "It’s made for people and their AI agents. Every page also comes as plain text, and the chat can run on your own computer.", undefined, site),
+  say("Can my agent read Isaac’s site?", "Yes. It connects with one line in Claude Code or Codex, and answers come straight from his pages.", undefined, site),
+  say("How does Isaac’s AI check facts?", "What the small model says about him is checked against his notes before you see a word.", undefined, site),
+];
+
 /** On the homepage, one set for someone who has just arrived, then one for each project. The photos and the music have the projects that aren't on the page. */
 export const HOME_SETS: SuggestionSet[] = [
   { ready: [start, career, best] },
   { part: `[data-topic="${OPENAI}"]`, ready: [lab, linked(OPENAI, "Where did OpenAI feature Isaac’s work?"), linked(OPENAI, "How did Isaac test Atlas?")] },
   { part: `[data-topic="${CONGRESS}"]`, ready: [story, linked(CONGRESS, "What did Isaac’s 100 Day Report show?"), linked(CONGRESS, "Who covered the story Isaac pitched?")] },
   { part: `[data-topic="${STATES}"]`, ready: [benchmark, linked(STATES, "How did Isaac score each state?"), guess] },
+  { part: `[data-topic="${SITE_CARD_ENTRY.id}"]`, ready: aboutSite },
   { part: '[data-topic="photos"]', ready: [photos, taiwan, linked(TAIWAN, "How did Isaac get OpenAI on board?")] },
   { part: '[data-topic="music"]', ready: [linked(THESIS, "What did journalists tell Isaac?"), linked(THESIS, "How did Isaac research local news?"), rebrand] },
 ];

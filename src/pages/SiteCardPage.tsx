@@ -1,17 +1,27 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { useSidebarState } from "@/lib/siteChrome";
+import Intro, { opensWithIntro } from "./site-card/Intro";
 import SiteCards from "./site-card/SiteCards";
 import { startSiteCard } from "./site-card/motion";
+import { SITE_CARD_ENTRY, SITE_ESSAY } from "@/lib/siteCard.mjs";
 import "./site-card-page.css";
 
 function Cards({ still }: { still: boolean }) {
   const root = useRef<HTMLElement>(null);
-  useEffect(() => startSiteCard(root.current!, still), [still]);
+  const [intro, setIntro] = useState(() => opensWithIntro(still));
+  const [ready, setReady] = useState(!intro);
+  const onReady = useCallback(() => setReady(true), []);
+  const onDone = useCallback(() => setIntro(false), []);
+  useEffect(() => ready ? startSiteCard(root.current!, still) : undefined, [ready, still]);
   return <main ref={root} className={`site-card beside-menu${still ? " is-still" : ""}`}>
-    <h1 className="sr-only">Site card</h1>
+    {intro && <Intro onReady={onReady} onDone={onDone} />}
+    {SITE_ESSAY.length ? <header className="essay">
+      <div className="essay-title"><h1>{SITE_CARD_ENTRY.title}</h1></div>
+      <div>{SITE_ESSAY.map(text => <p key={text}>{text}</p>)}</div>
+    </header> : <h1 className="sr-only">Site card</h1>}
     <SiteCards />
   </main>;
 }

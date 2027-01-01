@@ -70,11 +70,10 @@ test("homepage does not preload the route-only charts bundle", async ({ page }) 
   expect(resources.some((name) => /\/assets\/charts-[^/]+\.js/.test(name))).toBe(false);
 });
 
-test("the menu leads to the site card, and its foot to Privacy and Terms", async ({ page }) => {
+test("the homepage leads to the site card, and its foot to Privacy and Terms", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/work");
-  await page.getByRole("button", { name: /menu/i }).first().click();
-  await page.getByRole("link", { name: "Site card" }).click();
+  await page.goto("/");
+  await page.getByRole("link", { name: /Designing for People/ }).click();
   await expect(page).toHaveURL(/\/site-card$/);
   await expect(page.locator(".site-card .card")).toHaveCount(9);
   await page.getByRole("link", { name: "Privacy" }).click();
