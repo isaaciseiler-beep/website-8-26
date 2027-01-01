@@ -7,6 +7,8 @@ const TOP = 84, BOTTOM = -57, STRIP = 28;
 /** The world narrows towards the poles, so Mapbox's own fit, which looks at corners, cuts it off. This one measures it. */
 function fitWorld(map: MapboxMap) {
   const { clientWidth: width, clientHeight } = map.getContainer(), height = clientHeight - STRIP;
+  // Squeezed to nothing for a moment, it would fit itself to a size it can't come back from.
+  if (width < 3 || height < 3) return;
   const tall = () => [map.project([0, TOP]).y, map.project([0, BOTTOM]).y];
   map.jumpTo({ center: [0, 0], zoom: 0 });
   const [top, bottom] = tall();
