@@ -50,7 +50,7 @@ function Setup({ secret, database }: { secret: boolean; database: boolean }) {
   </>;
 }
 
-/** The last code sent from this tab. A code only works once, and a wrong one counts towards the lock, so none goes twice. */
+/** The last code sent from this tab. A code only works once, so none goes twice. */
 let sent = "";
 
 /** Six cards over one real field, so typing, pasting, autofill and backspace all work as they would in any field. */

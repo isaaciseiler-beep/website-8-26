@@ -134,7 +134,7 @@ it("answers only at its own address once live, and keeps Isaac out of the count 
   expect((await call("admin", "GET", {}, preview)).state).toBe("code");
   expect((await visit({ ...page, as: "ask" }, { ...preview, cookie: "uncounted=1" })).note).toBe("ask");
 });
-it("locks for everyone after five wrong codes, for longer each time", async () => {
+it("pauses after wrong codes, for longer each time", async () => {
   // All at once, from different places, still only gets five.
   const states = (await Promise.all(Array.from({ length: 12 }, () => enter(wrong())))).map(({ state }) => state);
   expect(states.filter(state => state === "wrong")).toHaveLength(5);
@@ -147,6 +147,39 @@ it("locks for everyone after five wrong codes, for longer each time", async () =
   await later(15);
   expect((await enter(codeAt(SECRET, step()))).state).toBe("in");
   expect(await rows("select misses, locked_until from admin_door")).toEqual([{ misses: 0, locked_until: null }]);
+});
+it("keeps a browser that has signed in before apart from the rest", async () => {
+  vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] });
+  const soon = () => vi.setSystemTime(Date.now() + 61_000);
+  const from = (cookie: string) => (code: string) => call("admin", "POST", { code }, { cookie });
+  const { cookies } = await enter(codeAt(SECRET, step()));
+  expect(cookies[2]).toMatch(/^admin_browser=.*; Path=\/api\/admin; Max-Age=15552000; HttpOnly; Secure; SameSite=Strict$/);
+  const session = cookies[0].split(";")[0], known = cookies[2].split(";")[0], mine = from(known);
+  // Alone it opens nothing.
+  expect((await call("admin", "GET", {}, { cookie: known })).status).toBe(401);
+  for (let tries = 0; tries < 5; tries += 1) expect((await enter(wrong())).state).toBe("wrong");
+  soon();
+  const code = codeAt(SECRET, step());
+  expect((await enter(code)).state).toBe("locked");
+  const again = await mine(code);
+  expect(again.state).toBe("in");
+  // It stays the same browser, and nobody else gets more tries out of it.
+  expect(again.cookies[2].split(".")[0]).toBe(known.split(".")[0]);
+  expect((await enter(codeAt(SECRET, step()))).state).toBe("locked");
+  // A code still works once, wherever it was used.
+  expect((await mine(code)).state).toBe("wrong");
+  // A changed or expired one is a stranger's.
+  for (const made of [known.slice(0, -1) + (known.endsWith("0") ? "1" : "0"), known.replace(/=[^.]+/, "=someone"), known.replace(/\.\d+\./, `.${Date.now() + 9e10}.`), "admin_browser=x"]) expect((await from(made)(code)).state).toBe("locked");
+  // It has limits of its own.
+  const states = (await Promise.all(Array.from({ length: 8 }, () => mine(wrong())))).map(({ state }) => state);
+  expect(states.filter(state => state === "locked").length).toBeGreaterThanOrEqual(4);
+  // A browser that is already signed in is remembered too, without becoming a new one each time.
+  const visited = await call("admin", "GET", {}, { cookie: `${session}; ${known}` });
+  expect(visited.cookies[1].split(".")[0]).toBe(known.split(".")[0]);
+  expect((await call("admin", "GET", {}, { cookie: session })).cookies[1]).toMatch(/^admin_browser=/);
+  vi.setSystemTime(Date.now() + 181 * 86_400_000);
+  await rows("update admin_door set locked_until = now() + interval '1 day'");
+  expect((await mine(codeAt(SECRET, step()))).state).toBe("locked");
 });
 it("stays shut until it is set up, and with a weak secret", async () => {
   vi.stubEnv("ADMIN_SECRET", "HELLO");
