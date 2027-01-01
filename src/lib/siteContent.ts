@@ -707,7 +707,7 @@ export const projectItems: ProjectItem[] = [
         paragraphs: [
           "With Pulse, ChatGPT goes first: I woke up to personalized research waiting for me. Over several days, I tested it on news, career planning, creative work, travel, and my move to Taiwan.",
           "When it got personal, it felt like magic. I asked for those moments to be easier to find and trust, with a more visible home for Pulse, compact cards, clearer sources, better preference controls, and fewer canned replies.",
-          "OpenAI's launch story featured my experience: Pulse used my calendar to catch an unused day of PTO and turn it into a plan.",
+          "OpenAI's launch story featured my experience.",
         ],
         links: [
           { label: "Meet ChatGPT Pulse", href: "https://openai.com/index/introducing-chatgpt-pulse/" },
@@ -729,7 +729,6 @@ export const projectItems: ProjectItem[] = [
         paragraphs: [
           "Atlas is OpenAI's browser, where the assistant understands the page you are on. I used early builds to research travel, translate pages from Mandarin, compare options, and turn what I found into an itinerary or a map.",
           "I kept coming back to the seam between browsing and chatting. I wanted the two to feel less like separate products, more control over the model doing the work, and recommendations that didn't look like ads.",
-          "What convinced me was the minutes it saved between a page, a question, and a decision.",
         ],
         links: [
           { label: "Meet ChatGPT Atlas", href: "https://openai.com/index/introducing-chatgpt-atlas/" },
