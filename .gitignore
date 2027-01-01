@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 .mcp-build
+# Fetched for each build (scripts/fetch-fonts.mjs). Its license does not allow sharing the files.
+public/fonts
 *.local
 .env
 .env.*

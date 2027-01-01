@@ -20,6 +20,7 @@ export default function ScrollManager({ location: presented, sequence, restoring
   useLayoutEffect(() => {
     const location = latest.current;
     const restore = restoring || first.current && shouldRestoreInitialScrollFor(location.pathname + location.search);
+    const opening = first.current;
     first.current = false;
     const saved = restore ? readNavigationPosition(location) : null;
     let stopped = false;
@@ -41,8 +42,8 @@ export default function ScrollManager({ location: presented, sequence, restoring
       const y = saved?.y ?? (anchor ? Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 64) : 0);
       window.scrollTo({ top: Math.min(y, max), left: 0, behavior: 'instant' });
       if (max >= y) {
-        // Focus the previous content link on return; otherwise announce the new main.
-        const subject = document.querySelector<HTMLElement>('main h1') ?? document.querySelector<HTMLElement>('main');
+        // Focus the previous content link on return; otherwise announce the new main. The first page of a visit is announced already, and Tab should start at its menu.
+        const subject = opening ? null : document.querySelector<HTMLElement>('main h1') ?? document.querySelector<HTMLElement>('main');
         if (subject && !link) subject.setAttribute('tabindex', '-1');
         (link ?? subject)?.focus({ preventScroll: true });
         stop();

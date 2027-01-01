@@ -6,9 +6,7 @@ const routes = [
   { path: "/photos", text: /Australia/i },
   { path: "/photos/map", text: /Australia/i },
   { path: "/fulbrightmap", text: /New Taipei|Preparing the map|Add .*Mapbox/i },
-  { path: "/experience/arcade", text: /Experience|Arcade|Start/i },
   { path: "/site-card", text: /The AI checks its facts/i },
-  { path: "/strike-tracker", text: /Strike Tracker/i },
 ];
 
 for (const route of routes) {

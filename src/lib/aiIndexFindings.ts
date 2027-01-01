@@ -24,7 +24,8 @@ const bands = [
   { label: "20 to 39", min: 20, tone: 0.36 },
   { label: "Under 20", min: -Infinity, tone: 0.24 },
 ];
-const bandOf = (value: number) => bands.find(band => value >= band.min)!;
+// By the score the page shows, so a 79.96, shown as 80.0, counts as 80.
+const bandOf = (value: number) => bands.find(band => Number(score(value)) >= band.min)!;
 export const toneOf = (value: number) => `hsl(var(--foreground) / ${bandOf(value).tone})`;
 export const counts = bands.map(band => ({ ...band, count: ranked.filter(state => bandOf(state.compositeScore) === band).length }));
 

@@ -44,15 +44,7 @@ Isaac Seiler helped carry the Boehringer Cares Foundation's new brand across its
 
 [Case study](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift) · [Full text](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md)
 
-## Raised $20k for Local St. Louis Organizations
-
-2025 · PROJECT
-
-A student-led philanthropy process by Isaac Seiler's WashU team evaluating and supporting St. Louis immigrant and refugee-serving nonprofits.
-
-[Case study](https://seiler.page/projects/stl-immigrant-refugee-support-grant-process) · [Full text](https://seiler.page/projects/stl-immigrant-refugee-support-grant-process.md)
-
-## Helping Shape OpenAI's Products Before Launch
+## Helping Shape OpenAI’s Products Before Launch
 
 2025 cohort · PROJECT
 

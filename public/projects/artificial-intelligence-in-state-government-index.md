@@ -85,9 +85,9 @@ Scores are out of 100, from August 2025.
 ## How scores spread
 
 - 80 and up: 5
-- 60 to 79: 12
+- 60 to 79: 13
 - 40 to 59: 15
-- 20 to 39: 14
+- 20 to 39: 13
 - Under 20: 10
 
 ## What’s missing

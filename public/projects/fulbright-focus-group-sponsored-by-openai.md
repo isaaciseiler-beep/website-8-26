@@ -12,7 +12,7 @@ During my Fulbright year in Taiwan, I kept noticing a gap between the general co
 
 Many people in my community were skeptical of AI or unsure how to use it well.
 
-I was already part of OpenAI's ChatGPT Lab, so I pitched the team on a local program for educators in Taiwan. With support from OpenAI and ChatGPT for Education, it became one of the first Local Labs to run.
+I was already part of OpenAI’s ChatGPT Lab, so I pitched the team on a local program for educators in Taiwan. With support from OpenAI and ChatGPT for Education, it became one of the first Local Labs to run.
 
 ## Six sessions
 
@@ -24,7 +24,7 @@ Their questions changed the later sessions. We spent less time on ChatGPT in the
 
 ## Nine use cases
 
-I reviewed the use cases from the sessions and wrote up nine practical ones that work across different kinds of teaching. OpenAI's ChatGPT for Education newsletter published the piece.
+I reviewed the use cases from the sessions and wrote up nine practical ones that work across different kinds of teaching. OpenAI’s ChatGPT for Education newsletter published the piece.
 
 - [Read the recap published with OpenAI](https://edunewsletter.openai.com/p/top-chats-from-the-fulbright-taiwan)
 

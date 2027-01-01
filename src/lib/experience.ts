@@ -188,22 +188,6 @@ export const experienceEntries: ExperienceEntry[] = [
     newsIds: [],
   },
   {
-    id: "scholten-campaign",
-    organization: "Scholten for Congress",
-    organizationUrl: "https://hillaryscholten.com/",
-    role: "Communications Director and Transition Aide",
-    period: "Jun 2022-Nov 2022",
-    location: "Grand Rapids, Michigan, United States",
-    image: "/experience/campaignscholten.jpeg",
-    paragraphs: [
-      "I worked across digital communications, content, events, and logistics on a competitive congressional campaign.",
-      "I helped run a cross-platform digital program generating 1M+ weekly impressions and $30k+ in organic fundraising. I also supported logistics for 100+ events with elected officials, cabinet secretaries, senators, and community leaders.",
-    ],
-    focus: ["digital strategy", "campaign operations", "audience growth", "event logistics"],
-    projectIds: [],
-    newsIds: [],
-  },
-  {
     id: "progressive-turnout-project",
     organization: "Progressive Turnout Project",
     organizationUrl: "https://turnoutpac.org/",

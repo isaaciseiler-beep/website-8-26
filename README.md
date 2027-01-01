@@ -9,7 +9,6 @@ Personal portfolio for [Isaac Seiler](https://seiler.page), built to present wor
 - A plain Ask box that answers questions about the work in a few sentences, alongside the permanent photography gallery.
 - Project case studies covering AI governance, local journalism, public-sector research, communications strategy, and reporting.
 - Source-bound contributions, processes, outcomes, comparisons, and government benchmark views; shareable state and read-only MCP tools.
-- A separate legacy page-aware chat assistant on `/classic`.
 - Photo and map routes for visual work and location-based storytelling.
 - SEO assets, sitemap files, Open Graph previews, `llms.txt`, and structured metadata.
 
@@ -98,18 +97,9 @@ The assistant uses Vercel Serverless Functions in `api/chat.ts`, builds evidence
 - `How can I contact Isaac?`
 - `Tell me about the Fulbright educator lab.`
 
-### Strike Tracker
+### Answer Ratings
 
-```bash
-STRIKE_TRACKER_ACCESS_CODE=replace-this
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your_anon_key
-# SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-```
-
-The Strike Tracker uses `api/strike-tracker.ts` for shared reads and writes. The page falls back to device-local counts when server storage is unavailable.
-
-Assistant feedback can use the same Supabase project. Run `supabase/assistant_feedback.sql`, set `SUPABASE_SERVICE_ROLE_KEY`. It keeps the rating and how the answer was made, never the question, the answer, or who asked.
+Assistant feedback can use a Supabase project. Run `supabase/assistant_feedback.sql`, and set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. It keeps the rating and how the answer was made, never the question, the answer, or who asked.
 
 ## Scripts
 

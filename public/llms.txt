@@ -16,8 +16,7 @@
 - [Investigating AI’s Impact on Journalism in Australia](https://seiler.page/projects/senior-thesis-local-journalism.md): Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, democratic accountability, media policy, and newsroom labor through qualitative interviews.
 - [Building a Congressional Operation from Scratch](https://seiler.page/projects/congressional-office-setup-100-day-report.md): Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.
 - [Bringing the Boehringer Cares Rebrand to Life](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md): Isaac Seiler helped carry the Boehringer Cares Foundation's new brand across its website, employee communications, newsletter, and volunteering programs.
-- [Raised $20k for Local St. Louis Organizations](https://seiler.page/projects/stl-immigrant-refugee-support-grant-process.md): A student-led philanthropy process by Isaac Seiler's WashU team evaluating and supporting St. Louis immigrant and refugee-serving nonprofits.
-- [Helping Shape OpenAI's Products Before Launch](https://seiler.page/projects/openai-product-testing-and-feedback.md): Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.
+- [Helping Shape OpenAI’s Products Before Launch](https://seiler.page/projects/openai-product-testing-and-feedback.md): Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.
 
 ## Notes on accuracy
 - Isaac took part in OpenAI's ChatGPT Lab and provided product feedback. That was a program, not a job at OpenAI.

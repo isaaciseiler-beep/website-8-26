@@ -7,7 +7,7 @@
     "dev": "vite",
     "eval:portfolio": "node scripts/evaluate-portfolio.mjs",
     "eval:assistant": "node scripts/evaluate-assistant.mjs",
-    "build": "npm run build:mcp && node scripts/verify-server-imports.mjs && vite build && node scripts/make-small-photo-copies.mjs && node scripts/generate-project-preview-pages.mjs && node scripts/add-content-policy.mjs",
+    "build": "node scripts/fetch-fonts.mjs && npm run build:mcp && node scripts/verify-server-imports.mjs && vite build && node scripts/make-small-photo-copies.mjs && node scripts/generate-project-preview-pages.mjs && node scripts/add-content-policy.mjs",
     "build:dev": "vite build --mode development",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e",
     "lint": "eslint .",
@@ -17,7 +17,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "build:mcp": "vite build --config vite.mcp.config.ts",
-    "predev": "npm run build:mcp"
+    "predev": "node scripts/fetch-fonts.mjs && npm run build:mcp"
   },
   "dependencies": {
     "@ai-sdk/mistral": "^4.0.69",
@@ -87,6 +87,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^9.32.0",
+    "@fontsource/jetbrains-mono": "^5.2.8",
     "@playwright/test": "^1.57.0",
     "@tailwindcss/typography": "^0.5.16",
     "@testing-library/jest-dom": "^6.6.0",

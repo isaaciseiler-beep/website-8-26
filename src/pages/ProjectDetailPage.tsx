@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
-import { Navigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import ProjectSourceLinks from "@/components/ProjectSourceLinks";
 import { useTheme } from "@/components/ThemeProvider";
 import { closeLine } from "@/lib/closeLine";
 import { projectItems, type ProjectMedia } from "@/lib/siteContent";
+import NotFound from "./NotFound";
 import ProjectLayout, { ProjectPicture, ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
 
-/** A post from X, as tall as X says it is, so it never scrolls inside its frame. Without scrolling="no", some browsers leave a white strip for a scroll bar. A plain link waits behind it, for when X is blocked. */
+/** A post from X, as tall as X says it is, so it never scrolls inside its frame. X hears nothing from a visitor until they ask for the post, so until then it is only its name and a link.
+ * Without scrolling="no", some browsers leave a white strip for a scroll bar. */
 function Post({ href, title, theme }: { href: string; title: string; theme: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
   // It keeps the look it loaded with, because changing it would load the whole post again.
   const [look] = useState(theme);
   const [height, setHeight] = useState<number>();
+  const [asked, setAsked] = useState(false);
   useEffect(() => {
     const heard = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.origin !== "https://platform.twitter.com") return;
@@ -22,10 +25,17 @@ function Post({ href, title, theme }: { href: string; title: string; theme: stri
     window.addEventListener("message", heard);
     return () => window.removeEventListener("message", heard);
   }, []);
+  if (!asked) return (
+    <div className="project-post-card">
+      <p>{title}</p>
+      <button type="button" onClick={() => setAsked(true)}>Load the post from X</button>
+      <a href={href} target="_blank" rel="noopener noreferrer">See it on X</a>
+    </div>
+  );
   return (
     <div className="project-post" style={{ height }}>
       {!height && <a href={href} target="_blank" rel="noopener noreferrer">See it on X</a>}
-      <iframe ref={frame} src={`https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=${look}&id=${href.split("/").pop()}`} title={title} scrolling="no" loading="lazy" allowFullScreen />
+      <iframe ref={frame} src={`https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=${look}&id=${href.split("/").pop()}`} title={title} scrolling="no" allowFullScreen />
     </div>
   );
 }
@@ -50,7 +60,7 @@ function Media({ media }: { media: ProjectMedia }) {
 export default function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
   const project = projectItems.find(item => item.id === id);
-  if (!project) return <Navigate to="/work" replace />;
+  if (!project) return <NotFound />;
 
   return (
     <ProjectLayout key={project.id} id={project.id} title={project.title} summary={project.summary} image={{ src: project.image, alt: project.imageAlt ?? project.title }}>

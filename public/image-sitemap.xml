@@ -62,22 +62,12 @@
     </image:image>
   </url>
   <url>
-    <loc>https://seiler.page/projects/stl-immigrant-refugee-support-grant-process</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.76</priority>
-    <image:image>
-      <image:loc>https://seiler.page/project-images/philanthropy-lab.jpg</image:loc>
-      <image:title>Raised $20k for Local St. Louis Organizations</image:title>
-      <image:caption>A student-led philanthropy process by Isaac Seiler&apos;s WashU team evaluating and supporting St. Louis immigrant and refugee-serving nonprofits.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://seiler.page/projects/openai-product-testing-and-feedback</loc>
     <changefreq>monthly</changefreq>
     <priority>0.76</priority>
     <image:image>
       <image:loc>https://seiler.page/project-images/chatgpt-campaign.jpg</image:loc>
-      <image:title>Helping Shape OpenAI&apos;s Products Before Launch</image:title>
+      <image:title>Helping Shape OpenAI’s Products Before Launch</image:title>
       <image:caption>Isaac Seiler joined the first cohort of OpenAI&apos;s ChatGPT Lab in spring 2025, tested early versions of Study Mode, Pulse, and Atlas, and gave feedback before launch.</image:caption>
     </image:image>
   </url>
