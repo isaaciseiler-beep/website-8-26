@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PHOTOS } from './photos';
 
 for (const width of [320, 1280]) test(`${width}: modal keyboard loops and Escape restore their opener`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
@@ -29,20 +30,13 @@ for (const width of [320, 1280]) test(`${width}: modal keyboard loops and Escape
 
 test('a first photograph communicates loading and recovers from an unavailable image', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/photos?album=Korea');
-  const first = page.locator('.album-photo-tile').first();
-  const src = await first.locator('img').getAttribute('src');
-  expect(src).toBeTruthy();
-  // Reload with this image held before the browser can warm its cache.
+  // Hold every album photo, so nothing is on the page for the viewer to start from.
   let release!: () => void;
   const waiting = new Promise<void>(resolve => { release = resolve; });
-  await page.route(url => url.pathname === new URL(src!, page.url()).pathname, async route => {
-    await waiting; await route.abort('failed');
-  });
-  await page.reload();
+  await page.route(PHOTOS, async route => { await waiting; await route.abort('failed'); });
+  await page.goto('/photos?album=Korea', { waitUntil: 'domcontentloaded' });
   try {
-    // Album order is shuffled per load, so open the same held source by its image.
-    const held = page.locator('.album-photo-tile').filter({ has: page.locator(`img[src=${JSON.stringify(src)}]`) });
+    const held = page.locator('.album-photo-tile').first();
     await held.click();
     await expect(page.getByText('Loading photograph…', { exact: true })).toBeVisible();
     const status = page.getByRole('status');
