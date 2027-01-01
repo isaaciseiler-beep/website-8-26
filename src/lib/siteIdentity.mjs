@@ -36,7 +36,7 @@ export const PORTRAIT = {
   alt: "Isaac Seiler smiling in a cap and gown, sitting on steps under a stone arch", credit: "Nicole Maric Photography",
 };
 
-/** Photos of the owner, best first, for image search and AI tools. About shows the same four (aboutPhotos.ts).
+/** Photos of the owner, best first, for image search and AI tools. About shows only the first (the owner's choice, 1 Jan 2027); the others are still named as photos of the person.
  * Never rename these files: image search ranks the address. */
 export const PORTRAITS = [
   { src: "/project-images/isaac-seiler-portrait.jpg", alt: "Isaac Seiler laughing, with one hand over half of his face" },
@@ -45,11 +45,11 @@ export const PORTRAITS = [
   { src: "/project-images/isaac-seiler-helicopter.jpg", alt: "Isaac Seiler in red sunglasses, standing on snow in front of a helicopter" },
 ];
 
-/** The only photos About may name. */
-export const ABOUT_IMAGES = PORTRAITS.map(({ src }) => src);
+/** The one photo on About, and the only one About may name. */
+export const ABOUT_PHOTO = PORTRAITS[0];
 
 /** One description of the person for search engines, shared by the app and the built pages. */
-export const personNode = (sameAs, photos = [PORTRAIT.src, PORTRAIT.square, ...ABOUT_IMAGES]) => ({
+export const personNode = (sameAs, photos = [PORTRAIT.src, PORTRAIT.square, ...PORTRAITS.map(({ src }) => src)]) => ({
   "@type": "Person", "@id": `${SITE_URL}/#person`, name: SITE_NAME, url: `${SITE_URL}/`,
   description: PROFILE_SUMMARY, email: "mailto:isaaciseiler@gmail.com", image: photos.map((src) => `${SITE_URL}${src}`),
   jobTitle: "Operations", worksFor: { "@type": "Organization", name: "Summation", url: "https://www.summation.com/" },
