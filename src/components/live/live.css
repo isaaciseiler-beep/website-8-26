@@ -105,7 +105,7 @@
 
 /* Newsrooms in large type, and the lit one's story. */
 .live-press > div { display: grid; justify-items: start; }
-.live-press button { min-height: 44px; font-size: 28px; line-height: 40px; letter-spacing: -.03em; opacity: .3; transition: opacity 200ms linear; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.live-press button { --outlet-height: 30px; min-height: 44px; font-size: 28px; line-height: 40px; letter-spacing: -.03em; opacity: .3; transition: opacity 200ms linear; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .live-press button[aria-pressed="true"] { opacity: 1; }
 .live-press a { display: block; min-height: 44px; padding-top: 10px; color: hsl(var(--foreground) / var(--quiet)); animation: ask-appear 260ms linear; }
 .live-press a > span:not(.sr-only) { white-space: nowrap; }

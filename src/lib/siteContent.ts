@@ -46,8 +46,6 @@ export interface ProjectSection {
   pullQuote?: string;
   /** Who said it. */
   quoteBy?: string;
-  /** Puts a picture beside a post, under the text. Text is always one column. */
-  layout?: "post";
   /** The last paragraph asks questions, and each gets its own line. */
   questions?: boolean;
   stats?: {
@@ -57,7 +55,7 @@ export interface ProjectSection {
 }
 
 export interface ProjectMedia {
-  type: "image" | "carousel" | "gallery" | "video" | "pdf" | "placeholder" | "x-post";
+  type: "image" | "carousel" | "gallery" | "video" | "pdf" | "placeholder";
   src?: string;
   width?: number;
   height?: number;
@@ -239,7 +237,6 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "State of the Union",
-        layout: "post",
         paragraphs: [
           "For the 2023 State of the Union, I organized a collaboration with the office of John James, a fellow Michigan freshman from the other party. What we made got more than 100,000 views across platforms.",
         ],
@@ -249,12 +246,7 @@ export const projectItems: ProjectItem[] = [
             src: `${CAP_COMMS_ASSET_BASE}/3ch.jpeg`,
             alt: "Isaac documenting the press scrum at the 2023 State of the Union.",
             caption: "The press scrum at the 2023 State of the Union.",
-            placement: "before-links",
-          },
-          {
-            type: "x-post",
-            title: "2023 State of the Union collaboration",
-            href: "https://x.com/RepScholten/status/1623105756609355776",
+            natural: true,
             placement: "before-links",
           },
         ],
@@ -697,7 +689,15 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "DevDay 2026",
         paragraphs: [
-          "I attended OpenAI's DevDay in San Francisco on September 29, 2026, and met Sam Altman.",
+          "OpenAI’s community team invited me to DevDay in San Francisco on September 29, 2026. I was able to talk about education and AI with Sam Altman, with a group of other students and people in education who came from across the United States and the world.",
+          "It was the biggest DevDay ever, with more than 20 major announcements. One was dots, always-on agents that get to know what matters to you and keep working on your behalf.",
+        ],
+        links: [
+          { label: "Read the DevDay 2026 recap", href: "https://openai.com/index/devday-2026-recap/" },
+        ],
+        media: [
+          { type: "image", placement: "top", natural: true, src: "/project-images/devday-keynote.jpg", width: 1600, height: 1200, alt: "A speaker on stage at DevDay beside a large screen reading “dots”, seen over a full crowd" },
+          { type: "image", placement: "bottom", natural: true, src: "/project-images/devday-group.jpg", width: 1600, height: 1200, alt: "A large group wearing blue lanyards, smiling and waving in front of tall windows" },
         ],
       },
     ],
