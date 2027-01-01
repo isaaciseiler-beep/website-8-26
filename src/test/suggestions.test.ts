@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HEADINGS } from "@/lib/aiIndexFindings";
 import { hiddenProjectIds, projectItems } from "@/lib/siteContent";
-import { OPENING } from "@/lib/aboutTalk";
 import { partOnScreen, ROWS } from "@/lib/suggestionPlace";
 import { ABOUT_SETS, followUp, HOME_SETS, projectSets, WORK_SETS } from "@/lib/suggestions";
 import { slugify } from "@/pages/project/ProjectLayout";
@@ -17,8 +16,7 @@ describe("the questions above the chat box", () => {
         expect(ask).toMatch(/Isaac/);
         expect(`${ask} ${text}`).not.toMatch(/hillary|scholten/i);
         expect(ask).toMatch(/\?$/);
-        // The bio is the one answer in Isaac's own voice.
-        if (ask !== OPENING.ask) expect(text.replace(/“[^”]*”/g, "")).not.toMatch(/\b(?:I|my|she|her)\b|undefined|NaN/);
+        expect(text.replace(/“[^”]*”/g, "")).not.toMatch(/\b(?:I|my|she|her)\b|undefined|NaN/);
       }
     }
   });

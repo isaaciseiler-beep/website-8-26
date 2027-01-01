@@ -8,7 +8,6 @@ import { ABOUT_PHOTOS } from "@/lib/aboutPhotos";
 import { education, honors, roles } from "@/lib/resume";
 import { ABOUT_SETS } from "@/lib/suggestions";
 import { loadLive } from "@/lib/live";
-import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
 
 const talk = (open?: string) => <MemoryRouter><AskBox talk={{ opening: OPENING, ready: READY, open }} /></MemoryRouter>;
 /** Everything in the newest answer. A list is written word by word, so no one element holds a whole name. */
@@ -23,8 +22,9 @@ describe("About as a conversation", () => {
   beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal("fetch", fetching); });
   afterEach(() => { cleanup(); forgetConversation(); fetching.mockReset(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
-  it("holds the whole bio and résumé word for word", () => {
-    expect(OPENING.paragraphs).toEqual(PROFILE_BIO);
+  it("holds the bio in third person and the résumé word for word", () => {
+    expect(OPENING.text).toMatch(/^A generalist in AI, operations, and design, now at Summation/);
+    [OPENING, ...READY].forEach(({ text }) => expect(text).not.toMatch(/\b(?:I|my|me)\b/));
     expect(READY.map(({ rows }) => rows).filter(Boolean)).toEqual([roles, education, honors]);
     READY.forEach(({ ask, text }) => { expect(ask.split(" ").length).toBeLessThanOrEqual(7); expect(ask + text).not.toMatch(/hillary|scholten/i); expect(ask).toContain("Isaac"); expect(ask + text).not.toMatch(/\b(you|your|my)\b/); });
     expect(new Set(READY.map(({ ask }) => ask)).size).toBe(READY.length);
@@ -33,7 +33,7 @@ describe("About as a conversation", () => {
   it("opens with the bio and gives every question its written answer without the AI", async () => {
     render(talk());
     await act(async () => { await vi.advanceTimersByTimeAsync(4200); });
-    PROFILE_BIO.slice(1).forEach(line => expect(screen.getByText(line)).toBeTruthy());
+    OPENING.paragraphs!.slice(1).forEach(line => expect(screen.getByText(line)).toBeTruthy());
     expect(screen.getAllByRole("button", { name: /\?$/ }).map(button => button.textContent)).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
     const rest = [...READY];
     while (rest.length) {
@@ -64,10 +64,10 @@ describe("About as a conversation", () => {
     const box = () => document.querySelector(".ask-box")!;
     const bio = () => document.querySelector(".ask-words")!.textContent;
     expect(box().getAttribute("data-opening")).toBe("empty");
-    expect(bio()).toBe(PROFILE_BIO.join(""));
+    expect(bio()).toBe(OPENING.paragraphs!.join(""));
     await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
     expect(box().getAttribute("data-opening")).toBe("writing");
-    expect(bio()).toBe(PROFILE_BIO.join(""));
+    expect(bio()).toBe(OPENING.paragraphs!.join(""));
     await act(async () => { await vi.advanceTimersByTimeAsync(2600); });
     expect(box().hasAttribute("data-opening")).toBe(false);
     page.unmount();
@@ -128,7 +128,7 @@ describe("About on a phone", () => {
     expect(document.querySelector(".ask-row")).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: OPENING.ask })[0]);
     await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
-    expect(document.querySelector(".ask-words")!.textContent).toBe(PROFILE_BIO.join(""));
+    expect(document.querySelector(".ask-words")!.textContent).toBe(OPENING.paragraphs!.join(""));
     expect(asked()).toHaveLength(0);
   });
 
