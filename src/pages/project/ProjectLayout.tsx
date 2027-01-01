@@ -1,15 +1,14 @@
-import { type ReactNode, useRef, useState } from "react";
-import { ChevronRight } from "lucide-react";
-import { Link } from "react-router-dom";
-import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import AskBox from "@/components/AskBox";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { closeLine } from "@/lib/closeLine";
 import { useSidebarState } from "@/lib/siteChrome";
-import { projectSets } from "@/lib/suggestions";
 import { nextProject } from "@/lib/siteContent";
+import { projectSets } from "@/lib/suggestions";
+import NextProject from "./NextProject";
 import { OpeningPicture, openingTitle, useOpening } from "./ProjectOpening";
 import ReadMore from "./ReadMore";
 import useFadeIn from "./useFadeIn";
@@ -17,6 +16,9 @@ import "../home/home.css";
 import "./project.css";
 
 export const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+/** Arriving in place, the title is already showing, and would blink if the page began any other way. */
+const AT_START = { "data-at-start": "" };
 
 interface ProjectLayoutProps {
   id: string;
@@ -32,44 +34,37 @@ export default function ProjectLayout({ id, summary, image, children }: ProjectL
   const offset = !useIsMobile() && sidebarOpen;
   const root = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLElement>(null);
-  useOpening(root);
+  // The page before has already glided this one's picture into place (NextProject.tsx), so it has to be there at once.
+  const { state } = useLocation();
+  const [inPlace] = useState(() => state?.inPlace === true);
+  // That is only true this once, not when someone comes back to it.
+  useEffect(() => { if (inPlace) window.history.replaceState({ ...window.history.state, usr: null }, ""); }, [inPlace]);
+  const next = nextProject(id);
+  const [leaving, setLeaving] = useState(false);
+  useOpening(root, inPlace);
   useFadeIn(page);
   const toggleSidebar = () => setSidebarOpen(open => !open);
 
   return (
-    <div ref={root} className="home project" data-project-id={id}>
+    <div ref={root} className="home project" data-project-id={id} {...(inPlace ? AT_START : {})}>
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
       <div className="home-page">
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
           <AskBox about={id} suggestions={projectSets(id)} />
         </div></div>
         <main ref={page} className="project-page">
-          <div className="project-title"><h1>{openingTitle(id)}</h1></div>
+          <div className="project-title"><h1>{openingTitle(leaving ? next.id : id)}</h1></div>
           <header className="project-opening">
             <div className="project-title-room" aria-hidden="true">{openingTitle(id)}</div>
-            <div className="project-opening-picture"><OpeningPicture id={id} {...image} /><ReadMore /></div>
+            <div className="project-opening-picture"><OpeningPicture id={id} {...image} arrives={inPlace ? "already" : "first"} /><ReadMore /></div>
           </header>
           <div className="project-text"><p>{closeLine(summary)}</p></div>
           {children}
-          <NextProject after={id} />
+          <NextProject id={next.id} image={next.image} onLeave={() => setLeaving(true)} />
         </main>
       </div>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
     </div>
-  );
-}
-
-/** The way on, with a picture of the next page. */
-function NextProject({ after }: { after: string }) {
-  const next = nextProject(after);
-  return (
-    <Link className="project-next" to={`/projects/${next.id}`}>
-      <span className="project-next-words">
-        <span>Next project</span>
-        <span>{next.title}<ChevronRight aria-hidden="true" strokeWidth={2.1} /></span>
-      </span>
-      <span className="project-next-picture loading-frame"><img src={sizedPhoto(next.image, "card")} alt="" loading="lazy" decoding="async" onError={event => showStoredPhoto(event.currentTarget, next.image)} /></span>
-    </Link>
   );
 }
 
