@@ -25,23 +25,24 @@ export default function SiteCards() {
       <section className="row">
         <About of="facts" />
         <div className="card">
-          <figure id="card-num">
-            <svg aria-hidden="true"></svg>
-            <div>
-              <small>My notes</small>
-              <p>
-                Isaac taught <b>20</b> educators in <b>Taiwan</b>
+          <figure
+            id="card-num"
+            role="img"
+            aria-label="Someone asks how many educators Isaac taught. The model answers 25. That number is not in Isaac’s notes, so it is crossed out, and the visitor gets the answer from the notes instead: 20."
+          >
+            <p className="asked">How many educators did Isaac teach?</p>
+            <div className="reply">
+              <p className="draft">
+                <span>Isaac</span> <span>taught</span>{" "}
+                <span className="wrong">
+                  25<i></i>
+                  <small>Not in my notes</small>
+                </span>{" "}
+                <span>educators</span> <span>in</span> <span>Taiwan.</span>
               </p>
-            </div>
-            <div>
-              <small>Model writes</small>
-              <p>
-                Isaac taught <b>25</b> educators in <b>Taiwan</b>
+              <p className="sent">
+                I’m not sure about that part. Isaac pitched and led a six-session ChatGPT lab for 20 educators in Taiwan, then published a field guide with OpenAI’s education team.
               </p>
-            </div>
-            <div>
-              <small>You see</small>
-              <p></p>
             </div>
           </figure>
         </div>
@@ -50,8 +51,7 @@ export default function SiteCards() {
         <About of="privacy" />
         <div className="card law">
           <div id="card-kept">
-            <svg viewBox="0 0 270 180" role="img" aria-label="The flag of the European Union">
-              <rect width="270" height="180" fill="#039" />
+            <svg viewBox="0 8 270 164" role="img" aria-label="The flag of the European Union">
               <g transform="translate(135 90)" fill="#fc0">
                 <polygon
                   points="0.00,-10.00 2.25,-3.09 9.51,-3.09 3.63,1.18 5.88,8.09 0.00,3.82 -5.88,8.09 -3.63,1.18 -9.51,-3.09 -2.25,-3.09"
@@ -142,32 +142,45 @@ export default function SiteCards() {
       <section className="row">
         <About of="layers" />
         <div className="card">
-          <figure id="card-ink" tabIndex={0} role="button" aria-label="Play it again">
-            <p>Stores 24 layers</p>
-            <div className="bars"></div>
-            <p>Runs 48 layers</p>
-            <div className="bars"></div>
+          <figure id="card-ink" role="img" aria-label="One row of 24 layers. A light runs along it, goes around the middle 12 three times, and a counter finishes on 48.">
+            <canvas aria-hidden="true"></canvas>
+            <p aria-hidden="true">0</p>
           </figure>
         </div>
       </section>
       <section className="row">
         <About of="agents" />
         <div className="card card-terminal">
-          <pre>
-            <i>{"$ "}</i>
-            <b></b>
-            {"\n"}
-            <i className="a">{"> "}</i>
-            <span></span>
-            {"\n"}
-            <i className="say"></i>
-            {"\n"}
-            <i className="a">{"> "}</i>
-            <span></span>
-          </pre>
-          <figure id="card-term" tabIndex={0} role="button" aria-label="Show another photo">
-            <canvas aria-hidden="true"></canvas>
-          </figure>
+          <div className="shell dark">
+            <div className="shell-bar" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+              <span>claude</span>
+            </div>
+            <div className="shell-body">
+              <pre>
+                <i>{"$ "}</i>
+                <b></b>
+                <i className="caret"></i>
+                {"\n"}
+                <i className="a">{"> "}</i>
+                <span></span>
+                {"\n"}
+                <i className="say"></i>
+                {"\n"}
+                <i className="a">{"> "}</i>
+                <span></span>
+              </pre>
+              <figure id="card-term" tabIndex={0} role="button" aria-label="Show the next one">
+                <canvas aria-hidden="true"></canvas>
+              </figure>
+              <div className="next" aria-hidden="true">
+                <i>{"> "}</i>
+                <b></b>
+              </div>
+            </div>
+          </div>
           <div className="who">
             <button type="button" aria-label="Claude" title="Claude">
               <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true">
@@ -194,14 +207,7 @@ export default function SiteCards() {
       <section className="row">
         <About of="search" />
         <div className="card bare">
-          <figure id="card-twin" tabIndex={0} role="slider" aria-label="From the page you see to the text AI reads" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
-            <div className="seen">
-              <h3>Mapping the Rise of AI Across State Government</h3>
-              <p>A benchmark of how U.S. state and territory governments are responding to generative AI, built from public evidence.</p>
-              <div>
-                <img src="/ai-state-index/pennsylvania-shapiro-960.avif" alt="" loading="lazy" decoding="async" />
-              </div>
-            </div>
+          <figure id="card-twin" role="img" aria-label="A page on this site turning into the plain text that AI reads, and back.">
             <pre className="read">
               <b>{"# Mapping the Rise of AI Across State Government"}</b>
               {`
@@ -253,7 +259,19 @@ I built this benchmark to see which state and territory governments are preparin
 | 34 | Tennessee | 38.9 |
 `}
             </pre>
-            <i></i>
+            <div className="sweep">
+              <div className="seen">
+                <h3>Mapping the Rise of AI Across State Government</h3>
+                <div>
+                  <img src="/ai-state-index/pennsylvania-shapiro-960.avif" alt="" loading="lazy" decoding="async" />
+                </div>
+              </div>
+            </div>
+            <div className="haze">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
           </figure>
         </div>
       </section>
