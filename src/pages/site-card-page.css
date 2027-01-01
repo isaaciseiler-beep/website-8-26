@@ -1,4 +1,4 @@
-/* The site card: nine cards about how the site is built. Words sit beside each card, in the menu's column, and every card is one grey, 3px from the next. */
+/* The site card: eight cards about how the site is built. Words sit beside each card, in the menu's column, and every card is one grey, 3px from the next. */
 .site-card {
   --say: clamp(18px, 2.1vw, 32px);
   --fade: 0.5s cubic-bezier(0.3, 0, 0.3, 1);
@@ -293,19 +293,6 @@ html:not(.dark) .site-card #card-num .asked {
   letter-spacing: 0;
   line-height: 24px;
   color: var(--soft);
-}
-
-/* Inkling: the number sits inside the loop */
-.site-card #card-ink p {
-  position: absolute;
-  inset: 0 0 auto;
-  display: grid;
-  place-items: center;
-  height: 60%;
-  font-size: clamp(64px, 9vw, 150px);
-  line-height: 1;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
 }
 
 /* page change: the site's own */
@@ -792,9 +779,6 @@ html:not(.dark) .site-card #card-num .asked {
     gap: 24px 28px;
   }
   .site-card #card-chat {
-    aspect-ratio: 1/1.05;
-  }
-  .site-card #card-ink {
     aspect-ratio: 1/1.05;
   }
   .site-card #card-num {

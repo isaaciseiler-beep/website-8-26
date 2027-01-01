@@ -564,10 +564,6 @@ It’s never sold, and there are no ads. In Europe, the law backs you up.
 
 A router sends each question to the quickest thing that can answer it. The big model is the last resort.
 
-### A small model thinks deeper
-
-That last resort is Inkling 2 Mini, an open model from Thinking Machines. It runs its middle layers three times for every word, so 24 layers do the work of 48.
-
 ### Optimized for your agent
 
 Read the whole site from a terminal. Connect with one line, ask a question, and the answer comes straight from my pages. Even the photos come back as text.

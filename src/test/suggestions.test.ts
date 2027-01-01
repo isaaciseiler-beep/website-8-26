@@ -51,7 +51,7 @@ describe("the one question after an answer", () => {
     }
     return asked;
   };
-  const home = HOME_SETS[1].ready[0];
+  const home = HOME_SETS[2].ready[0];
   const start: Lines = [{ from: "visitor", text: home.ask }, { from: "site", text: home.text, card: home.card }];
 
   it("stays with the project, then moves on, never repeats itself, and ends", () => {

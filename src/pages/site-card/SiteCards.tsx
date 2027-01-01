@@ -10,7 +10,7 @@ const About = ({ of }: { of: keyof typeof SITE_CARDS }) => (
   </div>
 );
 
-/** The nine cards. motion.ts draws inside them once, so this never renders again with anything different. */
+/** The eight cards. motion.ts draws inside them once, so this never renders again with anything different. */
 export default function SiteCards() {
   return (
     <>
@@ -136,15 +136,6 @@ export default function SiteCards() {
                 Inkling 2 Mini<span>4.7 seconds</span>
               </li>
             </ul>
-          </figure>
-        </div>
-      </section>
-      <section className="row">
-        <About of="layers" />
-        <div className="card">
-          <figure id="card-ink" role="img" aria-label="One row of 24 layers. A light runs along it, goes around the middle 12 three times, and a counter finishes on 48.">
-            <canvas aria-hidden="true"></canvas>
-            <p aria-hidden="true">0</p>
           </figure>
         </div>
       </section>

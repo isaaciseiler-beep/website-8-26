@@ -11,10 +11,6 @@ export const SITE_CARDS = {
   facts: { title: "The AI checks its facts", text: "Small models make things up. So what this one says about me is checked against my notes before you see a word." },
   privacy: { title: "Your data stays yours", text: "It’s never sold, and there are no ads. In Europe, the law backs you up." },
   routes: { title: "Every question takes the fastest route", text: "A router sends each question to the quickest thing that can answer it. The big model is the last resort." },
-  layers: {
-    title: "A small model thinks deeper",
-    text: "That last resort is Inkling 2 Mini, an open model from Thinking Machines. It runs its middle layers three times for every word, so 24 layers do the work of 48.",
-  },
   agents: {
     title: "Optimized for your agent",
     text: "Read the whole site from a terminal. Connect with one line, ask a question, and the answer comes straight from my pages. Even the photos come back as text.",
