@@ -4,6 +4,14 @@ Canonical: https://seiler.page/work
 
 Projects by Isaac Seiler: a state government AI index, AI literacy in Taiwan, product feedback to OpenAI, a congressional office, and journalism research.
 
+## Designing for People in the Agentic Age
+
+2026 · Site card
+
+How Isaac Seiler’s site works: an AI that can run on your laptop and checks its facts, private visits, pages AI can read, and motion that feels smooth.
+
+[Full text](https://seiler.page/site-card.md)
+
 ## Leading AI Literacy Efforts in Taiwan
 
 2026 · PROJECT

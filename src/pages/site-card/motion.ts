@@ -1133,7 +1133,7 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
     const say = (i) => {
       at = i;
       all.forEach((e, j) => e.classList.toggle("on", j === i));
-      const t = all[i].getAttribute("aria-label");
+      const t = all[i].firstElementChild.getAttribute("aria-label");
       if (name.lastElementChild.textContent === t) return;
       const e = document.createElement("span");
       e.textContent = t;

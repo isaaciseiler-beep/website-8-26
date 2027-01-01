@@ -1,6 +1,7 @@
 import { inspirationItems } from "@/lib/inspirationItems";
 import { albums, coverFor } from "@/lib/photoAlbums";
 import { education, honors, roles, type Line } from "@/lib/resume";
+import { SITE_CARD_ENTRY } from "@/lib/siteCard.mjs";
 import { hiddenProjectIds, newsItems, projectItems } from "@/lib/siteContent";
 
 export type SearchCategory = "projects" | "news" | "photos" | "about" | "inspiration" | "site";
@@ -243,9 +244,8 @@ const ABOUT: { title: string; lines: Line[]; tags: string[] }[] = [
   { title: "Education", lines: education, tags: [...RESUME, "degree", "school"] },
   { title: "Honors", lines: honors, tags: [...RESUME, "awards", "scholarships"] },
 ];
-/** The pages the menu and the site card lead to. */
+/** The other pages the menu and the site card lead to. */
 const SITE_PAGES = [
-  { title: "Site card", href: "/site-card", tags: ["colophon", "how this site is built", "stack", "credits"] },
   { title: "Portrait", href: "/portrait", tags: ["headshot", "picture of Isaac"] },
   { title: "Terminal", href: "/agents", tags: ["cli", "mcp", "api", "agents", "claude", "codex"] },
   { title: "Privacy", href: "/privacy", tags: ["cookies", "tracking", "data"] },
@@ -271,6 +271,19 @@ export const searchDocuments: SearchDocument[] = [
       keywords: [project.source, project.year, flattenProjectText(project)],
     };
   }),
+  {
+    id: SITE_CARD_ENTRY.id,
+    category: "projects" as const,
+    title: SITE_CARD_ENTRY.title,
+    subtitle: "Site card",
+    description: "",
+    href: SITE_CARD_ENTRY.href,
+    image: SITE_CARD_ENTRY.image,
+    date: SITE_CARD_ENTRY.year,
+    topics: ["design", "AI agents", "interface design"],
+    tags: ["site card", "colophon", "how this site is built", "stack", "credits"],
+    keywords: [],
+  },
   ...newsItems.filter((item) => !listed.has(item.href)).map((item) => {
     const meta = newsMetadata[item.id];
     return {
