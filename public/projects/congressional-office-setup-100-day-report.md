@@ -10,7 +10,7 @@ I joined the campaign as an intern. A year later, I was running communications f
 
 ## From campaign to office
 
-During the 2022 race, I took over the campaign's digital strategy and operations, including its online presence, public content, and photography. After the election, I moved to Washington, D.C., as the office's first staff member.
+During the 2022 race, I took over the campaign’s digital strategy and operations, including its online presence, public content, and photography. After the election, I moved to Washington, D.C., as the office’s first staff member.
 
 We started with no staff, no communications system, and no set way of working. I helped hire the first team, negotiate leases, plan the early strategy, and set goals for the first 100 days. In less than two months, we had staffed offices in Washington and West Michigan.
 
@@ -26,7 +26,7 @@ I learned what each reporter covered, what made a useful pitch, and how quickly 
 
 Then reports emerged that children were working in dangerous conditions at facilities in West Michigan.
 
-The story was bigger than one company or one region. It raised questions about migrant children, corporate accountability, and weak federal penalties. I developed the office's message, planned the press strategy, pitched reporters, and prepared interviews, connecting what was happening at home to proposed federal action.
+The story was bigger than one company or one region. It raised questions about migrant children, corporate accountability, and weak federal penalties. I developed the office’s message, planned the press strategy, pitched reporters, and prepared interviews, connecting what was happening at home to proposed federal action.
 
 The New York Times, Reuters, Bloomberg Law, Slate, MSNBC, and The Dispatch covered it. In Michigan, MLive, FOX 17, WWMT, and Michigan Advance kept it going.
 
@@ -43,7 +43,7 @@ I also secured national coverage on immigration, the economy, gun violence, fait
 
 In Michigan, I worked regularly with Michigan Radio, MLive, FOX 17, WOOD TV, WZZM, WWMT, regional business publications, and Spanish-language media. They covered town halls, district visits, infrastructure funding, workforce development, telehealth, childcare, prescription drug costs, and bipartisan immigration bills.
 
-- [Axios: Biden's D.C. crime decision strains House Democrats](https://www.axios.com/2023/03/04/biden-dc-crime-veto-house-democrats)
+- [Axios: Biden’s D.C. crime decision strains House Democrats](https://www.axios.com/2023/03/04/biden-dc-crime-veto-house-democrats)
 - [The Washington Post: A new generation in a divided House](https://www.washingtonpost.com/politics/2023/02/13/freshman-lawmakers-bipartisan-compromise/)
 - [CNN: Michigan voters and the national political picture](https://www.cnn.com/2023/05/05/politics/biden-enthusiasm-michigan-voters/index.html)
 - [The Dispatch: The prospects for immigration reform](https://thedispatch.com/article/does-a-new-immigration-reform-bill-have-a-chance/)
@@ -55,7 +55,7 @@ For the 2023 State of the Union, I organized a collaboration with the office of 
 
 ## The 100 Day Report
 
-I led the office's 100 Day Report. I collected and checked information from across the office, chose what to highlight, wrote and designed it, and coordinated its release to reporters and stakeholders.
+I led the office’s 100 Day Report. I collected and checked information from across the office, chose what to highlight, wrote and designed it, and coordinated its release to reporters and stakeholders.
 
 The numbers belong to the full team. My job was to make sure they were accurate and easy to understand.
 

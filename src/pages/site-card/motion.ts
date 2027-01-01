@@ -661,7 +661,7 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
         g.fill();
       });
       g.globalAlpha = 1;
-      stops.forEach((e, j) => (e.style.opacity = 0.5 + 0.5 * Math.max(lit[j], ...runs.filter((o) => o.r === j && o.t < 1).map((o) => soft(clamp(1 - ((1 - o.t) * TIME[j]) / 0.3))))));
+      stops.forEach((e, j) => (e.style.opacity = 0.7 + 0.3 * Math.max(lit[j], ...runs.filter((o) => o.r === j && o.t < 1).map((o) => soft(clamp(1 - ((1 - o.t) * TIME[j]) / 0.3))))));
     };
     const add = () => {
       runs.push({ r: plan[n], t: 0 });

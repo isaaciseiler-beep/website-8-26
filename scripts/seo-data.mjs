@@ -257,19 +257,6 @@ export const projectSeo = {
     // Link previews can't read the page's AVIF cover.
     image: { url: projectCardImages.campaign, alt: "OpenAI’s ChatGPT finals campaign on a street wall" },
   },
-  "stl-immigrant-refugee-support-grant-process": {
-    title: "St. Louis Immigrant and Refugee Support Grant Process | Isaac Seiler",
-    description:
-      "A student-led philanthropy process by Isaac Seiler's WashU team evaluating and supporting St. Louis immigrant and refugee-serving nonprofits.",
-    keywords: [
-      "St. Louis immigrant refugee support",
-      "Philanthropy Lab",
-      "Casa de Salud",
-      "WashU philanthropy",
-      "student grantmaking",
-    ],
-    about: ["philanthropy", "St. Louis", "immigrant support", "nonprofits"],
-  },
 };
 
 export const priorityImages = [
@@ -332,7 +319,6 @@ export const projectPriorityOrder = [
   "senior-thesis-local-journalism",
   "congressional-office-setup-100-day-report",
   "boehringer-cares-foundation-rebrand-strategy-shift",
-  "stl-immigrant-refugee-support-grant-process",
   "openai-product-testing-and-feedback",
 ];
 
@@ -341,7 +327,6 @@ export const rssProjectIds = [
   "fulbright-focus-group-sponsored-by-openai",
   "artificial-intelligence-in-state-government-index",
   "congressional-office-setup-100-day-report",
-  "stl-immigrant-refugee-support-grant-process",
   "senior-thesis-local-journalism",
   "boehringer-cares-foundation-rebrand-strategy-shift",
 ];

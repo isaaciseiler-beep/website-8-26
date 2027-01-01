@@ -1,6 +1,11 @@
 /* A browser draws its typing cursor as tall as the field's first font says its letters are, which for Satoshi is half as tall again as they look.
    This font holds no letters, only a height that fits them, so the words stay in Satoshi and the cursor stands level with them. */
 @font-face { font-family: 'Caret'; src: url(data:font/woff2;base64,d09GMgABAAAAAAE0AAoAAAAAAtQAAADsAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAooPAE2AiQDBgsGAAQgBYE9ByAbLAIAHoVxm5PUhboTwotTPZbi+ad789x581ta1S5cUdYiGorzWkqj8NrZLjQpK1IQCSaYYsLPNw+UpDFbHicUSA8iYXcJZfIEmUYTmg905zOb3nDLs0cJLr/cqtvKi0EnPUDujnG/xhq12kStLAD5bOMCNBROlOBEd4GuC2tsNr7nIgKggY6GETOgg0hVsq2ytcUM8uT5TyyI/7nqHd58MZ9t2UJpIDb5pC2wJQCA2AJBUwIaAAB2vAqIAQHNZBBQM+41BrEzjwaU9EVs2QWaPedc5E4MmtsY6bdneW+p1tiT9JSjSvum22clAAA=) format('woff2'); font-display: block; }
+/* Served from this site (scripts/fetch-fonts.mjs). */
+@font-face { font-family: 'Satoshi'; src: url('/fonts/satoshi-300.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('/fonts/satoshi-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('/fonts/satoshi-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('/fonts/satoshi-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

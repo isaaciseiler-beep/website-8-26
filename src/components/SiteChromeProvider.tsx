@@ -95,11 +95,11 @@ export default function SiteChromeProvider({ children }: { children: ReactNode }
   }, []);
 
   return <SidebarStateContext.Provider value={sidebarState}><SiteChromeContext.Provider value={registry}><TerminalContext.Provider value={terminalState}>
+    {sidebar && <SidebarSurface {...sidebar.props} />}
     {children}
     {visiting && <div className="home visiting" data-leaving={visiting === 'leaving' || undefined} {...(visiting === 'here' ? {} : { inert: '' })}>
       <div className="home-page"><div className="home-pane"><div className="home-pane-inner"><AskBox /></div></div></div>
     </div>}
-    {sidebar && <SidebarSurface {...sidebar.props} />}
     {header && <SiteHeaderSurface {...header.props} />}
   </TerminalContext.Provider></SiteChromeContext.Provider></SidebarStateContext.Provider>;
 }

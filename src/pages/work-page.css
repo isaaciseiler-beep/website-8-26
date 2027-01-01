@@ -47,3 +47,5 @@
 }
 /* Photos don't open by touch, so the words can have that room. The picture keeps its size, and only the closed part shows. */
 @media (hover: none) { .work-item { grid-template-columns: minmax(0, 1fr) var(--shut-width); } .work-item-words { padding-right: 0; } }
+/* In a small window with a mouse, a photo stays shut too, or the titles would run one word to a line. */
+@container home (max-width: 559px) { @media (hover: hover) { .work-list { --wide: var(--shut-width); } } }

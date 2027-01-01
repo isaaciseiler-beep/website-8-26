@@ -4,9 +4,7 @@ The canonical website is https://seiler.page; this checkout is `isaaciseiler-bee
 
 - `/`: adaptive canvas and the photo strip.
 - `/photos`: photo albums (`/photos?album=…`).
-- `/classic`: previous homepage for comparison and rollback.
 - `/about`, `/work`, `/photos`, and all existing project routes remain available.
-- `/projects/adaptive-portfolio`: implementation notes and outstanding release gates.
 - `/agents`: public interface guide.
 - `/api/public/profile`, `/api/public/content`, `/api/public/search?q=Taiwan`, `/api/public/content/{id}`.
 - `/api/public/albums`, `/api/public/albums/{folder}`.

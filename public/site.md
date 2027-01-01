@@ -61,7 +61,7 @@ During my Fulbright year in Taiwan, I kept noticing a gap between the general co
 
 Many people in my community were skeptical of AI or unsure how to use it well.
 
-I was already part of OpenAI's ChatGPT Lab, so I pitched the team on a local program for educators in Taiwan. With support from OpenAI and ChatGPT for Education, it became one of the first Local Labs to run.
+I was already part of OpenAI’s ChatGPT Lab, so I pitched the team on a local program for educators in Taiwan. With support from OpenAI and ChatGPT for Education, it became one of the first Local Labs to run.
 
 ### Six sessions
 
@@ -73,7 +73,7 @@ Their questions changed the later sessions. We spent less time on ChatGPT in the
 
 ### Nine use cases
 
-I reviewed the use cases from the sessions and wrote up nine practical ones that work across different kinds of teaching. OpenAI's ChatGPT for Education newsletter published the piece.
+I reviewed the use cases from the sessions and wrote up nine practical ones that work across different kinds of teaching. OpenAI’s ChatGPT for Education newsletter published the piece.
 
 - [Read the recap published with OpenAI](https://edunewsletter.openai.com/p/top-chats-from-the-fulbright-taiwan)
 
@@ -184,9 +184,9 @@ Scores are out of 100, from August 2025.
 ### How scores spread
 
 - 80 and up: 5
-- 60 to 79: 12
+- 60 to 79: 13
 - 40 to 59: 15
-- 20 to 39: 14
+- 20 to 39: 13
 - Under 20: 10
 
 ### What’s missing
@@ -258,7 +258,7 @@ I started with three broad hunches. The interviews at least partly disproved all
 
 ### The job
 
-> “It's the social glue stuff.”
+> “It’s the social glue stuff.”
 >
 > Oliver, on what local papers do for a town
 
@@ -320,7 +320,7 @@ I joined the campaign as an intern. A year later, I was running communications f
 
 ### From campaign to office
 
-During the 2022 race, I took over the campaign's digital strategy and operations, including its online presence, public content, and photography. After the election, I moved to Washington, D.C., as the office's first staff member.
+During the 2022 race, I took over the campaign’s digital strategy and operations, including its online presence, public content, and photography. After the election, I moved to Washington, D.C., as the office’s first staff member.
 
 We started with no staff, no communications system, and no set way of working. I helped hire the first team, negotiate leases, plan the early strategy, and set goals for the first 100 days. In less than two months, we had staffed offices in Washington and West Michigan.
 
@@ -336,7 +336,7 @@ I learned what each reporter covered, what made a useful pitch, and how quickly 
 
 Then reports emerged that children were working in dangerous conditions at facilities in West Michigan.
 
-The story was bigger than one company or one region. It raised questions about migrant children, corporate accountability, and weak federal penalties. I developed the office's message, planned the press strategy, pitched reporters, and prepared interviews, connecting what was happening at home to proposed federal action.
+The story was bigger than one company or one region. It raised questions about migrant children, corporate accountability, and weak federal penalties. I developed the office’s message, planned the press strategy, pitched reporters, and prepared interviews, connecting what was happening at home to proposed federal action.
 
 The New York Times, Reuters, Bloomberg Law, Slate, MSNBC, and The Dispatch covered it. In Michigan, MLive, FOX 17, WWMT, and Michigan Advance kept it going.
 
@@ -353,7 +353,7 @@ I also secured national coverage on immigration, the economy, gun violence, fait
 
 In Michigan, I worked regularly with Michigan Radio, MLive, FOX 17, WOOD TV, WZZM, WWMT, regional business publications, and Spanish-language media. They covered town halls, district visits, infrastructure funding, workforce development, telehealth, childcare, prescription drug costs, and bipartisan immigration bills.
 
-- [Axios: Biden's D.C. crime decision strains House Democrats](https://www.axios.com/2023/03/04/biden-dc-crime-veto-house-democrats)
+- [Axios: Biden’s D.C. crime decision strains House Democrats](https://www.axios.com/2023/03/04/biden-dc-crime-veto-house-democrats)
 - [The Washington Post: A new generation in a divided House](https://www.washingtonpost.com/politics/2023/02/13/freshman-lawmakers-bipartisan-compromise/)
 - [CNN: Michigan voters and the national political picture](https://www.cnn.com/2023/05/05/politics/biden-enthusiasm-michigan-voters/index.html)
 - [The Dispatch: The prospects for immigration reform](https://thedispatch.com/article/does-a-new-immigration-reform-bill-have-a-chance/)
@@ -365,7 +365,7 @@ For the 2023 State of the Union, I organized a collaboration with the office of 
 
 ### The 100 Day Report
 
-I led the office's 100 Day Report. I collected and checked information from across the office, chose what to highlight, wrote and designed it, and coordinated its release to reporters and stakeholders.
+I led the office’s 100 Day Report. I collected and checked information from across the office, chose what to highlight, wrote and designed it, and coordinated its release to reporters and stakeholders.
 
 The numbers belong to the full team. My job was to make sure they were accurate and easy to understand.
 
@@ -417,45 +417,7 @@ These are from the 2025 rollout.
 
 ---
 
-## Raised $20k for Local St. Louis Organizations
-
-Canonical: https://seiler.page/projects/stl-immigrant-refugee-support-grant-process
-Year: 2025
-Author: Isaac Seiler
-
-A student-led philanthropy process by Isaac Seiler's WashU team evaluating and supporting St. Louis immigrant and refugee-serving nonprofits.
-
-### Overview
-
-In WashU's Philanthropy Lab course, students set grant priorities, review proposals, visit nonprofits in St. Louis, and decide how to divide the funding.
-
-My team focused on immigrant and refugee support, evaluating organizations by community need, mission fit, leadership strength, operational efficiency, reach, and their ability to convert grant dollars into direct service.
-
-The course awarded $70,900 to 22 local nonprofits at its April 2025 closing ceremony, with additional course grants bringing the 2025 total to $133,400.
-
-### Organizations Reviewed and Funded
-
-- Casa de Salud: medical care, mental health services, case management, and financial assistance for underinsured and uninsured immigrant and refugee families.
-- International Institute of St. Louis: refugee resettlement, medical and legal support, employment, housing, and cultural integration services.
-- IHELP: personalized English tutoring, citizenship preparation, life skills, and in-home or virtual support that reduces barriers like transportation and childcare.
-- Monarch Immigrant Services: long-standing social and legal services for immigrant and refugee communities across the region.
-
-### Decision
-
-We selected Casa de Salud because it matched our mission and served immigrant and refugee families through a model that combined medical care, mental health support, and case management.
-
-The class ultimately awarded Casa de Salud $17,100, the largest single grant of the 2025 cycle, after all student groups chose to contribute to its award.
-
-We also recommended support for IHELP and Monarch Immigrant Services because families settling in St. Louis need language, legal, and social services.
-
-### References
-
-- [WashU Philanthropy Lab Course Grants $71K to STL Orgs](https://gephardtinstitute.wustl.edu/washu-philanthropy-lab-course-grants-71k-to-stl-orgs/)
-- [The Philanthropy Lab at Washington University in St. Louis](https://thephilanthropylab.org/washington-university-in-st-louis/)
-
----
-
-## Helping Shape OpenAI's Products Before Launch
+## Helping Shape OpenAI’s Products Before Launch
 
 Canonical: https://seiler.page/projects/openai-product-testing-and-feedback
 Year: 2025 cohort
@@ -463,9 +425,9 @@ Author: Isaac Seiler
 
 Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.
 
-In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.
+In spring 2025, I joined the first cohort of OpenAI’s ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.
 
-I kept product diaries, joined feedback sessions, and worked on launch campaigns. I also brought a student's view to OpenAI leaders as they decided how to launch products and talk about them.
+I kept product diaries, joined feedback sessions, and worked on launch campaigns. I also brought a student’s view to OpenAI leaders as they decided how to launch products and talk about them.
 
 - [Read my one-year ChatGPT Lab reflection](https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf)
 
@@ -476,7 +438,6 @@ The first big project asked what college students are using ChatGPT for. Togethe
 Mine came from places I was already using it: research, writing, policy, and the small technical problems that can derail a day. I helped turn the examples into a public book.
 
 - [Explore the 100 Chats Project](https://chatgpt.com/100chats-project)
-- [Read 100 ways college students use ChatGPT](https://edunewsletter.openai.com/p/100-ways-college-students-are-using)
 
 ### Study Mode
 
@@ -486,9 +447,8 @@ I used the early version to think through graduate school and a five-year career
 
 When Study Mode launched, OpenAI featured my use case in its student stories.
 
-- [Explore Study Mode at OpenAI](https://openai.com/index/chatgpt-study-mode/)
+- [Explore Study Mode](https://openai.com/index/chatgpt-study-mode/)
 - [Watch the ChatGPT Instagram feature](https://www.instagram.com/chatgpt/reel/DNyG5VvXEZM/)
-- [Read my launch reflection](https://www.linkedin.com/posts/isaacseiler_this-is-a-game-changer-for-studentsand-learners-activity-7356073209227603973-IpU6)
 
 ### Back to School
 
@@ -504,23 +464,21 @@ With Pulse, ChatGPT goes first: I woke up to personalized research waiting for m
 
 When it got personal, it felt like magic. I asked for those moments to be easier to find and trust, with a more visible home for Pulse, compact cards, clearer sources, better preference controls, and fewer canned replies.
 
-OpenAI's launch story featured my experience: Pulse used my calendar to catch an unused day of PTO and turn it into a plan.
+OpenAI’s launch story featured my experience.
 
 - [Meet ChatGPT Pulse](https://openai.com/index/introducing-chatgpt-pulse/)
 
 ### Atlas
 
-Atlas is OpenAI's browser, where the assistant understands the page you are on. I used early builds to research travel, translate pages from Mandarin, compare options, and turn what I found into an itinerary or a map.
+Atlas is OpenAI’s browser, where the assistant understands the page you are on. I used early builds to research travel, translate pages from Mandarin, compare options, and turn what I found into an itinerary or a map.
 
-I kept coming back to the seam between browsing and chatting. I wanted the two to feel less like separate products, more control over the model doing the work, and recommendations that didn't look like ads.
-
-What convinced me was the minutes it saved between a page, a question, and a decision.
+I kept coming back to the seam between browsing and chatting. I wanted the two to feel less like separate products, more control over the model doing the work, and recommendations that didn’t look like ads.
 
 - [Meet ChatGPT Atlas](https://openai.com/index/introducing-chatgpt-atlas/)
 
 ### Group Chats
 
-The early idea was direct messages inside ChatGPT, and I couldn't say why I would use them. It got more interesting when several people and the assistant shared one room.
+The early idea was direct messages inside ChatGPT, and I couldn’t say why I would use them. It got more interesting when several people and the assistant shared one room.
 
 I tested it as the person running the group. The assistant often said too little or sounded canned. I wanted people to be able to set how active it was, so it could help without taking over.
 

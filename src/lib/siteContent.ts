@@ -16,7 +16,6 @@ const projectImg = {
   firstWebsite: `${PROJECT_IMG_BASE}/firstwebsite.jpg`,
   firstWebsitePreview: `${PROJECT_IMG_BASE}/firstwebsitepreview.jpg`,
   nonprofitNews: `${PROJECT_IMG_BASE}/nonprofitnews.jpg`,
-  philanthropyLab: `${PROJECT_IMG_BASE}/philanthropy-lab.jpg`,
   politicalConsult: `${PROJECT_IMG_BASE}/politicalconsult.jpg`,
   reporting: `${PROJECT_IMG_BASE}/reporting.jpg`,
 };
@@ -157,7 +156,7 @@ export const projectItems: ProjectItem[] = [
         heading: "What I Built",
         bullets: [
           "A preparedness score with 15 criteria, each based on public evidence.",
-          "A composite score that adjusts for each government's resources.",
+          "A composite score that adjusts for each government’s resources.",
           "Rankings for every state and territory, with a short explanation of each.",
           "Recommendations for state leaders, based on the gaps in the data.",
         ],
@@ -189,7 +188,7 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "From campaign to office",
         paragraphs: [
-          "During the 2022 race, I took over the campaign's digital strategy and operations, including its online presence, public content, and photography. After the election, I moved to Washington, D.C., as the office's first staff member.",
+          "During the 2022 race, I took over the campaign’s digital strategy and operations, including its online presence, public content, and photography. After the election, I moved to Washington, D.C., as the office’s first staff member.",
           "We started with no staff, no communications system, and no set way of working. I helped hire the first team, negotiate leases, plan the early strategy, and set goals for the first 100 days. In less than two months, we had staffed offices in Washington and West Michigan.",
         ],
         media: [
@@ -214,7 +213,7 @@ export const projectItems: ProjectItem[] = [
         heading: "The child labor story",
         paragraphs: [
           "Then reports emerged that children were working in dangerous conditions at facilities in West Michigan.",
-          "The story was bigger than one company or one region. It raised questions about migrant children, corporate accountability, and weak federal penalties. I developed the office's message, planned the press strategy, pitched reporters, and prepared interviews, connecting what was happening at home to proposed federal action.",
+          "The story was bigger than one company or one region. It raised questions about migrant children, corporate accountability, and weak federal penalties. I developed the office’s message, planned the press strategy, pitched reporters, and prepared interviews, connecting what was happening at home to proposed federal action.",
           "The New York Times, Reuters, Bloomberg Law, Slate, MSNBC, and The Dispatch covered it. In Michigan, MLive, FOX 17, WWMT, and Michigan Advance kept it going.",
           "The coverage ran alongside a bipartisan bill to raise penalties for child labor violations, and continued as the federal government activated an interagency task force.",
         ],
@@ -232,7 +231,7 @@ export const projectItems: ProjectItem[] = [
           "In Michigan, I worked regularly with Michigan Radio, MLive, FOX 17, WOOD TV, WZZM, WWMT, regional business publications, and Spanish-language media. They covered town halls, district visits, infrastructure funding, workforce development, telehealth, childcare, prescription drug costs, and bipartisan immigration bills.",
         ],
         links: [
-          { label: "Axios: Biden's D.C. crime decision strains House Democrats", href: "https://www.axios.com/2023/03/04/biden-dc-crime-veto-house-democrats" },
+          { label: "Axios: Biden’s D.C. crime decision strains House Democrats", href: "https://www.axios.com/2023/03/04/biden-dc-crime-veto-house-democrats" },
           { label: "The Washington Post: A new generation in a divided House", href: "https://www.washingtonpost.com/politics/2023/02/13/freshman-lawmakers-bipartisan-compromise/" },
           { label: "CNN: Michigan voters and the national political picture", href: "https://www.cnn.com/2023/05/05/politics/biden-enthusiasm-michigan-voters/index.html" },
           { label: "The Dispatch: The prospects for immigration reform", href: "https://thedispatch.com/article/does-a-new-immigration-reform-bill-have-a-chance/" },
@@ -264,7 +263,7 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "The 100 Day Report",
         paragraphs: [
-          "I led the office's 100 Day Report. I collected and checked information from across the office, chose what to highlight, wrote and designed it, and coordinated its release to reporters and stakeholders.",
+          "I led the office’s 100 Day Report. I collected and checked information from across the office, chose what to highlight, wrote and designed it, and coordinated its release to reporters and stakeholders.",
           "The numbers belong to the full team. My job was to make sure they were accurate and easy to understand.",
         ],
         stats: [
@@ -293,49 +292,6 @@ export const projectItems: ProjectItem[] = [
             alt: "Isaac speaking with a congressional colleague outside the United States Capitol.",
             placement: "top",
           },
-        ],
-      },
-    ],
-  },
-  {
-    id: "stl-immigrant-refugee-support-grant-process",
-    title: "Raised $20k for Local St. Louis Organizations",
-    source: "PROJECT",
-    year: "2025",
-    summary:
-      "A WashU course where students decide how to grant money to St. Louis nonprofits. My team focused on immigrant and refugee support.",
-    image: projectImg.philanthropyLab,
-    sections: [
-      {
-        heading: "Overview",
-        paragraphs: [
-          "In WashU's Philanthropy Lab course, students set grant priorities, review proposals, visit nonprofits in St. Louis, and decide how to divide the funding.",
-          "My team focused on immigrant and refugee support, evaluating organizations by community need, mission fit, leadership strength, operational efficiency, reach, and their ability to convert grant dollars into direct service.",
-          "The course awarded $70,900 to 22 local nonprofits at its April 2025 closing ceremony, with additional course grants bringing the 2025 total to $133,400.",
-        ],
-      },
-      {
-        heading: "Organizations Reviewed and Funded",
-        bullets: [
-          "Casa de Salud: medical care, mental health services, case management, and financial assistance for underinsured and uninsured immigrant and refugee families.",
-          "International Institute of St. Louis: refugee resettlement, medical and legal support, employment, housing, and cultural integration services.",
-          "IHELP: personalized English tutoring, citizenship preparation, life skills, and in-home or virtual support that reduces barriers like transportation and childcare.",
-          "Monarch Immigrant Services: long-standing social and legal services for immigrant and refugee communities across the region.",
-        ],
-      },
-      {
-        heading: "Decision",
-        paragraphs: [
-          "We selected Casa de Salud because it matched our mission and served immigrant and refugee families through a model that combined medical care, mental health support, and case management.",
-          "The class ultimately awarded Casa de Salud $17,100, the largest single grant of the 2025 cycle, after all student groups chose to contribute to its award.",
-          "We also recommended support for IHELP and Monarch Immigrant Services because families settling in St. Louis need language, legal, and social services.",
-        ],
-      },
-      {
-        heading: "References",
-        links: [
-          { label: "WashU Philanthropy Lab Course Grants $71K to STL Orgs", href: "https://gephardtinstitute.wustl.edu/washu-philanthropy-lab-course-grants-71k-to-stl-orgs/" },
-          { label: "The Philanthropy Lab at Washington University in St. Louis", href: "https://thephilanthropylab.org/washington-university-in-st-louis/" },
         ],
       },
     ],
@@ -375,7 +331,7 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "The job",
-        pullQuote: "It's the social glue stuff.",
+        pullQuote: "It’s the social glue stuff.",
         quoteBy: "Oliver, on what local papers do for a town",
         paragraphs: [
           "Journalism has been insecure work for decades. Even so, every newsroom faces a talent shortage, regional ones most of all. Rural newsrooms also hesitate to hire graduates from the cities because of political differences.",
@@ -438,7 +394,7 @@ export const projectItems: ProjectItem[] = [
         heading: "Overview",
         paragraphs: [
           "In 2024, I decided I wanted to build my own consultancy, supporting local and federal candidates that I believed in by delivering digital and communications assets.",
-          "One of the campaigns I supported was Allyson Damikolas for Tustin Unified School Board in California. I led the campaign's digital and communications strategy, with the website functioning as the central hub for messaging, organizing, and voter-facing information.",
+          "One of the campaigns I supported was Allyson Damikolas for Tustin Unified School Board in California. I led the campaign’s digital and communications strategy, with the website functioning as the central hub for messaging, organizing, and voter-facing information.",
           "In addition to building the site, I managed social media messaging and supported rapid-response and crisis communications during high-pressure moments in the race.",
         ],
       },
@@ -454,7 +410,7 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "Final Products",
         links: [
-          { label: "Allyson's Campaign Website", href: "https://www.allysonfortustin.com/" },
+          { label: "Allyson’s Campaign Website", href: "https://www.allysonfortustin.com/" },
         ],
       },
     ],
@@ -466,7 +422,7 @@ export const projectItems: ProjectItem[] = [
     source: "PROJECT",
     year: "2026",
     summary:
-      "I pitched a local AI program for educators in Taiwan, led its six sessions, and shared what we learned with OpenAI's education newsletter and an international conference.",
+      "I pitched a local AI program for educators in Taiwan, led its six sessions, and shared what we learned with OpenAI’s education newsletter and an international conference.",
     image: projectImg.chatLab,
     lead:
       "During my Fulbright year in Taiwan, I kept noticing a gap between the general conversation about AI in education and the questions educators were asking.",
@@ -475,7 +431,7 @@ export const projectItems: ProjectItem[] = [
         heading: "The idea",
         paragraphs: [
           "Many people in my community were skeptical of AI or unsure how to use it well.",
-          "I was already part of OpenAI's ChatGPT Lab, so I pitched the team on a local program for educators in Taiwan. With support from OpenAI and ChatGPT for Education, it became one of the first Local Labs to run.",
+          "I was already part of OpenAI’s ChatGPT Lab, so I pitched the team on a local program for educators in Taiwan. With support from OpenAI and ChatGPT for Education, it became one of the first Local Labs to run.",
         ],
       },
       {
@@ -489,7 +445,7 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "Nine use cases",
         paragraphs: [
-          "I reviewed the use cases from the sessions and wrote up nine practical ones that work across different kinds of teaching. OpenAI's ChatGPT for Education newsletter published the piece.",
+          "I reviewed the use cases from the sessions and wrote up nine practical ones that work across different kinds of teaching. OpenAI’s ChatGPT for Education newsletter published the piece.",
         ],
         links: [
           { label: "Read the recap published with OpenAI", href: "https://edunewsletter.openai.com/p/top-chats-from-the-fulbright-taiwan" },
@@ -536,7 +492,7 @@ export const projectItems: ProjectItem[] = [
     source: "WORK",
     year: "2025",
     summary:
-      "I helped carry a new brand across the foundation's website, employee communications, and volunteering programs.",
+      "I helped carry a new brand across the foundation’s website, employee communications, and volunteering programs.",
     image: projectImg.biCares,
     lead:
       "The Boehringer Cares Foundation had a new brand direction. My job was to help turn it into finished work that employees and the public could see and use.",
@@ -594,7 +550,7 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "Final Products",
         links: [
-          { label: "2022 INN Index Report", href: "https://inn.org/research/inn-index/inn-index-2022/about-the-index/" },
+          { label: "2022 INN Index Report", href: "https://inn.org/research/inn-index/inn-index-2022/" },
         ],
       },
     ],
@@ -626,12 +582,12 @@ export const projectItems: ProjectItem[] = [
   },
   {
     id: "openai-product-testing-and-feedback",
-    title: "Helping Shape OpenAI's Products Before Launch",
+    title: "Helping Shape OpenAI’s Products Before Launch",
     question: "What did Isaac test for OpenAI?",
     source: "PROJECT",
     year: "2025 cohort",
     summary:
-      "What I tested, what I pushed on, and what launched as part of OpenAI's first ChatGPT Lab.",
+      "What I tested, what I pushed on, and what launched as part of OpenAI’s first ChatGPT Lab.",
     image: `${CHAT_LAB_ASSET_BASE}/backtoschool.avif`,
     imageAlt: "OpenAI’s ChatGPT finals campaign on a street wall, with hand-drawn doodles around two student prompts",
     sections: [
@@ -639,8 +595,8 @@ export const projectItems: ProjectItem[] = [
         heading: "Introduction",
         hideHeading: true,
         paragraphs: [
-          "In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.",
-          "I kept product diaries, joined feedback sessions, and worked on launch campaigns. I also brought a student's view to OpenAI leaders as they decided how to launch products and talk about them.",
+          "In spring 2025, I joined the first cohort of OpenAI’s ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.",
+          "I kept product diaries, joined feedback sessions, and worked on launch campaigns. I also brought a student’s view to OpenAI leaders as they decided how to launch products and talk about them.",
         ],
         links: [
           { label: "Read my one-year ChatGPT Lab reflection", href: "https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf" },
@@ -654,7 +610,6 @@ export const projectItems: ProjectItem[] = [
         ],
         links: [
           { label: "Explore the 100 Chats Project", href: "https://chatgpt.com/100chats-project" },
-          { label: "Read 100 ways college students use ChatGPT", href: "https://edunewsletter.openai.com/p/100-ways-college-students-are-using" },
         ],
         media: [
           {
@@ -676,9 +631,8 @@ export const projectItems: ProjectItem[] = [
           "When Study Mode launched, OpenAI featured my use case in its student stories.",
         ],
         links: [
-          { label: "Explore Study Mode at OpenAI", href: "https://openai.com/index/chatgpt-study-mode/" },
+          { label: "Explore Study Mode", href: "https://openai.com/index/chatgpt-study-mode/" },
           { label: "Watch the ChatGPT Instagram feature", href: "https://www.instagram.com/chatgpt/reel/DNyG5VvXEZM/" },
-          { label: "Read my launch reflection", href: "https://www.linkedin.com/posts/isaacseiler_this-is-a-game-changer-for-studentsand-learners-activity-7356073209227603973-IpU6" },
         ],
         media: [
           {
@@ -707,7 +661,7 @@ export const projectItems: ProjectItem[] = [
         paragraphs: [
           "With Pulse, ChatGPT goes first: I woke up to personalized research waiting for me. Over several days, I tested it on news, career planning, creative work, travel, and my move to Taiwan.",
           "When it got personal, it felt like magic. I asked for those moments to be easier to find and trust, with a more visible home for Pulse, compact cards, clearer sources, better preference controls, and fewer canned replies.",
-          "OpenAI's launch story featured my experience: Pulse used my calendar to catch an unused day of PTO and turn it into a plan.",
+          "OpenAI’s launch story featured my experience.",
         ],
         links: [
           { label: "Meet ChatGPT Pulse", href: "https://openai.com/index/introducing-chatgpt-pulse/" },
@@ -727,9 +681,8 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "Atlas",
         paragraphs: [
-          "Atlas is OpenAI's browser, where the assistant understands the page you are on. I used early builds to research travel, translate pages from Mandarin, compare options, and turn what I found into an itinerary or a map.",
-          "I kept coming back to the seam between browsing and chatting. I wanted the two to feel less like separate products, more control over the model doing the work, and recommendations that didn't look like ads.",
-          "What convinced me was the minutes it saved between a page, a question, and a decision.",
+          "Atlas is OpenAI’s browser, where the assistant understands the page you are on. I used early builds to research travel, translate pages from Mandarin, compare options, and turn what I found into an itinerary or a map.",
+          "I kept coming back to the seam between browsing and chatting. I wanted the two to feel less like separate products, more control over the model doing the work, and recommendations that didn’t look like ads.",
         ],
         links: [
           { label: "Meet ChatGPT Atlas", href: "https://openai.com/index/introducing-chatgpt-atlas/" },
@@ -749,7 +702,7 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "Group Chats",
         paragraphs: [
-          "The early idea was direct messages inside ChatGPT, and I couldn't say why I would use them. It got more interesting when several people and the assistant shared one room.",
+          "The early idea was direct messages inside ChatGPT, and I couldn’t say why I would use them. It got more interesting when several people and the assistant shared one room.",
           "I tested it as the person running the group. The assistant often said too little or sounded canned. I wanted people to be able to set how active it was, so it could help without taking over.",
         ],
         links: [
@@ -778,7 +731,6 @@ export const projectItems: ProjectItem[] = [
 ];
 
 export const hiddenProjectIds = new Set([
-  "stl-immigrant-refugee-support-grant-process",
   "communications-consultancy-supporting-local-candidates",
   "2022-institute-for-nonprofit-news-index-survey",
   "exclusive-interview-with-high-visibility-congressperson",
