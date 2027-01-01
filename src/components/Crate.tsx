@@ -1,5 +1,5 @@
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import PlayMark from "./PlayMark";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { crateDistance, crateRecord, crateRest, createWheelReader, GAP, type Glide, glideAt, sleevePose, startGlide } from "@/lib/crateMotion";
 import { musicAlbums, type MusicAlbum } from "@/lib/musicAlbums";
@@ -19,23 +19,6 @@ const artwork = (image: string) => stored(image).replace(/^(\/music-artwork\/.+)
 const NEAR = 5;
 /** TIDAL's album page once it is known, and a search for the album until then. */
 const tidalLink = ({ album, artist }: MusicAlbum) => `https://tidal.com/search?q=${encodeURIComponent(`${artist.split(",")[0]} ${album}`)}`;
-
-/** A thin ring around the button that fills as the preview plays. */
-function Progress({ playing, record, read }: { playing: boolean; record: number; read: () => number }) {
-  const ring = useRef<SVGCircleElement>(null);
-  const latest = useRef(read);
-  latest.current = read;
-  useEffect(() => {
-    let frame = 0;
-    const draw = () => {
-      if (ring.current) ring.current.style.strokeDashoffset = String(1 - latest.current());
-      if (playing) frame = requestAnimationFrame(draw);
-    };
-    draw();
-    return () => cancelAnimationFrame(frame);
-  }, [playing, record]);
-  return <svg className="crate-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" /><circle ref={ring} cx="20" cy="20" r="19" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} /></svg>;
-}
 
 /** An endless row of album covers, all one size. The one at the left edge is named on one line below it, with the player at the end of that line, and half of the third shows there is more. It moves only when someone moves it, and plays a preview of the record they land on. */
 export default function Crate() {
@@ -279,8 +262,7 @@ export default function Crate() {
         {preview.ready && current.status !== "missing" && (
           <div className="crate-sound" onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
             <button type="button" onClick={() => sound.current?.toggle(named)} aria-label={active ? "Pause preview" : "Play preview"}>
-              <Progress playing={current.status === "playing"} record={named} read={() => sound.current?.progress(named) ?? 0} />
-              {active ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+              <PlayMark playing={active} />
             </button>
           </div>
         )}

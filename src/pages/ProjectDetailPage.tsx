@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Play } from "lucide-react";
 import { Navigate, useParams } from "react-router-dom";
+import PlayMark from "@/components/PlayMark";
 import ProjectSourceLinks from "@/components/ProjectSourceLinks";
 import { useTheme } from "@/components/ThemeProvider";
 import { closeLine } from "@/lib/closeLine";
@@ -37,7 +37,7 @@ function Media({ media }: { media: ProjectMedia }) {
     <figure className="project-picture">
       <a className="project-video loading-frame" href={media.href} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${media.title}`}>
         {media.poster && <img src={media.poster} alt="" loading="lazy" decoding="async" />}
-        <span><Play aria-hidden="true" fill="currentColor" strokeWidth={0} /></span>
+        <span><PlayMark /></span>
       </a>
       <figcaption>{media.title}</figcaption>
     </figure>
