@@ -94,7 +94,7 @@ it.each([
   ["What awards has he won?", /Truman Scholarship in 2024, and was a Rhodes Scholarship finalist in 2025/],
   ["Was Isaac a teaching assistant?", /150-person seminar/],
   ["When did he write for Student Life?", /from 2023 to 2025/],
-  ["Has Isaac worked on a political campaign?", /Scholten for Congress in 2022/],
+  ["Has Isaac worked on a political campaign?", /In 2022, Isaac worked in communications at the DCCC/],
   ["What was the Progressive Turnout Project?", /2022 midterms/],
   ["Did Isaac start his own company?", /Isaac Seiler Strategies/],
   ["What other jobs has he had?", /Student Life/],

@@ -165,11 +165,6 @@ const projectMetadata: Record<string, { date: string; topics: string[]; tags: st
     topics: ["artificial intelligence", "journalism", "local news", "digital platforms", "democracy", "media policy"],
     tags: ["AI platforms", "Australia", "newsrooms", "platform dominance", "qualitative interviews", "labor precarity", "thesis"],
   },
-  "stl-immigrant-refugee-support-grant-process": {
-    date: "2025",
-    topics: ["philanthropy", "St. Louis", "public service", "grantmaking", "nonprofits"],
-    tags: ["Philanthropy Lab", "WashU", "Casa de Salud", "IHELP", "Monarch Immigrant Services", "immigrant support"],
-  },
   "communications-consultancy-supporting-local-candidates": {
     date: "2024",
     topics: ["campaign communications", "local elections", "digital strategy", "candidate websites"],

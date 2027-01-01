@@ -28,7 +28,7 @@ I started with three broad hunches. The interviews at least partly disproved all
 
 ## The job
 
-> “It's the social glue stuff.”
+> “It’s the social glue stuff.”
 >
 > Oliver, on what local papers do for a town
 

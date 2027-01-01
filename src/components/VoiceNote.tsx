@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import PlayMark from "./PlayMark";
 import type { Sound } from "@/lib/voice";
 
 let playing: HTMLAudioElement | null = null;
@@ -38,7 +38,7 @@ export default function VoiceNote({ sound }: { sound: Sound }) {
   return (
     <div className="ask-voice">
       <button type="button" onClick={toggle} aria-label={on ? "Pause your voice message" : "Play your voice message"}>
-        {on ? <Pause size={18} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={18} fill="currentColor" strokeWidth={0} aria-hidden="true" />}
+        <PlayMark playing={on} />
       </button>
       <span className="ask-voice-bars" aria-hidden="true">
         {sound.peaks.map((peak, index) => <i key={index} data-played={at > 0 && index / sound.peaks.length <= played || undefined} style={{ height: `${12 + peak * 88}%` }} />)}

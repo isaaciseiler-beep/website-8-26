@@ -1,5 +1,6 @@
 import type { SuggestionSet } from "@/components/Suggestions";
 import { OPENING, READY, type Ready } from "./aboutTalk";
+import { OTHER_JOBS } from "./resume";
 import { ANSWER_CHOICES } from "./answerChoices";
 import { counts, leader, medianScore, ranked, score } from "./aiIndexFindings";
 import type { LinkPreview } from "./chatClient";
@@ -46,8 +47,8 @@ const PROJECT_SETS: Record<string, SuggestionSet[]> = {
     ] },
     { part: from("Group Chats"), ready: [
       say("How did Isaac test Group Chats?", "As the person running the group. The assistant often said too little or sounded canned, so he asked for a way to set how active it is."),
-      say("How does Isaac judge a new product?", "With four questions. Does it make someone more capable? Can they see where the answer came from? Do they know what to do next? Does the launch story match the real experience?"),
-      say("What did Isaac learn about feedback?", "That finding bugs is the smaller part. The more useful part is connecting what a team built to the messy way people learn, plan, and make decisions."),
+      say("Did Isaac go to OpenAI’s DevDay?", "Yes. He attended DevDay 2026 in San Francisco on September 29, and met Sam Altman."),
+      say("When did Isaac join ChatGPT Lab?", "In spring 2025, as part of OpenAI’s first cohort."),
     ] },
   ],
   [CONGRESS]: [
@@ -162,7 +163,7 @@ const who = say("Who is Isaac?", "A generalist in AI, public policy, education, 
 /** On the homepage, one set for someone who has just arrived, then one for each project. The photos and the music have the projects that aren't on the page. */
 export const HOME_SETS: SuggestionSet[] = [
   { ready: [start, career, best] },
-  { part: `[data-topic="${OPENAI}"]`, ready: [lab, linked(OPENAI, "Where did OpenAI feature Isaac’s work?"), linked(OPENAI, "How does Isaac judge a new product?")] },
+  { part: `[data-topic="${OPENAI}"]`, ready: [lab, linked(OPENAI, "Where did OpenAI feature Isaac’s work?"), linked(OPENAI, "How did Isaac test Atlas?")] },
   { part: `[data-topic="${CONGRESS}"]`, ready: [story, linked(CONGRESS, "What did Isaac’s 100 Day Report show?"), linked(CONGRESS, "Who covered the story Isaac pitched?")] },
   { part: `[data-topic="${STATES}"]`, ready: [benchmark, linked(STATES, "How did Isaac score each state?"), guess] },
   { part: '[data-topic="photos"]', ready: [photos, taiwan, linked(TAIWAN, "How did Isaac get OpenAI on board?")] },
@@ -225,6 +226,7 @@ const ASKED: [RegExp, Ready][] = [
   [/^where (?:has|did) isaac (?:been|gone|go|travel|traveled|travelled)$/, photos],
   [topic("career|career path|resume|cv|work history|job history|experience|work experience|background|jobs|roles"), career],
   [/^where (?:has|did) isaac (?:work|worked)(?: before)?$/, career],
+  [/^(?:(?:what|which|any) )?other (?:jobs?|roles?)(?: (?:has|did|does) isaac (?:had|have|held|hold|done|do|worked|work))?$/, { id: "other-jobs", ask: "What other jobs has Isaac had?", text: OTHER_JOBS }],
   [topic("projects?|work|portfolio|case studies|best work"), worked],
   [/^what (?:has|did) isaac (?:worked on|work on|done|made|make|built|build)$/, worked],
   [topic("strengths|skills|superpowers?|specialty"), best],
@@ -244,6 +246,7 @@ const ASKED: [RegExp, Ready][] = [
   [topic("taiwan|fulbright|time in taiwan|teaching"), taiwan],
   [topic("thesis|interviews|journalism"), byAsk("What did journalists tell Isaac?")],
   [topic("openai|chatgpt lab|openai work"), lab],
+  [/^(?:(?:openai )?(?:devday|dev day)(?: 2026)?|(?:did|has|was) isaac (?:go to|gone to|attend|attended|at) (?:openai )?(?:devday|dev day)(?: 2026)?|(?:did|has) isaac (?:meet|met) sam altman)$/, byAsk("Did Isaac go to OpenAI’s DevDay?")],
 ];
 const NAMED = ranked.map(({ state }) => [state.toLowerCase().replace(/[^a-z ]/g, ""), state] as const).concat([["washington dc", "District of Columbia"]]).sort((a, b) => b[0].length - a[0].length);
 const stateIn = (words: string) => NAMED.find(([name]) => ` ${words} `.includes(` ${name} `));

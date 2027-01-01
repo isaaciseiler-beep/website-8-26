@@ -27,6 +27,7 @@ export const otherRoles: Array<Line & { years: string; said: string }> = [
   { name: "Teaching Assistant", detail: "WashU", years: "2024–2025", said: "Isaac was a teaching assistant in political science at WashU in spring 2024, then head teaching assistant in spring 2025 for a 150-person seminar, with a teaching team of 12." },
   { name: "Isaac Seiler Strategies", detail: "Founder and Consultant", years: "2024–2025", said: "Isaac founded a small consultancy, Isaac Seiler Strategies, in 2024. It helped local and federal candidates with websites, digital strategy, and rapid response, including Allyson Damikolas’s school board race in Tustin, California." },
   { name: "Student Life", detail: "Staff Writer", years: "2023–2025", said: "Isaac wrote for Student Life, WashU’s independent newspaper, from 2023 to 2025, mostly about campus politics, protest, elections, and free speech." },
-  { name: "Scholten for Congress", detail: "Digital Communications and Operations", years: "2022", said: "Isaac worked on Scholten for Congress in 2022, across digital communications, content, events, and logistics. The digital program he helped run made over 1M impressions a week." },
   { name: "Progressive Turnout Project", detail: "Fellow", years: "2022", said: "Isaac was a fellow with the Progressive Turnout Project for the 2022 midterms, training in messaging, organizing, and digital mobilization." },
 ];
+/** Said when someone asks for the rest. */
+export const OTHER_JOBS = "A few aren’t on the résumé: teaching assistant at WashU, staff writer at Student Life, a Progressive Turnout Project fellowship, and his own small consultancy.";

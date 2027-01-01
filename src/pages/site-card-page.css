@@ -212,7 +212,7 @@
   font-size: var(--say);
   line-height: 1.25;
   letter-spacing: -0.02em;
-  opacity: 0.5;
+  opacity: 0.7;
 }
 .site-card #card-chat li span {
   display: block;
@@ -531,6 +531,18 @@
     min-height: 7.75em;
   }
 }
+@media (max-width: 1023px) {
+  .site-card .laws div {
+    display: block;
+    padding-top: 16px;
+  }
+  .site-card .laws dd {
+    text-align: left;
+    font-size: var(--text-base);
+    letter-spacing: 0;
+    line-height: 24px;
+  }
+}
 @media (max-width: 767px) {
   .site-card {
     padding: var(--page-start) 24px 0;
@@ -543,20 +555,14 @@
   }
   .site-card .row {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
   }
   .site-card .row > * {
     width: 100%;
   }
-  .site-card h1 + .row {
-    flex-direction: column;
-  }
   .site-card .about,
   .site-card h1 + .row .about {
     position: static;
-    padding: 14px 0 0;
-  }
-  .site-card h1 + .row .about {
     padding: 0 0 20px;
   }
   .site-card .about h2 {
@@ -574,16 +580,6 @@
   }
   .site-card .card.card.bare {
     padding: 0;
-  }
-  .site-card .laws div {
-    display: block;
-    padding-top: 16px;
-  }
-  .site-card .laws dd {
-    text-align: left;
-    font-size: var(--text-base);
-    letter-spacing: 0;
-    line-height: 24px;
   }
   .site-card .law {
     gap: 40px;

@@ -84,7 +84,7 @@ const PROJECT_PROFILES: Record<
     role: "Communications director and office-launch contributor",
     skills: ["communications strategy", "press relations", "operations", "team building", "crisis communications", "reporting"],
     outcomes: ["Was the founding staffer of a congressional office, integral to early hiring, planning, and operations", "Built out the office's communications and digital program", "Built a local-to-national press network", "Led the 100 Day Report"],
-    metrics: ["1M+ weekly reach from an earlier 2022 campaign digital program, before the office", "$4M+ returned by the full office", "550 constituent cases", "9,569 constituent responses", "300+ meetings and visits"],
+    metrics: ["$4M+ returned by the full office", "550 constituent cases", "9,569 constituent responses", "300+ meetings and visits"],
     tags: ["Congress", "communications", "media", "press", "operations", "public service", "campaign"],
     limitations: ["Office-wide service metrics belong to the team; attribute Isaac's role to collecting, verifying, explaining, designing, and releasing them."],
   },

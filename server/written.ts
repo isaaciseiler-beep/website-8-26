@@ -1,5 +1,5 @@
 import { aiIndexStates } from "../src/lib/aiStateGovIndex.js";
-import { otherRoles } from "../src/lib/resume.js";
+import { OTHER_JOBS, otherRoles } from "../src/lib/resume.js";
 import { wantsToWrite } from "../src/lib/wantsToWrite.js";
 import type { AssistantIntent } from "./assistant.js";
 import { albumAsked, articleAsked, pageAsked, recordAsked } from "./link-previews.js";
@@ -87,7 +87,7 @@ const leading = [...aiIndexStates].sort((a, b) => b.compositeScore - a.composite
 const TOP_STATES = `${leading[0]} came out on top, then ${leading.slice(1, -1).join(", ")}, and ${leading[leading.length - 1]}. Scores are out of 100.`;
 
 /** No card: no page lists these. */
-const [assisting, consulting, reporting, scholten, turnout] = otherRoles.map(({ said }): BriefAnswer => ({ answer: said }));
+const [assisting, consulting, reporting, turnout] = otherRoles.map(({ said }): BriefAnswer => ({ answer: said }));
 
 // Checked in order. A string points to a published brief. A broad topic gives way to a project that matches better.
 const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boolean]> = [
@@ -96,8 +96,9 @@ const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boole
   [/\bisaac seiler strategies\b|\bconsult(?:ancy|ing|ant)\b|\bdamikolas\b|\btustin\b|\b(?:own|start\w*|found\w*) (?:a |his own |any )?(?:company|business|firm)\b/, consulting],
   [/\b(?:(?:write|writing|wrote|report\w*) (?:for )?)?student life\b|\bstaff writer\b|\b(?:student|campus|college|school) (?:newspaper|paper|reporter|journalist)\b/, reporting],
   [/\bprogressive turnout(?: project)?\b|\bturnout project\b/, turnout],
-  [/\b(?:scholten(?:'s)?(?: for congress)?(?: campaign)?|(?:political|congressional|election) campaigns?)\b/, scholten],
-  [/\b(?:other|all(?: of)?(?: the| his)?) (?:jobs?|roles?)\b|\b(?:jobs?|roles?)\b.*\b(?:not|aren't|isn't|left off|missing)\b.*\br[eé]sum[eé]\b/, { answer: "A few aren’t on the résumé: teaching assistant at WashU, staff writer at Student Life, a 2022 congressional campaign, a Progressive Turnout Project fellowship, and his own small consultancy." }],
+  [/\b(?:scholten(?:'s)? (?:for congress|campaign)|(?:political|congressional|election) campaigns?)\b/, { answer: "In 2022, Isaac worked in communications at the DCCC, which backs Democrats running for the U.S. House.", source: about }],
+  [/\bscholten\b/, "congressional-office-setup-100-day-report"],
+  [/\b(?:other|all(?: of)?(?: the| his)?) (?:jobs?|roles?)\b|\b(?:jobs?|roles?)\b.*\b(?:not|aren't|isn't|left off|missing)\b.*\br[eé]sum[eé]\b/, { answer: OTHER_JOBS }],
   [/^(?=.*\b(?:states?|governments?|index|benchmark)\b).*\b(?:highest|leading|rank(?:ed|s|ings?)?|most (?:ready|prepared)|(?:scor\w*|did) best|(?:top|best)(?: \w+)? (?:states?|governments?|scor\w*))\b/, { answer: TOP_STATES, source: { id: "artificial-intelligence-in-state-government-index", title: "Mapping the Rise of AI Across State Government", url: "/projects/artificial-intelligence-in-state-government-index" } }],
   [/\bhow old\b|\b(?:isaac's|his|their) age\b|\bwhat age\b/, { answer: "I don’t have a birthday, but I can guess. The college thesis was finished in 2025, so somewhere in the early to mid twenties." }],
   [/\b(?:republican|democrat|vote[sd]?|politic(?:s|al (?:views?|party))|girlfriend|boyfriend|single|married|dating|religio\w*)\b/, { answer: "That one’s Isaac’s to answer. I just work here." }],
@@ -115,6 +116,7 @@ const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boole
   [/\b(?:leaders?|leadership|manage[ds]?|manager|teams?)\b/, { answer: "Isaac led a ChatGPT lab for 20 educators in Taiwan, and ran communications as a congressional office’s founding staffer.", source: work }],
   [/\b(?:strengths?|strongest|skills?|good at|best at|hire|qualified|qualifications)\b/, { answer: "Isaac’s strengths are strategy, communications, research, and writing, along with a hands-on understanding of AI. The projects show each one at work.", source: work }],
   [/\blocal (?:ai|llms?|models?|language models?)\b|\balign(?:ment|ed)\b|\b(?:interface|ui|ux) design\b|\binterest(?:s|ed in)\b/, { answer: "Isaac is most interested in interface design, local AI models and model alignment.", source: about }],
+  [/\bdev ?day\b|\baltman\b/, { answer: "Isaac attended OpenAI’s DevDay in San Francisco on September 29, 2026, and met Sam Altman.", source: { id: "openai-product-testing-and-feedback", title: "Helping Shape OpenAI's Products Before Launch", url: "/projects/openai-product-testing-and-feedback" } }],
   [/\b(?:taiwan|fulbright|teach\w*|educat\w*|classrooms?)\b/, "fulbright-focus-group-sponsored-by-openai"],
   [/\b(?:congress\w*|capitol|press|100 day)\b/, "congressional-office-setup-100-day-report"],
   [/\b(?:states?|governments?|benchmark|index)\b/, "artificial-intelligence-in-state-government-index"],

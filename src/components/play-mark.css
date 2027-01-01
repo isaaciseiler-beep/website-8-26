@@ -1,0 +1,5 @@
+/* Stroked in its own color, which rounds the corners the way the line icons' ends are round. */
+.play-mark { display: block; width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; transition: scale 320ms var(--motion-ease); }
+@media (hover: hover) { :is(a, button):hover > .play-mark, a:hover > span > .play-mark { scale: 1.12; } }
+:is(a, button):active > .play-mark, a:active > span > .play-mark { scale: .94; transition-duration: 80ms; }
+@media (prefers-reduced-motion: reduce) { .play-mark.play-mark { scale: none; } }

@@ -12,7 +12,6 @@ import contactHandler from "./api/contact";
 import chatFeedbackHandler from "./api/chat-feedback";
 import { adminHandler } from "./server/admin";
 import { visitsHandler } from "./server/visits";
-import strikeTrackerHandler from "./api/strike-tracker";
 import tidalHandler from "./api/tidal";
 import writingHandler from "./api/writing";
 import transcribeHandler from "./api/transcribe";
@@ -102,16 +101,6 @@ const localApiPlugin = (mode: string): Plugin => ({
       const env = loadEnv(mode, process.cwd(), "");
       for (const key of ["MISTRAL_API_KEY", "MISTRAL_TRANSCRIBE_MODEL", "TRANSCRIBE_DAILY_CALL_LIMIT"]) applyEnv(key, env[key]);
       void transcribeHandler(request, response);
-    });
-    server.middlewares.use("/api/strike-tracker", (request, response) => {
-      const env = loadEnv(mode, process.cwd(), "");
-      applyEnv("STRIKE_TRACKER_ACCESS_CODE", env.STRIKE_TRACKER_ACCESS_CODE);
-      applyEnv("SUPABASE_URL", env.SUPABASE_URL);
-      applyEnv("SUPABASE_ANON_KEY", env.SUPABASE_ANON_KEY);
-      applyEnv("SUPABASE_SERVICE_ROLE_KEY", env.SUPABASE_SERVICE_ROLE_KEY);
-      applyEnv("VITE_SUPABASE_URL", env.VITE_SUPABASE_URL);
-      applyEnv("VITE_SUPABASE_ANON_KEY", env.VITE_SUPABASE_ANON_KEY);
-      void strikeTrackerHandler(request, response);
     });
   },
 });

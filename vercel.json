@@ -234,20 +234,20 @@
       ]
     },
     {
-      "source": "/isaac-seiler-resume(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        }
-      ]
-    },
-    {
       "source": "/assets/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
         }
       ]
     },
@@ -625,10 +625,6 @@
       "destination": "/projects/boehringer-cares-foundation-rebrand-strategy-shift/index.html"
     },
     {
-      "source": "/projects/stl-immigrant-refugee-support-grant-process",
-      "destination": "/projects/stl-immigrant-refugee-support-grant-process/index.html"
-    },
-    {
       "source": "/projects/openai-product-testing-and-feedback",
       "destination": "/projects/openai-product-testing-and-feedback/index.html"
     },
@@ -649,10 +645,6 @@
       "destination": "/site-card/index.html"
     },
     {
-      "source": "/experience/arcade",
-      "destination": "/index.html"
-    },
-    {
       "source": "/api/visits",
       "destination": "/api/chat-feedback?visits=1"
     },
@@ -671,10 +663,6 @@
     },
     {
       "source": "/fulbrightmap",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/strike-tracker",
       "destination": "/index.html"
     }
   ],
