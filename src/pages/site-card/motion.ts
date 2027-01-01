@@ -473,12 +473,38 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
         press();
       }
     };
+    // By itself the row goes from one photo to the next, slowly, to one end and back. It waits while someone is using it, and carries on once they stop.
+    let seen = false,
+      held = false,
+      way = 1;
+    watch(new IntersectionObserver((e) => (seen = e[0].isIntersecting), { threshold: 0.3 })).observe(fig);
+    box.addEventListener("pointerenter", (e) => (held = e.pointerType === "mouse"));
+    box.addEventListener("pointerleave", () => {
+      held = false;
+      used = true;
+    });
     once(fig, async () => {
       if (still) return;
-      for (const f of [() => go(7), () => go(10), turn, turn]) {
-        await wait(f === turn ? 1500 : 800);
-        if (used) return;
-        f();
+      await Promise.all(pics.map((p) => p.decode().catch(() => {})));
+      while (!stop.signal.aborted) {
+        await wait(1500);
+        if (used) {
+          used = false;
+          await wait(2500);
+        }
+        if (used || held || drag || frame || busy || !seen || document.hidden || order[at] !== box) continue;
+        if (!pics[to + way]) way = -way;
+        const from = to;
+        to += way;
+        const aim = to;
+        await run(2200, (k) => {
+          if (used || held || drag || frame || to !== aim) return;
+          const p = from + (aim - from) * k * k * k * (k * (k * 6 - 15) + 10);
+          m = { at: p, speed: 0, open: openAt(p, n) };
+          draw();
+        });
+        // Someone took over and left it between two photos.
+        if (!frame && !drag && !Number.isInteger(m.at)) go(to);
       }
     });
   });
@@ -797,7 +823,10 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
   near("#card-term", () => {
     // terminal: the real line for each app, then a photo from the site, printed in characters
     const fig = $("#card-term"),
-      card = fig.parentElement,
+      card = fig.closest(".card"),
+      app = $(".shell-bar span", card),
+      caret = $(".caret", card),
+      next = $(".next", card),
       line = $("pre b", card),
       [says, photo] = card.querySelectorAll("pre span"),
       [mark, , mark2] = card.querySelectorAll("pre .a, pre .say"),
@@ -806,14 +835,14 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
       asks = "Who is Isaac Seiler?",
       answer = "Isaac Seiler is a generalist who works in operations at Summation, an AI company.",
       shot = "Show me a photo",
-      ids = "15 11 42 22".split(" ");
+      ids = ["11", "39", "41"];
+    const apps = ["claude", "codex", "zsh"];
     const lines = ["claude mcp add -s user -t http isaac https://seiler.page/mcp", "codex mcp add isaac --url https://seiler.page/mcp", "npx skills add https://seiler.page"];
-    // Letters as big as the ones above, so only part of each photo fits. Which part: [across, down, how close].
+    // Letters as big as the ones above, so only bold shapes read: peaks against the sky, a low sun. Which part of each: [across, down, how close].
     const focus = [
-      [0.5, 0.35, 1.1],
-      [0.25, 0.5, 1.3],
-      [0.5, 0.75, 1.2],
-      [0, 0.5, 1.2],
+      [0.45, 0.47, 1.3],
+      [0.5, 0.62, 1.5],
+      [0.4, 0.3, 1.7],
     ];
     let lo = 0,
       hi = 1,
@@ -904,8 +933,13 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
           draw();
         }
       });
+      if (mine !== turn) return;
+      next.style.opacity = 1;
+      $("b", next).after(caret);
     };
     const type = async (el, text, mine) => {
+      if (mine !== turn) return;
+      el.after(caret);
       const { total, at } = retypeSteps(el.textContent, text);
       await run(still || !total ? 1 : Math.min(700, total * 16), (k) => {
         if (mine === turn) el.textContent = at(Math.round(total * k));
@@ -920,6 +954,8 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
         };
       which++;
       [...tabs.children].forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+      app.textContent = apps[i];
+      next.style.opacity = 0;
       says.textContent = reply.textContent = photo.textContent = "";
       mark.style.opacity = mark2.style.opacity = 0;
       rows = 0;
@@ -956,49 +992,25 @@ export function startSiteCard(root: HTMLElement, still: boolean) {
     once(fig, () => show(0));
   });
   near("#card-twin", () => {
-    // the page you see, and the text AI reads, either side of one line
-    const fig = $("#card-twin");
-    let x = 1,
-      turn = 0;
-    const set = (v) => {
-      x = clamp(v);
-      fig.style.setProperty("--x", x * 100 + "%");
-      fig.setAttribute("aria-valuenow", Math.round((1 - x) * 100));
-    };
-    const go = (v, ms) => {
-      const mine = ++turn,
-        a = x;
-      return run(still ? 1 : ms, (k) => {
-        if (mine === turn) set(a + (v - a) * bez(k));
-      });
-    };
-    const at = (e) => {
-      turn++;
-      const r = fig.getBoundingClientRect(),
-        v = clamp(((e.clientX - r.left) / r.width) * 1.1 - 0.05);
-      if (Math.abs(v - x) > 0.12) go(v, 260);
-      else set(v);
-    };
-    fig.onpointermove = (e) => {
-      if (e.pointerType === "mouse" || e.buttons) at(e);
-    };
-    fig.onpointerdown = at;
-    fig.onkeydown = (e) => {
-      const d = { ArrowLeft: -0.1, ArrowRight: 0.1 }[e.key];
-      if (d) {
-        e.preventDefault();
-        go(clamp(x + d), 240);
-      }
-    };
-    once(fig, async () => {
-      const mine = turn;
-      await wait(900);
-      if (turn !== mine) return;
-      await go(0.03, 1900);
-      const now = turn;
-      await wait(1300);
-      if (turn === now) go(0.5, 1500);
-    });
+    // The page turns into the text AI reads, and back, behind one soft edge. Only transforms move, so the browser can run it by itself:
+    // the page's window slides away while the page inside it slides the other way and so stays put, and the haze rides on the window's edge.
+    const fig = $("#card-twin"),
+      easing = "cubic-bezier(.45,.05,.25,1)";
+    const slide = (el, far) =>
+      el.animate(
+        [
+          { transform: "none", easing: "linear" },
+          { transform: "none", offset: 0.24, easing },
+          { transform: `translateX(${far})`, offset: 0.76, easing: "linear" },
+          { transform: `translateX(${far})` },
+        ],
+        { duration: 7000, iterations: Infinity, direction: "alternate" },
+      );
+    // Without motion it stays halfway (.is-still in the styles).
+    if (still) return;
+    const acts = [slide($(".sweep", fig), "-100%"), slide($(".seen", fig), "var(--reach)"), slide($(".haze", fig), "-100%")];
+    acts.forEach((a) => a.pause());
+    watch(new IntersectionObserver((e) => acts.forEach((a) => (e[0].isIntersecting ? a.play() : a.pause())), { threshold: 0.2 })).observe(fig);
   });
   once($("#card-lost"), () => {
     stops.push(startPointers($("#card-lost canvas"), still));

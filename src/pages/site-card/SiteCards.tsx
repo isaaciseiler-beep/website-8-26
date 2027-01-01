@@ -153,21 +153,36 @@ export default function SiteCards() {
       <section className="row">
         <About of="agents" />
         <div className="card card-terminal">
-          <pre>
-            <i>{"$ "}</i>
-            <b></b>
-            {"\n"}
-            <i className="a">{"> "}</i>
-            <span></span>
-            {"\n"}
-            <i className="say"></i>
-            {"\n"}
-            <i className="a">{"> "}</i>
-            <span></span>
-          </pre>
-          <figure id="card-term" tabIndex={0} role="button" aria-label="Show another photo">
-            <canvas aria-hidden="true"></canvas>
-          </figure>
+          <div className="shell">
+            <div className="shell-bar" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+              <span>claude</span>
+            </div>
+            <div className="shell-body">
+              <pre>
+                <i>{"$ "}</i>
+                <b></b>
+                <i className="caret"></i>
+                {"\n"}
+                <i className="a">{"> "}</i>
+                <span></span>
+                {"\n"}
+                <i className="say"></i>
+                {"\n"}
+                <i className="a">{"> "}</i>
+                <span></span>
+              </pre>
+              <figure id="card-term" tabIndex={0} role="button" aria-label="Show another photo">
+                <canvas aria-hidden="true"></canvas>
+              </figure>
+              <div className="next" aria-hidden="true">
+                <i>{"> "}</i>
+                <b></b>
+              </div>
+            </div>
+          </div>
           <div className="who">
             <button type="button" aria-label="Claude" title="Claude">
               <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true">
@@ -194,14 +209,7 @@ export default function SiteCards() {
       <section className="row">
         <About of="search" />
         <div className="card bare">
-          <figure id="card-twin" tabIndex={0} role="slider" aria-label="From the page you see to the text AI reads" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
-            <div className="seen">
-              <h3>Mapping the Rise of AI Across State Government</h3>
-              <p>A benchmark of how U.S. state and territory governments are responding to generative AI, built from public evidence.</p>
-              <div>
-                <img src="/ai-state-index/pennsylvania-shapiro-960.avif" alt="" loading="lazy" decoding="async" />
-              </div>
-            </div>
+          <figure id="card-twin" role="img" aria-label="A page on this site turning into the plain text that AI reads, and back.">
             <pre className="read">
               <b>{"# Mapping the Rise of AI Across State Government"}</b>
               {`
@@ -253,7 +261,19 @@ I built this benchmark to see which state and territory governments are preparin
 | 34 | Tennessee | 38.9 |
 `}
             </pre>
-            <i></i>
+            <div className="sweep">
+              <div className="seen">
+                <h3>Mapping the Rise of AI Across State Government</h3>
+                <div>
+                  <img src="/ai-state-index/pennsylvania-shapiro-960.avif" alt="" loading="lazy" decoding="async" />
+                </div>
+              </div>
+            </div>
+            <div className="haze">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
           </figure>
         </div>
       </section>

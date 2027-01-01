@@ -10,12 +10,12 @@ export const SITE_CARDS = {
   },
   agents: {
     title: "Optimized for your agent",
-    text: "Read the whole site from a terminal. Connect with one line, ask a question, and the answer comes straight from my pages. Even the photos print as text.",
+    text: "Read the whole site from a terminal. Connect with one line, ask a question, and the answer comes straight from my pages. It can look through my photos too.",
   },
   search: { title: "AI search can read every page", text: "Most AI crawlers can’t see a page the way you do. So each one has a twin in plain text." },
   motion: {
     title: "Every move feels smooth",
-    text: "Photos ride a critically damped spring, so they stop without a bounce. Click to turn the page: 320 milliseconds, at about 120 frames a second on my Mac.",
+    text: "Point at a photo and it opens on a critically damped spring, so it stops without a bounce. Click to turn the page: 320 milliseconds, at about 120 frames a second on my Mac.",
   },
   lost: { title: "Even getting lost is fun", text: "Ask for a page that isn’t here, and my photos turn to look at you." },
 };

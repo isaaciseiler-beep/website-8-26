@@ -307,56 +307,26 @@
   background: linear-gradient(hsl(var(--background)) 57%, hsl(var(--background) / 0.84) 65%, hsl(var(--background) / 0.5) 77%, hsl(var(--background) / 0.16) 90%, hsl(var(--background) / 0));
 }
 
+/* A page, and under it the text AI reads. The page shows through a window whose right edge fades out; the haze blurs what is under that edge. */
 .site-card #card-twin {
-  cursor: ew-resize;
-  touch-action: pan-y;
+  --edge: clamp(180px, 30vw, 440px);
+  --reach: calc(100cqw + var(--edge));
+  container-type: size;
   overflow: hidden;
-  --x: 100%;
-}
-.site-card #card-twin > * {
-  position: absolute;
-  inset: 0;
-  padding: 32px;
-}
-.site-card .seen {
-  z-index: 1;
-  background: hsl(var(--card-fill));
-  clip-path: inset(0 calc(100% - var(--x)) 0 0);
-  display: flex;
-  flex-direction: column;
-}
-.site-card .seen h3 {
-  margin: 0 0 8px;
-  font-size: var(--say);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-.site-card .seen p {
-  max-width: 36em;
-  margin-bottom: 20px;
-}
-.site-card .seen div {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  border-radius: 6px;
-  overflow: hidden;
-}
-.site-card .seen img {
-  position: absolute;
-  right: 0;
-  width: 126%;
-  height: 100%;
-  object-fit: cover;
-  max-width: none;
 }
 .site-card .read {
+  position: absolute;
+  inset: 0;
   margin: 0;
+  padding: 32px;
   background: hsl(var(--bar-fill));
   color: var(--soft);
   white-space: pre-wrap;
-  font: clamp(13px, 1.1vw, 16px)/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    clamp(13px, 1.1vw, 16px)/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
   overflow: hidden;
   columns: 2;
   column-gap: 64px;
@@ -366,13 +336,139 @@
   font-weight: 400;
   color: hsl(var(--foreground));
 }
-.site-card #card-twin > i {
-  z-index: 2;
-  inset: 0 auto 0 var(--x);
-  width: 2px;
-  margin-left: -1px;
-  padding: 0;
-  background: hsl(var(--foreground));
+.site-card :is(.sweep, .haze) {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--reach);
+  overflow: hidden;
+  pointer-events: none;
+}
+.site-card .sweep {
+  -webkit-mask-image: linear-gradient(to left, transparent calc(var(--edge) * 0.3), rgb(0 0 0 / 0.5) calc(var(--edge) * 0.5), #000 calc(var(--edge) * 0.7));
+  mask-image: linear-gradient(to left, transparent calc(var(--edge) * 0.3), rgb(0 0 0 / 0.5) calc(var(--edge) * 0.5), #000 calc(var(--edge) * 0.7));
+}
+.site-card :is(.sweep, .seen, .haze) {
+  will-change: transform;
+}
+.site-card .haze i {
+  position: absolute;
+  inset: 0 calc(var(--edge) * var(--in)) 0 auto;
+  width: calc(var(--edge) * (1 - 2 * var(--in)));
+  backdrop-filter: blur(var(--soften));
+  -webkit-backdrop-filter: blur(var(--soften));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 40%, #000 60%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 40%, #000 60%, transparent);
+}
+/* Each is narrower and softer than the last, so the blur deepens toward the middle of the edge. */
+.site-card .haze i:nth-child(1) {
+  --in: 0;
+  --soften: 3px;
+}
+.site-card .haze i:nth-child(2) {
+  --in: 0.12;
+  --soften: 8px;
+}
+.site-card .haze i:nth-child(3) {
+  --in: 0.24;
+  --soften: 18px;
+}
+/* A project page as it opens: its title at the bottom left, its picture down the right. */
+.site-card .seen {
+  display: grid;
+  grid-template-columns: 35.15% minmax(0, 1fr);
+  align-items: end;
+  width: 100cqw;
+  height: 100%;
+  padding: 32px;
+  background: hsl(var(--card-fill));
+}
+.site-card .seen h3 {
+  margin: 0;
+  padding-right: 24px;
+  font-size: clamp(24px, 2.9vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.site-card .seen div {
+  position: relative;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.site-card .seen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 50%;
+}
+.site-card.is-still :is(.sweep, .haze) {
+  transform: translateX(-50%);
+}
+.site-card.is-still .seen {
+  transform: translateX(calc(var(--reach) / 2));
+}
+/* A terminal window, in the site's greys. */
+.site-card .shell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border: 1px solid hsl(var(--foreground) / 0.12);
+  border-radius: var(--site-corner-radius);
+  background: hsl(var(--background));
+  overflow: hidden;
+}
+.site-card .shell-bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  background: hsl(var(--bar-fill));
+  color: var(--soft);
+  font-size: var(--text-small);
+}
+.site-card .shell-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: hsl(var(--foreground) / 0.22);
+}
+.site-card .shell-bar span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.site-card .shell-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 20px 14px;
+}
+.site-card .shell .caret {
+  display: inline-block;
+  width: 1ch;
+  height: 1.2em;
+  margin-left: 1px;
+  vertical-align: -0.22em;
+  background: hsl(var(--foreground) / 0.8);
+}
+.site-card .next {
+  margin-top: 10px;
+  opacity: 0;
+  white-space: pre;
+  font:
+    16px/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.site-card .next i:first-child {
+  color: var(--soft);
+  font-style: normal;
 }
 .site-card .card-terminal .who {
   display: flex;
@@ -406,7 +502,11 @@
   min-height: 6.2em;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: 16px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    16px/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
 }
 .site-card .card-terminal pre b {
   font-weight: 400;
@@ -416,7 +516,7 @@
   color: var(--soft);
 }
 .site-card #card-term {
-  margin-top: 16px;
+  margin-top: 12px;
   cursor: pointer;
 }
 
@@ -528,7 +628,7 @@
 
 @media (max-width: 1279px) {
   .site-card .card-terminal pre {
-    min-height: 7.75em;
+    min-height: 9.3em;
   }
 }
 @media (max-width: 767px) {
@@ -600,16 +700,36 @@
   .site-card #card-twin {
     aspect-ratio: 1/1.25;
   }
-  .site-card #card-twin > :not(i) {
+  .site-card .seen {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
     padding: 20px;
   }
-  .site-card #card-twin .read {
-    columns: auto;
+  .site-card .seen div {
+    flex: 1;
+    order: -1;
+    height: auto;
   }
-  .site-card .seen p {
-    font-size: 15px;
+  .site-card .seen img {
+    position: absolute;
+  }
+  .site-card .seen h3 {
+    padding: 0;
   }
   .site-card .read {
+    padding: 20px;
+    font-size: 13px;
+    columns: auto;
+  }
+  .site-card .card.card-terminal {
+    padding: 14px;
+  }
+  .site-card .shell-body {
+    padding: 12px 14px;
+  }
+  .site-card .next {
     font-size: 13px;
   }
   .site-card #card-num {
