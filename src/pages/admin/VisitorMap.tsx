@@ -30,7 +30,7 @@ function inks() {
 }
 
 /** One drawing of each country, with borders as the US draws them. */
-const ONE_EACH: FilterSpecification = ["all", ["==", ["get", "disputed"], "false"], ["any", ["==", ["get", "worldview"], "all"], ["in", "US", ["get", "worldview"]]]];
+const ONE_EACH: FilterSpecification = ["all", ["!=", ["get", "iso_3166_1"], "AQ"], ["==", ["get", "disputed"], "false"], ["any", ["==", ["get", "worldview"], "all"], ["in", "US", ["get", "worldview"]]]];
 
 /** Only land, in the page's own grey: the more views, the stronger. An outline in the same grey keeps small places in sight. */
 function mapStyle(views: Map<string, number>, ink: (strength: number) => string): StyleSpecification {
