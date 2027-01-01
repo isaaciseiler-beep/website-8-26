@@ -2,9 +2,13 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { SITE_URL, topLevelPages, projectPriorityOrder } from "./seo-data.mjs";
+import { INDEX_CSV, SITE_URL, topLevelPages, projectPriorityOrder } from "./seo-data.mjs";
 
 const read = (file) => fs.readFileSync(path.join("dist", file), "utf8");
+const jpegSize = (file) => {
+  const bytes = fs.readFileSync(path.join("dist", file));
+  for (let at = 2; at < bytes.length; at += 2 + bytes.readUInt16BE(at + 2)) if (bytes[at + 1] >= 0xc0 && bytes[at + 1] <= 0xc3) return [bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)];
+};
 const routes = [...topLevelPages.map(page => page.path), ...projectPriorityOrder.map(id => `/projects/${id}`), "/agents"];
 for (const route of routes) {
   const html = read(route === "/" ? "index.html" : `${route.slice(1)}/index.html`);
@@ -20,6 +24,12 @@ for (const route of routes) {
   assert.equal((html.match(/<h1/g) ?? []).length, 1, `One main heading: ${route}`);
   assert.ok(html.includes('classList.add("scripted")'), `Plain page stays hidden while the app loads: ${route}`);
   assert.ok(html.includes('type="application/rss+xml"'), `Feed discovery: ${route}`);
+  const title = html.match(/<title>([^<]*)/)[1].replaceAll("&amp;", "&"), description = html.match(/<meta name="description" content="([^"]*)/)[1];
+  assert.ok(title.length <= 70, `Search results cut this title: ${route}, ${title.length}`);
+  assert.ok(description.length <= 160, `Search results cut this description: ${route}, ${description.length}`);
+  const shared = new URL(html.match(/property="og:image" content="([^"]*)/)[1]);
+  assert.equal(shared.origin, SITE_URL, `The link preview is on this site: ${route}`);
+  assert.deepEqual(jpegSize(shared.pathname), [1200, 630], `The link preview is the size apps expect: ${route}`);
   const markdown = read(`${route === "/" ? "index" : route.slice(1)}.md`);
   assert.ok(markdown.includes("Canonical:") || route === "/agents", `Markdown: ${route}`);
 }
@@ -34,6 +44,7 @@ for (const id of projectPriorityOrder) {
   assert.match(work.dateCreated, /^\d{4}$/, `A real year: ${id}`);
   assert.ok(work.description.includes("Isaac Seiler"), `The description names Isaac: ${id}`);
 }
+assert.equal(read(INDEX_CSV).trim().split("\n").length, 57, "The index's file has a header and every government");
 const wholeSite = read("site.md");
 for (const id of projectPriorityOrder) assert.ok(wholeSite.includes(`Canonical: ${SITE_URL}/projects/${id}\n`), `Whole site includes ${id}`);
 assert.equal((wholeSite.match(/^# /gm) ?? []).length, 1, "One title in the whole site");

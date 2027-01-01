@@ -1,19 +1,8 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useState } from "react";
 import { ranked } from "@/lib/aiIndexFindings";
 import type { LiveProps } from "@/lib/live";
+import { ROWS } from "@/lib/stateSquares";
 
-/** Every government is one square, about where it is. The territories are the last row. */
-const ROWS = [
-  "Alaska,,,,,,,,,,Maine",
-  ",,,,,Wisconsin,,,,Vermont,New Hampshire",
-  "Washington,Idaho,Montana,North Dakota,Minnesota,Illinois,Michigan,,New York,Rhode Island,Massachusetts",
-  "Oregon,Nevada,Wyoming,South Dakota,Iowa,Indiana,Ohio,Pennsylvania,New Jersey,Connecticut,",
-  "California,Utah,Colorado,Nebraska,Missouri,Kentucky,West Virginia,Virginia,Maryland,Delaware,",
-  ",Arizona,New Mexico,Kansas,Arkansas,Tennessee,North Carolina,South Carolina,District of Columbia,,",
-  ",,,Oklahoma,Louisiana,Mississippi,Alabama,Georgia,,,",
-  "Hawaii,,,Texas,,,,,Florida,,",
-  "Guam,American Samoa,Northern Mariana Islands,,,,,,,Puerto Rico,Virgin Islands",
-].map(row => row.split(","));
 const WIDE = 11;
 /** In the order of the ranking, so the arrow keys go down it. */
 const places = ranked.map(one => { const row = ROWS.findIndex(names => names.includes(one.state)); return { ...one, row, column: ROWS[row]?.indexOf(one.state) ?? 0 }; });
