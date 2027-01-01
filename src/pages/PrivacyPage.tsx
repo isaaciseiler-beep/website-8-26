@@ -26,7 +26,7 @@ export default function PrivacyPage() {
       <p>I don’t store your name or IP address with it, or anything you type. Once the chat’s AI has moved to your computer, nothing from the chat is counted.</p>
       <p>The cookie lasts 180 days, and I clear out visits older than that. They sit in a private database at Neon, in Germany. I don’t sell them or use them for ads.</p>
       <h2>Other companies</h2>
-      <p>Vercel runs the site. Some things come straight from others: larger photos from Cloudflare, album covers and previews from TIDAL (a few covers from Spotify), the globe from Mapbox, pictures in my posts from Substack, and videos from YouTube. Each sees your IP address when it sends you something. A post from X loads only if you press its button.</p>
+      <p>Vercel runs the site. Some things come straight from others: larger photos from Cloudflare, album covers and previews from TIDAL (a few covers from Spotify), the globe from Mapbox, pictures in my posts from Substack, and videos from YouTube. Each sees your IP address when it sends you something.</p>
       <h2>Your choice</h2>
       <p role="status">{never ? "Your browser asks sites not to track you, so cookies are off." : off ? "Cookies are off." : allowed ? "Cookies are on. Turning them off also deletes the visits stored with yours." : "You haven’t chosen yet."}</p>
       {!never && <div className="privacy-choice">

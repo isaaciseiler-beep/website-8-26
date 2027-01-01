@@ -1,4 +1,5 @@
 import { type RefObject, useLayoutEffect } from "react";
+import { motionReduced } from "@/hooks/useMotionPreference";
 import { projectItems } from "@/lib/siteContent";
 import { ProjectPicture } from "./ProjectPicture";
 
@@ -20,26 +21,35 @@ export function OpeningPicture({ id, src, alt, arrives = "first" }: { id: string
   return <ProjectPicture src={src} alt={alt} eager={arrives !== "later"} atOnce={arrives === "already"} focus={OPENINGS[id]?.focus} />;
 }
 
-/** How far down the page the title has given way to the chat box. */
-const GIVES_WAY = 320;
+/** Scrolled this far down, the title gives way to the chat box. It comes back this near the top. The gap keeps a small wobble from playing both. */
+const LEAVES = 60;
+const RETURNS = 20;
+/** As long as the page switch (page-change.css). */
+export const SWAP_MS = 320;
 
-/** Keeps `--opened` on the page: 0 on the opening screen, and 1 once the chat box stands where the title was. */
+/** Swaps the title for the chat box, and back. Scrolling only sets it off; it plays by itself, as the same downward wipe as a change of page.
+ * `data-at-start` is on while the title has the spot, and `data-swapping` while the wipe plays. */
 export function useOpening(page: RefObject<HTMLElement>, inPlace = false) {
   useLayoutEffect(() => {
     const element = page.current;
     if (!element) return;
     if (inPlace) window.scrollTo({ top: 0, behavior: "instant" });
-    let frame = 0;
+    let atStart = scrollY < LEAVES;
+    let swapping = 0;
+    const from = performance.now();
+    element.toggleAttribute("data-at-start", atStart);
     const read = () => {
-      frame = 0;
-      const opened = Math.max(0, Math.min(1, scrollY / Math.min(GIVES_WAY, innerHeight * .4)));
-      element.style.setProperty("--opened", opened.toFixed(3));
-      element.toggleAttribute("data-at-start", opened <= .5);
+      const wanted = scrollY < (atStart ? LEAVES : RETURNS);
+      // A wipe always finishes. If the page has gone back meanwhile, the other one follows it.
+      if (swapping || wanted === atStart) return;
+      atStart = wanted;
+      element.toggleAttribute("data-at-start", atStart);
+      // A page that arrives already scrolled down is simply there.
+      if (motionReduced() || performance.now() - from < SWAP_MS || document.documentElement.hasAttribute("data-page-change")) return;
+      element.setAttribute("data-swapping", "");
+      swapping = window.setTimeout(() => { swapping = 0; element.removeAttribute("data-swapping"); read(); }, SWAP_MS);
     };
-    const schedule = () => { frame ||= requestAnimationFrame(read); };
-    read();
-    addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", schedule);
-    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", schedule); removeEventListener("resize", schedule); };
+    addEventListener("scroll", read, { passive: true });
+    return () => { clearTimeout(swapping); element.removeAttribute("data-swapping"); removeEventListener("scroll", read); };
   }, [page, inPlace]);
 }

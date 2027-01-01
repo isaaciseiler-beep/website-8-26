@@ -1,12 +1,12 @@
-import { type CSSProperties, type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import AskBox from "@/components/AskBox";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { closeLine } from "@/lib/closeLine";
-import { useRouteNavigation } from "@/lib/routeNavigation";
 import { useSidebarState } from "@/lib/siteChrome";
+import { nextProject } from "@/lib/siteContent";
 import { projectSets } from "@/lib/suggestions";
 import NextProject from "./NextProject";
 import { OpeningPicture, openingTitle, useOpening } from "./ProjectOpening";
@@ -18,7 +18,7 @@ import "./project.css";
 export const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 /** Arriving in place, the title is already showing, and would blink if the page began any other way. */
-const AT_START = { style: { "--opened": 0 } as CSSProperties, "data-at-start": "" };
+const AT_START = { "data-at-start": "" };
 
 interface ProjectLayoutProps {
   id: string;
@@ -36,8 +36,11 @@ export default function ProjectLayout({ id, summary, image, children }: ProjectL
   const page = useRef<HTMLElement>(null);
   // The page before has already glided this one's picture into place (NextProject.tsx), so it has to be there at once.
   const { state } = useLocation();
-  const restoring = useRouteNavigation()?.restoring;
-  const [inPlace] = useState(() => state?.inPlace === true && !restoring);
+  const [inPlace] = useState(() => state?.inPlace === true);
+  // That is only true this once, not when someone comes back to it.
+  useEffect(() => { if (inPlace) window.history.replaceState({ ...window.history.state, usr: null }, ""); }, [inPlace]);
+  const next = nextProject(id);
+  const [leaving, setLeaving] = useState(false);
   useOpening(root, inPlace);
   useFadeIn(page);
   const toggleSidebar = () => setSidebarOpen(open => !open);
@@ -50,13 +53,14 @@ export default function ProjectLayout({ id, summary, image, children }: ProjectL
           <AskBox about={id} suggestions={projectSets(id)} />
         </div></div>
         <main ref={page} className="project-page">
+          <div className="project-title"><h1>{openingTitle(leaving ? next.id : id)}</h1></div>
           <header className="project-opening">
-            <h1>{openingTitle(id)}</h1>
+            <div className="project-title-room" aria-hidden="true">{openingTitle(id)}</div>
             <div className="project-opening-picture"><OpeningPicture id={id} {...image} arrives={inPlace ? "already" : "first"} /><ReadMore /></div>
           </header>
           <div className="project-text"><p>{closeLine(summary)}</p></div>
           {children}
-          <NextProject after={id} />
+          <NextProject id={next.id} image={next.image} onLeave={() => setLeaving(true)} />
         </main>
       </div>
       <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
@@ -76,10 +80,10 @@ export function ProjectText({ paragraphs, questions }: { paragraphs: string[]; q
   );
 }
 
-export function ProjectSection({ heading, hideHeading, layout, children }: { heading: string; hideHeading?: boolean; layout?: "post"; children: ReactNode }) {
+export function ProjectSection({ heading, hideHeading, children }: { heading: string; hideHeading?: boolean; children: ReactNode }) {
   const id = slugify(heading);
   return (
-    <section id={id} className="project-section" data-layout={layout} aria-labelledby={`${id}-heading`}>
+    <section id={id} className="project-section" aria-labelledby={`${id}-heading`}>
       <h2 id={`${id}-heading`} className={hideHeading ? "sr-only" : undefined}>{heading}</h2>
       {children}
     </section>

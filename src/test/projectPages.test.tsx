@@ -22,7 +22,8 @@ describe("published project pages", () => {
     open(id);
     const sections = [...document.querySelectorAll("main section")];
     expect(sections.length).toBeGreaterThan(2);
-    expect([...document.querySelector(".project-opening")!.children].map(part => part.tagName)).toEqual(["H1", "DIV"]);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(document.querySelector(".project-opening-picture img")).not.toBeNull();
     expect(document.querySelector('a[href^="#"]')).toBeNull();
     expect(screen.queryByRole("navigation", { name: "On this page" })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Back to/ })).toBeNull();
@@ -44,6 +45,31 @@ describe("published project pages", () => {
     scroll(0); wait(5000); expect(offered()).toBe(false);
     cleanup();
     open(INDEX); scroll(300); wait(5000); expect(offered()).toBe(false);
+  });
+  it("swaps the title for the chat box by itself, and ends in the right place after a quick change of direction", () => {
+    vi.useFakeTimers();
+    let y = 0;
+    vi.spyOn(window, "scrollY", "get").mockImplementation(() => y);
+    vi.stubGlobal("matchMedia", (media: string) => ({ media, matches: false, addEventListener() {}, removeEventListener() {} }));
+    const scroll = (to: number) => act(() => { y = to; window.dispatchEvent(new Event("scroll")); });
+    const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+    const state = () => { const page = document.querySelector(".project")!; return [page.hasAttribute("data-at-start"), page.hasAttribute("data-swapping")]; };
+    open(INDEX);
+    wait(1000); scroll(40); expect(state()).toEqual([true, false]);
+    scroll(80); expect(state()).toEqual([false, true]);
+    wait(330); expect(state()).toEqual([false, false]);
+    scroll(40); expect(state()).toEqual([false, false]);
+    scroll(0); expect(state()).toEqual([true, true]);
+    wait(100); scroll(200); expect(state()).toEqual([true, true]);
+    wait(230); expect(state()).toEqual([false, true]);
+    wait(330); expect(state()).toEqual([false, false]);
+    vi.unstubAllGlobals();
+  });
+  it("shows outlets by their logos and still says their names", () => {
+    open("congressional-office-setup-100-day-report");
+    expect(screen.getByRole("link", { name: /^Reuters\s*: Bipartisan bill/ }).querySelector("svg path")).not.toBeNull();
+    expect(screen.getByRole("link", { name: /^FOX 17\s*: / })).toBeInTheDocument();
+    expect(document.querySelector('iframe, main a[href*="x.com"]')).toBeNull();
   });
   it.each(published.map(project => project.id))("never repeats a picture on %s", id => {
     open(id);

@@ -3,22 +3,20 @@ import { Link, useNavigate } from "react-router-dom";
 import { Arrows } from "@/components/ArrowButton";
 import { motionReduced } from "@/hooks/useMotionPreference";
 import { warmRoute } from "@/lib/routePreload";
-import { nextProject } from "@/lib/siteContent";
-import { OpeningPicture, openingTitle } from "./ProjectOpening";
+import { OpeningPicture, openingTitle, SWAP_MS } from "./ProjectOpening";
 
 const GLIDE = { duration: 680, easing: "cubic-bezier(.3, .2, .1, 1)", fill: "forwards" } as const;
-/** An open conversation, or Terminal, keeps the chat's place, and the title stays away (project.css). */
-const TALKING = ".ask-thread:not([data-folded]), .ask-box-form:focus-within";
+/** The chat box starts to give way once the page is moving. */
+const SWAP_AFTER = 160;
 const top = (part: Element) => part.getBoundingClientRect().top;
 
 /**
  * The way on: the next project's title over its own opening, whose picture runs off the foot of the window.
- * Pressed, the page glides up until that picture stands where it does on the next page. The chat box gives way, the title
- * comes up in its place, and the two pages trade with no wipe. The picture never changes size.
+ * Pressed, the page glides up until that picture stands where it does on the next page. The chat box gives
+ * way to its title, with the swap every project has, and the two pages trade with no wipe. The picture never changes size.
  * With less motion, an open menu or a new tab, it is an ordinary link.
  */
-export default function NextProject({ after }: { after: string }) {
-  const { id, image } = nextProject(after);
+export default function NextProject({ id, image, onLeave }: { id: string; image: string; onLeave: () => void }) {
   const title = openingTitle(id);
   const last = title.lastIndexOf(" ") + 1;
   const to = `/projects/${id}`;
@@ -33,8 +31,10 @@ export default function NextProject({ after }: { after: string }) {
     if (going.current) { event.preventDefault(); return; }
     const link = event.currentTarget;
     const page = link.closest("main");
+    const project = page?.closest(".project");
     const first = page?.querySelector(":scope > .project-opening");
-    if (!page || !first || !link.animate || motionReduced() || document.body.hasAttribute("data-site-sidebar-open")) return;
+    const heading = page?.querySelector<HTMLElement>(":scope > .project-title");
+    if (!page || !project || !first || !heading || !link.animate || motionReduced() || document.body.hasAttribute("data-site-sidebar-open")) return;
     event.preventDefault();
     going.current = true;
     const from = window.location.href;
@@ -47,14 +47,15 @@ export default function NextProject({ after }: { after: string }) {
     link.dataset.going = "";
     const way = top(opening.current!) - (top(first) + window.scrollY);
     const fade = (part: Element | null | undefined, to: number, duration: number, delay = 0) => part?.animate([{ opacity: getComputedStyle(part).opacity }, { opacity: to }], { duration, delay, easing: "ease-out", fill: "both" });
-    const move = page.animate([{ translate: "0px 0px" }, { translate: `0px ${-way}px` }], GLIDE);
-    for (const part of page.children) if (part !== link) fade(part, 0, 300);
+    const slide = (part: Element) => part.animate([{ translate: "0px 0px" }, { translate: `0px ${-way}px` }], GLIDE);
+    const move = slide(link);
+    for (const part of page.children) if (part !== link && part !== heading) { slide(part); fade(part, 0, 300); }
     fade(link.querySelector(".project-next-title"), 0, 220);
-    const pane = page.parentElement?.querySelector(".home-pane");
-    if (!pane?.querySelector(TALKING) && !document.body.hasAttribute("data-terminal-open")) {
-      fade(pane?.querySelector(".ask-box"), 0, 220);
-      fade(opening.current!.querySelector(".project-opening-title"), 1, 380, 240);
-    }
+    // The title holds still in the window. At the very end of a phone's page it has been pushed up a little.
+    heading.style.translate = `0 ${parseFloat(getComputedStyle(heading).top) - top(heading)}px`;
+    onLeave();
+    const swap = window.setTimeout(() => { project.toggleAttribute("data-at-start", true); project.setAttribute("data-swapping", ""); }, SWAP_AFTER);
+    const swapped = window.setTimeout(() => project.removeAttribute("data-swapping"), SWAP_AFTER + SWAP_MS);
 
     const still = (scroll: Event) => scroll.preventDefault();
     const scrolls = ["wheel", "touchmove"];
@@ -62,6 +63,8 @@ export default function NextProject({ after }: { after: string }) {
     await Promise.all([warmRoute(to), move.finished.catch(() => {})]);
     scrolls.forEach(name => window.removeEventListener(name, still));
     root.style.removeProperty("overflow-anchor");
+    window.clearTimeout(swap);
+    window.clearTimeout(swapped);
     // Something else was chosen on the way.
     if (!gone.current && window.location.href === from) navigate(to, { state: { inPlace: true } });
   };
@@ -70,7 +73,7 @@ export default function NextProject({ after }: { after: string }) {
     <Link className="project-next" to={to} aria-label={`Next project: ${title}`} onClick={event => { void glide(event); }}>
       <div className="project-next-title">{title.slice(0, last)}<span>{title.slice(last)}<Arrows /></span></div>
       <div ref={opening} className="project-opening">
-        <div className="project-opening-title">{title}</div>
+        <div className="project-title-room" aria-hidden="true">{title}</div>
         <div className="project-opening-picture"><OpeningPicture id={id} src={image} alt="" arrives="later" /></div>
       </div>
     </Link>

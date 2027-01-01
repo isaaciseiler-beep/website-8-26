@@ -77,7 +77,7 @@ test('the next project glides into place, and the pages trade without a jump or 
       let last: number[] = [], wiped = false;
       const landed: number[][] = [];
       const read = (opening: Element) => {
-        const title = opening.querySelector('h1, .project-opening-title')!;
+        const title = document.querySelector('.project-title h1')!;
         const boxes = [opening.querySelector('.project-opening-picture')!, title].flatMap(part => { const { left, top, width, height } = part.getBoundingClientRect(); return [left, top, width, height].map(Math.round); });
         return [...boxes, Number(getComputedStyle(title).opacity)];
       };
