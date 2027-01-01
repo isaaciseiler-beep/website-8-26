@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight } from "lucide-react";
-import "@/components/arrow-button.css";
+import { Arrows } from "@/components/ArrowButton";
 import { motionReduced } from "@/hooks/useMotionPreference";
 
 const WAIT_MS = 2000;
@@ -32,6 +31,6 @@ export default function ReadMore() {
   };
 
   return <button ref={button} type="button" className="arrow-button project-read-more" data-shown={shown || undefined} onClick={read}>
-    Read more<span className="arrow-button-window" aria-hidden="true"><ChevronRight strokeWidth={2.1} /><ChevronRight strokeWidth={2.1} /></span>
+    Read more<Arrows />
   </button>;
 }

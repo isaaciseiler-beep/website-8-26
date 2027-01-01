@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
@@ -11,6 +11,7 @@ import { useSidebarState } from "@/lib/siteChrome";
 import { projectSets } from "@/lib/suggestions";
 import { nextProject } from "@/lib/siteContent";
 import ReadMore from "./ReadMore";
+import useFadeIn from "./useFadeIn";
 import "../home/home.css";
 import "./project.css";
 
@@ -39,6 +40,8 @@ interface ProjectLayoutProps {
 export default function ProjectLayout({ id, title, summary, image, children }: ProjectLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
+  const page = useRef<HTMLElement>(null);
+  useFadeIn(page);
   const toggleSidebar = () => setSidebarOpen(open => !open);
 
   return (
@@ -48,7 +51,7 @@ export default function ProjectLayout({ id, title, summary, image, children }: P
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
           <AskBox about={id} suggestions={projectSets(id)} />
         </div></div>
-        <main className="project-page">
+        <main ref={page} className="project-page">
           <header className="project-opening">
             <h1 className="starts-page">{title}</h1>
             <p className="project-summary">{closeLine(summary)}</p>
@@ -89,7 +92,7 @@ export function ProjectText({ paragraphs, questions }: { paragraphs: string[]; q
   );
 }
 
-export function ProjectSection({ heading, hideHeading, layout, children }: { heading: string; hideHeading?: boolean; layout?: "pair" | "post"; children: ReactNode }) {
+export function ProjectSection({ heading, hideHeading, layout, children }: { heading: string; hideHeading?: boolean; layout?: "post"; children: ReactNode }) {
   const id = slugify(heading);
   return (
     <section id={id} className="project-section" data-layout={layout} aria-labelledby={`${id}-heading`}>

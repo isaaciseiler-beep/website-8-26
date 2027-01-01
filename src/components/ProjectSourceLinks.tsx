@@ -1,36 +1,24 @@
-import ChevronRight from "lucide-react/dist/esm/icons/chevron-right.js";
+import { Arrows } from "./ArrowButton";
 
 export interface ProjectSourceLink {
   label: string;
   href: string;
 }
 
-interface ProjectSourceLinksProps {
-  links: ProjectSourceLink[];
-}
-
-const ProjectSourceLinks = ({ links }: ProjectSourceLinksProps) => (
-  <div className="project-source-links">
-    <div className="project-source-links-grid">
-      {links.map((link) => {
-        // "Reuters: the headline" puts the outlet in its own column.
-        const [, outlet, headline] = /^(.+?): (.+)$/.exec(link.label) ?? [];
-        return <a
-          key={link.href}
-          href={link.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="project-source-link"
-        >
-          {outlet ? <span className="project-source-link-label project-source-link-press"><span>{outlet}<span className="sr-only">: </span></span><span>{headline}</span></span>
-            : <span className="project-source-link-label">{link.label}</span>}
-          <span className="project-source-link-action" aria-hidden="true">
-            <ChevronRight className="h-[18px] w-[18px]" strokeWidth={2.1} />
-          </span>
-        </a>;
+/** Links under a project section, as buttons that match the chat box. Two to a row, and an odd one out takes a row of its own. */
+export default function ProjectSourceLinks({ links }: { links: ProjectSourceLink[] }) {
+  return (
+    <div className="project-links">
+      {links.map(({ label, href }) => {
+        // "Reuters: the headline" puts the outlet above the headline.
+        const [, outlet, headline] = /^(.+?): (.+)$/.exec(label) ?? [];
+        return (
+          <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="arrow-button project-link">
+            <span>{outlet ? <><span className="project-link-outlet">{outlet}<span className="sr-only">: </span></span>{headline}</> : label}</span>
+            <Arrows />
+          </a>
+        );
       })}
     </div>
-  </div>
-);
-
-export default ProjectSourceLinks;
+  );
+}

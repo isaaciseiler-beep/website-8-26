@@ -3475,41 +3475,6 @@ img[data-image-reveal="true"] {
   animation: photo-crossfade var(--motion-base) var(--motion-ease) both;
 }
 
-/* Links under a project section */
-.project-source-links {
-  margin-top: 20px;
-}
-
-.project-source-links-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-}
-
-.project-source-link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 20px;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: 0 1px 0 hsl(var(--foreground) / .12);
-  padding: 12px 0;
-  color: hsl(var(--foreground));
-  transition: opacity var(--motion-fast) var(--motion-ease);
-}
-.project-source-link:only-child,.project-source-link-wide { grid-column: 1 / -1; }
-.project-source-link:hover { opacity: .7; }
-.project-source-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.project-source-link-label { font-size: 14px; font-weight: 400; line-height: 1.5; }
-.project-source-link-action { display: inline-flex; align-items: center; justify-content: flex-end; justify-self: end; margin-right: -6px; width: 20px; height: 20px; color: currentColor; }
-
-@media (max-width: 640px) {
-  .project-source-link { min-height: 60px; }
-}
-
 /* No visible scrollbars anywhere on the site. */
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
