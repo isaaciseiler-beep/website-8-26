@@ -1,8 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { renderSVG } from "uqr";
-import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
-import { useSidebarState } from "@/lib/siteChrome";
 import { askOf } from "@/lib/suggestions";
 import { leaveMeOut } from "@/lib/visits";
 import "./admin-page.css";
@@ -47,21 +45,34 @@ function Setup({ secret, database }: { secret: boolean; database: boolean }) {
   </>;
 }
 
+/** The last code sent from this tab. A code only works once, and a wrong one counts towards the lock, so none goes twice. */
+let sent = "";
+
+/** Six cards over one real field, so typing, pasting, autofill and backspace all work as they would in any field. */
 function SignIn({ state, onIn }: { state: "code" | "wrong" | "locked"; onIn: (code: string) => Promise<void> }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [again, setAgain] = useState(false);
   const enter = async (digits: string) => {
     if (busy || digits.length !== 6) return;
-    setBusy(true);
-    await onIn(digits);
-    setBusy(false);
+    setAgain(digits === sent);
+    if (digits !== sent) {
+      sent = digits;
+      setBusy(true);
+      await onIn(digits);
+      setBusy(false);
+    }
     setCode("");
   };
-  return <form className="admin-door" onSubmit={(event: FormEvent) => { event.preventDefault(); void enter(code); }}>
-    <h1><label htmlFor="admin-code">Code from Google Authenticator</label></h1>
-    <input id="admin-code" value={code} inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus readOnly={busy} aria-describedby="admin-says"
-      onChange={event => { const digits = event.target.value.replace(/\D/g, ""); setCode(digits); void enter(digits); }} />
-    <p id="admin-says" role="status">{busy ? "Checking" : state === "wrong" ? "That code didn’t work. Try the next one." : state === "locked" ? "Too many tries. Wait a while, then try again." : ""}</p>
+  return <form className="admin-door" onSubmit={(event: FormEvent) => event.preventDefault()}>
+    <h1 className="sr-only"><label htmlFor="admin-code">Six-digit code from Google Authenticator</label></h1>
+    <div className="admin-code">
+      <input id="admin-code" value={code} inputMode="numeric" autoComplete="one-time-code" autoFocus readOnly={busy} aria-describedby="admin-says"
+        onChange={event => { const digits = event.target.value.replace(/\D/g, "").slice(0, 6); setCode(digits); void enter(digits); }}
+        onSelect={({ currentTarget: field }) => { const end = field.value.length; if (field.selectionStart === field.selectionEnd && field.selectionEnd !== end) field.setSelectionRange(end, end); }} />
+      {Array.from({ length: 6 }, (_, at) => <span key={at} aria-hidden="true" data-next={at === Math.min(code.length, 5) || undefined}>{code[at]}</span>)}
+    </div>
+    <p id="admin-says" role="status">{busy ? "Checking" : again ? "You’ve used that code. Wait for the next one." : state === "wrong" ? "That code didn’t work. Try the next one." : state === "locked" ? "Too many tries. Wait a while, then try again." : ""}</p>
   </form>;
 }
 
@@ -125,8 +136,6 @@ function Visitors({ numbers, onRange }: { numbers: Numbers; onRange: (days: numb
 
 /** Isaac's own page. Everything in it comes from /api/admin, which answers only after a code. More sections go below the visitors. */
 export default function AdminPage() {
-  const [sidebarOpen, setSidebarOpen] = useSidebarState();
-  const toggleSidebar = () => setSidebarOpen(open => !open);
   const [door, setDoor] = useState<Door>({ state: "loading" });
   // For a new phone: a new code to scan, which only counts once it is in Vercel.
   const again = new URLSearchParams(location.search).has("setup");
@@ -149,14 +158,13 @@ export default function AdminPage() {
   const leave = () => void fetch("/api/admin", { method: "DELETE" }).then(() => setDoor({ state: "code" }), () => setDoor({ state: "down" }));
 
   return <div className="min-h-screen bg-background text-foreground">
-    <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
-    <main className="admin-page beside-menu" aria-busy={door.state === "loading" && !again}>
+    <main className="admin-page" aria-busy={door.state === "loading" && !again}>
       {again ? <Setup secret={false} database />
         : door.state === "setup" ? <Setup {...door} />
         : door.state === "in" ? <><Visitors numbers={door.numbers} onRange={days => void load(days)} /><button type="button" className="admin-button" onClick={leave}>Sign out</button></>
         : door.state === "down" ? <><h1>The numbers didn’t load</h1><p className="admin-quiet">The database may be asleep or over its free limit. The rest of the site still works.</p><button type="button" className="admin-button" onClick={() => void load()}>Try again</button></>
         : door.state !== "loading" && <SignIn state={door.state} onIn={enter} />}
     </main>
-    <SiteHeader open={sidebarOpen} onToggle={toggleSidebar} />
+    <SiteHeader />
   </div>;
 }

@@ -13,10 +13,11 @@
 .admin-qr { width: 208px; margin-top: 16px; padding: 8px; border-radius: var(--site-corner-radius); background: white; }
 .admin-qr svg { display: block; width: 100%; height: auto; }
 
-.admin-door { max-width: 20em; }
-.admin-door h1 { font-size: var(--text-base); letter-spacing: 0; line-height: 1.5; }
-.admin-door input { width: 100%; height: var(--bar-height); margin: 12px 0 8px; padding: 0 16px; border: 0; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: .3em; outline: none; }
-.admin-door input:focus { background: hsl(var(--bar-fill-lit)); }
+.admin-code { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 352px; margin-bottom: 12px; }
+.admin-code span { display: grid; place-items: center; height: 64px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); font-size: var(--text-title); font-variant-numeric: tabular-nums; transition: background-color var(--motion-fast) var(--motion-ease); }
+.admin-code input:focus ~ span[data-next] { background: hsl(var(--bar-fill-lit)); }
+/* The field itself lies over the cards, unseen. Its type stays over 16px, so a phone doesn't zoom in. */
+.admin-code input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; font-size: 22px; }
 
 .admin-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
 .admin-top div { display: flex; gap: 20px; }
