@@ -18,11 +18,11 @@ const open = (id: string) => render(
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("published project pages", () => {
-  it.each(published.map(project => project.id))("opens %s with its title, summary and picture, and no list of sections or back arrow", id => {
+  it.each(published.map(project => project.id))("opens %s with its title and picture, and no list of sections or back arrow", id => {
     open(id);
     const sections = [...document.querySelectorAll("main section")];
     expect(sections.length).toBeGreaterThan(2);
-    expect([...document.querySelector(".project-opening")!.children].map(part => part.tagName)).toEqual(["H1", "P", "DIV"]);
+    expect([...document.querySelector(".project-opening")!.children].map(part => part.tagName)).toEqual(["H1", "DIV"]);
     expect(document.querySelector('a[href^="#"]')).toBeNull();
     expect(screen.queryByRole("navigation", { name: "On this page" })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Back to/ })).toBeNull();

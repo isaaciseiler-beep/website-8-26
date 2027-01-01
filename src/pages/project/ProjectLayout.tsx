@@ -10,6 +10,7 @@ import { closeLine } from "@/lib/closeLine";
 import { useSidebarState } from "@/lib/siteChrome";
 import { projectSets } from "@/lib/suggestions";
 import { nextProject } from "@/lib/siteContent";
+import { OpeningPicture, openingTitle, useOpening } from "./ProjectOpening";
 import ReadMore from "./ReadMore";
 import useFadeIn from "./useFadeIn";
 import "../home/home.css";
@@ -17,35 +18,26 @@ import "./project.css";
 
 export const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-/** The point of each opening picture that stays in view. Most windows show a wide strip of it, so the height matters most. */
-const FOCUS: Record<string, string> = {
-  "openai-product-testing-and-feedback": "50% 62%",
-  "congressional-office-setup-100-day-report": "50% 30%",
-  "artificial-intelligence-in-state-government-index": "30% 34%",
-  "senior-thesis-local-journalism": "50% 72%",
-  "fulbright-focus-group-sponsored-by-openai": "40% 22%",
-  "boehringer-cares-foundation-rebrand-strategy-shift": "35% 30%",
-};
-
 interface ProjectLayoutProps {
   id: string;
-  title: string;
   summary: string;
-  /** The picture under the title. */
+  /** The opening picture. */
   image: { src: string; alt: string };
   children: ReactNode;
 }
 
-/** Every project page: the AI pane on the left, the story on the right. */
-export default function ProjectLayout({ id, title, summary, image, children }: ProjectLayoutProps) {
+/** Every project page: an opening screen with the title and picture, then the AI pane on the left and the story on the right. */
+export default function ProjectLayout({ id, summary, image, children }: ProjectLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
+  const root = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLElement>(null);
+  useOpening(root);
   useFadeIn(page);
   const toggleSidebar = () => setSidebarOpen(open => !open);
 
   return (
-    <div className="home project" data-project-id={id}>
+    <div ref={root} className="home project" data-project-id={id}>
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
       <div className="home-page">
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
@@ -53,10 +45,10 @@ export default function ProjectLayout({ id, title, summary, image, children }: P
         </div></div>
         <main ref={page} className="project-page">
           <header className="project-opening">
-            <h1 className="starts-page">{title}</h1>
-            <p className="project-summary">{closeLine(summary)}</p>
-            <div className="project-opening-picture"><ProjectPicture {...image} eager focus={FOCUS[id]} /><ReadMore /></div>
+            <h1>{openingTitle(id)}</h1>
+            <div className="project-opening-picture"><OpeningPicture id={id} {...image} /><ReadMore /></div>
           </header>
+          <div className="project-text"><p>{closeLine(summary)}</p></div>
           {children}
           <NextProject after={id} />
         </main>
@@ -102,19 +94,6 @@ export function ProjectSection({ heading, hideHeading, layout, children }: { hea
   );
 }
 
-/** Every picture on a project page fills the column at one shape, unless it says otherwise. */
-export function ProjectPicture({ src, alt, natural, eager, focus, credit }: { src: string; alt: string; natural?: boolean; eager?: boolean; focus?: string; credit?: ReactNode }) {
-  const [missing, setMissing] = useState(false);
-  if (missing) return null;
-  return (
-    <figure className="project-picture">
-      <div className="loading-frame" data-natural={natural || undefined}>
-        <img src={sizedPhoto(src, "card")} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" style={{ objectPosition: focus }} {...(eager ? { fetchpriority: "high" } : {})} onError={event => { if (event.currentTarget.getAttribute("src") !== src) showStoredPhoto(event.currentTarget, src); else if (!eager) setMissing(true); }} />
-      </div>
-      {credit && <figcaption>{credit}</figcaption>}
-    </figure>
-  );
-}
 
 export function ProjectStats({ stats }: { stats: { value: string; label: string }[] }) {
   return (

@@ -6,7 +6,7 @@ import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { HEADINGS, budgets, counts, gaps, leader, medianBudget, medianScore, method, missing, money, ranked, recommendations, score, stats, toneOf } from "@/lib/aiIndexFindings";
 import { aiIndexCriteria, type AiIndexParty, type AiIndexRegion } from "@/lib/aiStateGovIndex";
 import { projectItems } from "@/lib/siteContent";
-import ProjectLayout, { ProjectPicture, ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
+import ProjectLayout, { ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
 import "./project/ai-index.css";
 
 const project = projectItems.find(item => item.id === "artificial-intelligence-in-state-government-index")!;
@@ -92,7 +92,7 @@ function Rankings() {
 export default function AIStateGovernmentIndexPage() {
   const animate = !useMotionPreference();
   return (
-    <ProjectLayout id={project.id} title={project.title} summary={project.summary} image={{ src: project.image, alt: "Pennsylvania Governor Josh Shapiro speaking at Carnegie Mellon University" }}>
+    <ProjectLayout id={project.id} summary={project.summary} image={{ src: project.image, alt: "Pennsylvania Governor Josh Shapiro speaking at Carnegie Mellon University" }}>
       <ProjectSection heading={HEADINGS[0]}>
         <ProjectText paragraphs={overview.paragraphs!} />
         <ProjectStats stats={stats} />

@@ -7,7 +7,8 @@ import { useTheme } from "@/components/ThemeProvider";
 import { closeLine } from "@/lib/closeLine";
 import { projectItems, type ProjectMedia } from "@/lib/siteContent";
 import NotFound from "./NotFound";
-import ProjectLayout, { ProjectPicture, ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
+import { ProjectPicture } from "./project/ProjectPicture";
+import ProjectLayout, { ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
 
 /** A post from X, as tall as X says it is, so it never scrolls inside its frame. X hears nothing from a visitor until they ask for the post, so until then it is only its name and a link.
  * Without scrolling="no", some browsers leave a white strip for a scroll bar. */
@@ -63,7 +64,7 @@ export default function ProjectDetailPage() {
   if (!project) return <NotFound />;
 
   return (
-    <ProjectLayout key={project.id} id={project.id} title={project.title} summary={project.summary} image={{ src: project.image, alt: project.imageAlt ?? project.title }}>
+    <ProjectLayout key={project.id} id={project.id} summary={project.summary} image={{ src: project.image, alt: project.imageAlt ?? project.title }}>
       {project.lead && <ProjectText paragraphs={[project.lead]} />}
       {project.sections.map(section => {
         const media = (top: boolean) => section.media?.filter(item => (item.placement === "top") === top).map((item, index) => <Media key={index} media={item} />);
