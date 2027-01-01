@@ -69,4 +69,8 @@ I tested it as the person running the group. The assistant often said too little
 
 - [Explore group chats in ChatGPT](https://openai.com/index/group-chats-in-chatgpt/)
 
+## DevDay 2026
+
+I attended OpenAI's DevDay in San Francisco on September 29, 2026, and met Sam Altman.
+
 The whole site in one file: https://seiler.page/site.md

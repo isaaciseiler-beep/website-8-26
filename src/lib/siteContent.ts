@@ -768,6 +768,12 @@ export const projectItems: ProjectItem[] = [
           },
         ],
       },
+      {
+        heading: "DevDay 2026",
+        paragraphs: [
+          "I attended OpenAI's DevDay in San Francisco on September 29, 2026, and met Sam Altman.",
+        ],
+      },
     ],
   },
 ];

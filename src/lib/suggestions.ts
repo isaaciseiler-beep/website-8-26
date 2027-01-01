@@ -42,7 +42,12 @@ const PROJECT_SETS: Record<string, SuggestionSet[]> = {
     { part: from("Pulse"), ready: [
       say("What was Isaac’s feedback on Pulse?", "Make its best moments easier to find and trust, with a more visible home, compact cards, clearer sources, better preference controls, and fewer canned replies."),
       say("How did Isaac test Atlas?", "On real tasks: researching travel, translating pages from Mandarin, comparing options, and turning the results into an itinerary or a map."),
+      say("What did Isaac push for in Atlas?", "Browsing and chatting that feel like one product, more control over the model doing the work, and recommendations that don’t look like ads."),
+    ] },
+    { part: from("Group Chats"), ready: [
       say("How did Isaac test Group Chats?", "As the person running the group. The assistant often said too little or sounded canned, so he asked for a way to set how active it is."),
+      say("Did Isaac go to OpenAI’s DevDay?", "Yes. He attended DevDay 2026 in San Francisco on September 29, and met Sam Altman."),
+      say("When did Isaac join ChatGPT Lab?", "In spring 2025, as part of OpenAI’s first cohort."),
     ] },
   ],
   [CONGRESS]: [
@@ -239,6 +244,7 @@ const ASKED: [RegExp, Ready][] = [
   [topic("taiwan|fulbright|time in taiwan|teaching"), taiwan],
   [topic("thesis|interviews|journalism"), byAsk("What did journalists tell Isaac?")],
   [topic("openai|chatgpt lab|openai work"), lab],
+  [/^(?:(?:openai )?(?:devday|dev day)(?: 2026)?|(?:did|has|was) isaac (?:go to|gone to|attend|attended|at) (?:openai )?(?:devday|dev day)(?: 2026)?|(?:did|has) isaac (?:meet|met) sam altman)$/, byAsk("Did Isaac go to OpenAI’s DevDay?")],
 ];
 const NAMED = ranked.map(({ state }) => [state.toLowerCase().replace(/[^a-z ]/g, ""), state] as const).concat([["washington dc", "District of Columbia"]]).sort((a, b) => b[0].length - a[0].length);
 const stateIn = (words: string) => NAMED.find(([name]) => ` ${words} `.includes(` ${name} `));
