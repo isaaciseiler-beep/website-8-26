@@ -1,23 +1,29 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { renderSVG } from "uqr";
 import SiteHeader from "@/components/SiteHeader";
+import { projectItems } from "@/lib/siteContent";
 import { askOf } from "@/lib/suggestions";
+import VisitorMap from "./admin/VisitorMap";
 import "./admin-page.css";
 
 interface Count { name: string; count: number }
 interface Numbers {
   days: number;
-  totals: { views: number; visitors: number; returning: number };
+  totals: { views: number; phones: number; visitors: number; returning: number };
   daily: { day: string; views: number }[];
-  pages: Count[]; sources: Count[]; countries: Count[]; devices: Count[]; questions: Count[];
+  pages: Count[]; sources: Count[]; countries: Count[]; questions: Count[];
   returning: { from: string | null; days: number; last: string; pages: string[] }[];
 }
 type Door = { state: "loading" | "code" | "wrong" | "locked" | "down" } | { state: "setup"; secret: boolean; database: boolean } | { state: "in"; numbers: Numbers };
 
 const RANGES = [7, 30, 90];
 const dayName = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-const pageName = (path: string) => path === "/" ? "Home" : path.slice(1).replace(/^(?:projects|writing)\//, "").replaceAll("-", " ").replace(/^./, first => first.toUpperCase());
-const countries = new Intl.DisplayNames("en", { type: "region" });
+const pageName = (path: string) => {
+  const project = projectItems.find(({ id }) => path === `/projects/${id}`);
+  return project?.title ?? (path === "/" ? "Home" : path.slice(1).replace(/^(?:projects|writing)\//, "").replaceAll("-", " ").replace(/^./, first => first.toUpperCase()));
+};
+const regions = new Intl.DisplayNames("en", { type: "region" });
+const countryName = (code: string) => regions.of(code) ?? code;
 const times = (count: number, one: string) => `${count.toLocaleString()} ${one}${count === 1 ? "" : "s"}`;
 
 /** 160 random bits, made in this browser. It goes to Google Authenticator and Vercel, and nowhere else. */
@@ -95,41 +101,41 @@ function Days({ daily }: { daily: Numbers["daily"] }) {
   </figure>;
 }
 
-function List({ title, counts, name = String, empty = "None yet" }: { title: string; counts: Count[]; name?: (name: string) => string; empty?: string }) {
-  return <section>
+/** The top five. With nothing to list, it isn't there. */
+function List({ title, counts, name = String }: { title: string; counts: Count[]; name?: (name: string) => string }) {
+  return counts.length > 0 && <section>
     <h2>{title}</h2>
-    {counts.length ? <ol className="admin-list">{counts.map(({ name: id, count }) => <li key={id}><span>{name(id)}</span><span>{count.toLocaleString()}</span></li>)}</ol> : <p className="admin-quiet">{empty}</p>}
+    <ol>{counts.slice(0, 5).map(({ name: id, count }) => <li key={id}><span>{name(id)}</span><span>{count.toLocaleString()}</span></li>)}</ol>
   </section>;
 }
 
-function Visitors({ numbers, onRange }: { numbers: Numbers; onRange: (days: number) => void }) {
-  const { totals, daily, days } = numbers;
+function Visitors({ numbers, onRange, onLeave }: { numbers: Numbers; onRange: (days: number) => void; onLeave: () => void }) {
+  const { totals, daily, days, countries, returning } = numbers;
+  const phones = totals.views ? `${Math.round(totals.phones / totals.views * 100)}%` : "0%";
   return <>
     <div className="admin-top">
       <h1>Visitors</h1>
       <div role="group" aria-label="How far back">{RANGES.map(range => <button key={range} type="button" aria-pressed={range === days} onClick={() => onRange(range)}>{range} days</button>)}</div>
     </div>
     <dl className="admin-totals">
-      <div><dt>Page views</dt><dd>{totals.views.toLocaleString()}</dd></div>
-      <div><dt>Visitors</dt><dd>{totals.visitors.toLocaleString()}</dd></div>
-      <div><dt>Came back</dt><dd>{totals.returning.toLocaleString()}</dd></div>
+      {[["Page views", totals.views.toLocaleString()], ["Visitors", totals.visitors.toLocaleString()], ["Came back", totals.returning.toLocaleString()], ["On a phone", phones]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>
-    <p className="admin-quiet">Page views count everyone. The people counts and tapped questions need cookies on.</p>
     <Days daily={daily} />
+    <VisitorMap countries={countries} nameOf={countryName} />
     <div className="admin-lists">
+      <List title="Countries" counts={countries} name={countryName} />
       <List title="Top pages" counts={numbers.pages} name={pageName} />
-      <List title="Where they came from" counts={numbers.sources} empty="No links from other sites yet" />
+      <List title="Linked from" counts={numbers.sources} />
       <List title="Tapped questions" counts={numbers.questions} name={askOf} />
-      <List title="Countries" counts={numbers.countries} name={code => countries.of(code) ?? code} />
-      <List title="Devices" counts={numbers.devices} name={device => device === "phone" ? "Phone" : "Computer"} />
-      <section className="admin-back">
+      {returning.length > 0 && <section className="admin-back">
         <h2>People who came back</h2>
-        {numbers.returning.length ? <ol>{numbers.returning.map((person, index) => <li key={index}>
-          <p>{person.from ? `From ${person.from}` : "Came directly"}<span>{times(person.days, "day")}, last on {dayName(person.last)}</span></p>
+        <ol>{returning.map((person, index) => <li key={index}>
+          <p><span>{person.from ?? "Came directly"}</span><span>{times(person.days, "day")}, last on {dayName(person.last)}</span></p>
           <p className="admin-quiet">{person.pages.map(pageName).filter((page, at, all) => page !== all[at - 1]).join(", then ")}</p>
-        </li>)}</ol> : <p className="admin-quiet">None yet</p>}
-      </section>
+        </li>)}</ol>
+      </section>}
     </div>
+    <div className="admin-foot"><p>Visitors only counts people with cookies on. This browser isn’t counted.</p><button type="button" onClick={onLeave}>Sign out</button></div>
   </>;
 }
 
@@ -161,7 +167,7 @@ export default function AdminPage() {
     <main className="admin-page" aria-busy={door.state === "loading" && !again}>
       {again ? <Setup secret={false} database />
         : door.state === "setup" ? <Setup {...door} />
-        : door.state === "in" ? <><Visitors numbers={door.numbers} onRange={days => void load(days)} /><button type="button" className="admin-button" onClick={leave}>Sign out</button></>
+        : door.state === "in" ? <Visitors numbers={door.numbers} onRange={days => void load(days)} onLeave={leave} />
         : door.state === "down" ? <><h1>The numbers didn’t load</h1><p className="admin-quiet">The database may be asleep or over its free limit. The rest of the site still works.</p><button type="button" className="admin-button" onClick={() => void load()}>Try again</button></>
         : door.state !== "loading" && <SignIn state={door.state} onIn={enter} />}
     </main>
