@@ -10,7 +10,7 @@ export const SITE_CARDS = {
   },
   agents: {
     title: "Optimized for your agent",
-    text: "Read the whole site from a terminal. Connect with one line, ask a question, and the answer comes straight from my pages. It can look through my photos too.",
+    text: "Read the whole site from a terminal. Connect with one line, ask a question, and the answer comes straight from my pages. Even the photos come back as text.",
   },
   search: { title: "AI search can read every page", text: "Most AI crawlers can’t see a page the way you do. So each one has a twin in plain text." },
   motion: {

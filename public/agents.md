@@ -49,6 +49,7 @@ codex mcp add isaac --url https://seiler.page/mcp
 - `get_profile`: Bio and contact links
 - `list_albums` (limit?, cursor?): Photo albums
 - `get_album` (id, limit?, cursor?): The photographs in one album
+- `show_photo` (place?, number?): One photo, drawn in text
 - `get_portfolio_catalog`: What an interactive view can show
 - `create_portfolio_view` (modules): An interactive view of the work
 - `apply_portfolio_action` (view, action): A change to that view
@@ -84,7 +85,7 @@ MCP endpoint: https://seiler.page/mcp
 
 Connect with Streamable HTTP at /mcp. Read the portfolio catalog before choosing exact project IDs and layouts. Create a view with up to three approved modules, then apply focused actions to its latest state. Compatible MCP Apps hosts can display the interactive view; other clients receive structured state and a website link.
 
-Tools: read_site · ask_site · get_profile · search_content · get_project · list_albums · get_album · get_portfolio_catalog · create_portfolio_view · apply_portfolio_action
+Tools: read_site · ask_site · get_profile · search_content · get_project · list_albums · get_album · show_photo · get_portfolio_catalog · create_portfolio_view · apply_portfolio_action
 
 On supported browsers, the homepage exposes get_portfolio_catalog, get_portfolio_view, change_portfolio_view, and navigate_portfolio_history. Read the current revision before changing the view. Stale actions are rejected; manual edits cancel pending generation. These tools do not read unsubmitted input.
 

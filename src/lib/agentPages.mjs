@@ -94,6 +94,7 @@ export const mcpTools = [
   { name: "get_profile", input: "", about: "Bio and contact links" },
   { name: "list_albums", input: "limit?, cursor?", about: "Photo albums" },
   { name: "get_album", input: "id, limit?, cursor?", about: "The photographs in one album" },
+  { name: "show_photo", input: "place?, number?", about: "One photo, drawn in text" },
   { name: "get_portfolio_catalog", input: "", about: "What an interactive view can show" },
   { name: "create_portfolio_view", input: "modules", about: "An interactive view of the work" },
   { name: "apply_portfolio_action", input: "view, action", about: "A change to that view" },
