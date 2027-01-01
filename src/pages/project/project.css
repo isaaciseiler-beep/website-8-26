@@ -99,6 +99,6 @@
 
 @container home (max-width: 759px) {
   .project-page:has(> .project-opening) { --opening-end: var(--page-end-pill); }
-  .project-opening-picture { --picture: 56cqi; }
+  .project-opening-picture { --picture: min(56cqi, 24svh); }
   .project-page { margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end-pill) max(var(--home-edge), env(safe-area-inset-left)); }
 }
