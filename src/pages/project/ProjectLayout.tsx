@@ -44,8 +44,9 @@ export default function ProjectLayout({ id, summary, image, children }: ProjectL
           <AskBox about={id} suggestions={projectSets(id)} />
         </div></div>
         <main ref={page} className="project-page">
+          <div className="project-title"><h1>{openingTitle(id)}</h1></div>
           <header className="project-opening">
-            <h1>{openingTitle(id)}</h1>
+            <div className="project-title-room" aria-hidden="true">{openingTitle(id)}</div>
             <div className="project-opening-picture"><OpeningPicture id={id} {...image} /><ReadMore /></div>
           </header>
           <div className="project-text"><p>{closeLine(summary)}</p></div>
@@ -84,10 +85,10 @@ export function ProjectText({ paragraphs, questions }: { paragraphs: string[]; q
   );
 }
 
-export function ProjectSection({ heading, hideHeading, layout, children }: { heading: string; hideHeading?: boolean; layout?: "post"; children: ReactNode }) {
+export function ProjectSection({ heading, hideHeading, children }: { heading: string; hideHeading?: boolean; children: ReactNode }) {
   const id = slugify(heading);
   return (
-    <section id={id} className="project-section" data-layout={layout} aria-labelledby={`${id}-heading`}>
+    <section id={id} className="project-section" aria-labelledby={`${id}-heading`}>
       <h2 id={`${id}-heading`} className={hideHeading ? "sr-only" : undefined}>{heading}</h2>
       {children}
     </section>

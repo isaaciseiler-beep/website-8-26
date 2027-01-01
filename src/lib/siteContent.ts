@@ -47,8 +47,6 @@ export interface ProjectSection {
   pullQuote?: string;
   /** Who said it. */
   quoteBy?: string;
-  /** Puts a picture beside a post, under the text. Text is always one column. */
-  layout?: "post";
   /** The last paragraph asks questions, and each gets its own line. */
   questions?: boolean;
   stats?: {
@@ -58,7 +56,7 @@ export interface ProjectSection {
 }
 
 export interface ProjectMedia {
-  type: "image" | "carousel" | "gallery" | "video" | "pdf" | "placeholder" | "x-post";
+  type: "image" | "carousel" | "gallery" | "video" | "pdf" | "placeholder";
   src?: string;
   width?: number;
   height?: number;
@@ -240,7 +238,6 @@ export const projectItems: ProjectItem[] = [
       },
       {
         heading: "State of the Union",
-        layout: "post",
         paragraphs: [
           "For the 2023 State of the Union, I organized a collaboration with the office of John James, a fellow Michigan freshman from the other party. What we made got more than 100,000 views across platforms.",
         ],
@@ -250,12 +247,7 @@ export const projectItems: ProjectItem[] = [
             src: `${CAP_COMMS_ASSET_BASE}/3ch.jpeg`,
             alt: "Isaac documenting the press scrum at the 2023 State of the Union.",
             caption: "The press scrum at the 2023 State of the Union.",
-            placement: "before-links",
-          },
-          {
-            type: "x-post",
-            title: "2023 State of the Union collaboration",
-            href: "https://x.com/RepScholten/status/1623105756609355776",
+            natural: true,
             placement: "before-links",
           },
         ],

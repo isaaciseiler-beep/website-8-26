@@ -16,7 +16,7 @@ const RULES = {
   "media-src": ["'self'", "data:", "blob:", "https:"],
   "connect-src": ["'self'", "data:", "blob:", "https://*.tidal.com", "https://*.mapbox.com", "https://*.supabase.co", "wss://*.supabase.co"],
   "worker-src": ["'self'", "blob:"],
-  "frame-src": ["https://www.youtube-nocookie.com", "https://platform.twitter.com"],
+  "frame-src": ["https://www.youtube-nocookie.com"],
   "object-src": ["'none'"],
   "base-uri": ["'self'"],
   "form-action": ["'self'"],
