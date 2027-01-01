@@ -3,7 +3,7 @@
 > Isaac Seiler is a generalist in AI, operations, and design who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office. Isaac is most interested in interface design, local AI models and model alignment. Isaac is based in Seattle, WA.
 
 ## Main pages
-- [Home](https://seiler.page/): Selected projects, a short bio, photographs, and music
+- [Home](https://seiler.page/): Selected projects, photographs, and music
 - [About](https://seiler.page/about.md): Bio, experience, education, and honors
 - [Work](https://seiler.page/work.md): Every project, with links to its evidence
 - [Portrait](https://seiler.page/portrait.md): A photo of Isaac

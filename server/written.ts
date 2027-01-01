@@ -67,7 +67,7 @@ export const smallTalk = (question: string, turn = 0): string | null => {
 export const PUBLISHED_BRIEFS: Record<string, string> = {
   bio: "Isaac works in operations at Summation, an AI company, and has also worked in public policy, education, research, and journalism. He is based in Seattle, WA.",
   "current-role": "Isaac works in operations at Summation, a Seattle-area AI company that shows enterprise teams what changed in their business, why, and what to do next.",
-  "artificial-intelligence-in-state-government-index": "Isaac designed a 15-point benchmark of how ready U.S. states and territories are for AI, published with the Council of State Governments. Most scored below 50 out of 100.",
+  "artificial-intelligence-in-state-government-index": "Isaac designed a benchmark with 15 criteria for how ready U.S. states and territories are for AI, published with the Council of State Governments. Most scored below 50 out of 100.",
   "congressional-office-setup-100-day-report": "As communications director, Isaac helped launch a new congressional office, built its local-to-national press network, and led its 100 Day Report.",
   "senior-thesis-local-journalism": "For a senior thesis, Isaac studied local journalism in Australia, building and analyzing an original dataset from 17 in-depth interviews.",
   "fulbright-focus-group-sponsored-by-openai": "Isaac pitched and led a six-session ChatGPT lab for 20 educators in Taiwan, then published a field guide with OpenAI’s education team.",

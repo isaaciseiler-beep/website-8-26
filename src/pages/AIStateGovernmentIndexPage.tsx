@@ -107,7 +107,7 @@ export default function AIStateGovernmentIndexPage() {
         <ProjectText paragraphs={["The leaders have public plans, employee resources, and enough transparency for anyone to check what they are doing. Each bar is one government, from highest score to lowest."]} />
         <div className="index-chart" role="img" aria-label={`Scores for all ${ranked.length} governments, from ${score(ranked[0].compositeScore)} down to ${score(ranked.at(-1)!.compositeScore)}`}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={ranked} margin={{ top: 8, right: 0, left: -32, bottom: 0 }} barCategoryGap="18%">
+            <BarChart data={ranked} margin={{ top: 8, right: 0, left: -24, bottom: 0 }} barCategoryGap="18%">
               <CartesianGrid stroke={GRID} vertical={false} />
               <XAxis dataKey="state" hide />
               <YAxis domain={[0, 100]} {...axis} />
@@ -133,7 +133,7 @@ export default function AIStateGovernmentIndexPage() {
         <ProjectStats stats={budgets} />
         <div className="index-chart index-chart--tall" role="img" aria-label="Each government’s score against its budget.">
           <ResponsiveContainer width="100%" height="100%">
-            <ScatterChart margin={{ top: 8, right: 8, bottom: 0, left: -32 }}>
+            <ScatterChart margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
               <CartesianGrid stroke={GRID} />
               <XAxis dataKey="budget" type="number" domain={[-1, 2.5]} ticks={[-1, 0, 1, 2]} tickFormatter={(value: number) => money(10 ** value)} {...axis} />
               <YAxis dataKey="compositeScore" type="number" domain={[0, 100]} {...axis} />

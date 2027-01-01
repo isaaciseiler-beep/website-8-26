@@ -3,7 +3,7 @@ import { albums, coverFor } from "@/lib/photoAlbums";
 import { education, honors, roles, type Line } from "@/lib/resume";
 import { hiddenProjectIds, newsItems, projectItems } from "@/lib/siteContent";
 
-export type SearchCategory = "projects" | "news" | "photos" | "about" | "inspiration";
+export type SearchCategory = "projects" | "news" | "photos" | "about" | "inspiration" | "site";
 
 export interface SearchDocument {
   id: string;
@@ -37,6 +37,7 @@ const CATEGORY_LABELS: Record<SearchCategory, string> = {
   photos: "Photos",
   about: "About",
   inspiration: "Inspiration",
+  site: "This site",
 };
 
 const STOP_WORDS = new Set([
@@ -242,6 +243,14 @@ const ABOUT: { title: string; lines: Line[]; tags: string[] }[] = [
   { title: "Education", lines: education, tags: [...RESUME, "degree", "school"] },
   { title: "Honors", lines: honors, tags: [...RESUME, "awards", "scholarships"] },
 ];
+/** The pages the menu and the site card lead to. */
+const SITE_PAGES = [
+  { title: "Site card", href: "/site-card", tags: ["colophon", "how this site is built", "stack", "credits"] },
+  { title: "Portrait", href: "/portrait", tags: ["headshot", "picture of Isaac"] },
+  { title: "Terminal", href: "/agents", tags: ["cli", "mcp", "api", "agents", "claude", "codex"] },
+  { title: "Privacy", href: "/privacy", tags: ["cookies", "tracking", "data"] },
+  { title: "Terms", href: "/terms", tags: ["copyright", "license", "legal"] },
+];
 /** A story that only leads to a project already here would show it twice. */
 const listed = new Set(projectItems.filter((project) => !hiddenProjectIds.has(project.id)).map((project) => `/projects/${project.id}`));
 
@@ -301,6 +310,17 @@ export const searchDocuments: SearchDocument[] = [
     topics: [],
     tags,
     keywords: lines.flatMap((line) => Object.values(line).filter((value): value is string => typeof value === "string" && !value.startsWith("http"))),
+  })),
+  ...SITE_PAGES.map(({ title, href, tags }) => ({
+    id: `site-${href.slice(1)}`,
+    category: "site" as const,
+    title,
+    subtitle: "",
+    description: "",
+    href,
+    topics: [],
+    tags,
+    keywords: [],
   })),
   ...inspirationItems.map((item) => ({
     id: `inspiration-${item.id}`,

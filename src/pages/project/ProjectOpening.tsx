@@ -5,7 +5,7 @@ import { ProjectPicture } from "./ProjectPicture";
 
 /** What each opening screen says, in the words of the page's link preview (scripts/make-share-cards.mjs), and the point of its picture that stays in view. */
 const OPENINGS: Record<string, { title: string; focus: string }> = {
-  "openai-product-testing-and-feedback": { title: "ChatGPT Lab", focus: "22% 50%" },
+  "openai-product-testing-and-feedback": { title: "ChatGPT Lab", focus: "9% 50%" },
   "congressional-office-setup-100-day-report": { title: "First 100 Days in Congress", focus: "50% 50%" },
   "artificial-intelligence-in-state-government-index": { title: "State Government AI Index", focus: "35% 50%" },
   "senior-thesis-local-journalism": { title: "AI and Local News in Australia", focus: "60% 50%" },

@@ -13,14 +13,14 @@ const inTurn = (writing?: boolean) => {
 };
 
 /** The résumé as plain text, with formal names. While it is being written, it goes entry by entry, and across each one. */
-export const Rows = ({ lines, writing }: { lines: Line[]; writing?: boolean }) => {
+export const Rows = ({ lines, writing, unseen }: { lines: Line[]; writing?: boolean; /** Only for screen readers, so Tab never stops on a link nobody can see. */ unseen?: boolean }) => {
   const { rest, words } = inTurn(writing);
   return (
     <ul>
       {lines.map(({ name, full, detail, years, href }, at) => {
         if (at) rest(2);
         return <li key={name}>
-          <span>{href ? <Link to={href}>{words(full ?? name)}</Link> : words(full ?? name)}</span>
+          <span>{href ? <Link to={href} {...(unseen ? { tabIndex: -1 } : {})}>{words(full ?? name)}</Link> : words(full ?? name)}</span>
           {detail && <span className="about-detail">{words(detail)}</span>}
           {years && <span className="about-years">{words(years)}</span>}
         </li>;

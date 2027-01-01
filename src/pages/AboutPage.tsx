@@ -14,7 +14,7 @@ import { education, honors, roles, type Line } from './home/homeContent';
 import './home/home.css';
 import './about-page.css';
 
-const Lines = ({ title, lines }: { title: string; lines: Line[] }) => <section><h2>{title}</h2><Rows lines={lines} /></section>;
+const Lines = ({ title, lines }: { title: string; lines: Line[] }) => <section><h2>{title}</h2><Rows lines={lines} unseen /></section>;
 
 /** Four photos, and the conversation says the rest. Beside them it opens by itself. On a phone the photos have the page, and it opens from the box. */
 export default function AboutPage() {

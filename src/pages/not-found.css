@@ -1,5 +1,5 @@
 /* Photos cut to the shape of a mouse pointer (src/lib/pointers.ts) in the room beside the chat, over one line that stands level with the foot of its box. */
-.not-found { display: flex; flex-direction: column; gap: var(--home-edge); height: 100svh; min-height: 420px; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; }
+.not-found { display: flex; flex-direction: column; gap: var(--home-edge); height: 100svh; min-height: 320px; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; }
 /* pointers.ts gives the pointers these corners. It is the tighter of the site's two, since a sharp tip looks rounder than a square corner. */
 .not-found canvas { flex: 1; min-height: 0; width: 100%; border-radius: var(--site-corner-inner); touch-action: none; user-select: none; -webkit-user-select: none; }
 .not-found-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px 24px; margin-bottom: var(--text-foot); font-size: var(--text-base); line-height: 1.35; white-space: nowrap; }

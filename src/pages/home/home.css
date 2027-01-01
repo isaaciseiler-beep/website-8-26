@@ -18,7 +18,7 @@
 .home-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* One block, like the albums: a hairline between the cards, and only its own outer corners rounded. */
-.home-cards { display: grid; gap: 3px; }
+.home-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
 .home-card:first-child .home-card-picture { border-top-left-radius: var(--site-corner-radius); border-top-right-radius: var(--site-corner-radius); }
 .home-card:last-child .home-card-picture { border-bottom-left-radius: var(--site-corner-radius); border-bottom-right-radius: var(--site-corner-radius); }
 .home-card a { position: relative; display: block; color: white; }
@@ -38,6 +38,8 @@
   .home-card-caption span + span { color: hsl(var(--foreground) / var(--quiet)); }
   /* The year has no room beside the longest name. The Projects page has it. */
   @container (max-width: 459px) { .home-card-caption span + span { display: none; } }
+  /* On the narrowest phones a long name takes two lines. */
+  @container (max-width: 299px) { .home-card-caption { white-space: normal; } }
 }
 
 /* One line that opens the About page. It breaks after the comma, or evenly when there is less room. */
