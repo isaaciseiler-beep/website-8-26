@@ -5,6 +5,7 @@ import { closeLine } from "@/lib/closeLine";
 import { projectItems, type ProjectMedia } from "@/lib/siteContent";
 import NotFound from "./NotFound";
 import { ProjectPicture } from "./project/ProjectPicture";
+import ProjectRows from "./project/ProjectRows";
 import ProjectLayout, { ProjectSection, ProjectStats, ProjectText } from "./project/ProjectLayout";
 
 function Media({ media }: { media: ProjectMedia }) {
@@ -39,6 +40,7 @@ export default function ProjectDetailPage() {
             {section.paragraphs && <ProjectText paragraphs={section.paragraphs} questions={section.questions} />}
             {section.bullets && <ul>{section.bullets.map(text => <li key={text}>{closeLine(text)}</li>)}</ul>}
             {section.stats && <ProjectStats stats={section.stats} />}
+            {section.rows && <ProjectRows items={section.rows.items} />}
             {media(false)}
             {section.links && <ProjectSourceLinks links={section.links} />}
           </ProjectSection>
