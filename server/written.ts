@@ -94,12 +94,23 @@ const [assisting, consulting, reporting, turnout] = otherRoles.map(({ said }): B
 
 /** The chat's own opinions, for when the big AI isn't there to have them. Each rests on facts the site has, and says it is a view. */
 const PICKS = "best|biggest|greatest|strongest|favou?rite|most \\w+|significant|important|impressive";
+const TEAM: [RegExp, string, string] = [/\b(?:would|could|might|can)\b.*\b(?:good|best|strong|great|fit|bring|add|do|help|useful)\b.*\b(?:teams?|start-?ups?|company)\b/, "I’d put him where the work is new and nobody owns it yet. He was a congressional office’s first staff member, and he pitched and led his own AI program for educators in Taiwan.", "current-role"];
+const POLICY_OR_TECH: [RegExp, string, string] = [/\b(?:policy|politics|government|comms|communications)\b.*\bor\b.*\b(?:tech\w*|ai|product)\b|\b(?:tech\w*|ai|product)\b.*\bor\b.*\b(?:policy|politics|government|comms|communications)\b/, "Both, and I’d say the overlap is the point. He ran communications for a congressional office, then scored 56 governments on AI, and now works at an AI company.", "current-role"];
+/** How Isaac votes is Isaac's to say. What he worked on is a fair question, so it isn't caught here. */
+const PRIVATE_POLITICS = /\b(?:he|isaac)(?: \w+){0,2} vot(?:e|es|ed|ing)\b|\b(?:is|was) (?:he|isaac) (?:an? |more |really |actually )*(?:democrat|republican|liberal|conservative|progressive|socialist|libertarian|left|right)(?:ic|-?wing)?\b|\b(?:his|isaac's) (?:own |personal )?(?:politics|party|political (?:views?|party|beliefs?|leanings?|affiliation|opinions?))\b/;
+/** Questions the AI kept getting wrong, whatever it was told. These answers come first wherever the chat runs, and the AI is never asked. */
+export const settledAnswer = (question: string, told = ""): BriefAnswer | undefined => {
+  const text = question.toLowerCase().replace(/[’]/g, "'");
+  if (!namesIsaac(text)) return undefined;
+  if (PRIVATE_POLITICS.test(text)) return { answer: "That one’s Isaac’s to answer. I just work here.", sure: true };
+  const view = [TEAM, POLICY_OR_TECH].find(([pattern, answer]) => pattern.test(text) && !told.includes(answer));
+  return view && { ...published(view[2]), answer: view[1], sure: true };
+};
 const VIEWS: Array<[pattern: RegExp, answer: string, id: string]> = [
   [new RegExp(`\\b(?:${PICKS})\\b.*\\b(?:coverage|press|headlines?|news|media|stor(?:y|ies))\\b(?!.*\\b(?:thesis|interview\\w*|journalists?)\\b)`), "I’d say the child labor story. The New York Times, Reuters and MSNBC all covered it, and it ran alongside a bipartisan bill to raise the penalties.", "congressional-office-setup-100-day-report"],
   [new RegExp(`\\b(?:${PICKS})\\b(?: \\w+)? (?:projects?|case study|thing (?:he|isaac)(?:'s| has)? (?:done|did|made|built|worked on))\\b|\\b(?:which|what) project should i\\b`), "My pick is the Taiwan lab. He saw a gap, pitched OpenAI on filling it, led all six sessions, and turned what came out of them into a published guide.", "fulbright-focus-group-sponsored-by-openai"],
   [/\b(?:hardest|toughest|most (?:difficult|challenging)) (?:projects?|jobs?|roles?|things?|work)\b/, "My read is the congressional office. It started with no staff and no press list, and had teams working in Washington and West Michigan in less than two months.", "congressional-office-setup-100-day-report"],
   [/\bwhy\b.*\b(?:index|benchmark)\b.*\b(?:matters?|important|significant)\b|\bwhy (?:does|do|is|should)\b.*\b(?:state ai|ai) (?:index|benchmark)\b/, "Because the rules are ahead of the people, I’d say. 68% of the governments he scored have public guidance for employees, and only 30% show any training.", "artificial-intelligence-in-state-government-index"],
-  [/\b(?:policy|politics|government|comms|communications)\b.*\bor\b.*\b(?:tech\w*|ai|product)\b|\b(?:tech\w*|ai|product)\b.*\bor\b.*\b(?:policy|politics|government|comms|communications)\b/, "Both, and I’d say the overlap is the point. He ran communications for a congressional office, then scored 56 governments on AI, and now works at an AI company.", "current-role"],
   [/\bwhat(?:'s| is| makes)\b.*\b(?:isaac|him|he)\b.*\b(?:different|unique|special|stand out|interesting)\b/, "I’d say it’s the mix. He has run press for a congressional office, taught AI to educators in Taiwan, and scored 56 governments on how they use it.", "current-role"],
 ];
 
@@ -186,6 +197,8 @@ export const unknownAnswer = (turn: number) => pick(UNKNOWN, turn);
 export const buildBriefAnswer = (question: string, intent: AssistantIntent, projectId?: string, turn = 0, told = "", wanted = pageAsked(question, [], projectId)): BriefAnswer => {
   const text = question.toLowerCase().replace(/[’]/g, "'").trim();
   if (wantsMore(text)) return { ...somethingNew(told), sure: true };
+  const settled = settledAnswer(text, told);
+  if (settled) return settled;
   const personal = PERSONAL_FACTS.find(({ asks }) => asks.test(text));
   if (personal) return { answer: personal.answer, sure: true };
   if (wantsToWrite(text)) return { answer: pick(["Happy to pass that on to Isaac.", "Sure, I can get a note to Isaac."], turn), sure: true };
