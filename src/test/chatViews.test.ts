@@ -90,3 +90,20 @@ it("drops what nobody asked about what he isn't", () => {
   expect(dropUnasked("He’d keep the team moving. I wouldn’t put him in the seat that builds the core product, but he’d help.")).toBe("He’d keep the team moving.");
   expect(dropUnasked("He isn’t a coder by trade. He writes.")).toBe("He isn’t a coder by trade. He writes.");
 });
+
+it("doesn't charge a visitor for a settled answer, but stops a flood", async () => {
+  vi.stubEnv("MISTRAL_API_KEY", "test-only"); vi.stubEnv("TINKER_API_KEY", ""); vi.stubEnv("TYPESAFE_API_KEY", "");
+  for (const quiet of ["info", "warn"] as const) vi.spyOn(console, quiet).mockImplementation(() => undefined);
+  const fetcher = vi.fn(async () => new Response("{}", { status: 500 })); vi.stubGlobal("fetch", fetcher);
+  const from = async (content: string) => {
+    const response = { statusCode: 0, setHeader: () => undefined, end: () => undefined };
+    await chatHandler({ method: "POST", headers: { "x-forwarded-for": "203.0.113.9" }, body: { brief: true, messages: [{ role: "user", content }] } } as unknown as ApiRequest, response as unknown as ApiResponse);
+    return response.statusCode;
+  };
+  // More than the 12 a minute that an AI question gets.
+  for (let at = 0; at < 20; at++) expect(await from("who is he voting for")).toBe(200);
+  expect(await from("who is he voting for")).toBe(429);
+  expect(fetcher).not.toHaveBeenCalled();
+  await from("what is Isaac like to work with");
+  expect(fetcher).toHaveBeenCalled();
+});

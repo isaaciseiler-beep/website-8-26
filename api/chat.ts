@@ -53,6 +53,8 @@ const MAX_MESSAGE_CHARS = 1600;
 
 // Over the limit, visitors still get the written answer built from published content. The day's total is counted in ai-budget.ts.
 const allowModelCall = visitorLimit({ perMinute: 12, perDay: 250, each: 50, dailySetting: "CHAT_DAILY_CALL_LIMIT" });
+/** Written answers cost nothing, so this only stops a flood. */
+const allowSettled = visitorLimit({ perMinute: 20, perDay: 20_000, dailySetting: "CHAT_SETTLED_DAILY_LIMIT" });
 
 const getEnvValue = (value?: string) => {
   const trimmed = value?.trim();
@@ -359,7 +361,11 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const turn = userMessages.length - 1;
     const configuredKey = getEnvValue(process.env.MISTRAL_API_KEY);
     const configuredInkling = getEnvValue(process.env.TINKER_API_KEY);
-    const allowed = Boolean(configuredKey || configuredInkling) && allowModelCall(request);
+    // A question with a settled answer never reaches an AI, so it costs the visitor none of their share. It has only a limit on speed.
+    const told = messages.filter((message) => message.role === "assistant").map((message) => message.content).join(" ");
+    const settled = brief ? settledAnswer(latestMessage.content, told) : undefined;
+    if (settled && !allowSettled(request)) { sendJson(response, 429, { error: "Too many messages. Try again in a minute." }); return; }
+    const allowed = !settled && Boolean(configuredKey || configuredInkling) && allowModelCall(request);
     const apiKey = allowed ? configuredKey : undefined;
     // On a preview, a test can skip Inkling to hear from Mistral. The live site ignores it.
     const skipInkling = process.env.VERCEL_ENV === "preview" && body.mind === "mistral" && Boolean(configuredKey);
@@ -412,9 +418,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     // Tests that ask for one AI by name get that one.
     const comparing = process.env.VERCEL_ENV === "preview" && Boolean(body.mind);
     // Every paid call comes out of the day's budget first. One place covers Jev and the first AI, and a second AI needs its own.
-    const told = messages.filter((message) => message.role === "assistant").map((message) => message.content).join(" ");
-    const settled = brief ? settledAnswer(latestMessage.content, told) : undefined;
-    let paid = allowed && !settled && await takeAiCall();
+    let paid = allowed && await takeAiCall();
     const matched = brief && paid && !comparing && !wanted && !wantsToWrite(latestMessage.content) ? await jevAnswer(latestMessage.content, userMessages[turn - 1]?.content, body.shown) : undefined;
     // "Most significant coverage?" wants a pick and a reason, not the list of who covered what.
     const answer = matched && asksForView(latestMessage.content) && !SETTLES_IT.has(matched) ? undefined : matched;
