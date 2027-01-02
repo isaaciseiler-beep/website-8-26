@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { cleanup, render, screen } from '@testing-library/react';
 import { ProjectStory, CareerExplorer } from '@/components/canvas/PortfolioViews';
 import { initialPlan } from '@/lib/canvas';
@@ -96,7 +97,7 @@ describe('independent first-visit holdouts', () => {
     const result=compose('What is he doing these days?');
     expect(result.blocks[0]).toMatchObject({kind:'timeline',answerId:'current',roleId:'summation-ai'});
     render(<CareerExplorer block={result.blocks[0]} onChange={()=>{}}/>);
-    expect(screen.getByText(/Isaac leads marketing and communications at Summation/)).toBeVisible();
+    expect(screen.getByText(/Isaac works in operations at Summation/)).toBeVisible();
   });
 
   it('compares fields through their documented methods', () => {

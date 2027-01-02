@@ -1,0 +1,29 @@
+/* Only words and an arrow. What you can tap is still as tall as a button. */
+.arrow-button { position: relative; display: inline-flex; align-items: center; justify-self: start; border-radius: 2px; color: hsl(var(--foreground)); }
+/* The logo and its chevron at the top left are set the same way as these links. */
+.arrow-button, .site-header-xray { font-size: var(--text-base); font-weight: 400; line-height: 1; }
+.arrow-button { gap: 5px; }
+.site-nav-toggle-xray { padding-left: 5px; }
+/* The chevron beside the logo and the X across from it are one size. */
+.site-header-xray, .corner-close { --mark: 16px; }
+:is(.site-nav-toggle-xray, .corner-close) svg { width: var(--mark); height: var(--mark); }
+/* The X itself, not the room around it, ends where the page does. Its lines reach .285 of its size from the middle. */
+.corner-close { z-index: 45; top: calc(var(--row) - 22px); right: calc(max(24px, env(safe-area-inset-right)) - 22px + .285 * var(--mark)); display: grid; place-items: center; width: 44px; height: 44px; color: #fff; }
+.corner-close:focus-visible { outline: 1px solid currentColor; outline-offset: -8px; }
+.arrow-button::before { content: ''; position: absolute; inset: -16px -14px; }
+.arrow-button:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+.arrow-button-window { position: relative; width: 16px; height: 16px; overflow: hidden; }
+.arrow-button-window svg { position: absolute; inset: 0; width: 16px; height: 16px; }
+.arrow-button-window svg:first-child { translate: -130% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrow-button-window svg { transition: translate var(--move); }
+  .arrow-button:is(:hover, :focus-visible) .arrow-button-window svg:first-child { translate: none; }
+  .arrow-button:is(:hover, :focus-visible) .arrow-button-window svg:last-child { translate: 130% 0; }
+}
+/* A sentence that opens a page. */
+.arrow-button.arrow-line { display: block; font: inherit; letter-spacing: inherit; }
+.arrow-line::before { inset: -20px -16px; }
+.arrow-line-end { white-space: nowrap; }
+.arrow-line .arrow-button-window, .arrow-line svg { width: .72em; height: .72em; }
+.arrow-line .arrow-button-window { display: inline-block; margin-left: .12em; vertical-align: -.04em; }
+.arrow-line svg { stroke-width: 2; }

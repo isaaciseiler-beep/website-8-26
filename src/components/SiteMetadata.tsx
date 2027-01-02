@@ -7,6 +7,8 @@ export default function SiteMetadata() {
   const { pathname } = useLocation();
   useEffect(() => {
     const metadata = metadataForPath(pathname);
+    // The built page already describes itself, in more detail than this. Leave it for crawlers that run the app.
+    if (document.head.querySelector("script[data-site-structured-data]") && document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href === metadata.canonical) return;
     document.title = metadata.title;
     const meta = (attribute: "name" | "property" | "itemprop", key: string, content: string) => {
       let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
@@ -29,14 +31,14 @@ export default function SiteMetadata() {
     };
     meta("name", "description", metadata.description);
     for (const bot of ["robots", "googlebot", "bingbot"]) meta("name", bot, metadata.robots);
-    for (const [key, value] of Object.entries({ "og:title": metadata.title, "og:description": metadata.description, "og:url": metadata.canonical, "og:type": "website", "og:image": metadata.image, "og:image:url": metadata.image, "og:image:secure_url": metadata.image, "og:image:alt": metadata.title })) meta("property", key, value);
-    for (const [key, value] of Object.entries({ "twitter:title": metadata.title, "twitter:description": metadata.description, "twitter:image": metadata.image, "twitter:image:alt": metadata.title })) meta("name", key, value);
-    for (const [key, value] of Object.entries({ name: metadata.title, description: metadata.description, image: metadata.image })) meta("itemprop", key, value);
+    for (const [key, value] of Object.entries({ "og:title": metadata.shareTitle, "og:description": metadata.description, "og:url": metadata.canonical, "og:type": "website", "og:image": metadata.card.url, "og:image:url": metadata.card.url, "og:image:secure_url": metadata.card.url, "og:image:alt": metadata.card.alt })) meta("property", key, value);
+    for (const [key, value] of Object.entries({ "twitter:title": metadata.shareTitle, "twitter:description": metadata.description, "twitter:image": metadata.card.url, "twitter:image:alt": metadata.card.alt })) meta("name", key, value);
+    for (const [key, value] of Object.entries({ name: metadata.title, description: metadata.description, image: metadata.card.url })) meta("itemprop", key, value);
     // Image dimensions vary by project; don't carry a previous route's dimensions.
     for (const key of ["og:image:width", "og:image:height", "og:image:type"]) document.head.querySelector(`meta[property="${key}"]`)?.remove();
     link('link[rel="canonical"]', "canonical", metadata.canonical);
-    link('link[rel="image_src"]', "image_src", metadata.image);
-    link('link[rel="alternate"][type="text/markdown"]', "alternate", `${metadata.canonical.endsWith("/") ? `${metadata.canonical}index` : metadata.canonical}.md`, "text/markdown");
+    link('link[rel="image_src"]', "image_src", metadata.card.url);
+    link('link[rel="alternate"][type="text/markdown"]:not([title])', "alternate", `${metadata.canonical.endsWith("/") ? `${metadata.canonical}index` : metadata.canonical}.md`, "text/markdown");
     for (const script of document.head.querySelectorAll('script[type="application/ld+json"]')) script.remove();
     const script = document.createElement("script");
     script.type = "application/ld+json";

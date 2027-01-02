@@ -1,29 +1,51 @@
-/* Preserve the site shell gutters, spacing rhythm, and shared corner token. */
-.work-page{padding-top:112px;padding-bottom:96px;}
-.work-grid{--work-landscape-ratio:1.6;--work-landscape-track:1.6fr;display:grid;gap:3px;overflow:hidden;border-radius:var(--site-corner-radius);}
-.work-row{display:grid;grid-template-columns:minmax(0,var(--work-landscape-track)) minmax(0,1fr);gap:3px;align-items:start;}
-.work-row--reverse{grid-template-columns:minmax(0,1fr) minmax(0,var(--work-landscape-track));}
-.work-story{min-width:0;}
-.work-story a{display:block;color:inherit;text-decoration:none;border-radius:0;}
-.work-story a:focus-visible{outline:2px solid currentColor;outline-offset:-4px;}
-.work-story-image{position:relative;isolation:isolate;aspect-ratio:var(--work-landscape-ratio);overflow:hidden;border-radius:0;background:hsl(var(--muted));}
-.work-story--square .work-story-image{aspect-ratio:1;}
-.work-story-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--motion-reveal) var(--motion-ease);}
-.work-story a:hover img{transform:scale(1.025);}
-.work-story-image::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 25%,hsl(var(--image-scrim)/.8));opacity:0;transition:opacity var(--motion-fast) var(--motion-ease);pointer-events:none;}
-.work-story-caption{position:absolute;inset:auto 16px 16px;z-index:2;color:#fff;opacity:0;transition:opacity var(--motion-fast) var(--motion-ease);pointer-events:none;}
-.work-story-caption h2{font-size:clamp(18px,2vw,32px);font-weight:500;line-height:1.15;letter-spacing:-.02em;text-wrap:pretty;}
-.work-story-caption p{margin-top:12px;font-size:14px;line-height:1.5;color:#fff;}
-.work-story a:hover .work-story-caption,.work-story a:focus-visible .work-story-caption{opacity:1;transform:none;}
-.work-story a:hover .work-story-image::after,.work-story a:focus-visible .work-story-image::after{opacity:1;}
-@media(max-width:700px){.work-page{padding-top:96px;}.work-grid,.work-row{gap:3px;}.work-story-caption{inset:auto 12px 12px;}.work-story-caption h2{font-size:clamp(12px,2.8vw,16px);}.work-story-caption p{font-size:11px;line-height:1.25;margin-top:4px;}}
-@media(hover:none){.work-story-caption,.work-story-image::after{opacity:1;transform:none;}}
-@media(prefers-reduced-motion:reduce){.work-story-image img,.work-story-caption,.work-story-image::after{transition:none;}.work-story a:hover img{transform:none;}}
-
-.work-row:has(> :only-child){grid-template-columns:1fr;}
-.work-row > :only-child .work-story-image{aspect-ratio:2/1;}
-
-/* Match each landscape ratio to its column width so pairs share a baseline. */
-@media(max-width:700px){
-  .work-grid{--work-landscape-ratio:1.25;--work-landscape-track:1.25fr;}
+/* The AI pane on the left, as everywhere, and one row per project in the room beside it. Nothing else.
+   The rows share the window's height exactly, from the page's top line to the bottom of the chat box, and scroll only when the window is too short. */
+.work-page { min-height: 100svh; margin-left: var(--home-side); padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; }
+.work-list {
+  /* The corners at the photo column's top and bottom, and the free corners of an open photo. */
+  --photo-corners: var(--site-corner-radius);
+  --rows: 7;
+  --tall: max(80px, (100svh - var(--page-start) - var(--page-end) - 3px * (var(--rows) - 1)) / var(--rows));
+  /* How wide a photo is at rest, and open. An open one stops short of the longest title on one line. */
+  --shut-width: min(var(--tall), 12cqi);
+  --wide: min(var(--tall) * 2.2, max(63cqi - 652px, 18cqi));
+  --gap: 32px;
+  margin: 0; padding: 0; list-style: none;
 }
+/* Photos sit 3px apart. The rows themselves touch, so the pointer never crosses a dead zone between them. */
+.work-item { display: grid; grid-template-columns: minmax(0, 1fr) var(--wide); column-gap: var(--gap); align-items: center; padding-block: 1.5px; color: inherit; text-decoration: none; }
+.work-list > :first-child .work-item { padding-top: 0; }
+.work-list > :last-child .work-item { padding-bottom: 0; }
+.work-item:focus-visible { outline: none; }
+.work-item:focus-visible .work-item-title { outline: 2px solid currentColor; outline-offset: 6px; border-radius: var(--site-corner-inner); }
+
+/* The year runs on from the title, so with a long title it wraps like one more word. */
+.work-item-words { margin: 0; padding-right: 20px; font-size: var(--text-lead); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+.work-item-title { display: inline; font-size: inherit; font-weight: 400; }
+.work-item-space { word-spacing: .4em; }
+.work-item-year { position: relative; font-size: var(--text-base); letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums; color: hsl(var(--foreground) / var(--quiet)); }
+.work-item-chevron { position: absolute; top: calc(50% - 7px); left: calc(100% + 5px); width: 14px; height: 14px; opacity: clamp(0, var(--open) * 2 - .6, 1); color: hsl(var(--foreground)); transform: translate3d(calc((1 - var(--open)) * -6px), 0, 0); }
+
+/* The photos join into one column on the page's right edge. Each opens to the left, with transforms only: the outer frame
+   holds the right corners still while an identical window slides out from behind it, carrying the left corners. The picture
+   inside moves the other way. Everything follows --open (0 to 1), one spring set in WorkRow, so none of it has a transition. */
+.work-list li { --top: 0px; --end: 0px; }
+.work-list li:first-child { --top: var(--photo-corners); }
+.work-list li:last-child { --end: var(--photo-corners); }
+.work-photo { position: relative; justify-self: end; display: block; width: var(--wide); height: var(--tall); overflow: hidden; border-radius: 0 var(--top) var(--end) 0; }
+.work-photo-window, .work-photo-picture { position: absolute; inset: 0 0 0 auto; width: var(--wide); will-change: transform; }
+.work-photo-window { --free: calc(var(--photo-corners) * min(1, var(--open) * 2)); --shut: calc((var(--wide) - var(--shut-width)) * (1 - var(--open))); overflow: hidden; border-radius: max(var(--top), var(--free)) 0 0 max(var(--end), var(--free)); transform: translate3d(var(--shut), 0, 0); }
+.work-photo-picture { background: hsl(var(--muted)); transform: translate3d(calc(var(--shut) * var(--focus) * -1), 0, 0); }
+.work-photo img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+
+@container home (max-width: 1019px) { .work-list { --gap: 20px; } }
+@container home (max-width: 879px) { .work-list { --shut-width: min(var(--tall), 13cqi); } .work-item-words { font-size: var(--text-base); } .work-item-year { font-size: 14px; } }
+@container home (max-width: 759px) {
+  .work-page { margin-left: 0; padding-bottom: var(--page-end-pill); padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
+  .work-list { --tall: 84px; --shut-width: 84px; --wide: 218.4px; --gap: 16px; }
+  .work-photo-picture { --focus: var(--focus-phone) !important; }
+}
+/* Photos don't open by touch, so the words can have that room. The picture keeps its size, and only the closed part shows. */
+@media (hover: none) { .work-item { grid-template-columns: minmax(0, 1fr) var(--shut-width); } .work-item-words { padding-right: 0; } }
+/* In a small window with a mouse, a photo stays shut too, or the titles would run one word to a line. */
+@container home (max-width: 559px) { @media (hover: hover) { .work-list { --wide: var(--shut-width); } } }

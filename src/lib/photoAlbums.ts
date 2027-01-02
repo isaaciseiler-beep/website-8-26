@@ -1,3 +1,6 @@
+// The server and vite.config.ts load this file, so its imports have to be relative and end in .js.
+import { photoReplacements } from "./photoReplacements.js";
+
 export const R2_BASE = "https://pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev";
 
 export type Continent = "Asia" | "Europe" | "Oceania" | "North America";
@@ -13,6 +16,10 @@ export interface Album {
   baseUrl?: string;
   /** Include an HDR original when it is the only uploaded version. */
   includeHdr?: boolean;
+  /** The end of the cover's filename. Without one, the first photo is the cover. Covers are drawn large, so pick a full-size photo. */
+  cover?: string;
+  /** Which part of the cover its tall frame shows, from 0 (left) to 100 (right). The middle, unless it says. */
+  coverAcross?: number;
   /** Relative filenames or authored absolute HTTPS URLs for mixed-source albums. */
   photos: string[];
 }
@@ -37,6 +44,8 @@ export const albums: Album[] = [
   },
   {
     folder: "GranCanaria",
+    cover: "9F96FDA9-2B24-4527-ADD6-0637BAAB210A_1_105_c.jpeg",
+    coverAcross: 75,
     location: "Canary Islands",
     continent: "Europe",
     photos: [
@@ -56,6 +65,7 @@ export const albums: Album[] = [
   },
   {
     folder: "HongKong",
+    cover: "hk.JPG",
     location: "Hong Kong",
     continent: "Asia",
     photos: [
@@ -74,6 +84,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Iceland",
+    cover: "image_51.JPG",
     location: "Iceland",
     continent: "Europe",
     photos: [
@@ -121,6 +132,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Japan",
+    cover: "ADDA8E28-EBAA-4095-AD47-E75CF3860361_1_102_o.jpeg",
     location: "Japan",
     continent: "Asia",
     photos: [
@@ -155,6 +167,7 @@ export const albums: Album[] = [
   },
   {
     folder: "NewZealand",
+    cover: "photo_77.JPG",
     location: "New Zealand",
     continent: "Oceania",
     photos: [
@@ -196,6 +209,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Portugal",
+    cover: "663E1304-E1D3-4B53-871C-DD87EB2A7E5C_1_201_a.jpeg",
     location: "Portugal",
     continent: "Europe",
     includeHdr: true,
@@ -214,6 +228,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Taiwan",
+    cover: "image_124.JPG",
     location: "Taiwan",
     continent: "Asia",
     includeHdr: true,
@@ -248,6 +263,7 @@ export const albums: Album[] = [
   },
   {
     folder: "TaiwanStrait",
+    cover: "pic_22.JPG",
     location: "Matsu",
     continent: "Asia",
     photos: [
@@ -267,6 +283,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Thailand",
+    cover: "50EB08B0-CE77-4DAF-B133-E52C47550CD4_1_102_o.jpeg",
     location: "Thailand",
     continent: "Asia",
     includeHdr: true,
@@ -285,6 +302,7 @@ export const albums: Album[] = [
   },
   {
     folder: "Vietnam",
+    cover: "4ABE8E8C-0966-4ED6-BD8D-464389569B77_1_105_c.jpeg",
     location: "Vietnam",
     continent: "Asia",
     includeHdr: true,
@@ -326,6 +344,7 @@ export const albums: Album[] = [
   },
   {
     folder: "mongolia",
+    cover: "052CA495-5948-4292-A52B-2EA190CEEB08_1_201_a.jpeg",
     location: "Mongolia",
     continent: "Asia",
     baseUrl: R2_BASE_ALT,
@@ -340,7 +359,6 @@ export const albums: Album[] = [
       "AAE65C44-CC8B-4549-AB3B-7241FB7F6873_1_105_c.jpeg",
       "AB9D42F7-DE88-4670-8E7B-D20ED15C4D2B_1_105_c.jpeg",
       "C6B51EAB-E1B5-4005-B433-DD569D49CB62_1_105_c.jpeg",
-      "C6F9F3A3-0E08-463A-BBF8-420B83ED16DF_1_105_c.jpeg",
       "CCA30A98-0658-4F31-9EA5-D5F15BD3E5F1_1_105_c.jpeg",
       "D18B1A76-E64F-4E4D-8BFA-C7450655FD72_1_105_c.jpeg",
       "E7C7D20D-2601-44E2-A929-C6D0CBEE66BE_1_105_c.jpeg",
@@ -370,6 +388,7 @@ export const albums: Album[] = [
   },
   {
     folder: "british-columbia",
+    cover: "1651174A-249C-43DF-B4F2-20AD1DCE0427_1_201_a.jpeg",
     location: "British Columbia",
     continent: "North America",
     baseUrl: R2_BASE_ALT,
@@ -398,6 +417,8 @@ export const albums: Album[] = [
   },
   {
     folder: "washington-dc",
+    cover: "image_87.JPG",
+    coverAcross: 35,
     location: "Washington, D.C.",
     continent: "North America",
     photos: [
@@ -409,8 +430,10 @@ export const albums: Album[] = [
   },
 ];
 
+const idOf = (file: string) => file.split("/").pop()!.split("_1_")[0];
+
 export const photoUrl = (folder: string, file: string, base: string = R2_BASE) =>
-  file.startsWith("https://") ? file : `${base}/${folder}/${file}`;
+  photoReplacements[idOf(file)] ?? (file.startsWith("https://") ? file : `${base}/${folder}/${file}`);
 
 export const isHdrPhotoFile = (file: string) => /_1_201_a\.(jpe?g|png|webp)$/i.test(file);
 
@@ -419,14 +442,13 @@ export const albumPhotoFiles = (album: Album) => album.photos.filter((file) => a
 export const albumPhotos = (album: Album) =>
   albumPhotoFiles(album).map((f) => photoUrl(album.folder, f, album.baseUrl));
 
-export const coverFor = (album: Album) =>
-  photoUrl(album.folder, albumPhotoFiles(album)[0] ?? album.photos[0], album.baseUrl);
+/** The album a link names, in any capitalization. */
+export const albumNamed = (folder: string | null) => albums.find((album) => album.folder.toLowerCase() === folder?.toLowerCase());
 
-// Curated picks: one image per album for home preview & featured tiles.
-export const curatedPicks = albums.map((a) => ({
-  location: a.location,
-  url: coverFor(a),
-}));
+export const coverFor = (album: Album) => {
+  const files = albumPhotoFiles(album);
+  return photoUrl(album.folder, files.find((file) => album.cover && file.endsWith(album.cover)) ?? files[0] ?? album.photos[0], album.baseUrl);
+};
 
 // Hand-picked strongest frames for the homepage strip, chosen from every album.
 // Resized copies live in public/photo-strip as NN-s.jpg (420px), NN-l.jpg (up to 1400px), and
@@ -480,7 +502,9 @@ const FEATURED: [folder: string, file: string, ratio: number][] = [
 
 export const featuredPhotos = FEATURED.flatMap(([folder, file, ratio], index) => {
   const album = albums.find((a) => a.folder === folder);
-  if (!album || !albumPhotoFiles(album).some((f) => f === file || f.endsWith(`/${file}`))) return [];
+  const stored = album && albumPhotoFiles(album).find((f) => f === file || f.endsWith(`/${file}`));
+  if (!album || !stored) return [];
   const id = String(index).padStart(2, "0");
-  return [{ folder, location: album.location, ratio, slice: `/photo-strip/${id}-c.webp`, small: `/photo-strip/${id}-s.jpg`, large: `/photo-strip/${id}-l.jpg` }];
+  const photo = photoUrl(album.folder, stored, album.baseUrl);
+  return [{ folder, location: album.location, photo, ratio, large: `/photo-strip/${id}-l.jpg` }];
 });

@@ -9,7 +9,7 @@ import { ConnectionsExplorer } from './ConnectionsExplorer';
 import { matchesPortfolioSearch } from '@/lib/portfolioSearch';
 import type { ProjectSection } from '@/lib/siteContent';
 import { careerAnswers } from '@/lib/careerAnswers';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ChevronRight, ChevronDown } from 'lucide-react';
 import { publicProjects, experienceEntries } from '@/lib/canvas';
 import { blankBlock, type CanvasBlock } from '@/lib/genui';
 import { evidenceFor, evidenceSections, comparisonInsight, sectionPreview, projectAngleAnswer, type EvidenceFocus } from '@/lib/portfolioEvidence';
@@ -81,15 +81,15 @@ export function ProjectStory({ block, onChange }: Props) {
     {hasAnswerPlan?<ProjectAnswer key={JSON.stringify(block.answerPlan)} block={block} onChange={onChange} title={record.title}/>:isLab&&focus==='evidence'&&active&&active.index>0?<div className="portfolio-lab-source-view"><PublishedSources context={active.label} links={active.links??[]} open/><details key={`lab-account:${active.index}`} className="portfolio-supporting-passage"><summary>Read the published account</summary><ProjectPassage section={active}/></details></div>:focus === 'evidence' ? <div className="portfolio-evidence">
       <label className="canvas-field"><span className="sr-only">Find in this project</span><input type="search" maxLength={120} value={block.search ?? ''} onChange={event => onChange({ ...block, search: event.target.value.slice(0, 120) })} placeholder="Search this project" /></label>
       {searching&&<div className="portfolio-search-status"><p role="status">{matched.length} {matched.length===1?'section':'sections'} found</p><button className="portfolio-inline-action" onClick={()=>onChange({...block,search:undefined})}>Clear search</button></div>}
-      {matched.map(section => <details key={`${section.id}:${searching?block.search:''}`} open={searching||block.expanded&&section.index===block.section||undefined}><summary>{section.heading}</summary><ProjectPassage section={section}/>{Boolean(section.links?.length)&&<div className="portfolio-evidence-links">{section.links!.map(link=><a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={14} aria-hidden="true"/></a>)}</div>}{section.media?.map((media,index)=>{
+      {matched.map(section => <details key={`${section.id}:${searching?block.search:''}`} open={searching||block.expanded&&section.index===block.section||undefined}><summary>{section.heading}</summary><ProjectPassage section={section}/>{Boolean(section.links?.length)&&<div className="portfolio-evidence-links">{section.links!.map(link=><a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label}<ChevronRight size={14} aria-hidden="true"/></a>)}</div>}{section.media?.map((media,index)=>{
         const href=media.href??media.src;
         if(media.images?.length)return <div className="portfolio-evidence-media" key={`${section.id}:media:${index}`}>{media.images.map(image=><figure key={image.src}><a href={image.src} target="_blank" rel="noreferrer"><img src={image.src} alt={image.alt} loading="lazy"/></a>{image.caption&&<figcaption>{image.caption}</figcaption>}</figure>)}</div>;
-        return href&&media.type!=='placeholder'?<a className="portfolio-inline-action" key={`${section.id}:media:${index}`} href={href} target="_blank" rel="noreferrer">{media.title??media.caption??media.alt??'View published material'}<ArrowUpRight size={14} aria-hidden="true"/></a>:media.caption?<p key={`${section.id}:media:${index}`}>{media.caption}</p>:null;
+        return href&&media.type!=='placeholder'?<a className="portfolio-inline-action" key={`${section.id}:media:${index}`} href={href} target="_blank" rel="noreferrer">{media.title??media.caption??media.alt??'View published material'}<ChevronRight size={14} aria-hidden="true"/></a>:media.caption?<p key={`${section.id}:media:${index}`}>{media.caption}</p>:null;
       })}</details>)}
       {!matched.length && <p>No matching evidence in this project.</p>}
     </div> : focus === 'role' ? <div className="portfolio-role-summary">
       {!angleAnswer&&(focusedRole?<article className="portfolio-section-text"><h3>{active!.heading}</h3><ProjectPassage section={active!} paragraphs={block.expanded?active!.paragraphs:previewParagraphs}/>{active!.paragraphs?.some((_,index)=>!preview.includes(index))&&<button className="portfolio-inline-action" onClick={()=>onChange({...block,expanded:!block.expanded})}>{block.expanded?'Show less':'Continue reading'}<ChevronDown size={14} aria-hidden="true"/></button>}{!isLab&&<PublishedSources context={record.title} key={'sources:'+record.project.id} links={[...active!.links??[],...materialLinks]}/>}</article>:<><p>{record.outcome}</p>{!isLab&&<PublishedSources context={record.title} links={record.project.sections.flatMap(section=>section.links??[])}/>}</>)}
-      <button className="portfolio-inline-action" onClick={() => selectFocus('process')}>{isLab?'Explore the products':'Explore how it happened'}<ArrowUpRight size={15} aria-hidden="true" /></button>
+      <button className="portfolio-inline-action" onClick={() => selectFocus('process')}>{isLab?'Explore the products':'Explore how it happened'}<ChevronRight size={15} aria-hidden="true" /></button>
     </div> : active && <div className={`portfolio-section-explorer${sections.length===1?' is-single':''}`}>
       <article className="portfolio-section-text">
         <h3 className={sections.length>1?'sr-only':undefined}>{record.project.id==='senior-thesis-local-journalism'&&active.index===1?active.label:active.heading}</h3>
@@ -110,7 +110,7 @@ export function ProjectStory({ block, onChange }: Props) {
           <motion.a layout={visualId?"preserve-aspect":false} layoutId={visualId} transition={{duration:MOTION_DURATION.reveal,ease:MOTION_EASE_ENTER}}
             style={sizing?.frame}
             href={displayed.src} target="_blank" rel="noreferrer" aria-label={`Open image: ${displayed.alt}`} title="Open original image in a new tab">
-            <img {...imageProps} className="portfolio-project-image" style={sizing?.image}/><ArrowUpRight size={16} aria-hidden="true"/>
+            <img {...imageProps} className="portfolio-project-image" style={sizing?.image}/><ChevronRight size={16} aria-hidden="true"/>
           </motion.a>
           {(displayed.note||isGovernment)&&<figcaption className={isGovernment?undefined:'sr-only'}>{displayed.note&&<span className={isGovernment?'sr-only':undefined}>{displayed.note}</span>}{isGovernment&&<span>August 2025 snapshot</span>}</figcaption>}
         </figure>;
@@ -143,7 +143,7 @@ export function ProjectComparison({ block, onChange }: Props) {
       <thead role="rowgroup"><tr role="row"><td role="cell"/><th role="columnheader" scope="col">{projects[0].title}</th><th role="columnheader" scope="col">{projects[1].title}</th></tr></thead>
       <tbody role="rowgroup">{rows.map(row=><tr role="row" key={row}><th role="rowheader" scope="row">{row}</th>{projects.map((record,index)=><td role="cell" key={record.project.id}><span className="portfolio-mobile-project" aria-hidden="true">{record.title}</span><p>{cell(index,row)}</p></td>)}</tr>)}</tbody>
     </table>:<div className="portfolio-comparison-titles">{projects.map(record=><div key={record.project.id}><h3>{record.title}</h3></div>)}</div>}
-    <div className="portfolio-comparison-row portfolio-comparison-actions">{projects.map(record=><div key={record.project.id}><span className="portfolio-mobile-project">{record.title}</span><button className="portfolio-inline-action" aria-label={`Explore ${record.title}`} onClick={()=>onChange({...blankBlock('story'),projectIds:[record.project.id],focus,layout:layoutFor(focus),section:evidenceSections(record.project.id,focus)[0]?.index??0})}>Explore this project<ArrowUpRight size={15} aria-hidden="true"/></button><PublishedSources context={record.title} key={`sources:${record.project.id}:${focus}`} open={focus==='evidence'} links={record.project.sections.flatMap(section=>section.links??[])} /></div>)}</div>
+    <div className="portfolio-comparison-row portfolio-comparison-actions">{projects.map(record=><div key={record.project.id}><span className="portfolio-mobile-project">{record.title}</span><button className="portfolio-inline-action" aria-label={`Explore ${record.title}`} onClick={()=>onChange({...blankBlock('story'),projectIds:[record.project.id],focus,layout:layoutFor(focus),section:evidenceSections(record.project.id,focus)[0]?.index??0})}>Explore this project<ChevronRight size={15} aria-hidden="true"/></button><PublishedSources context={record.title} key={`sources:${record.project.id}:${focus}`} open={focus==='evidence'} links={record.project.sections.flatMap(section=>section.links??[])} /></div>)}</div>
 
   </section>;
 }
@@ -183,7 +183,7 @@ export function CareerExplorer({ block, onChange }: Props) {
   },[block.answerId,block.roleId]);
   if (block.answerId === 'connections') return <ConnectionsExplorer block={block} onChange={onChange} />;
   const answer=block.answerId?careerAnswers[block.answerId]:undefined;
-  const roleIds=answer?.roles??(block.angle==='leadership'?['fulbright-taiwan','us-house','washu-head-ta']:block.section===2?['us-house','csg-ai-index','fulbright-taiwan','scholten-campaign']:block.section===1?['csg-ai-index','fulbright-taiwan','us-house','summation-ai']:Object.keys(careerPaths));
+  const roleIds=answer?.roles??(block.angle==='leadership'?['fulbright-taiwan','us-house','washu-head-ta']:block.section===2?['us-house','csg-ai-index','fulbright-taiwan','dccc-democracy-summer']:block.section===1?['csg-ai-index','fulbright-taiwan','us-house','summation-ai']:Object.keys(careerPaths));
   // A specifically requested role remains reachable without turning this into a résumé index.
   const ids=block.roleId&&!roleIds.includes(block.roleId)?[...roleIds,block.roleId]:roleIds;
   const entries=ids.flatMap(id=>experienceEntries.filter(entry=>entry.id===id));
@@ -207,7 +207,7 @@ export function CareerExplorer({ block, onChange }: Props) {
           </a>{displayed.note&&<figcaption className="portfolio-image-note">{displayed.note}</figcaption>}
         </figure>;
       }}</ResolvedProjectImage>}</div>
-      {active&&<article className="portfolio-career-detail"><h3>{active.organization}</h3><div className="portfolio-role-context"><p>{active.role} · {active.period}</p></div>{paragraphs.map(text=><p key={text}>{text}</p>)}{record&&<button className="portfolio-inline-action" onClick={()=>onChange({...blankBlock('story'),projectIds:[record.project.id],focus:'process',layout:'project-process',section:record.processSections[0]??0})}>Explore the work<ArrowUpRight size={15} aria-hidden="true"/></button>}</article>}
+      {active&&<article className="portfolio-career-detail"><h3>{active.organization}</h3><div className="portfolio-role-context"><p>{active.role} · {active.period}</p></div>{paragraphs.map(text=><p key={text}>{text}</p>)}{record&&<button className="portfolio-inline-action" onClick={()=>onChange({...blankBlock('story'),projectIds:[record.project.id],focus:'process',layout:'project-process',section:record.processSections[0]??0})}>Explore the work<ChevronRight size={15} aria-hidden="true"/></button>}</article>}
     </div>}
   </section>;
 }

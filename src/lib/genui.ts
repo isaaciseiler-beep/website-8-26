@@ -80,9 +80,6 @@ export type Composition = z.infer<typeof compositionSchema>;
 export const blankBlock = (kind: CanvasBlock['kind']): CanvasBlock => ({kind,layout:defaultLayout[kind],projectIds:[],albumIds:[],states:[],region:'All',metric:'compositeScore',section:0,focus:'overview',roleId:'',search:'',expanded:false,band:null});
 export const POLICY_ID = 'artificial-intelligence-in-state-government-index';
 export const TAIWAN_ID = 'fulbright-focus-group-sponsored-by-openai';
-export function explicitProjects(text: string) {
-  return namedProjects(text);
-}
 export type CompositionValidationIssue='shape'|'answer_plan'|'duplicate_states'|'layout_kind'|'benchmark_states'|'career_reference'|'content_reference'|'project_count'|'section'|'paragraph_indices';
 export function validateComposition(value: unknown, reportInvalid?:(issue:CompositionValidationIssue)=>void): Composition | null {
   const reject=(issue:CompositionValidationIssue)=>{reportInvalid?.(issue);return null;};
@@ -237,7 +234,7 @@ function explicitStorySection(text:string,projectId:string):number|undefined {
   const rules:Record<string,[RegExp,number][]>={
     [POLICY_ID]: [[/\b(?:framework|roadmap)\b|\bwhat\b.*\b(?:build|built)\b/i,1]],
     [TAIWAN_ID]: [[/measur|evaluat|success|whether.*work|^did .*\bwork\b/i,4],[/trade.?offs?|compromises?|challenge|limitation|decisions?/i,1],[/educators?.*(?:shape|influence|change)|participants?.*(?:shape|influence|change)/i,1],[/\bhow\b.*\b(?:did|has)\b.*\b(?:help(?:ed)?|support(?:ed)?|teach|taught)\b.*\b(?:teachers?|educators?)\b|\bwhat\b.*\b(?:do|did)\b.*\b(?:teachers?|educators?)\b/i,1],[/learn(?:ed)?|lessons?|takeaways?|reflection/i,4],[/nine|9 use|use cases/i,2],[/conference|alignment/i,3]],
-    'openai-product-testing-and-feedback': [[/study mode/i,2],[/pulse/i,4],[/atlas/i,5],[/group chats?/i,6],[/100 chats|book/i,1],[/back to school/i,3],[/learn(?:ed)?|lessons?|takeaways?|\b(?:teach|taught) (?:isaac|you|him|me)\b/i,7]],
+    'openai-product-testing-and-feedback': [[/study mode/i,2],[/pulse/i,4],[/atlas/i,5],[/group chats?/i,6],[/100 chats|book/i,1],[/back to school/i,3]],
     'congressional-office-setup-100-day-report': [[/100 days?|accomplish|constituent|office.*results/i,5],[/child.labou?r|local stories|national news/i,2],[/press list|press network|learn(?:ed)?|lessons?|reflection/i,1],[/state of the union|bipartisan/i,4]],
     'senior-thesis-local-journalism': [[/findings?|discover|reveal|learn|results?|conclusions?|what did.*(?:interviews|study|thesis).*find/i,1]],
   };

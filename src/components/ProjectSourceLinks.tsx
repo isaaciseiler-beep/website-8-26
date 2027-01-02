@@ -1,37 +1,25 @@
-import ArrowUpRight from "lucide-react/dist/esm/icons/arrow-up-right.js";
+import { Arrows } from "./ArrowButton";
+import NewsOutlet from "./NewsOutlet";
 
 export interface ProjectSourceLink {
   label: string;
   href: string;
-  wide?: boolean;
 }
 
-interface ProjectSourceLinksProps {
-  links: ProjectSourceLink[];
-  label?: string;
-  compact?: boolean;
-}
-
-const ProjectSourceLinks = ({ links, label, compact = false }: ProjectSourceLinksProps) => (
-  <div className={`project-source-links ${compact ? "project-source-links--compact" : ""}`}>
-    {label && <p className="project-source-links-label">{label}</p>}
-    <div className="project-source-links-grid">
-      {links.map((link) => (
-        <a
-          key={link.href}
-          href={link.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`project-source-link ${link.wide ? "project-source-link-wide" : ""}`}
-        >
-          <span className="project-source-link-label">{link.label}</span>
-          <span className="project-source-link-action" aria-hidden="true">
-            <ArrowUpRight className="h-4 w-4" />
-          </span>
-        </a>
-      ))}
+/** Links under a project section, as buttons that match the chat box. Two to a row, and an odd one out takes a row of its own. */
+export default function ProjectSourceLinks({ links }: { links: ProjectSourceLink[] }) {
+  return (
+    <div className="project-links">
+      {links.map(({ label, href }) => {
+        // "Reuters: the headline" puts the outlet's logo above the headline.
+        const [, outlet, headline] = /^(.+?): (.+)$/.exec(label) ?? [];
+        return (
+          <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="arrow-button project-link">
+            <span>{outlet ? <><span className="project-link-outlet"><NewsOutlet name={outlet} /><span className="sr-only">: </span></span>{headline}</> : label}</span>
+            <Arrows />
+          </a>
+        );
+      })}
     </div>
-  </div>
-);
-
-export default ProjectSourceLinks;
+  );
+}

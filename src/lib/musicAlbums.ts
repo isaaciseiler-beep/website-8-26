@@ -1,4 +1,6 @@
 const ALBUM_ASSET_ROOT = "https://pub-5f3b061447bb446f9d4529f2affeb05d.r2.dev/albums";
+// Newer covers come straight from Spotify, at 640px.
+const SPOTIFY_COVER = "https://i.scdn.co/image/ab67616d0000b273";
 
 export type MusicAlbum = {
   album: string;
@@ -8,6 +10,42 @@ export type MusicAlbum = {
 };
 
 export const musicAlbums: MusicAlbum[] = [
+  {
+    album: "gutta child",
+    artist: "Gabriel Jacoby",
+    image: `${SPOTIFY_COVER}54ac09132568ceff0382bda9`,
+    spotifyUrl: "https://open.spotify.com/album/5bGEq0KEtEwQfgpnimNG7c",
+  },
+  {
+    album: "GIRLJUNK MIXTAPE",
+    artist: "Doja Cat",
+    image: `${SPOTIFY_COVER}ffc52bed163ff61b7f7173db`,
+    spotifyUrl: "https://open.spotify.com/album/7GPdsqrWGj2mVC5BOBxspd",
+  },
+  {
+    album: "Basement, floored",
+    artist: "Isaia Huron",
+    image: `${SPOTIFY_COVER}b053f2a01df767a1c4970cd3`,
+    spotifyUrl: "https://open.spotify.com/album/6PMueMlzMEU5NNncatJKP9",
+  },
+  {
+    album: "Blue Boy",
+    artist: "Arno Sacco",
+    image: `${SPOTIFY_COVER}2d8875a08966594c621bc2b9`,
+    spotifyUrl: "https://open.spotify.com/album/1VL9Pg0yiM1K69k3uETV9D",
+  },
+  {
+    album: "Gold",
+    artist: "Cleo Sol",
+    image: `${SPOTIFY_COVER}8128b3a01e0246795dfab1a2`,
+    spotifyUrl: "https://open.spotify.com/album/67DWn1tZ245gendegv7Ioz",
+  },
+  {
+    album: "A New Thing",
+    artist: "Madison Ryann Ward",
+    image: `${SPOTIFY_COVER}7e64b762e2e2fbcbe1ba3ae2`,
+    spotifyUrl: "https://open.spotify.com/album/5e2Kuvl2v660idmQZMzXVz",
+  },
   {
     album: "linknb",
     artist: "Kelela",
@@ -31,12 +69,6 @@ export const musicAlbums: MusicAlbum[] = [
     artist: "TiaCorine",
     image: `${ALBUM_ASSET_ROOT}/ab67616d00001e020017cdb867ce4b7189c2994f.jpg`,
     spotifyUrl: "https://open.spotify.com/album/4qtAux5nQUxDiKr7YE12RW",
-  },
-  {
-    album: "Groupie",
-    artist: "Leonie Biney",
-    image: `${ALBUM_ASSET_ROOT}/ab67616d00001e02164e126cf12b1c6581f0ac08.jpg`,
-    spotifyUrl: "https://open.spotify.com/album/2NMqz2mYpb0UkszvWhPKwV",
   },
   {
     album: "PINE",
@@ -69,10 +101,10 @@ export const musicAlbums: MusicAlbum[] = [
     spotifyUrl: "https://open.spotify.com/artist/4yJHrytMK7mqtKsXVGaBNg",
   },
   {
-    album: "MUTT",
-    artist: "Leon Thomas",
+    album: "Algorithm",
+    artist: "Lucky Daye",
     image: `${ALBUM_ASSET_ROOT}/ab67616d0000b27370efef42591cd6a949c580ad.jpg`,
-    spotifyUrl: "https://open.spotify.com/album/6gXOscJIR9wBb3OvNmeAGk",
+    spotifyUrl: "https://open.spotify.com/album/4L587s3QXoaroQTIdDWBiW",
   },
   {
     album: "Forest in the City",

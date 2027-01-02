@@ -1,0 +1,25 @@
+/** The written answers a loosely worded question can still reach, and what each one is for. The server reads this file too, so it stays plain.
+ * Each is a question already in suggestions.ts or aboutTalk.ts. */
+export const ANSWER_CHOICES: Record<string, { ask: string; for: string }> = {
+  start: { ask: "Where should I start with Isaac?", for: "Wants to be pointed somewhere, with no subject in mind" },
+  career: { ask: "What does Isaac’s career look like?", for: "Isaac’s career path, job history, résumé, or background as a whole" },
+  projects: { ask: "What has Isaac worked on?", for: "An overview of all of Isaac’s projects or portfolio" },
+  strengths: { ask: "What is Isaac best at?", for: "Isaac’s strengths or skills, or why someone would hire Isaac" },
+  photos: { ask: "Where has Isaac taken photos?", for: "Seeing Isaac’s photography, or where Isaac has travelled" },
+  honors: { ask: "What honors has Isaac received?", for: "Awards, scholarships or honors" },
+  education: { ask: "What did Isaac study?", for: "Which school or degree Isaac has" },
+  summation: { ask: "What does Isaac do at Summation?", for: "Isaac’s job today, or what Summation is" },
+  chatgpt_lab: { ask: "What did Isaac do at ChatGPT Lab?", for: "Isaac’s testing of ChatGPT products with OpenAI as a whole" },
+  report: { ask: "What did Isaac’s Congress report show?", for: "Results or numbers from Isaac’s time in Congress" },
+  press_story: { ask: "Who covered Isaac’s child labor story?", for: "Whether newspapers, reporters or TV wrote about Isaac’s work, or press coverage in general" },
+  other_press: { ask: "What national press did Isaac secure?", for: "Press coverage of immigration, the economy, gun violence or faith in particular" },
+  state_scores: { ask: "What did Isaac’s state AI benchmark find?", for: "The overall result of Isaac’s benchmark of state governments and AI" },
+  state_leaders: { ask: "Which states lead Isaac’s AI benchmark?", for: "Which states are best or first at AI" },
+  one_state: { ask: "How did Isaac score each state on AI?", for: "How ready one named state is, its score, or a map of the states" },
+  state_gaps: { ask: "What AI gaps did Isaac find in states?", for: "What state governments lack or do badly with AI" },
+  guess: { ask: "Can I guess Isaac’s top AI states?", for: "Wants a game, quiz or something to play" },
+  taiwan: { ask: "How did Isaac teach AI in Taiwan?", for: "Isaac’s teaching, Fulbright year or program in Taiwan" },
+  interviews: { ask: "What did local journalists tell Isaac?", for: "Quotes or views from the journalists Isaac interviewed for the thesis" },
+  thesis: { ask: "What did Isaac’s local news thesis find?", for: "The findings of Isaac’s thesis on local news in Australia" },
+  rebrand: { ask: "What did Isaac’s Boehringer work achieve?", for: "Results of Isaac’s work for Boehringer Cares" },
+};

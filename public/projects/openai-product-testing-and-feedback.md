@@ -1,107 +1,76 @@
-# Helping Shape OpenAI's Products Before Launch
+# Helping Shape OpenAI’s Products Before Launch
 
 Canonical: https://seiler.page/projects/openai-product-testing-and-feedback
 Year: 2025 cohort
 Author: Isaac Seiler
 
-Inside my work with OpenAI's first ChatGPT Lab: testing products before release, pressure-testing student use cases, contributing to launch campaigns, and turning 100 real workflows into a published book.
+Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.
 
-## A seat close to the product
+In spring 2025, I joined the first cohort of OpenAI’s ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.
 
-In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, researcher, and very heavy ChatGPT user—not as an engineer. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.
+I kept product diaries, joined feedback sessions, and worked on launch campaigns. I also brought a student’s view to OpenAI leaders as they decided how to launch products and talk about them.
 
-The work moved between product diaries, feedback sessions, launch campaigns, and public stories. I also had the chance to work with Hillary Bush and other OpenAI leaders, bringing a student and early-career perspective into product and go-to-market conversations.
+- [Read my one-year ChatGPT Lab reflection](https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf)
 
-What follows is the product-by-product version: what I tested, what I pushed on, and what eventually made it into the world.
+## 100 Chats
 
+The first big project asked what college students are using ChatGPT for. Together, the Lab collected 100 real examples of students learning, creating, researching, and getting unstuck.
 
-
-
-
-## 100 Chats: turning behavior into a book
-
-The first big project asked a deceptively simple question: what are college students actually using ChatGPT for? Together, the Lab built a collection of 100 real workflows—less a prompt library than a snapshot of how students were learning, creating, researching, and getting unstuck.
-
-My contributions came from the places I was already using ChatGPT: research, writing, policy, and the small technical problems that can derail a day. I helped turn those examples into a public book and story that other students could recognize themselves in.
-
-- Explaining a complex news-media bargaining policy from ten different angles.
-- Generating stronger academic titles and a clean first-pass abstract.
-- Making sense of a statistical correlation in my electric-vehicle research.
-- Turning an opaque error message into a practical next step.
+Mine came from places I was already using it: research, writing, policy, and the small technical problems that can derail a day. I helped turn the examples into a public book.
 
 - [Explore the 100 Chats Project](https://chatgpt.com/100chats-project)
-- [Read 100 ways college students use ChatGPT](https://edunewsletter.openai.com/p/100-ways-college-students-are-using)
 
-## Study Mode: making ChatGPT teach, not answer
+## Study Mode
 
-Study Mode was the clearest test of a tension I had felt as both a student and teaching assistant: an answer can be correct and still short-circuit the learning.
+I had felt the problem behind Study Mode as both a student and a teaching assistant: an answer can be correct and still short-circuit the learning.
 
-I used the early experience to think through graduate school and a five-year career plan. I liked that it made me supply the substance instead of pretending the model knew what I wanted. My biggest push was about the ending: good Socratic questions still need to help a user land the plane.
+I used the early version to think through graduate school and a five-year career plan. I liked that it made me supply the substance. My biggest push was about the ending: good questions still need to help you land the plane.
 
-When Study Mode launched, OpenAI highlighted my use case in its student storytelling. It was satisfying to see a product move toward the kind of critical engagement I had wanted from it in testing.
+When Study Mode launched, OpenAI featured my use case in its student stories.
 
-
-
-- [Explore Study Mode at OpenAI](https://openai.com/index/chatgpt-study-mode/)
+- [Explore Study Mode](https://openai.com/index/chatgpt-study-mode/)
 - [Watch the ChatGPT Instagram feature](https://www.instagram.com/chatgpt/reel/DNyG5VvXEZM/)
-- [Read my launch reflection](https://www.linkedin.com/posts/isaacseiler_this-is-a-game-changer-for-studentsand-learners-activity-7356073209227603973-IpU6)
 
-## Back to School: translating a product into campus life
+## Back to School
 
-The Back-to-School work was separate from Study Mode. This was not about changing how the product reasoned; it was about making the broader campaign feel like it understood what students were actually trying to do.
+I reviewed concepts and prompt cards for the back-to-school campaign and pushed for more career and professional examples. I also contributed a real prompt about finding a policy internship in Washington, D.C.
 
-I reviewed campaign concepts and prompt cards, pushed for more career and professional-development examples, and contributed a real prompt about finding a policy internship in Washington, D.C. I also gave feedback on how physical campus activations could feel participatory instead of promotional.
-
-That distinction mattered to me. A strong education product and a strong student campaign solve different problems, even when they launch in the same season.
-
-
+For the campus events, my feedback was about getting students to take part, so they felt less like a promotion.
 
 - [Explore OpenAI for Education](https://openai.com/education/)
 
-## Pulse: when ChatGPT starts the conversation
+## Pulse
 
-Pulse flipped the usual interaction: instead of opening ChatGPT with a question, I woke up to personalized research waiting for me. Over several days, I tested how that felt in ordinary life—news, career planning, creative work, travel, and the logistics of moving to Taiwan.
+With Pulse, ChatGPT goes first: I woke up to personalized research waiting for me. Over several days, I tested it on news, career planning, creative work, travel, and my move to Taiwan.
 
-The moments of real personalization felt like magic. My feedback focused on making those moments easier to find and trust: a more visible home for Pulse, compact cards, clearer sources, better preference controls, and fewer canned acknowledgements.
+When it got personal, it felt like magic. I asked for those moments to be easier to find and trust, with a more visible home for Pulse, compact cards, clearer sources, better preference controls, and fewer canned replies.
 
-OpenAI's launch story featured my experience using calendar context to catch an unused day of PTO and turn it into a plan. That small example captured the promise for me: proactive AI should help me act, not just give me more to scroll.
-
-
+OpenAI’s launch story featured my experience.
 
 - [Meet ChatGPT Pulse](https://openai.com/index/introducing-chatgpt-pulse/)
 
-## Atlas: rethinking the browser
+## Atlas
 
-For OpenAI's browser work, I tested a basic premise: what changes when the assistant understands the page you are already on? I used early builds for travel research, translating Mandarin-language pages, comparing options, and turning scattered findings into an itinerary or map.
+Atlas is OpenAI’s browser, where the assistant understands the page you are on. I used early builds to research travel, translate pages from Mandarin, compare options, and turn what I found into an itinerary or a map.
 
-I kept coming back to the seam between browsing and chatting. I wanted fewer moments where the two felt like separate products, more control over the model doing the work, and recommendations that looked useful rather than ad-like.
-
-The most convincing experiences were not grand. They were the minutes saved moving between a page, a question, and a decision.
-
-
+I kept coming back to the seam between browsing and chatting. I wanted the two to feel less like separate products, more control over the model doing the work, and recommendations that didn’t look like ads.
 
 - [Meet ChatGPT Atlas](https://openai.com/index/introducing-chatgpt-atlas/)
 
-## Group Chats: learning when AI should speak
+## Group Chats
 
-The early messaging concept started with a question I could not immediately answer: why would I direct-message someone inside ChatGPT? The more interesting version emerged when several people and the assistant shared one room.
+The early idea was direct messages inside ChatGPT, and I couldn’t say why I would use them. It got more interesting when several people and the assistant shared one room.
 
-I tested the experience as a group facilitator and pushed on the assistant's social judgment. It often participated too little or sounded too canned. I wanted people to be able to tune how active it was—to make ChatGPT a useful collaborator without letting it take over the conversation.
-
-That work reinforced something I saw across every product: intelligence is only part of the design problem. Timing, restraint, and a clear role matter just as much.
-
-
+I tested it as the person running the group. The assistant often said too little or sounded canned. I wanted people to be able to set how active it was, so it could help without taking over.
 
 - [Explore group chats in ChatGPT](https://openai.com/index/group-chats-in-chatgpt/)
 
-## What I learned from the Lab
+## DevDay 2026
 
-Before the Lab, I thought product feedback mostly meant finding bugs or asking for features. I learned that the more valuable work is often translation: connecting what a team built to the messy way a person is actually trying to learn, plan, or make a decision.
+OpenAI’s community team invited me to DevDay in San Francisco on September 29, 2026. I was able to talk about education and AI with Sam Altman, with a group of other students and people in education who came from across the United States and the world.
 
-The products were different, but my questions stayed consistent. Does this make the user more capable? Is the source of the answer visible? Does the interface help someone understand what to do next? And does the launch story match the real experience?
+It was the biggest DevDay ever, with more than 20 major announcements. One was dots, always-on agents that get to know what matters to you and keep working on your behalf.
 
-That is the work I want to keep doing—somewhere between the people building the technology and the people deciding whether it belongs in their lives.
+- [Read the DevDay 2026 recap](https://openai.com/index/devday-2026-recap/)
 
-
-
-- [Read my one-year ChatGPT Lab reflection](https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf)
+The whole site in one file: https://seiler.page/site.md

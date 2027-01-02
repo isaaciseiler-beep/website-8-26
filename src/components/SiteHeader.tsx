@@ -1,44 +1,57 @@
+import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import Logo from "@/components/Logo";
-import SearchTrigger from "@/components/SearchOverlay";
+import { XRAY_UNDER } from "@/lib/xray";
+import { AT_ADMIN, SITE } from "@/lib/adminAddress";
+import "./arrow-button.css";
 import { useNavigationMotion } from "@/hooks/useMotionPreference";
 import { useSiteChrome } from "@/lib/siteChrome";
 
 export interface SiteHeaderProps {
-  open: boolean;
-  onToggle: () => void;
-  searchOpen?: boolean;
-  onSearchOpen?: () => void;
-  onSearchClose?: () => void;
+  open?: boolean;
+  /** Without it, there is no menu to open, only the way home. */
+  onToggle?: () => void;
 }
 
+/** Ahead of the page in the document, so the menu is the first thing the Tab key reaches. */
+const beforePage = () => {
+  const root = document.getElementById("root");
+  if (!root) return document.body;
+  const before = document.getElementById("site-header") ?? document.createElement("div");
+  before.id = "site-header";
+  if (!before.isConnected) root.before(before);
+  return before;
+};
 
-export const SiteHeaderSurface = ({ open, onToggle, searchOpen, onSearchOpen, onSearchClose }: SiteHeaderProps) => {
+export const SiteHeaderSurface = ({ open = false, onToggle }: SiteHeaderProps) => {
   const navigationMotion = useNavigationMotion(open);
+  const [place] = useState(beforePage);
   // Blend against the actual page, outside route transforms and isolated panels.
-  // Keep search results outside this blend layer so their text is not inverted.
+  const placed = "site-header-xray fixed left-0 top-0 z-[60] flex items-center px-6 py-4";
+  const chevron: ReactNode = <motion.span className="block" animate={{ rotate: open ? 180 : 0 }} transition={navigationMotion}><ChevronRight strokeWidth={2.1} /></motion.span>;
   return createPortal(<>
-    <header className="site-header-xray fixed left-0 top-0 z-[60] flex items-center gap-1 px-6 py-4">
-      <Link to="/" state={open ? { sidebarOpen: true } : undefined} className="site-home-link" aria-label="IIS home">
+    {XRAY_UNDER.map(step => <div key={step} className={placed} data-xray={step} aria-hidden="true">
+      <span className="site-home-link"><Logo /></span>
+      {onToggle && <span className="site-nav-toggle-xray">{chevron}</span>}
+    </div>)}
+    <header className={placed}>
+      <Link to={AT_ADMIN ? SITE : "/"} className="site-home-link" aria-label="IIS home">
         <Logo />
       </Link>
-      <motion.button
+      {onToggle && <button
         onClick={onToggle}
-        className="site-nav-toggle-xray flex h-5 w-5 items-center justify-center"
+        className="site-nav-toggle-xray"
         data-overlay-trigger="sidebar"
         aria-label="Toggle menu"
         aria-expanded={open}
-        animate={{ rotate: open ? 180 : 0 }}
-        transition={navigationMotion}
       >
-        <ChevronRight className="h-3.5 w-3.5" />
-      </motion.button>
+        {chevron}
+      </button>}
     </header>
-    <SearchTrigger open={searchOpen} onOpen={onSearchOpen} onClose={onSearchClose}/>
-  </>, document.body);
+  </>, place);
 };
 
 export default function SiteHeader(props: SiteHeaderProps) {

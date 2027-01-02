@@ -1,0 +1,44 @@
+/* Terminal floats in the pane, centered between the header and the chat box, and trades places with the conversation and the menu on the same curves. */
+.terminal { position: absolute; inset: calc(39px + env(safe-area-inset-top)) var(--home-edge) calc(max(var(--home-edge), env(safe-area-inset-bottom)) + var(--bar-height)) max(var(--home-edge), env(safe-area-inset-left)); display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; font-size: var(--text-base); line-height: 1.5; }
+.home-pane .ask-sheet > .terminal { pointer-events: none; }
+.home-pane .terminal-block { pointer-events: auto; }
+.terminal { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
+@container home (min-width: 760px) {
+.home-pane .terminal:not([data-open]) { visibility: hidden; opacity: 0; translate: 0 6px; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
+}
+.terminal:not([data-open]) .terminal-block { pointer-events: none; }
+@container home (min-width: 760px) { @starting-style { .terminal[data-open] { opacity: 0; translate: 0 6px; } } }
+.home-pane :is(.ask-thread, .ask-suggestions) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
+@container home (min-width: 760px) { body[data-terminal-open] .home-pane :is(.ask-thread, .ask-suggestions) { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); } }
+
+/* The tiles are what is centered, with the same room kept above them as below, where the names go. */
+.terminal-block { --mark: 27px; --drop: 22px; position: relative; display: flex; flex-direction: column; justify-self: center; width: 66%; min-width: min(272px, 100%); max-height: 100%; padding-block: calc(var(--drop) + 16px); }
+/* The same line as the place names under the homepage's photo row. The names share one spot and turn into each other. */
+.terminal-block header { position: absolute; inset: auto 0 0; height: 16px; font-size: var(--text-base); line-height: 16px; white-space: nowrap; }
+.terminal-block header p { display: grid; }
+.terminal-block header p span { grid-area: 1 / 1; min-width: 0; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
+.terminal-block header p [data-on] { opacity: 1; }
+@starting-style { .terminal-block header p [data-on] { opacity: 0; } }
+.terminal-block header button { position: absolute; inset: 0 auto 0 0; padding-right: 8px; background: hsl(var(--background)); }
+.terminal-block header button:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.terminal-block header button:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Three apps over four more ways in, all one height, with the same outer edges, gap, corners and greys as the photo grid and the chat box.
+   The tile is the list item, because the site rounds every button. */
+.terminal-block ul { display: grid; flex: 0 1 139px; min-height: 0; grid-template: repeat(2, minmax(0, 1fr)) / repeat(12, minmax(0, 1fr)); gap: 3px; overflow: hidden; border-radius: var(--site-corner-radius); }
+.terminal-block li { grid-column: span 3; min-height: 0; background: hsl(var(--bar-fill)); }
+.terminal-block li:nth-child(-n + 3) { grid-column: span 4; }
+.terminal-block li :is(a, button) { display: grid; place-items: center; width: 100%; height: 100%; -webkit-tap-highlight-color: transparent; }
+.terminal-block li :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
+/* One grey for every icon, the same one the menu's icons use. */
+.terminal-mark { color: color-mix(in srgb, hsl(var(--foreground)) var(--icon-rest), hsl(var(--bar-fill))); }
+/* Pointing at a tile lights its icon, as in the menu's bar, and the square stays as it is. */
+.terminal-block .terminal-mark { transition: color var(--motion-base) var(--motion-ease); }
+.terminal-block li :is(a, button):focus-visible .terminal-mark { color: hsl(var(--primary)); }
+@media (hover: hover) { .terminal-block li:hover .terminal-mark { color: hsl(var(--primary)); } }
+
+/* On a phone it shares the chat's sheet, which has the screen to itself (ask-box.css). */
+@container home (max-width: 759px) {
+  .terminal { inset: calc(48px + env(safe-area-inset-top)) var(--home-edge) 0; }
+  .terminal-block { --drop: 10px; }
+}

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { ProjectComparison, ProjectStory } from '@/components/canvas/PortfolioViews';
 import { ProjectIndex } from '@/components/canvas/LayoutViews';
 import { blankBlock, composeLocal, TAIWAN_ID, type CanvasBlock } from '@/lib/genui';
-import { experiencePrompts, suggestExperiencePrompts } from '@/lib/experiencePrompts';
 import { initialPlan } from '@/lib/canvas';
 
 function Story({ initial }: { initial: CanvasBlock }) {
@@ -84,63 +84,6 @@ describe('published evidence discovery', () => {
     expect(input).toHaveFocus();
     expect(screen.queryByText('No matching projects.')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
-  });
-});
-
-describe('contextual content suggestions', () => {
-  const context = { projectIds: [TAIWAN_ID], kind: 'story', focus: 'process', question: 'What did Isaac build in Taiwan?', visitedQuestions: ['What did Isaac learn in Taiwan?'] };
-  it('treats a broad subject query as an opportunity for a new question', () => {
-    const next = suggestExperiencePrompts('Taiwan', 4, context);
-    expect(next.map(item => item.id)).not.toContain('taiwan');
-    expect(next.map(item => item.id)).not.toContain('taiwan-lessons');
-    expect(next.length).toBeGreaterThan(0);
-  });
-  it('offers contextual next steps for a short continuation', () => {
-    for (const query of ['what else', 'tell me more', 'go deeper']) {
-      const next = suggestExperiencePrompts(query, 4, context);
-      expect(next.length).toBeGreaterThan(0);
-      expect(next.every(item => item.topics.includes('taiwan'))).toBe(true);
-      expect(next.map(item => item.id)).not.toContain('taiwan-lessons');
-    }
-  });
-  it('keeps OpenAI-supported Taiwan questions focused on the educator program', () => {
-    const next=suggestExperiencePrompts('OpenAI program in Taiwan');
-    expect(next.length).toBeGreaterThan(0);
-    expect(next.every(item=>item.topics.includes('taiwan'))).toBe(true);
-    expect(next.some(item=>item.id==='openai')).toBe(false);
-  });
-  it('recognizes a named product even when the testing account mentions Taiwan', () => {
-    const next=suggestExperiencePrompts('Pulse while moving to Taiwan');
-    expect(next[0]?.id).toBe('pulse');
-    expect(next.every(item=>item.topics.includes('openai'))).toBe(true);
-  });
-  it('connects benchmark data back to the research when its data module has no project IDs', () => {
-    const next=suggestExperiencePrompts('what else',4,{projectIds:[],kind:'benchmark',focus:'overview'});
-    expect(next.length).toBeGreaterThan(0);
-    expect(next.every(item=>item.topics.includes('policy'))).toBe(true);
-  });
-  it('keeps a named product reachable after its section has been read', () => {
-    expect(suggestExperiencePrompts('Pulse', 4, { projectIds: ['openai-product-testing-and-feedback'], kind: 'story', section: 4 })[0]?.id).toBe('pulse');
-  });
-  it('allows an explicit request to revisit an answered aspect', () => {
-    expect(suggestExperiencePrompts('Taiwan lessons', 4, context)[0]?.id).toBe('taiwan-lessons');
-  });
-});
-
-
-describe('curated entry points answer the advertised subject', () => {
-  const projectForTopic: Record<string,string> = {
-    taiwan: TAIWAN_ID, policy: 'artificial-intelligence-in-state-government-index', congress: 'congressional-office-setup-100-day-report',
-    journalism: 'senior-thesis-local-journalism', rebrand: 'boehringer-cares-foundation-rebrand-strategy-shift', openai: 'openai-product-testing-and-feedback',
-  };
-  it.each(experiencePrompts)('opens the right content for $id', prompt => {
-    const block = composeLocal(prompt.text, initialPlan()).blocks[0];
-    const projectIds = prompt.topics.flatMap(topic => projectForTopic[topic] ? [projectForTopic[topic]] : []);
-    if (projectIds.length&&block.kind!=='benchmark') expect(block.projectIds).toEqual(projectIds);
-    if(prompt.id==='policy-benchmark')expect(block).toMatchObject({kind:'story',projectIds:['artificial-intelligence-in-state-government-index'],section:0});
-    if (prompt.topics.includes('career')) expect(block.kind).toBe('timeline');
-    if (prompt.topics.includes('contact')) expect(block.kind).toBe('contact');
-    if (prompt.topics.includes('work')) expect(block.kind).toBe('collection');
   });
 });
 

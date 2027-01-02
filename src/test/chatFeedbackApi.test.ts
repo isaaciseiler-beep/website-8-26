@@ -22,7 +22,6 @@ describe("assistant feedback API", () => {
   it("accepts privacy-preserving feedback without requiring a database", async () => {
     vi.stubEnv("SUPABASE_URL", "");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
-    vi.stubEnv("ASSISTANT_STORE_CONTENT", "false");
     const log = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const result = await callHandler({
       requestId: "answer-123",
@@ -36,7 +35,8 @@ describe("assistant feedback API", () => {
 
     expect(result).toEqual({ status: 200, payload: { accepted: true, storage: "logs" } });
     const logged = log.mock.calls.flat().join(" ");
-    expect(logged).toContain("question_hash");
+    expect(logged).toContain("too-vague");
+    expect(logged).not.toContain("hash");
     expect(logged).not.toContain("A private test question");
     expect(logged).not.toContain("A private test answer");
   });

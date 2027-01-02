@@ -1,188 +1,23 @@
 import fs from "node:fs";
-import { PROFILE_SUMMARY, SITE_URL } from "../src/lib/site.js";
 import path from "node:path";
-import { hiddenProjectIds, projectItems, type ProjectItem } from "../src/lib/siteContent.js";
 import type { NormalizedPageContext } from "./assistant.js";
 import { pageContextToText } from "./assistant.js";
+import { publicKnowledge, type KnowledgeChunk } from "./public-knowledge.js";
 
-export interface EvidenceMetadata {
-  kind: "profile" | "current-role" | "contact" | "project" | "page" | "document";
-  year?: string;
-  role?: string;
-  skills?: string[];
-  outcomes?: string[];
-  metrics?: string[];
-  tags?: string[];
-  limitations?: string[];
-}
-
-export interface KnowledgeChunk {
-  id: string;
-  title: string;
-  source: string;
-  content: string;
-  url?: string;
-  metadata?: EvidenceMetadata;
-}
+export type { EvidenceMetadata, KnowledgeChunk } from "./public-knowledge.js";
 
 export interface RetrievedChunk extends KnowledgeChunk {
   score: number;
   scoreBreakdown?: {
     lexical: number;
-    semantic: number;
     page: number;
   };
 }
 
-interface HybridRetrievalOptions {
-  apiKey?: string;
+interface RetrievalOptions {
   limit?: number;
   pageContext?: NormalizedPageContext | null;
-  fetchImpl?: typeof fetch;
 }
-
-const PROFILE_CHUNKS: KnowledgeChunk[] = [
-  {
-    id: "bio",
-    title: "Isaac Seiler — Current Public Profile",
-    source: "Canonical public profile",
-    content:
-      PROFILE_SUMMARY,
-    url: "/about",
-    metadata: {
-      kind: "profile",
-      role: "Generalist",
-      skills: ["strategy", "communications", "research", "writing", "AI fluency", "visual communication"],
-      tags: ["biography", "about", "current", "Seattle"],
-      limitations: ["Do not infer job-search status or private biographical details."],
-    },
-  },
-  {
-    id: "current-role",
-    title: "Current Role at Summation",
-    source: "Current public role",
-    content:
-      "Isaac leads marketing and communications at Summation, a decision-grade AI company in the Seattle area. Summation connects to live business data and helps enterprise teams understand what changed, why it happened, and what to do next. The role combines AI, strategy, writing, communications, and translating complex technology.",
-    url: "/about",
-    metadata: {
-      kind: "current-role",
-      role: "Marketing and communications lead",
-      skills: ["product marketing", "communications", "positioning", "AI", "enterprise technology", "translation"],
-      tags: ["Summation", "current work", "marketing", "communications", "AI"],
-    },
-  },
-  {
-    id: "contact",
-    title: "Public Contact Channels",
-    source: "Approved public contact information",
-    content:
-      `Public contact routes: email isaaciseiler@gmail.com, LinkedIn https://www.linkedin.com/in/isaacseiler/, GitHub https://github.com/isaaciseiler-beep, Substack https://substack.com/@isaacseiler, and website ${SITE_URL}.`,
-    url: "mailto:isaaciseiler@gmail.com",
-    metadata: {
-      kind: "contact",
-      tags: ["contact", "email", "LinkedIn", "GitHub", "Substack"],
-      limitations: ["Only provide these public channels; do not infer private contact details."],
-    },
-  },
-];
-
-const PROJECT_PROFILES: Record<
-  string,
-  Pick<EvidenceMetadata, "role" | "skills" | "outcomes" | "metrics" | "tags" | "limitations">
-> = {
-  "artificial-intelligence-in-state-government-index": {
-    role: "Researcher and benchmark designer",
-    skills: ["AI policy", "research design", "scoring methodology", "data analysis", "public-sector strategy", "writing"],
-    outcomes: ["Built a 15-criteria preparedness benchmark", "Produced state-by-state rankings and a policy roadmap"],
-    metrics: ["All U.S. states and territories", "15 scoring criteria", "Most jurisdictions scored below 50/100"],
-    tags: ["AI", "government", "policy", "benchmark", "index", "states", "CSG", "research"],
-    limitations: ["Published with the Council of State Governments; do not imply government adoption outcomes caused by the study."],
-  },
-  "congressional-office-setup-100-day-report": {
-    role: "Communications director and office-launch contributor",
-    skills: ["communications strategy", "press relations", "operations", "team building", "crisis communications", "reporting"],
-    outcomes: ["Helped launch a new congressional office", "Built a local-to-national press network", "Led the 100 Day Report"],
-    metrics: ["$4M+ returned by the full office", "550 constituent cases", "9,569 constituent responses", "300+ meetings and visits"],
-    tags: ["Congress", "communications", "media", "press", "operations", "public service", "campaign"],
-    limitations: ["Office-wide service metrics belong to the team; attribute Isaac's role to collecting, verifying, explaining, designing, and releasing them."],
-  },
-  "senior-thesis-local-journalism": {
-    role: "Principal qualitative researcher",
-    skills: ["qualitative research", "interviewing", "coding", "media policy", "analysis", "academic writing"],
-    outcomes: ["Created and analyzed an original qualitative dataset on Australian local journalism"],
-    metrics: ["17 in-depth interviews"],
-    tags: ["journalism", "Australia", "AI", "platforms", "democracy", "thesis", "research"],
-    limitations: ["Do not expose unpublished participant identities or interview material beyond the public thesis."],
-  },
-  "fulbright-focus-group-sponsored-by-openai": {
-    role: "Program proposer, curriculum designer, and facilitator",
-    skills: ["AI literacy", "education", "facilitation", "curriculum design", "cross-cultural communication", "product adoption"],
-    outcomes: ["Built a six-session educator lab", "Published a field guide with OpenAI's education team", "Adapted the work into a conference workshop"],
-    metrics: ["20 educators", "19 institutions", "6 counties", "12 grade levels", "250+ conference attendees"],
-    tags: ["Fulbright", "Taiwan", "OpenAI", "ChatGPT", "education", "teachers", "AI literacy", "workshop"],
-    limitations: ["Credit OpenAI for the broader ChatGPT Lab framework. Isaac pitched and led the local Taiwan program with OpenAI and ChatGPT for Education support; do not imply that he invented the Local Labs model."],
-  },
-  "boehringer-cares-foundation-rebrand-strategy-shift": {
-    role: "Rebrand implementation and communications contributor",
-    skills: ["brand implementation", "communications", "content strategy", "UX collaboration", "internal communications", "newsletter strategy"],
-    outcomes: ["Carried an approved rebrand across web and internal communications", "Built an ongoing newsletter and volunteering communications system"],
-    metrics: ["25+ assets", "80% newsletter open rate", "25% increase in annual employee volunteering"],
-    tags: ["Boehringer", "rebrand", "brand", "website", "newsletter", "volunteering", "communications"],
-    limitations: ["Isaac implemented the broader team's approved rebrand direction; do not claim he originated the vision."],
-  },
-  "openai-product-testing-and-feedback": {
-    role: "ChatGPT Lab product tester and go-to-market feedback contributor",
-    skills: ["product feedback", "user research", "go-to-market", "AI product judgment", "education", "campaign feedback"],
-    outcomes: ["Contributed user feedback and public stories across multiple pre-launch ChatGPT products and campaigns"],
-    metrics: ["First ChatGPT Lab cohort", "100 real student workflows collected across the Lab"],
-    tags: ["OpenAI", "ChatGPT Lab", "product", "Study Mode", "Pulse", "Atlas", "Group Chats", "100 Chats"],
-    limitations: ["Describe Isaac's role as a ChatGPT Lab participant and product-feedback contributor."],
-  },
-};
-
-const DEFAULT_PROJECT_PROFILE: Pick<
-  EvidenceMetadata,
-  "role" | "skills" | "outcomes" | "metrics" | "tags" | "limitations"
-> = {
-  role: "Portfolio project contributor",
-  skills: [],
-  outcomes: [],
-  metrics: [],
-  tags: [],
-  limitations: [],
-};
-
-const projectToChunk = (project: ProjectItem): KnowledgeChunk => {
-  const profile = PROJECT_PROFILES[project.id] ?? DEFAULT_PROJECT_PROFILE;
-  const sectionText = project.sections
-    .map((section) =>
-      [
-        section.heading,
-        ...(section.paragraphs ?? []),
-        ...(section.bullets ?? []),
-        ...(section.stats ?? []).map((stat) => `${stat.value} ${stat.label}`),
-        section.pullQuote ?? "",
-        ...(section.links ?? []).map((link) => `${link.label}: ${link.href}`),
-      ]
-        .filter(Boolean)
-        .join("\n"),
-    )
-    .join("\n\n");
-
-  return {
-    id: project.id,
-    title: project.title,
-    source: `${project.source} case study (${project.year})`,
-    content: [project.summary, project.lead ?? "", sectionText].filter(Boolean).join("\n\n"),
-    url: `/projects/${project.id}`,
-    metadata: {
-      kind: "project",
-      year: project.year,
-      ...profile,
-      tags: [...new Set([project.source, project.year, ...(profile.tags ?? [])])],
-    },
-  };
-};
 
 const STOP_WORDS = new Set([
   "a", "an", "and", "are", "as", "at", "be", "by", "can", "did", "do", "does", "for", "from", "has",
@@ -320,8 +155,7 @@ let cachedKnowledgeChunks: KnowledgeChunk[] | undefined;
 
 export const getKnowledgeChunks = (): KnowledgeChunk[] => {
   cachedKnowledgeChunks ??= [
-    ...PROFILE_CHUNKS,
-    ...projectItems.filter((project) => !hiddenProjectIds.has(project.id)).map(projectToChunk),
+    ...publicKnowledge,
     ...readMarkdownKnowledge(),
   ];
   return cachedKnowledgeChunks;
@@ -354,81 +188,24 @@ export const retrieveKnowledge = (query: string, limit = 5): RetrievedChunk[] =>
     .slice(0, limit);
 };
 
-type EmbeddingResponse = {
-  data?: Array<{ index: number; embedding: number[] }>;
-  error?: { message?: string };
-};
-
-const cosineSimilarity = (left: number[], right: number[]) => {
-  if (!left.length || left.length !== right.length) return 0;
-  let dot = 0;
-  let leftMagnitude = 0;
-  let rightMagnitude = 0;
-  for (let index = 0; index < left.length; index += 1) {
-    dot += left[index] * right[index];
-    leftMagnitude += left[index] ** 2;
-    rightMagnitude += right[index] ** 2;
-  }
-  return leftMagnitude && rightMagnitude ? dot / Math.sqrt(leftMagnitude * rightMagnitude) : 0;
-};
-
-const getEmbeddingText = (chunk: KnowledgeChunk) =>
-  [chunk.title, chunk.source, metadataText(chunk), chunk.content.slice(0, 5000)].filter(Boolean).join("\n");
-
-const getEmbeddings = async (
-  inputs: string[],
-  apiKey: string,
-  fetchImpl: typeof fetch,
-) => {
-  const model = process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-large";
-  const dimensions = Number(process.env.OPENAI_EMBEDDING_DIMENSIONS || 1024);
-  const response = await fetchImpl("https://api.openai.com/v1/embeddings", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model, input: inputs, dimensions }),
-  });
-  const payload = (await response.json()) as EmbeddingResponse;
-  if (!response.ok || !payload.data?.length) throw new Error(payload.error?.message || "Embedding request failed");
-  return payload.data.sort((a, b) => a.index - b.index).map((item) => item.embedding);
-};
-
-export const retrieveKnowledgeHybrid = async (
+export const retrieveEvidence = async (
   query: string,
-  options: HybridRetrievalOptions = {},
+  options: RetrievalOptions = {},
 ): Promise<RetrievedChunk[]> => {
   const limit = options.limit ?? 6;
   const pageChunk = options.pageContext ? createPageKnowledgeChunk(options.pageContext) : null;
   const chunks = [...getKnowledgeChunks(), ...(pageChunk ? [pageChunk] : [])];
   const lexical = lexicalScores(query, chunks);
   const lexicalMax = Math.max(...lexical, 1);
-  let semantic = chunks.map(() => 0);
-
-  if (options.apiKey) {
-    try {
-      const embeddings = await getEmbeddings(
-        [query, ...chunks.map(getEmbeddingText)],
-        options.apiKey,
-        options.fetchImpl ?? fetch,
-      );
-      const queryEmbedding = embeddings[0];
-      semantic = embeddings.slice(1).map((embedding) => Math.max(0, cosineSimilarity(queryEmbedding, embedding)));
-    } catch (error) {
-      console.warn(JSON.stringify({ event: "assistant.embedding_fallback", message: error instanceof Error ? error.message : String(error) }));
-    }
-  }
-
   return chunks
     .map((chunk, index) => {
       const lexicalNormalized = lexical[index] / lexicalMax;
       const pageScore = chunk.id === "current-page" ? 1 : 0;
-      const hasSemantic = semantic.some((score) => score > 0);
-      const score = hasSemantic
-        ? semantic[index] * 0.56 + lexicalNormalized * 0.34 + pageScore * 0.1
-        : lexicalNormalized * 0.82 + pageScore * 0.18;
+      const score = lexicalNormalized * 0.82 + pageScore * 0.18;
       return {
         ...chunk,
         score,
-        scoreBreakdown: { lexical: lexicalNormalized, semantic: semantic[index], page: pageScore },
+        scoreBreakdown: { lexical: lexicalNormalized, page: pageScore },
       };
     })
     .filter((chunk) => chunk.score > 0.02 || chunk.id === "current-page")

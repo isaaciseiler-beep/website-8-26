@@ -1,20 +1,325 @@
-.ask-box { padding-top: clamp(180px, 32svh, 320px); }
-.ask-box-column { width: min(544px, 100%); min-height: clamp(150px, 26svh, 240px); margin-inline: auto; }
-.ask-box-form { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 0 8px 0 16px; border-radius: var(--site-corner-radius); background: hsl(var(--foreground) / .06); transition: background-color var(--motion-fast) var(--motion-ease); }
-.ask-box-form:focus-within { background: hsl(var(--foreground) / .09); }
-.ask-box-form input { flex: 1; min-width: 0; height: 60px; border: 0; background: transparent; color: hsl(var(--foreground)); font: inherit; font-size: 16px; outline: none; }
-.ask-box-form input::placeholder { color: hsl(var(--foreground) / .65); opacity: 1; }
-.ask-box-form:has(input:focus-visible) { outline: 1px solid hsl(var(--foreground) / .35); }
-.ask-box-form button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--site-corner-radius); color: hsl(var(--foreground)); transition: opacity var(--motion-fast) var(--motion-ease); }
-.ask-box-form button:disabled:not([aria-busy="true"]) { opacity: .35; }
-.ask-box-form button:focus-visible, .ask-box-answer a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.ask-box-spinner { animation: ask-box-spin 1s linear infinite; }
-.ask-box-answer { padding: 24px 16px 0; color: hsl(var(--foreground)); font-size: 16px; line-height: 1.6; text-wrap: pretty; transition: opacity var(--motion-fast) var(--motion-ease); }
-.ask-box-answer[data-busy] { opacity: .4; }
-.ask-box-answer > div { animation: ask-box-enter var(--motion-reveal) var(--motion-ease); }
-.ask-box-answer p + p { margin-top: 12px; }
-.ask-box-answer a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; font-size: 14px; font-weight: 500; }
-.ask-box-answer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-@keyframes ask-box-spin { to { transform: rotate(360deg); } }
-@keyframes ask-box-enter { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ask-box-spinner, .ask-box-answer > div { animation: none; } }
+/* The bar sits at the foot of its pane and the conversation rises above it, so it never moves.
+   Its greys are solid, because the page scrolls underneath. */
+.ask-box { display: flex; flex-direction: column-reverse; width: 100%; min-height: 0; }
+.ask-box-card { position: relative; z-index: 1; flex: none; border-radius: var(--site-corner-radius); }
+/* One quiet bar: send on the left, the cloud and the mic on the right, and the words between them. It is empty at rest.
+   --lead is the words' left edge and --side is the room the buttons on the right take. */
+.ask-box-form { --lead: 54px; --mic: 0px; --mind: 0px; --much: 0px; --side: calc(6px + var(--mic) + var(--mind) + var(--much)); position: relative; display: flex; align-items: flex-end; overflow: hidden; min-height: var(--bar-height); padding: 0 6px; border-radius: var(--site-corner-radius); }
+/* Never an outline. The blinking cursor shows where typing goes, and a button brightens. */
+.ask-box :is(textarea, button):is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+.ask-box-form textarea { position: relative; flex: 1; min-width: 0; height: var(--bar-height); min-height: var(--bar-height); padding: calc((var(--bar-height) - 24px) / 2) 4px; line-height: 24px; resize: none; overflow: hidden; scrollbar-width: none; border: 0; border-radius: 0; background: transparent; color: hsl(var(--foreground)); font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; font-size: var(--text-base); letter-spacing: -.005em; outline: none; -webkit-tap-highlight-color: transparent; }
+/* The prompt rests where the words go, a hair after the cursor, so nothing moves when the box is clicked. */
+.ask-box-form[data-mic] { --mic: 44px; }
+.ask-box-form[data-mind] { --mind: 36px; }
+.ask-box-form[data-moving] { --much: 34px; }
+/* What comes and goes on the right does it by its width, so nothing jumps. */
+.ask-box-form :is(.ask-box-mic, .mind-button) { overflow: hidden; width: 0; opacity: 0; transition: width 340ms var(--motion-ease), opacity 340ms var(--motion-ease); }
+.ask-box-form .ask-box-mic[data-shown] { width: 44px; opacity: 1; }
+.ask-box-form .mind-button[data-shown] { width: 36px; opacity: 1; }
+.mind-button > * { grid-area: 1 / 1; transition: opacity 340ms var(--motion-ease); }
+.mind-button[data-stage="local"] { translate: -5px 0; }
+.mind-button:not([data-stage="local"]) > svg, .mind-button[data-stage="local"] > .mind-cloud { opacity: 0; }
+.mind-cloud { display: grid; }
+.mind-cloud svg { grid-area: 1 / 1; }
+/* The cloud fills from its floor as the download comes in. */
+.mind-cloud svg + svg { clip-path: inset(calc((19 - 14 * var(--at)) / 24 * 100%) 0 0 0); opacity: 0; transition: opacity 340ms var(--motion-ease), clip-path 500ms linear; }
+.mind-button[data-stage="starting"] .mind-cloud svg + svg { opacity: 1; }
+/* A slow, shallow pulse that crosses the whole cloud from left to right. It is wider than the cloud, so no edge ever shows. */
+.mind-button[data-stage="starting"] .mind-cloud { --sweep: linear-gradient(90deg, rgb(0 0 0 / 1) 20%, rgb(0 0 0 / 0.973) 25%, rgb(0 0 0 / 0.9) 30%, rgb(0 0 0 / 0.8) 35%, rgb(0 0 0 / 0.7) 40%, rgb(0 0 0 / 0.627) 45%, rgb(0 0 0 / 0.6) 50%, rgb(0 0 0 / 0.627) 55%, rgb(0 0 0 / 0.7) 60%, rgb(0 0 0 / 0.8) 65%, rgb(0 0 0 / 0.9) 70%, rgb(0 0 0 / 0.973) 75%, rgb(0 0 0 / 1) 80%); -webkit-mask: var(--sweep) 100% 0 / 500% 100% no-repeat; mask: var(--sweep) 100% 0 / 500% 100% no-repeat; animation: mind-sweep 2600ms cubic-bezier(.4, 0, .6, 1) 500ms infinite; }
+@keyframes mind-sweep { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .mind-button .mind-cloud.mind-cloud { animation: none; } }
+.mind-much { flex: none; overflow: hidden; width: 0; height: var(--bar-height); opacity: 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); font-variant-numeric: tabular-nums; line-height: var(--bar-height); text-align: right; white-space: nowrap; transition: width 340ms var(--motion-ease), opacity 340ms var(--motion-ease); }
+.ask-box-form[data-moving] .mind-much { width: 34px; opacity: 1; }
+.ask-box-prompt { position: absolute; inset: 0 var(--side) 0 var(--lead); display: flex; align-items: center; color: hsl(var(--foreground)); font-size: var(--text-base); pointer-events: none; }
+.ask-box-prompt span { margin: 0 4px 0 2px; font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 24px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
+.ask-box-form textarea::selection { background: hsl(var(--foreground) / .14); color: inherit; }
+.ask-box-form button { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-bottom: calc((var(--bar-height) - 44px) / 2); border-radius: var(--site-corner-inner); color: hsl(var(--foreground)); -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
+.ask-box-form button svg { transition: scale 320ms cubic-bezier(.3, 1.5, .5, 1); }
+@media (hover: hover) { .ask-box-form button:not(:disabled):hover { opacity: .7; } }
+/* It gives under the finger at once, and comes back a little slower. */
+.ask-box-form button:not(:disabled):active { opacity: .6; transition-duration: 0s; }
+.ask-box-form button:not(:disabled):active svg { scale: .84; transition-duration: 60ms; }
+/* The arrow is ready only once there is something to send. */
+.ask-box-form button[type="submit"]:disabled { opacity: .3; }
+.ask-box-form button:focus-visible { background: hsl(var(--foreground) / .12); }
+.ask-box-stop { fill: currentColor; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
+.ask-box-form[data-busy] .ask-box-prompt span { animation-delay: 200ms; }
+/* While it listens, the bar is the voice: one line that swells with it. */
+.ask-box-wave { position: absolute; inset: 0 var(--side) 0 var(--lead); width: calc(100% - var(--side) - var(--lead)); height: 100%; opacity: 0; transition: opacity 320ms var(--motion-ease); pointer-events: none; }
+.ask-box-wave[data-on] { opacity: 1; }
+.ask-box-form textarea, .ask-box-prompt { transition: opacity 180ms var(--motion-ease), height var(--motion-base) var(--motion-ease); }
+.ask-box-form:not([data-voice="off"]) :is(textarea, .ask-box-prompt) { opacity: 0; }
+/* The words come in where the wave was, first to last. */
+.ask-box-form textarea[data-spoken] { animation: ask-write 700ms cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes ask-written { from { -webkit-mask: var(--written) 82% 82% / 300% 300% no-repeat; mask: var(--written) 82% 82% / 300% 300% no-repeat; } to { -webkit-mask: var(--written) 0 0 / 300% 300% no-repeat; mask: var(--written) 0 0 / 300% 300% no-repeat; } }
+.ask-words { --written: linear-gradient(150deg, #000 38%, transparent 56%); }
+@keyframes ask-write { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.ask-box-form textarea[data-spoken] { -webkit-mask: linear-gradient(90deg, #000 40%, transparent 60%) 0 0 / 300% 100% no-repeat; mask: linear-gradient(90deg, #000 40%, transparent 60%) 0 0 / 300% 100% no-repeat; }
+.ask-box-note { position: relative; z-index: 1; flex: none; margin-bottom: 12px; color: hsl(var(--foreground) / .7); font-size: var(--text-base); line-height: 1.4; text-wrap: balance; }
+.ask-box-note:empty { display: none; }
+
+/* Where the AI runs. The text pane is the unit: it grows open from its own top edge and the conversation slides up with it, so the line you type on never moves. */
+.ask-box-pane { border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.mind-pane { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 420ms var(--motion-ease), visibility 0s 420ms; }
+.mind-pane > div { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 160ms var(--motion-ease); }
+.mind-pane[data-open] { grid-template-rows: 1fr; visibility: inherit; transition: grid-template-rows 420ms var(--motion-ease); }
+.mind-pane[data-open] > div { opacity: 1; transition: opacity 340ms var(--motion-ease) 100ms; }
+/* Its words start where the arrow does and end where the mic does. */
+.mind-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 22px 0; }
+.mind-switch { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.mind-word { min-height: 40px; color: hsl(var(--foreground) / var(--quiet)); line-height: 24px; transition: color 340ms var(--motion-ease); -webkit-tap-highlight-color: transparent; }
+.mind-word[data-lit] { color: hsl(var(--foreground)); }
+@media (hover: hover) { .mind-word:hover { color: hsl(var(--foreground)); } }
+.mind-switch small { margin-left: -2px; padding: 0 6px; border-radius: 5px; background: hsl(var(--foreground) / .1); color: hsl(var(--foreground) / .8); font-size: 10.5px; font-weight: 500; line-height: 18px; letter-spacing: .06em; text-transform: uppercase; }
+/* The site's own light and dark switch, at the same size and pace (.sidebar-bar-theme). */
+.mind-flip { --lead: 420ms cubic-bezier(.3, 0, .1, 1); --trail: 420ms cubic-bezier(.3, 0, .1, 1) 130ms; position: relative; flex: none; width: 30px; height: 16px; border-radius: 8px; background: color-mix(in srgb, hsl(var(--foreground)) var(--icon-rest), hsl(var(--bar-fill))); transition: background-color var(--motion-base) var(--motion-ease); -webkit-tap-highlight-color: transparent; }
+.mind-flip::before { content: ''; position: absolute; inset: -14px -10px; }
+.mind-flip span { position: absolute; inset: 2px 16px 2px 2px; border-radius: 6px; background: hsl(var(--bar-fill)); transition: left var(--lead), right var(--trail); }
+.mind-flip[data-stage="local"] span { left: 16px; right: 2px; transition: left var(--trail), right var(--lead); }
+/* On the way, the dot is where the download is. */
+.mind-flip[data-stage="starting"] span { left: calc(2px + var(--at) * 14px); right: calc(16px - var(--at) * 14px); transition: left 500ms linear, right 500ms linear; }
+.mind-flip[data-stage="hosted"]:active span { right: 13px; }
+.mind-flip[data-stage="local"]:active span { left: 13px; }
+.ask-box .mind-flip:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+@media (hover: hover) { .mind-flip:hover { background: hsl(var(--foreground)); } }
+.mind-labs { display: grid; color: hsl(var(--foreground)); }
+.mind-labs > span { grid-area: 1 / 1; display: flex; align-items: center; justify-content: flex-end; gap: 6px; transition: opacity 340ms var(--motion-ease), translate 420ms var(--motion-ease); }
+.mind-labs > [data-out] { opacity: 0; translate: 0 6px; transition: opacity 160ms var(--motion-ease), translate 340ms var(--motion-ease); }
+.lab-logo { display: block; flex: none; }
+@media (min-width: 760px) and (max-width: 1000px), (max-width: 340px) { .mind-labs { display: none; } }
+/* The offer, once, in the conversation: its words and the switch on one card. */
+.mind-card { width: fit-content; max-width: min(360px, 100%); padding: 14px 16px 6px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); }
+.mind-card p { margin-bottom: 4px; text-wrap: balance; }
+.ask-reply[data-waited] > .mind-card { animation: ask-appear 340ms cubic-bezier(.3, 0, .4, 1) backwards; }
+
+/* The conversation. Replies are plain words on the page, starting at the box's left edge. What the visitor says is in the box's own grey, so a sent message reads as the box's words lifting out.
+   It runs right down to the box, and rests a clear gap above it. */
+.ask-thread { position: relative; display: flex; flex-direction: column; min-height: 0; font-size: var(--text-base); line-height: 1.5; letter-spacing: -.005em; }
+/* Two short, eased fades: words dissolve just under the logo and just above the box, and are whole everywhere between. AskBox sets how far each has come in, from the scroll itself. */
+.ask-thread-scroll { --fade-top: 1; --fade-foot: 1; --a: var(--fade-top); --b: var(--fade-foot); --top: 28px; --foot: 24px; display: flex; flex-direction: column-reverse; min-height: 0; padding: 4px 0 24px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+  --edge-top: linear-gradient(rgb(0 0 0 / var(--a)), rgb(0 0 0 / max(var(--a), .1)) calc(var(--top) * .2), rgb(0 0 0 / max(var(--a), .35)) calc(var(--top) * .4), rgb(0 0 0 / max(var(--a), .68)) calc(var(--top) * .62), rgb(0 0 0 / max(var(--a), .92)) calc(var(--top) * .84), #000 var(--top));
+  --edge-foot: linear-gradient(to top, rgb(0 0 0 / var(--b)), rgb(0 0 0 / max(var(--b), .1)) calc(var(--foot) * .2), rgb(0 0 0 / max(var(--b), .35)) calc(var(--foot) * .4), rgb(0 0 0 / max(var(--b), .68)) calc(var(--foot) * .62), rgb(0 0 0 / max(var(--b), .92)) calc(var(--foot) * .84), #000 var(--foot));
+  -webkit-mask-image: var(--edge-top), var(--edge-foot); mask-image: var(--edge-top), var(--edge-foot); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.ask-thread-scroll::-webkit-scrollbar { display: none; }
+/* Rows take their place at once. useGlide moves them there from where they were, all in one motion. */
+.ask-thread-scroll > div { position: relative; }
+.ask-row { position: relative; }
+.ask-row > div { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding-top: 16px; }
+.ask-row[data-leaving] { height: 0; opacity: 0; transition: opacity 140ms linear; }
+.ask-row[data-from="visitor"] > div { padding-top: 8px; }
+.ask-row[data-from="visitor"][data-tapped] > div { padding-top: 20px; }
+.ask-row:has(.ask-state[data-shown]) + .ask-row[data-from="visitor"] > div { padding-top: 16px; }
+.ask-row.ask-row[data-first] > div { padding-top: 28px; }
+.ask-time + .ask-row.ask-row > div { padding-top: 20px; }
+/* One more question to tap, in the same plain words as those above the box. */
+.ask-row.ask-after > div { padding-top: 16px; animation: ask-appear 420ms cubic-bezier(.3, 0, .3, 1) 380ms backwards; }
+.ask-after button { touch-action: manipulation; min-height: 32px; max-width: 100%; padding: 0 12px 0 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 24px; text-align: left; -webkit-tap-highlight-color: transparent; }
+.ask-after span { display: block; }
+.ask-after-gone { position: absolute; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 24px; pointer-events: none; }
+.ask-after button:active { color: hsl(var(--foreground)); }
+.ask-after button:focus-visible { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .ask-after button:hover { color: hsl(var(--foreground)); } }
+@media (pointer: coarse) { .ask-after button { min-height: 44px; } }
+/* When it began, once, over the first message. */
+.ask-time { color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 1.4; letter-spacing: 0; text-align: center; animation: ask-appear 400ms var(--motion-ease) both; }
+.ask-time[data-old] { animation: none; }
+.ask-row[data-from="visitor"] > div { align-items: flex-end; }
+/* The site's own corners, and exactly the width of its longest line. Its right edge is the box's. */
+.ask-bubble { position: relative; isolation: isolate; flex: none; max-width: min(76%, 30em); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); line-height: 21px; }
+.ask-bubble p { width: max-content; max-width: 100%; padding: 8px 14px; overflow-wrap: anywhere; }
+.ask-reply { position: relative; width: 100%; max-width: 34em; min-height: 1.5em; }
+.ask-reply p { overflow-wrap: anywhere; text-wrap: balance; }
+.ask-reply p a { text-decoration: underline; text-decoration-color: hsl(var(--foreground) / .4); text-underline-offset: 3px; }
+/* A new line fades in as it rises. */
+.ask-row:not([data-from="visitor"]) > div { animation: ask-appear 340ms cubic-bezier(.4, 0, .4, 1) backwards; }
+/* The words are written out from the place the dots draw together in, first to last. */
+.ask-reply[data-waited] > .ask-words > p { animation: ask-written 560ms cubic-bezier(.35, .3, .5, 1) backwards; }
+.ask-reply[data-waited] > .ask-card, .ask-reply[data-waited] > .ask-words > :not(p) { animation: ask-appear 340ms cubic-bezier(.3, 0, .4, 1) 260ms backwards; }
+/* A list and the bio are written word by word, the way About opens, once the conversation has made room. */
+.ask-reply[data-words] > .ask-words.ask-words > * { animation: none; }
+.ask-reply[data-words] .ask-word { animation: ask-appear 420ms cubic-bezier(.3, 0, .4, 1) calc(180ms + var(--turn) * 22ms) backwards; }
+/* The next question waits until the words are all there. */
+@media (prefers-reduced-motion: no-preference) { .ask-row:has(.ask-reply[data-words]) + .ask-row.ask-after > div { animation-delay: 2.1s; } }
+@media (prefers-reduced-motion: reduce) { .ask-reply[data-words] .ask-word { animation: none; } }
+.ask-words + .ask-card { margin-top: 16px; }
+
+/* A message on its way from the box to the thread. It starts as the words that were typed, in the box's own grey, so it reads as a piece of the box lifting off. */
+.ask-box-card > .ask-flying { position: absolute; left: 0; top: 0; z-index: 1; max-width: none; font-size: var(--text-base); letter-spacing: -.005em; pointer-events: none; will-change: transform; }
+.ask-confetti { position: fixed; inset: 0; z-index: 80; width: 100%; height: 100%; pointer-events: none; }
+
+/* A page to read next, the way Messages shows a link: its picture, its title, one shape. The picture's room is there before it loads. */
+.ask-card { display: block; width: 62%; min-width: min(232px, 100%); max-width: 320px; overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); -webkit-tap-highlight-color: transparent; transition: scale var(--motion-base) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
+.ask-card-picture { display: grid; grid-template-rows: 1fr; overflow: hidden; transition: grid-template-rows var(--move); }
+.ask-card-picture[data-missing] { grid-template-rows: 0fr; }
+.ask-card-picture > span { position: relative; display: block; min-height: 0; overflow: hidden; background: hsl(var(--foreground) / .05); }
+.ask-card-picture img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: 0; transition: opacity var(--move), scale 700ms var(--motion-ease); }
+.ask-card-picture img[data-shown] { opacity: 1; }
+.ask-card-title { display: block; padding: 10px 14px 12px; line-height: 21px; text-wrap: balance; }
+@media (hover: hover) { .ask-card:hover { background: hsl(var(--bar-fill-lit)); } .ask-card:hover img { scale: 1.025; } }
+.ask-card:active { scale: .985; }
+
+/* One thing to copy. The whole shape is the button, and the word takes the text's place for a moment, so nothing moves. */
+.ask-copy { position: relative; display: block; width: fit-content; max-width: 100%; margin-top: 10px; padding: 9px 14px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); line-height: 21px; text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color var(--motion-fast) var(--motion-ease); }
+.ask-copy code { min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--text-small); font-variant-ligatures: none; overflow-wrap: anywhere; user-select: text; }
+.ask-copy :is(code, .ask-copy-said) { transition: opacity var(--motion-fast) var(--motion-ease); }
+.ask-copy-said { position: absolute; inset: 0; display: grid; align-items: center; padding-inline: 14px; font-size: var(--text-small); pointer-events: none; }
+.ask-copy:not([data-said]) .ask-copy-said, .ask-copy[data-said] code { opacity: 0; }
+@media (hover: hover) { .ask-copy:hover { background: hsl(var(--bar-fill-lit)); } }
+.ask-thread .ask-copy:focus-visible { background: hsl(var(--bar-fill-lit)); text-decoration: none; }
+
+/* What can be done next: few, and each in a bar of the box's own grey. They close up once the conversation moves on. */
+.ask-choices { height: 0; visibility: hidden; opacity: 0; transition: opacity 140ms linear, visibility 0s 140ms; }
+.ask-choices[data-shown] { height: auto; visibility: inherit; opacity: 1; animation: ask-appear 340ms cubic-bezier(.4, 0, .4, 1) 130ms backwards; transition: none; }
+.ask-choices > div { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; }
+.ask-choices :is(a, button), .ask-state button { touch-action: manipulation; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); color: hsl(var(--foreground)); font-weight: 400; line-height: 24px; -webkit-tap-highlight-color: transparent; transition: background-color var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) { .ask-choices :is(a, button):hover, .ask-state button:hover { background: hsl(var(--bar-fill-lit)); } }
+.ask-thread :is(.ask-choices, .ask-state) :is(a, button):is(:active, :focus-visible) { background: hsl(var(--bar-fill-lit)); text-decoration: none; }
+@media (pointer: coarse) { .ask-choices :is(a, button), .ask-state button { min-height: 44px; } }
+/* Under something to copy, the next steps are icons in one grey. Each one's name comes in after the last, on hover or keyboard focus. */
+.ask-next > div { --mark: 19px; position: relative; flex-wrap: nowrap; width: fit-content; }
+.ask-next :is(a, button) { width: 40px; padding: 0; color: hsl(var(--foreground) / var(--quiet)); transition: color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
+.ask-next .terminal-mark { color: inherit; }
+.ask-next :is(a, button) > span { position: absolute; left: 100%; padding-left: 8px; font-size: var(--text-small); font-weight: 400; white-space: nowrap; color: hsl(var(--foreground) / var(--quiet)); opacity: 0; pointer-events: none; transition: opacity var(--motion-fast) var(--motion-ease); }
+.ask-next :is(a, button):focus-visible { color: hsl(var(--foreground)); }
+.ask-next :is(a, button):focus-visible > span { opacity: 1; }
+@media (hover: hover) { .ask-next :is(a, button):hover { color: hsl(var(--foreground)); } .ask-next :is(a, button):hover > span { opacity: 1; } .ask-next > div:hover :is(a, button):not(:hover) > span { opacity: 0; } }
+@media (pointer: coarse) { .ask-next :is(a, button) { width: 44px; } }
+/* The note, set apart by one fine line, to look over before it goes. */
+.ask-letter { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; padding: 2px 0 2px 16px; box-shadow: inset 1px 0 hsl(var(--foreground) / .24); }
+.ask-letter p { text-wrap: pretty; white-space: pre-line; }
+.ask-letter p + p { color: hsl(var(--foreground) / var(--quiet)); }
+
+/* The chat's reaction, on the corner of what was said. */
+.ask-tapback { position: absolute; top: -14px; left: -14px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: hsl(var(--bar-fill)); box-shadow: 0 0 0 2px hsl(var(--background)); color: hsl(var(--foreground) / .8); font-size: 7.5px; line-height: 1; letter-spacing: 0; text-align: center; animation: ask-tap var(--move) both; }
+.ask-tapback b { font-weight: 800; }
+.ask-tapback b[data-big] { font-size: 13px; }
+
+/* What the visitor said out loud: play it back, or read it. */
+.ask-voice { display: flex; align-items: center; gap: 8px; width: 250px; max-width: 100%; padding: 5px 13px 0 5px; }
+.ask-voice button { display: grid; flex: none; place-items: center; width: 40px; height: 40px; }
+.ask-voice-bars { display: flex; flex: 1; align-items: center; justify-content: space-between; height: 26px; }
+.ask-voice-bars i { width: 2.5px; min-height: 3px; border-radius: 2px; background: currentColor; opacity: .45; transition: opacity 120ms linear; }
+.ask-voice-bars i[data-played] { opacity: 1; }
+.ask-voice time { min-width: 2.2em; font-size: var(--text-small); text-align: right; opacity: .75; }
+.ask-bubble p[data-said] { padding-top: 2px; font-size: var(--text-base); opacity: .85; }
+
+.ask-thread-scroll { touch-action: pan-y; }
+
+/* Already said on an earlier page. */
+.ask-row[data-old], .ask-row[data-old] :not(.ask-dots > i, .ask-word) { animation: none; }
+
+/* Three dots that take turns brightening, where the first word will be. */
+.ask-dots { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 5px; height: 1.5em; transition: opacity 120ms linear; }
+.ask-dots[data-done] { opacity: 0; transition: opacity 150ms cubic-bezier(.4, 0, .8, .6); }
+.ask-dots i { width: 6px; height: 6px; border-radius: 50%; background: hsl(var(--foreground)); opacity: .25; animation: ask-dot 1400ms ease-in-out infinite; }
+.ask-dots i { transition: translate 220ms cubic-bezier(.4, 0, .2, 1); }
+.ask-dots[data-done] i { animation: none; opacity: .7; }
+.ask-dots[data-done] i:nth-child(2) { translate: -7px 0; }
+.ask-dots[data-done] i:nth-child(3) { translate: -14px 0; }
+.ask-dots i:nth-child(2) { animation-delay: 200ms; }
+.ask-dots i:nth-child(3) { animation-delay: 400ms; }
+.ask-state { height: 0; opacity: 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 1.4; letter-spacing: 0; transition: opacity 140ms linear, translate var(--move); }
+.ask-state[data-shown] { height: auto; opacity: 1; }
+/* Its room is there from the start, and it says Delivered as the message lands. */
+.ask-state[data-shown][data-landing] { animation: ask-appear 160ms linear 360ms backwards; }
+.ask-state p { display: grid; justify-items: end; padding-top: 8px; }
+.ask-state p:not([data-state]) { display: block; animation: ask-appear var(--move) backwards; }
+/* Delivered becomes Read in the same spot. */
+/* One is gone before the other comes. */
+.ask-state [data-state] span { grid-area: 1 / 1; transition: opacity 180ms linear 130ms; }
+.ask-state [data-state="read"] span:first-child, .ask-state [data-state]:not([data-state="read"]) span:last-child { opacity: 0; transition: opacity 120ms linear; }
+.ask-state:not([data-shown]) button { visibility: hidden; }
+.ask-state button { margin-left: 8px; }
+.ask-thread :is(a, button):focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; }
+/* Beside a page, the sheet is not there at all: its parts sit right in the pane. */
+.ask-sheet { display: contents; }
+@container home (min-width: 760px) {
+/* It fades where it stands, so the questions coming back don't push it up. It is placed from the pane, not from the box, because Terminal is too. */
+.home-pane .ask-thread[data-folded] { position: absolute; inset: auto var(--home-edge) calc(max(var(--home-edge), env(safe-area-inset-bottom)) + var(--bar-height)) max(var(--home-edge), env(safe-area-inset-left)); max-height: calc(100svh - 84px - var(--bar-height)); visibility: hidden; opacity: 0; transition: opacity var(--leave), visibility 0s var(--motion-panel); }
+}
+/* Nothing to see until the keyboard reaches it. */
+.ask-thread .ask-fold { position: absolute; top: -28px; left: 0; opacity: 0; pointer-events: none; color: hsl(var(--foreground) / var(--quiet)); }
+.ask-thread .ask-fold:focus-visible { opacity: 1; }
+@keyframes ask-tap { from { scale: .8; opacity: 0; } to { scale: 1; opacity: 1; } }
+@keyframes ask-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: .85; } }
+@keyframes ask-appear { from { opacity: 0; } to { opacity: 1; } }
+
+/* Three questions above the box, in plain words that start at the box's own left edge, on the site's margin. Nothing is drawn around them.
+   When they change, the old words and the new share a line and cross. Suggestions.tsx draws that, so words on the move take no transition. */
+.ask-suggestions { display: flex; flex: none; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 0 0 12px; }
+.home-pane .ask-box > .ask-suggestions { pointer-events: none; }
+.ask-box .ask-suggestions button { touch-action: manipulation; flex: none; height: 32px; max-width: 100%; padding: 0 12px 0 0; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-base); line-height: 24px; text-align: left; pointer-events: auto; -webkit-tap-highlight-color: transparent; transition: color var(--motion-fast) var(--motion-ease); }
+.ask-box .ask-suggestions button { display: grid; grid-template-columns: minmax(0, auto); align-items: center; }
+.ask-suggestions span { grid-area: 1 / 1; }
+/* For About's opening. With less motion it is a plain fade, which the site's own rule would otherwise cut to nothing. */
+.ask-suggestions span:not([data-row]) { transition: opacity 420ms cubic-bezier(.3, 0, .3, 1), filter 420ms cubic-bezier(.3, 0, .3, 1); }
+@media (prefers-reduced-motion: reduce) { .ask-box .ask-suggestions span:not([data-row]) { transition: opacity 300ms linear !important; } }
+@media (hover: hover) { .ask-box .ask-suggestions button:hover { color: hsl(var(--foreground)); } }
+.ask-box .ask-suggestions button:active { color: hsl(var(--foreground)); transition-duration: 0s; }
+.ask-box .ask-suggestions button:focus-visible { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }
+/* Giving way takes no room, and they fade right where they were. */
+@container home (min-width: 760px) { .home-pane .ask-suggestions[data-away] { height: 12px; margin-top: -12px; visibility: hidden; opacity: 0; transition: opacity 160ms linear, visibility 0s 160ms; } }
+.ask-suggestions[data-away] button { pointer-events: none; }
+@media (min-width: 760px) and (max-height: 640px) { .ask-suggestions button:nth-child(n+2) { display: none; } }
+/* A narrower pane gets smaller words, so a question still fits on its line. In the narrowest each has room for two. */
+@media (min-width: 961px) and (max-width: 1160px) { .ask-box .ask-suggestions button { font-size: 14px; line-height: 16px; } }
+@media (min-width: 768px) and (max-width: 960px), (max-width: 374px) { .ask-box .ask-suggestions button { height: 42px; font-size: 14px; line-height: 17px; padding-right: 0; } }
+@media (min-width: 375px) and (max-width: 400px) { .ask-box .ask-suggestions button { font-size: 15px; } }
+/* A phone has room for one, over the page. */
+@container home (max-width: 759px) { .ask-suggestions { padding-bottom: 8px; } .ask-suggestions button:nth-child(n+2) { display: none; } }
+@media (pointer: coarse) { .ask-box .ask-suggestions button { height: 44px; } }
+/* A written answer of several paragraphs, or a list as wide as the box. Every entry has the same shape at any width: the name on its own line, then what it was and the years in the quiet small type. */
+.ask-words > p + p { margin-top: 1em; }
+/* On About the questions are a group of their own, well below the answer. */
+@media (min-width: 760px) and (max-height: 740px) { .ask-box[data-talk] .ask-suggestions button:nth-child(n+3) { display: none; } }
+.ask-box[data-talk] .ask-thread-scroll { padding-bottom: clamp(20px, 9svh - 40px, 48px); }
+/* About opens as a conversation. Everything has its place from the start, and only its ink arrives. AskBox names each part as it begins. */
+.ask-box[data-opening="empty"] .ask-time { opacity: 0; animation: none; }
+.ask-box[data-opening="empty"] [data-given] .ask-bubble, .ask-box[data-opening]:not([data-opening="writing"]) [data-given] .ask-words { opacity: 0; }
+.ask-box[data-opening="writing"] .ask-word { animation: ask-appear 420ms cubic-bezier(.3, 0, .4, 1) calc(80ms + var(--turn) * 22ms) backwards; }
+.ask-box[data-opening] .ask-suggestions { pointer-events: none; }
+.ask-box[data-opening] .ask-suggestions button { pointer-events: none; }
+.ask-box[data-opening] .ask-suggestions span { opacity: 0; filter: blur(5px); }
+.ask-reply[data-list] { max-width: none; }
+/* The questions here are short enough to stay on one line. */
+.ask-box[data-talk] .ask-bubble { max-width: min(94%, 30em); }
+.ask-words li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; line-height: 21px; text-wrap: balance; }
+.ask-words li + li { margin-top: clamp(8px, 1.3svh, 14px); }
+.ask-words li > :first-child { grid-column: 1 / -1; }
+.ask-words li > :is(.about-detail, .about-years) { color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 18px; letter-spacing: 0; }
+.ask-words .about-years { white-space: nowrap; }
+.ask-words li a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
+.ask-words li a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.ask-words .about-whole { white-space: nowrap; }
+
+/* On a phone the chat is one sheet over the whole page, in the page's own color. useChatSheet slides it in from the left and back out, and only its transform ever changes.
+   The box and the strip it stands on never move. From the bottom: the page, the question on its strip, the sheet, the box. */
+@container home (max-width: 759px) {
+  .home-pane .ask-box { position: relative; display: grid; flex: 1; grid-template: minmax(0, 1fr) auto auto auto auto / minmax(0, 1fr); min-height: 0; }
+  .ask-box-card { grid-area: 5 / 1; z-index: 2; background: none; }
+  .ask-box-card::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--home-edge)) -160px; z-index: -1; background: hsl(var(--background)); }
+  .ask-box-note { grid-area: 3 / 1; z-index: 2; margin: 0 0 8px; padding: 12px 16px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+  .ask-suggestions { position: relative; grid-area: 2 / 1; isolation: isolate; }
+  .ask-suggestions::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--home-edge)); z-index: -1; background: hsl(var(--background)); }
+  .home-pane .ask-box > .ask-sheet { position: relative; z-index: 1; display: block; grid-area: 1 / 1 / 3 / 2; min-height: 0; margin-inline: calc(-1 * var(--home-edge)); will-change: transform; }
+  /* On About the next question stays with the box. */
+  .ask-box[data-talk] .ask-suggestions { z-index: 2; }
+  .ask-box[data-talk] > .ask-sheet { grid-area: 1 / 1 / 2 / 2; }
+  /* It runs on behind the box and above the screen, so the page never shows while the keyboard moves things about, and its edge is a fine line that rests just off the side of the screen. */
+  .ask-sheet::before { content: ''; position: absolute; inset: -100lvh 0; background: hsl(var(--background)); box-shadow: 1px 0 hsl(var(--foreground) / .14); }
+  .ask-sheet .ask-thread { position: absolute; inset: calc(56px + env(safe-area-inset-top)) var(--home-edge) 0; justify-content: flex-end; }
+  .ask-sheet[data-showing="terminal"] .ask-thread, .home-pane .ask-sheet:not([data-showing="terminal"]) .terminal { visibility: hidden; opacity: 0; transition: opacity 180ms linear, visibility 0s 180ms; }
+  /* Opened with nothing said yet, it has room for all three questions. They come in with it, right over the page's one. */
+  .ask-starters { position: absolute; inset: auto var(--home-edge) 0; transition: opacity 160ms linear, visibility 0s; }
+  .ask-starters .ask-suggestions button:nth-child(n+2) { display: grid; }
+  .ask-sheet[data-showing="terminal"] .ask-starters, .ask-sheet:has(.ask-thread) .ask-starters { visibility: hidden; opacity: 0; transition: opacity 160ms linear, visibility 0s 160ms; }
+  .ask-close.ask-close { position: absolute; color: hsl(var(--foreground)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-box-prompt span { animation: none; }
+  .ask-row :is(.ask-bubble, .ask-tapback) { animation: ask-appear 200ms linear both; }
+  .ask-dots i { animation: none; opacity: .5; }
+  .ask-box[data-talk] :is(.ask-thread, .ask-suggestions) { animation: ask-appear 400ms linear backwards; }
+  .ask-box-form textarea[data-spoken] { animation: none; -webkit-mask: none; mask: none; }
+}

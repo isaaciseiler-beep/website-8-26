@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { CareerExplorer, ProjectStory } from '@/components/canvas/PortfolioViews';
 import { composeLocal, resolveCanvasPlan, validateComposition, reconcileComposition, blankBlock } from '@/lib/genui';
@@ -17,7 +18,7 @@ describe('published work beyond the default projects', () => {
     ['How did Isaac approach employee volunteering communications?', 'boehringer-cares-foundation-rebrand-strategy-shift', 2],
     ['How did Isaac build the Boehringer newsletter?', 'boehringer-cares-foundation-rebrand-strategy-shift', 2],
     ['How did Isaac coordinate UX and brand colleagues?', 'boehringer-cares-foundation-rebrand-strategy-shift', 1],
-    ['How did Isaac build a press network?', 'congressional-office-setup-100-day-report', 1],
+    ['How did Isaac build a House press network?', 'congressional-office-setup-100-day-report', 1],
     ['How did Isaac reach different audiences in Congress?', 'congressional-office-setup-100-day-report', 3],
     ['How did Isaac connect child labor reporting to federal policy?', 'congressional-office-setup-100-day-report', 2],
     ['What did the journalism project say about bargaining codes?', 'senior-thesis-local-journalism', 1],

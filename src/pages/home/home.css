@@ -1,0 +1,86 @@
+/* One continuous surface: a pane on the left, and everything else scrolling on the right.
+   Two text sizes, one left edge, and one distance between parts. */
+.home { --home-edge: 24px; --home-pane: var(--pane); --home-side: var(--page-side); --home-gap: clamp(10px, 1.5vw, 24px); --home-top: 96px; --home-space: clamp(112px, 12vw, 200px);  min-height: 100svh; overflow-x: clip; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: var(--text-base); }
+.home-page { position: relative; container: home / inline-size; }
+.home-body { position: relative; z-index: 1; background: hsl(var(--background)); }
+
+@property --keyboard { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --slid { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.home-pane { position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--home-pane); pointer-events: none; }
+.home-pane-inner { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; padding: var(--home-top) var(--home-edge) max(var(--home-edge), env(safe-area-inset-bottom)) max(var(--home-edge), env(safe-area-inset-left)); }
+.home-pane :is(.ask-box, .ask-sheet) > * { pointer-events: auto; }
+/* A conversation may rise to just below the logo. */
+.home-pane-inner:has(.ask-thread) { padding-top: 60px; }
+.home-column { display: grid; align-content: start; gap: var(--home-gap); min-width: 0; margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
+/* The first card starts as far from the top as it sits from the right. */
+.home-work .home-column { padding-top: var(--home-edge); }
+/* Beside the pane, each part speaks for itself. */
+.home-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* One block, like the albums: a hairline between the cards, and only its own outer corners rounded. */
+.home-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.home-card:first-child .home-card-picture { border-top-left-radius: var(--site-corner-radius); border-top-right-radius: var(--site-corner-radius); }
+.home-card:last-child .home-card-picture { border-bottom-left-radius: var(--site-corner-radius); border-bottom-right-radius: var(--site-corner-radius); }
+.home-card a { position: relative; display: block; color: white; }
+.home-card-picture { position: relative; display: block; overflow: hidden; aspect-ratio: 12 / 7; background: hsl(var(--muted)); }
+.home-card img { width: 100%; height: 100%; object-fit: cover; }
+.home-card a:focus-visible { outline: 2px solid white; outline-offset: -6px; }
+/* Pointing at a card names it. */
+.home-card-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 72px 20px 18px; background: linear-gradient(transparent, rgb(0 0 0 / .62)); font-size: var(--text-base); line-height: 1.35; text-wrap: balance; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.home-card-caption span + span { flex: none; }
+.home-card a:is(:hover, :focus-visible) .home-card-caption { opacity: 1; }
+/* Without a pointer, the name is always there, on one line below the picture, and nothing is drawn on the picture. */
+@media (hover: none), (max-width: 759px) {
+  .home-cards { gap: 20px; container-type: inline-size; margin-bottom: 10px; }
+  .home-card a { color: inherit; }
+  .home-card .home-card-picture { border-radius: var(--site-corner-radius); aspect-ratio: 2 / 1; }
+  .home-card-caption { position: static; padding: 8px 0 0; background: none; font-size: clamp(12px, 4cqw, var(--text-base)); white-space: nowrap; opacity: 1; }
+  .home-card-caption span + span { color: hsl(var(--foreground) / var(--quiet)); }
+  /* The year has no room beside the longest name. The Projects page has it. */
+  @container (max-width: 459px) { .home-card-caption span + span { display: none; } }
+  /* On the narrowest phones a long name takes two lines. */
+  @container (max-width: 299px) { .home-card-caption { white-space: normal; } }
+}
+
+/* One line that opens the About page. It breaks after the comma, or evenly when there is less room. */
+.home-about { container-type: inline-size; }
+.home-intro { font-size: var(--text-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+@container home (min-width: 880px) { .home-intro .arrow-line-clause { display: block; white-space: nowrap; } }
+
+.home-photos { display: grid; gap: var(--home-gap); margin-left: var(--home-side); padding: 0 max(var(--home-edge), env(safe-area-inset-right)) var(--home-space) 0; }
+/* It starts where the page's column does and runs off the side of the window. At rest it shows two and a half records. */
+.home-crate { container-type: inline-size; min-width: 0; }
+.home-crate .crate { --sleeve: calc((100cqw - 6px) / 2.5); }
+
+/* The page ends here: the tails of the song's name reach the foot of the box, and no title moves it. The name has a 44px line, so the rest of it is taken off. */
+.home-music .home-column { --trim: calc((1cap - 44px) / 2 + var(--tail)); padding-bottom: calc(var(--page-end) + var(--trim)); }
+
+@container home (max-width: 759px) {
+  /* No room for a pane, so the box shrinks to a pill at the foot of the screen, on a plain strip in the page's own color. The strip has no fade, so nothing above it is ever shaded.
+     The pane is as tall as the screen, and lets everything but the box through until the chat comes up over the page (ask-box.css). */
+  .home-pane { display: flex; align-items: flex-end; width: 100%; z-index: 6; overflow: clip; }
+  .home-pane-inner, .home-pane-inner:has(.ask-thread) { bottom: 0; top: auto; width: 100%; height: calc(100dvh - var(--keyboard) - var(--slid)); padding: 0 var(--home-edge) max(16px, env(safe-area-inset-bottom)); }
+  /* The phone's keyboard lies over the page, so the box rides up on top of it, and the chat's top stays where it is (useKeyboardLift). */
+  .home-pane-inner { translate: 0 calc(-1 * var(--keyboard)); transition: --keyboard 280ms cubic-bezier(.2, .8, .3, 1), --slid 280ms cubic-bezier(.2, .8, .3, 1), padding 280ms cubic-bezier(.2, .8, .3, 1); }
+  .home-pane-inner[data-keyboard], .home-pane-inner[data-keyboard]:has(.ask-thread) { padding-bottom: 12px; }
+  .home-column { margin-left: 0; padding-inline: max(var(--home-edge), env(safe-area-inset-left)) max(var(--home-edge), env(safe-area-inset-right)); }
+  .home-work .home-column { padding-top: 72px; }
+  .home-heading { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 8px; font-size: inherit; font-weight: 400; }
+  .home-photos { margin-left: 0; padding-left: max(var(--home-edge), env(safe-area-inset-left)); }
+  /* On a phone, one and a half. */
+  .home-crate .crate { --sleeve: calc((100cqw - 3px) / 1.4); }
+  /* The last line stops above the box, which stays over the foot of the screen. */
+  .home-music .home-column { padding-bottom: calc(var(--page-end-pill) + var(--trim)); }
+}
+/* A phone on its side, or a closed folding phone turned: short, so pictures are cut to fit between the logo and the box. */
+@media (min-width: 560px) and (max-width: 767px) and (max-height: 480px) {
+  .home { --bar-height: 48px; }
+  .home-pane-inner, .home-pane-inner:has(.ask-thread) { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .home-card-picture, .home-photos .photo-roll { aspect-ratio: auto; height: calc(100svh - 146px); }
+  .home-card-picture { height: calc(100svh - 214px); }
+  .home-crate .crate { --sleeve: max(200px, calc(100svh - 190px)); }
+}
+@media (max-width: 759px) {
+  /* A plain strip under the logo, as on Photos, so nothing runs through it and no picture is shaded. */
+  .home::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(56px + env(safe-area-inset-top)); background: hsl(var(--background)); pointer-events: none; }
+}

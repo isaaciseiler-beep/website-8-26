@@ -32,11 +32,6 @@ export interface AssistantDraft {
   suggested_questions: string[];
 }
 
-export interface VerifiedAssistantDraft extends AssistantDraft {
-  approved: boolean;
-  issues: string[];
-}
-
 const cleanText = (value: unknown, maxLength: number) =>
   typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, maxLength) : "";
 
@@ -195,32 +190,6 @@ export const ASSISTANT_ANSWER_SCHEMA = {
   required: ["answer", "confidence", "evidence_ids", "suggested_questions"],
 } as const;
 
-export const ASSISTANT_VERIFIER_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    approved: { type: "boolean" },
-    answer: { type: "string", minLength: 1, maxLength: 1100 },
-    confidence: { type: "string", enum: ["high", "medium", "low"] },
-    evidence_ids: {
-      type: "array",
-      items: { type: "string" },
-      maxItems: 6,
-    },
-    suggested_questions: {
-      type: "array",
-      items: { type: "string", minLength: 1, maxLength: 120 },
-      maxItems: 2,
-    },
-    issues: {
-      type: "array",
-      items: { type: "string", maxLength: 160 },
-      maxItems: 5,
-    },
-  },
-  required: ["approved", "answer", "confidence", "evidence_ids", "suggested_questions", "issues"],
-} as const;
-
 const isConfidence = (value: unknown): value is AssistantConfidence =>
   value === "high" || value === "medium" || value === "low";
 
@@ -242,19 +211,5 @@ export const normalizeAssistantDraft = (
     confidence: confidence === "high" && !evidenceIds.length ? "low" : confidence,
     evidence_ids: evidenceIds,
     suggested_questions: cleanList(candidate.suggested_questions, 2, 120),
-  };
-};
-
-export const normalizeVerifiedDraft = (
-  value: unknown,
-  validEvidenceIds: Set<string>,
-): VerifiedAssistantDraft | null => {
-  const draft = normalizeAssistantDraft(value, validEvidenceIds);
-  if (!draft || !value || typeof value !== "object") return null;
-  const candidate = value as Partial<VerifiedAssistantDraft>;
-  return {
-    ...draft,
-    approved: candidate.approved === true,
-    issues: cleanList(candidate.issues, 5, 160),
   };
 };

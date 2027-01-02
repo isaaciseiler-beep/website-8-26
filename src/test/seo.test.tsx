@@ -30,7 +30,12 @@ describe("search and answer engine identity", () => {
     expect(project.description).toContain("August 2025");
     expect(JSON.stringify(project.structuredData)).not.toContain("2025-01-01");
     expect(metadataForPath("/does-not-exist").robots).toContain("noindex");
-    expect(metadataForPath("/fulbrightmap").robots).toContain("noindex");
+  });
+
+  it("keeps single albums out of search results, so Photos is the one result", () => {
+    for (const source of ["/", "/photos"]) {
+      expect(vercelConfig.headers).toContainEqual({ source, has: [{ type: "query", key: "album" }], headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] });
+    }
   });
 
   it("serves the public profile through the production rewrite target", () => {
@@ -41,12 +46,22 @@ describe("search and answer engine identity", () => {
     expect(JSON.parse(output)).toMatchObject({ name: "Isaac Seiler", headline: "Generalist" });
   });
 
-  it("serves the Photos route directly and points legacy map links to its globe", () => {
+  it("serves the Photos route directly and points legacy map links to it", () => {
     expect(vercelConfig.redirects.some(route => route.source === "/photos")).toBe(false);
-    expect(vercelConfig.rewrites).toContainEqual({ source: "/photos", destination: "/index.html" });
+    expect(vercelConfig.rewrites).toContainEqual({ source: "/photos", destination: "/photos/index.html" });
     for (const source of ["/photos/map", "/photos/map.md"]) {
-      expect(vercelConfig.redirects).toContainEqual({ source, destination: "/photos#photo-globe", permanent: true });
+      expect(vercelConfig.redirects).toContainEqual({ source, destination: "/photos", permanent: true });
     }
+  });
+
+  it("leaves a built page's own description in place", () => {
+    document.head.innerHTML = '<link rel="canonical" href="https://seiler.page/about"><script type="application/ld+json" data-site-structured-data>{"built":true}</script>';
+    render(<MemoryRouter initialEntries={["/about"]}><SiteMetadata /><Link to="/work">Work</Link></MemoryRouter>);
+    expect(document.head.querySelector('script[type="application/ld+json"]')?.textContent).toBe('{"built":true}');
+    fireEvent.click(screen.getByRole("link", { name: "Work" }));
+    expect(document.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(1);
+    expect(document.head.querySelector('script[type="application/ld+json"]')?.textContent).toContain("seiler.page/work");
+    document.head.innerHTML = "";
   });
 
   it("updates the head on internal navigation without overwriting feed discovery", () => {
@@ -61,7 +76,7 @@ describe("search and answer engine identity", () => {
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://seiler.page/about");
     expect(document.head.querySelector('link[type="text/markdown"]')?.getAttribute("href")).toBe("https://seiler.page/about.md");
     fireEvent.click(screen.getByRole("link", { name: "Work" }));
-    expect(document.title).toBe("Work | Isaac Seiler");
+    expect(document.title).toBe("AI, Policy and Research Projects | Isaac Seiler");
     expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute("content")).toBe("https://seiler.page/work");
     expect(document.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(1);
     expect(document.head.querySelector('link[type="application/rss+xml"]')).toBe(feed);

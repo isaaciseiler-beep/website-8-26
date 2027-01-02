@@ -1,6 +1,7 @@
-import { createHash } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
+import { fromAnotherSite, readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
+import { adminHandler } from "../server/admin.js";
+import { visitsHandler } from "../server/visits.js";
 
 const TABLE = "assistant_feedback";
 const RATINGS = new Set(["up", "down"]);
@@ -26,10 +27,16 @@ const getSupabase = () => {
 };
 
 export default async function handler(request: ApiRequest, response: ApiResponse) {
+  // Vercel's free plan stops at twelve functions, so /api/visits and /api/admin come here too (vercel.json).
+  const { searchParams } = new URL(request.url ?? "/", "http://localhost");
+  if (searchParams.has("visits")) return visitsHandler(request, response);
+  if (searchParams.has("admin")) return adminHandler(request, response);
   if (request.method !== "POST") {
     sendJson(response, 405, { error: "Method not allowed" });
     return;
   }
+
+  if (fromAnotherSite(request)) { sendJson(response, 403, { error: "Not allowed." }); return; }
 
   try {
     const body = (await readJsonBody(request)) as Record<string, unknown>;
@@ -41,14 +48,13 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       return;
     }
 
-    const question = text(body.question, 1800);
-    const answer = text(body.answer, 2200);
     const sourceIds = Array.isArray(body.sourceIds)
       ? body.sourceIds.filter((id): id is string => typeof id === "string").map((id) => id.slice(0, 160)).slice(0, 8)
       : [];
     const record = {
       request_id: requestId,
-      session_hash: createHash("sha256").update(text(body.sessionId, 80) || "anonymous").digest("hex").slice(0, 32),
+      // Who rated it, and what was said, are never kept. The table still has the columns.
+      session_hash: "",
       rating,
       reason: reason || null,
       route: text(body.route, 300) || null,
@@ -56,9 +62,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       model: text(body.model, 100) || null,
       latency_ms: Number.isFinite(Number(body.latencyMs)) ? Math.max(0, Math.min(Number(body.latencyMs), 300000)) : null,
       source_ids: sourceIds,
-      question_hash: createHash("sha256").update(question).digest("hex").slice(0, 32),
-      question: process.env.ASSISTANT_STORE_CONTENT === "true" ? question : null,
-      answer: process.env.ASSISTANT_STORE_CONTENT === "true" ? answer : null,
+      question_hash: "",
     };
 
     const supabase = getSupabase();
@@ -66,7 +70,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       const { error } = await supabase.from(TABLE).insert(record);
       if (error) throw new Error(error.message);
     }
-    console.info(JSON.stringify({ event: "assistant.feedback", storage: supabase ? "supabase" : "logs", ...record, question: undefined, answer: undefined }));
+    console.info(JSON.stringify({ event: "assistant.feedback", storage: supabase ? "supabase" : "logs", ...record, session_hash: undefined, question_hash: undefined }));
     sendJson(response, 200, { accepted: true, storage: supabase ? "supabase" : "logs" });
   } catch (error) {
     console.error(JSON.stringify({ event: "assistant.feedback_error", message: error instanceof Error ? error.message : String(error) }));

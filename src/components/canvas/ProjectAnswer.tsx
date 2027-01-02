@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { resolveAnswerPlan, type EvidenceRecord } from '@/lib/portfolioEvidenceRegistry';
 import type { CanvasBlock } from '@/lib/genui';
 import { PublishedSources } from './PublishedSources';
@@ -79,6 +79,6 @@ export function ProjectAnswer({block,onChange,title}:{block:CanvasBlock;onChange
         </>}
       </section>;
     })}
-    <details className="portfolio-answer-context"><summary>Read in context</summary><div>{[...new Map(facets.flatMap(facet=>facet.sections).map(section=>[section.sectionId,section])).values()].map(section=><button className="portfolio-inline-action" key={section.sectionId} onClick={()=>onChange({...block,focus:'evidence',layout:'project-evidence',section:section.sectionIndex,expanded:true,answerPlan:undefined,search:undefined,angle:undefined,paragraphIndices:undefined})}>{section.heading}<ArrowUpRight size={14} aria-hidden="true"/></button>)}<button className="portfolio-inline-action" onClick={()=>onChange({...block,focus:'evidence',layout:'project-evidence',expanded:false,answerPlan:undefined,search:undefined,angle:undefined,paragraphIndices:undefined})}>Explore all published evidence<ArrowUpRight size={14} aria-hidden="true"/></button></div></details>
+    <details className="portfolio-answer-context"><summary>Read in context</summary><div>{[...new Map(facets.flatMap(facet=>facet.sections).map(section=>[section.sectionId,section])).values()].map(section=><button className="portfolio-inline-action" key={section.sectionId} onClick={()=>onChange({...block,focus:'evidence',layout:'project-evidence',section:section.sectionIndex,expanded:true,answerPlan:undefined,search:undefined,angle:undefined,paragraphIndices:undefined})}>{section.heading}<ChevronRight size={14} aria-hidden="true"/></button>)}<button className="portfolio-inline-action" onClick={()=>onChange({...block,focus:'evidence',layout:'project-evidence',expanded:false,answerPlan:undefined,search:undefined,angle:undefined,paragraphIndices:undefined})}>Explore all published evidence<ChevronRight size={14} aria-hidden="true"/></button></div></details>
   </div>;
 }

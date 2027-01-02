@@ -12,11 +12,9 @@ const projectImg = {
   boehStrategy: `${PROJECT_IMG_BASE}/boehstrategy.jpg`,
   capHill: `${PROJECT_IMG_BASE}/caphill.jpg`,
   chatLab: `${PROJECT_IMG_BASE}/chatlab.jpg`,
-  congressInterview: `${PROJECT_IMG_BASE}/congressinterview.jpg`,
   firstWebsite: `${PROJECT_IMG_BASE}/firstwebsite.jpg`,
   firstWebsitePreview: `${PROJECT_IMG_BASE}/firstwebsitepreview.jpg`,
   nonprofitNews: `${PROJECT_IMG_BASE}/nonprofitnews.jpg`,
-  philanthropyLab: `${PROJECT_IMG_BASE}/philanthropy-lab.jpg`,
   politicalConsult: `${PROJECT_IMG_BASE}/politicalconsult.jpg`,
   reporting: `${PROJECT_IMG_BASE}/reporting.jpg`,
 };
@@ -43,16 +41,26 @@ export interface ProjectSection {
   bullets?: string[];
   links?: ProjectLink[];
   media?: ProjectMedia[];
-  overlayHeading?: boolean;
+  /** The section opens straight into its text. */
+  hideHeading?: boolean;
   pullQuote?: string;
+  /** Who said it. */
+  quoteBy?: string;
+  /** The last paragraph asks questions, and each gets its own line. */
+  questions?: boolean;
   stats?: {
     value: string;
     label: string;
   }[];
+  /** A table of named rows. Each opens to its text. */
+  rows?: {
+    columns: [string, string];
+    items: { name: string; note: string; text: string }[];
+  };
 }
 
 export interface ProjectMedia {
-  type: "image" | "carousel" | "gallery" | "video" | "pdf" | "placeholder" | "x-post";
+  type: "image" | "carousel" | "gallery" | "video" | "pdf" | "placeholder";
   src?: string;
   width?: number;
   height?: number;
@@ -63,6 +71,10 @@ export interface ProjectMedia {
   poster?: string;
   fallbackPoster?: string;
   placement?: "top" | "before-links" | "bottom";
+  /** Shown at its own proportions, for screenshots that would lose their edges. */
+  natural?: boolean;
+  /** Which part stays in view when the picture is cropped. */
+  focus?: string;
   layout?: "full" | "half-left" | "half-right" | "two-up" | "two-up-square" | "three-up";
   placeholderAspect?: "landscape" | "wide" | "portrait" | "square";
   images?: {
@@ -70,6 +82,8 @@ export interface ProjectMedia {
     width?: number;
     height?: number;
     alt: string;
+    /** The point that stays in view when it is cropped. */
+    focus?: string;
     caption?: string;
   }[];
 }
@@ -77,12 +91,14 @@ export interface ProjectMedia {
 export interface ProjectItem {
   id: string;
   title: string;
+  /** What a visitor is most likely to ask about it. The chat has to answer this even without the AI. */
+  question?: string;
   source: "RESEARCH" | "WORK" | "REPORTING" | "PROJECT" | "BLOG";
   year: string;
   summary: string;
   image: string;
-  hideHero?: boolean;
-  hideSummary?: boolean;
+  /** What the cover shows. Falls back to the title. */
+  imageAlt?: string;
   lead?: string;
   sections: ProjectSection[];
 }
@@ -127,36 +143,37 @@ export const projectItems: ProjectItem[] = [
   {
     id: "artificial-intelligence-in-state-government-index",
     title: "Mapping the Rise of AI Across State Government",
+    question: "How ready are states for AI?",
     source: "RESEARCH",
     year: "2025",
     summary:
-      "A public-information benchmark measuring how state and territory governments are actually responding to generative AI.",
+      "A benchmark of how U.S. state and territory governments are responding to generative AI, built from public evidence.",
     image: projectImg.aiIndex,
     sections: [
       {
         heading: "Overview",
         paragraphs: [
-          "This work, published with the Council of State Governments, translates the GenAI hype cycle into a measurable picture of how state and territory governments are actually responding.",
-          "I built a public-information benchmark that scores all states and territories on concrete adoption signals including employee guidance, training, sandboxes, pilots, governance structures, and transparency, then paired the index with a policy roadmap for what leaders should do next.",
-          "The headline result was stark: most states scored below 50/100, and only a small handful cleared 80, suggesting the U.S. state landscape is early, uneven, and often opaque.",
+          "I built this benchmark to see which state and territory governments are preparing their own operations for generative AI. It was published with the Council of State Governments.",
+          "It scores all 50 states, five territories, and Washington, D.C., on things anyone can check: employee guidance, training, sandboxes, pilots, governance, and public plans. Recommendations for state leaders go with it.",
+          "Most governments scored below 50 out of 100. Five scored above 80.",
         ],
       },
       {
         heading: "What I Built",
         bullets: [
-          "GenAI Preparedness Score: a 15-criteria scoring framework grounded in publicly verifiable evidence.",
-          "Composite scoring: a weighted model combining preparedness with an efficiency adjustment.",
-          "State-by-state analysis and rankings with concise synopses explaining each placement.",
-          "A practitioner roadmap tied directly to observed policy, training, pilot, and transparency gaps.",
+          "A preparedness score with 15 criteria, each based on public evidence.",
+          "A composite score that adjusts for each government’s resources.",
+          "Rankings for every state and territory, with a short explanation of each.",
+          "Recommendations for state leaders, based on the gaps in the data.",
         ],
       },
       {
-        heading: "Final Products",
+        heading: "Sources",
         links: [
-          { label: "The GenAI Benchmark", href: "https://docs.google.com/spreadsheets/d/1BhOYYJF75hnKdcfi5IejWD8tHovsdnay/edit?usp=sharing&ouid=107923489516143255873&rtpof=true&sd=true" },
-          { label: "Study Methodology and Background", href: "https://docs.google.com/document/d/1jvnT2yJo47LchswQmj4DRZGEHYOoMGZB/edit" },
-          { label: "Recommendations to State Lawmakers", href: "https://docs.google.com/document/d/1z1hLEEtHXN6JlZp3XSpEGSV2wMdmoTHD/edit" },
-          { label: "Executive Summary Presentation", href: "https://docs.google.com/presentation/d/1jAaItGFd-F7s-wUSZRsxjfbmZnqmAT5V/edit?slide=id.p1#slide=id.p1" },
+          { label: "Benchmark data", href: "/files/genai-benchmark-data.xlsx" },
+          { label: "Methodology and background", href: "/files/genai-benchmark-methodology.pdf" },
+          { label: "Recommendations to state leaders", href: "/files/genai-recommendations-to-state-leaders.pdf" },
+          { label: "Executive summary slides", href: "https://docs.google.com/presentation/d/1jAaItGFd-F7s-wUSZRsxjfbmZnqmAT5V/edit?slide=id.p1#slide=id.p1" },
         ],
       },
     ],
@@ -164,107 +181,90 @@ export const projectItems: ProjectItem[] = [
   {
     id: "congressional-office-setup-100-day-report",
     title: "Building a Congressional Operation from Scratch",
+    question: "What did Isaac do in Congress?",
     source: "WORK",
     year: "2023",
     summary:
-      "How I helped launch a congressional office and built its press network across local, statewide, and national media.",
+      "How I helped launch a congressional office and build its press network, from West Michigan to Washington.",
     image: `${CAP_COMMS_ASSET_BASE}/0ch.jpeg`,
-    hideSummary: true,
+    imageAlt: "Isaac standing with three others for a formal group photo",
     lead:
-      "Isaac entered the campaign as an intern. A year later, he was the youngest Communications Director in U.S. congressional history, running a new press operation across local, statewide, and national media.",
+      "I joined the campaign as an intern. A year later, I was running communications for a new congressional office.",
     sections: [
       {
-        heading: "From the campaign to an empty office",
-        overlayHeading: true,
+        heading: "From campaign to office",
         paragraphs: [
-          "During the campaign, Isaac took over digital strategy and operations, managed its online presence, produced public-facing content, and documented the race through photography. After the election, he moved to Washington, D.C. The next task was building an office.",
-          "There was no inherited staff, communications system, or established way of working. Isaac helped recruit the initial team, negotiate commercial leases, shape the office's early strategy, and set its first-100-day goals. In less than two months, the team established staffed operations in Washington and West Michigan.",
+          "During the 2022 race, I took over the campaign’s digital strategy and operations, including its online presence, public content, and photography. After the election, I moved to Washington, D.C., as the office’s first staff member.",
+          "We started with no staff, no communications system, and no set way of working. I helped hire the first team, negotiate leases, plan the early strategy, and set goals for the first 100 days. In less than two months, we had staffed offices in Washington and West Michigan.",
         ],
         media: [
           {
             type: "image",
             src: `${CAP_COMMS_ASSET_BASE}/1ch.jpeg`,
             alt: "Isaac at a congressional campaign event during the 2022 race.",
+            caption: "At a campaign event during the 2022 race.",
             placement: "top",
           },
         ],
       },
       {
-        heading: "Building the press list",
+        heading: "The press list",
         paragraphs: [
-          "The new office began without a network of trusted press relationships. Isaac started building one immediately.",
-          "He reached local television producers in Grand Rapids, statewide political journalists, Washington correspondents, national policy reporters, trade publications, Spanish-language media, and journalists covering subjects such as immigration, labor, infrastructure, and small business.",
-          "The geographic range was intentional. Local reporters understood the district and reached the people the office represented. Statewide outlets placed its work within Michigan politics. National reporters offered a path into larger policy conversations. Isaac built all three layers at the same time.",
-          "He learned what individual reporters covered, what made a useful pitch, and how quickly they needed answers. He became a dependable contact for journalists working on deadline while also bringing them stories, interviews, and events. Within a few months, the office had an active press network stretching from West Michigan to Washington.",
+          "The office had no press relationships, so I started building them right away. I reached out to TV producers in Grand Rapids, statewide political reporters, Washington correspondents, trade publications, Spanish-language media, and reporters covering immigration, labor, infrastructure, and small business.",
+          "Local reporters knew the district and reached the people we represented. Statewide outlets placed our work in Michigan politics. National reporters brought it into bigger policy debates.",
+          "I learned what each reporter covered, what made a useful pitch, and how quickly they needed an answer. Within a few months, we had an active network from West Michigan to Washington.",
         ],
-        pullQuote:
-          "Isaac built a press network designed to move local stories through regional, statewide, and national outlets while preserving their context.",
       },
       {
-        heading: "Turning a West Michigan story into national news",
-        overlayHeading: true,
+        heading: "The child labor story",
         paragraphs: [
-          "The strength of that network became clear when reports emerged that children were working in dangerous conditions at facilities in West Michigan.",
-          "Isaac saw that the story extended beyond one company or one region. It raised national questions about migrant children, corporate accountability, and the weakness of federal child-labor penalties. He developed the office's message, planned the press strategy, pitched reporters, prepared interviews, and connected what was happening in West Michigan to proposed federal action.",
-          "His outreach secured coverage from The New York Times, Reuters, Bloomberg Law, Slate, MSNBC, and The Dispatch. At home, he kept the story moving through MLive, FOX 17, WWMT, and Michigan Advance.",
-          "A local investigation became part of a national conversation. The coverage accompanied bipartisan legislation to increase penalties for child-labor violations and continued as the federal government activated an interagency task force.",
+          "Then reports emerged that children were working in dangerous conditions at facilities in West Michigan.",
+          "The story was bigger than one company or one region. It raised questions about migrant children, corporate accountability, and weak federal penalties. I developed the office’s message, planned the press strategy, pitched reporters, and prepared interviews, connecting what was happening at home to proposed federal action.",
+          "The New York Times, Reuters, Bloomberg Law, Slate, MSNBC, and The Dispatch covered it. In Michigan, MLive, FOX 17, WWMT, and Michigan Advance kept it going.",
+          "The coverage ran alongside a bipartisan bill to raise penalties for child labor violations, and continued as the federal government activated an interagency task force.",
         ],
-        pullQuote:
-          "The strongest communications systems connect reporting, legislation, and public pressure while a story is still moving.",
         links: [
-          { label: "Reuters: Bipartisan bill targets child-labor violations", href: "https://www.reuters.com/world/us/bipartisan-bill-aims-increase-penalties-us-child-labor-violations-2023-03-29/" },
-          { label: "The New York Times: Migrant child-labor crackdown", href: "https://www.nytimes.com/2023/02/27/us/biden-child-labor.html" },
-          { label: "Bloomberg Law: Congress addresses child-labor laws", href: "https://news.bloomberglaw.com/daily-labor-report/congress-answering-agencies-calls-to-address-child-labor-laws" },
+          { label: "Reuters: Bipartisan bill targets child labor violations", href: "https://www.reuters.com/world/us/bipartisan-bill-aims-increase-penalties-us-child-labor-violations-2023-03-29/" },
+          { label: "The New York Times: Migrant child labor crackdown", href: "https://www.nytimes.com/2023/02/27/us/biden-child-labor.html" },
+          { label: "Bloomberg Law: Congress addresses child labor laws", href: "https://news.bloomberglaw.com/daily-labor-report/congress-answering-agencies-calls-to-address-child-labor-laws" },
           { label: "FOX 17: Federal task force activated", href: "https://www.fox17online.com/news/local-news/grand-rapids/i-will-not-stand-by-rep-scholten-helps-activate-federal-task-force-on-young-exploited-migrant-workers" },
         ],
       },
       {
-        heading: "Reaching different audiences",
+        heading: "Other coverage",
         paragraphs: [
-          "Child labor became the office's largest national story, but the press network supported a much wider range of work.",
-          "Isaac secured national coverage about immigration, the economy, gun violence, faith, and the experience of a new generation entering Congress. The office appeared in reporting from The Washington Post, NBC News, Axios, CNN, The 19th, and The Dispatch.",
-          "He also developed regular relationships with Michigan Radio, MLive, FOX 17, WOOD TV, WZZM, WWMT, regional business publications, and Spanish-language media. Those relationships produced coverage of town halls, district visits, infrastructure funding, workforce development, telehealth, childcare, prescription-drug costs, and bipartisan immigration legislation.",
-          "Each group of reporters reached a different audience. Isaac built a network that could carry the office's work across the full geographic spectrum, from neighborhood and regional reporting to statewide outlets and major national publications.",
+          "I also secured national coverage on immigration, the economy, gun violence, faith, and the experience of new members of Congress. It ran in The Washington Post, NBC News, Axios, CNN, The 19th, and The Dispatch.",
+          "In Michigan, I worked regularly with Michigan Radio, MLive, FOX 17, WOOD TV, WZZM, WWMT, regional business publications, and Spanish-language media. They covered town halls, district visits, infrastructure funding, workforce development, telehealth, childcare, prescription drug costs, and bipartisan immigration bills.",
         ],
         links: [
-          { label: "Axios: Biden's D.C. crime decision strains House Democrats", href: "https://www.axios.com/2023/03/04/biden-dc-crime-veto-house-democrats" },
+          { label: "Axios: Biden’s D.C. crime decision strains House Democrats", href: "https://www.axios.com/2023/03/04/biden-dc-crime-veto-house-democrats" },
           { label: "The Washington Post: A new generation in a divided House", href: "https://www.washingtonpost.com/politics/2023/02/13/freshman-lawmakers-bipartisan-compromise/" },
           { label: "CNN: Michigan voters and the national political picture", href: "https://www.cnn.com/2023/05/05/politics/biden-enthusiasm-michigan-voters/index.html" },
           { label: "The Dispatch: The prospects for immigration reform", href: "https://thedispatch.com/article/does-a-new-immigration-reform-bill-have-a-chance/" },
-          { label: "View the full Press Hit List", href: "https://app.notion.com/p/Press-Hit-List-25b96844a3ac4a8abac3d749412938cb", wide: true },
+          { label: "The full press list", href: "https://app.notion.com/p/Press-Hit-List-25b96844a3ac4a8abac3d749412938cb" },
         ],
       },
       {
-        heading: "The State of the Union",
-        overlayHeading: true,
+        heading: "State of the Union",
         paragraphs: [
-          "For the 2023 State of the Union, Isaac developed and coordinated a collaboration with fellow Michigan freshman John James.",
-          "The two offices represented different parties. The collaboration put them together during one of Washington's most visible nights and offered a straightforward picture of bipartisan cooperation. The resulting content received more than 100,000 views across platforms.",
-        ],
-        links: [
-          { label: "View the State of the Union collaboration", href: "https://x.com/RepScholten/status/1623105756609355776" },
+          "For the 2023 State of the Union, I organized a collaboration with the office of John James, a fellow Michigan freshman from the other party. What we made got more than 100,000 views across platforms.",
         ],
         media: [
           {
             type: "image",
             src: `${CAP_COMMS_ASSET_BASE}/3ch.jpeg`,
             alt: "Isaac documenting the press scrum at the 2023 State of the Union.",
-            placement: "top",
-          },
-          {
-            type: "x-post",
-            title: "2023 State of the Union collaboration",
-            href: "https://x.com/RepScholten/status/1623105756609355776",
+            caption: "The press scrum at the 2023 State of the Union.",
+            natural: true,
             placement: "before-links",
           },
         ],
       },
       {
-        heading: "Making the first 100 days measurable",
-        overlayHeading: true,
+        heading: "The 100 Day Report",
         paragraphs: [
-          "Isaac also led the creation of the office's 100 Day Report. He collected and checked information from across the office, chose which results to highlight, wrote the narrative, designed the report, and coordinated its release to reporters and stakeholders.",
-          "The numbers belonged to the full team. Isaac's job was to make sure they were accurate, understandable, and available to the public. The report gave his growing press network a useful account of the office's first months and gave constituents a direct way to evaluate its work.",
+          "I led the office’s 100 Day Report. I collected and checked information from across the office, chose what to highlight, wrote and designed it, and coordinated its release to reporters and stakeholders.",
+          "The numbers belong to the full team. My job was to make sure they were accurate and easy to understand.",
         ],
         stats: [
           { value: "$4M+", label: "returned to constituents" },
@@ -278,12 +278,9 @@ export const projectItems: ProjectItem[] = [
         ],
       },
       {
-        heading: "What the work added up to",
-        overlayHeading: true,
+        heading: "Recognition",
         paragraphs: [
-          "By June 2023, Isaac had helped move a congressional operation from campaign mode into public service. He helped establish the team, shape its early strategy, create its public voice, and build a press network spanning local, statewide, and national media.",
-          "That network gave local stories a route into national coverage and gave national policy a way back to the district. It helped a new office become visible quickly without losing its connection to the people it represented.",
-          "Isaac's contribution was later recognized in the Congressional Record, which cited his work establishing the office, producing constituent newsletters, securing media appearances, responding to difficult questions, and helping people understand what their congressional office was doing.",
+          "My work was later recognized in the Congressional Record. The entry cites establishing the office, producing newsletters, securing media appearances, answering difficult questions, and helping people understand what the office was doing.",
         ],
         links: [
           { label: "Read the Congressional Record entry", href: "https://www.congress.gov/118/crec/2023/05/30/169/92/CREC-2023-05-30-pt1-PgE504-3.pdf" },
@@ -300,78 +297,145 @@ export const projectItems: ProjectItem[] = [
     ],
   },
   {
-    id: "stl-immigrant-refugee-support-grant-process",
-    title: "Raised $20k for Local St. Louis Organizations",
-    source: "PROJECT",
-    year: "2025",
-    summary:
-      "A student-led philanthropy process that helped move real dollars to St. Louis nonprofits, including immigrant and refugee-serving organizations.",
-    image: projectImg.philanthropyLab,
-    sections: [
-      {
-        heading: "Overview",
-        paragraphs: [
-          "In WashU's Philanthropy Lab course, students learned philanthropy by doing it: defining grant priorities, reviewing proposals, conducting site visits, and deciding how to allocate funding to St. Louis nonprofits.",
-          "My team focused on immigrant and refugee support, evaluating organizations by community need, mission fit, leadership strength, operational efficiency, reach, and their ability to convert grant dollars into direct service.",
-          "The course awarded $70,900 to 22 local nonprofits at its April 2025 closing ceremony, with additional course grants bringing the 2025 total to $133,400. Our work contributed to that broader student-led funding process while sharpening my understanding of responsible, place-based grantmaking.",
-        ],
-      },
-      {
-        heading: "Organizations Reviewed and Funded",
-        bullets: [
-          "Casa de Salud: medical care, mental health services, case management, and financial assistance for underinsured and uninsured immigrant and refugee families.",
-          "International Institute of St. Louis: refugee resettlement, medical and legal support, employment, housing, and cultural integration services.",
-          "IHELP: personalized English tutoring, citizenship preparation, life skills, and in-home or virtual support that reduces barriers like transportation and childcare.",
-          "Monarch Immigrant Services: long-standing social and legal services for immigrant and refugee communities across the region.",
-        ],
-      },
-      {
-        heading: "Decision",
-        paragraphs: [
-          "We selected Casa de Salud because it matched our mission and served immigrant and refugee families through a model that combined medical care, mental health support, and case management.",
-          "The class ultimately awarded Casa de Salud $17,100, the largest single grant of the 2025 cycle, after all student groups chose to contribute to its award.",
-          "We also recommended support for IHELP and Monarch Immigrant Services because language access and legal-social services are foundational for families building stable lives in St. Louis.",
-        ],
-      },
-      {
-        heading: "References",
-        links: [
-          { label: "WashU Philanthropy Lab Course Grants $71K to STL Orgs", href: "https://gephardtinstitute.wustl.edu/washu-philanthropy-lab-course-grants-71k-to-stl-orgs/" },
-          { label: "The Philanthropy Lab at Washington University in St. Louis", href: "https://thephilanthropylab.org/washington-university-in-st-louis/" },
-        ],
-      },
-    ],
-  },
-  {
     id: "senior-thesis-local-journalism",
     title: "Investigating AI’s Impact on Journalism in Australia",
+    question: "What was Isaac’s thesis about?",
     source: "RESEARCH",
     year: "2025",
     summary:
-      "A qualitative honors thesis on the structural decline of local journalism in Australia and its implications for democracy, labor, and media policy.",
+      "My honors thesis: 17 interviews on why local news is shrinking in Australia, and what the United States can learn from it.",
     image: projectImg.aiNews,
     sections: [
       {
         heading: "Overview",
         paragraphs: [
-          "My senior thesis is a qualitative honors project analyzing the structural decline of local journalism in Australia and its implications for democratic accountability, labor, and media policy.",
-          "Drawing on 17 in-depth interviews with current and former journalists, editors, newsroom owners, and industry experts, the study examines how economic contraction, platform dominance, newsroom consolidation, and emerging technologies are reshaping local and regional news ecosystems.",
-          "I designed and executed the research end-to-end, including literature review, interview recruitment, transcription verification, qualitative coding, and thematic analysis.",
+          "Local news is in decline in democracies around the world. I studied Australia because it leads on laws meant to fix the problem and because, like the United States, it has large rural areas that are hit hardest.",
+          "The thesis is called Holding the Line. I wrote it for my sociology honors degree at Washington University in St. Louis, advised by Dr. Caitlyn Collins and Dr. Dino Christenson.",
         ],
       },
       {
-        heading: "Core Outputs",
+        heading: "The decline in numbers",
+        paragraphs: ["I started from what other researchers had already counted. These figures are cited in the thesis."],
+        stats: [
+          { value: "29", label: "Australian council areas where researchers found no local news outlet, print or digital (2024)" },
+          { value: "72%", label: "Australian journalists surveyed who had experienced burnout in their work (Medianet, 2023)" },
+          { value: "<32,000", label: "journalists left at U.S. newspapers in 2021, down from about 75,000 in 2006 (Abernathy, 2022)" },
+        ],
+      },
+      {
+        heading: "Research questions",
         bullets: [
-          "An original qualitative dataset with 17 semi-structured interviews and verified transcripts.",
-          "Flexible coding and thematic synthesis on labor precarity, newsroom contraction, and platform dependence.",
-          "Comparative evaluation of print, digital, hybrid, nonprofit, and subscription-based business models.",
-          "Policy and platform assessment spanning bargaining codes, broadcasting, subsidies, and digital training programs.",
+          "What is driving the decline of local news in Australia?",
+          "How are changes in the market and technology affecting local journalists?",
+          "Which Australian policies help, and could they work in the United States?",
         ],
       },
       {
-        heading: "Final Products",
+        heading: "How I did it",
+        paragraphs: [
+          "I interviewed 16 current and former journalists and one expert on journalism. I chose them to cover as many places, roles, and political views as I could.",
+          "I transcribed the interviews with Trint, a secure AI service, checked every transcript by hand, and coded them with the flexible coding method. Everyone has an alias, so they could speak openly about employers, platforms, and governments.",
+          "I started with three broad hunches. The interviews at least partly disproved all of them.",
+        ],
+      },
+      {
+        heading: "Who I interviewed",
+        paragraphs: ["All 17 people, under the aliases I gave them."],
+        rows: {
+          columns: ["Alias", "Who they are"],
+          items: [
+            { name: "Amelia", note: "Journalism teacher", text: "Amelia is a journalism teacher with experience as a journalist. She has worked at several academic institutions and news outlets across Australia." },
+            { name: "Ava", note: "Author and former journalist", text: "Ava is an author, former journalist, and board member of several major press and press-related institutions in Australia." },
+            { name: "Charlotte", note: "Expert on local journalism", text: "Charlotte is widely regarded as one of the leading experts on local journalism in Australia. She is also a former journalist." },
+            { name: "Ella", note: "Multimedia public reporter", text: "Ella has decades of experience as a multimedia public reporter. She is an expert on the intersection of journalism and digital technology." },
+            { name: "Ethan", note: "Digital news startup owner", text: "Ethan is the owner and operator of a digital news startup in regional Australia, with over a decade of experience as a traditional print reporter." },
+            { name: "Isla", note: "Journalism academic", text: "Isla is a journalism academic and former regional reporter with decades of experience in traditional press and newspaper journalism." },
+            { name: "Jack", note: "Runs a news organization by email", text: "Jack operates an issues-based news organization in regional Australia that distributes news content almost entirely via email newsletter." },
+            { name: "James", note: "Newspaper group chairman", text: "James is the executive chairman of an independent newspaper group, with experience as a journalist and within academia." },
+            { name: "Kate", note: "Professor of journalism", text: "Kate is a professor of journalism with interests in Indigenous media and media transition. She has years of experience as an academic and media advisor." },
+            { name: "Lucas", note: "Regional journalist", text: "Lucas is a journalist at a regional publication and is associated with an organization that works to support regional media in Australia." },
+            { name: "Mia", note: "Former journalist", text: "Mia is a former journalist with decades of public and private journalism experience, and is associated with the Digital News Academy." },
+            { name: "Noah", note: "Advocate for local news", text: "Noah is a former local journalist who now works for an organization that advocates for local and regional news outlets on a statewide level." },
+            { name: "Oliver", note: "Professor and veteran journalist", text: "Oliver is a professor of journalism and veteran journalist with decades of experience in the Australian news ecosystem." },
+            { name: "Olivia", note: "Professor of journalism", text: "Olivia is a professor of journalism, and has decades of experience as a journalist in public broadcasting and as a government advisor." },
+            { name: "Thomas", note: "Regional newspaper manager", text: "Thomas is a general manager for a small regional newspaper group and works with an organization that advocates for regional news on a national level." },
+            { name: "Todd", note: "Young journalist", text: "Todd is a young journalist who has spent time freelancing for news organizations. He participated in a rotational placement at a regional newsroom." },
+            { name: "William", note: "Newspaper owner and editor", text: "William is relatively new to the journalism scene. He purchased a news outlet in his local community, and serves as its editor-in-chief." },
+          ],
+        },
+      },
+      {
+        heading: "What I found",
+        paragraphs: ["The thesis sums up the interviews in five findings."],
+        rows: {
+          columns: ["Finding", "Summary"],
+          items: [
+            { name: "The job", note: "Insecure work, and not enough people", text: "Across the industry and for decades, being a journalist has been defined by insecure employment. Despite this, there is a talent shortage that all newsrooms face, particularly those in regional contexts. Rural newsrooms also hesitate to hire urban college graduates because of political differences. Finally, I found that journalists carry the burden of social cohesion, a difficult job without compensation." },
+            { name: "The business model", note: "No clear, profitable answer", text: "All respondents signaled issues with the traditional newsroom business model. Different journalists and newsrooms debate whether or not print or digital models are the best way forward, and it is not clear that there is a consistent, profitable solution. Most respondents did not favor subscription-based models for print or digital, citing issues of scale and accessibility." },
+            { name: "Platforms and AI", note: "Limited payoff, little awareness of AI", text: "Journalists see social media as a good tool with limited payoff, especially those in regional areas. Most respondents relay negative opinions on Google and Meta. Most of all, journalists are generally unaware of the capabilities of AI technologies and tools. The biggest reported concerns regard editorial failures, while there is very limited awareness of AGI, agentic AI, or resulting potential industry upheaval." },
+            { name: "Public funding", note: "Public broadcasting is the lifeline", text: "Respondents credit public broadcasting as the lifeline of the Australian news ecosystem, but see recent interventions like advertising subsidies and the News Media Bargaining Code as different degrees of ineffective or not sustainable. Private programmatic solutions present no full-scale solutions to the problems at hand." },
+            { name: "Regulation", note: "No consensus", text: "Generally, respondents dislike Google and Meta but are skeptical if regulation is plausible or practical. Respondents also generally want government subsidy, but many are not hopeful that large-scale subsidy is possible or are generally wary of long-term subsidy." },
+          ],
+        },
+      },
+      {
+        heading: "The job",
+        pullQuote: "It’s the social glue stuff.",
+        quoteBy: "Oliver, on what local papers do for a town",
+        paragraphs: [
+          "Journalism has been insecure work for decades. Even so, every newsroom faces a talent shortage, regional ones most of all. Rural newsrooms also hesitate to hire graduates from the cities because of political differences.",
+          "Local journalists also help hold their communities together. It is a hard job, and nobody pays them for it.",
+        ],
+      },
+      {
+        heading: "The business model",
+        pullQuote: "Those days are over, and they may never come back again.",
+        quoteBy: "Amelia, on the “rivers of gold” newspapers once earned from advertising",
+        paragraphs: [
+          "Everyone I interviewed saw problems with the traditional business model. They disagreed on whether print or digital is the way forward, and I found no clear, consistently profitable answer.",
+          "Print still serves older regional readers, and newsletters reach people directly. Most did not favor subscriptions, which are hard to scale and leave some readers out.",
+        ],
+      },
+      {
+        heading: "Platforms and AI",
+        pullQuote: "AI won’t be able to go to a press conference and ask a prime minister or a politician questions and hold them to account.",
+        quoteBy: "Lucas",
+        paragraphs: [
+          "Most people had a low opinion of Google and Meta but used them anyway, because that is where readers are. The return is small, especially in regional areas. One newspaper owner earned $0.01 in Meta royalties in a month.",
+          "On AI, the biggest worry was editorial mistakes. Few expected it to change local journalism much, and none of the working journalists brought up artificial general intelligence.",
+        ],
+        media: [
+          {
+            type: "image",
+            src: `${PROJECT_IMG_BASE}/meta-statement.png`,
+            width: 738,
+            height: 540,
+            alt: "A Meta payment statement for July 2024 with names blacked out. The total is 0.01 U.S. dollars.",
+            caption: "What Meta paid William’s newspaper for July 2024: one cent.",
+            natural: true,
+          },
+        ],
+      },
+      {
+        heading: "Public funding",
+        pullQuote: "It does set the floor in regional Australia.",
+        quoteBy: "Ava, on the ABC, Australia’s public broadcaster",
+        paragraphs: [
+          "People credited public broadcasting as the lifeline of Australian news. The ABC provides a base level of local reporting in regional areas.",
+          "Other programs got weaker reviews. Ava called the News Media Bargaining Code, which gets platforms to pay for news, “a bit of a sugar hit rather than the path to sustainability.” Advertising subsidies raised questions about independence, who qualifies, and how long the money lasts.",
+        ],
+      },
+      {
+        heading: "Regulation",
+        paragraphs: [
+          "There was no consensus on any policy, existing or proposed. Most people disliked Google and Meta but doubted that regulating them would be practical. Most wanted government funding, but many did not expect it on a large scale.",
+          "Direct payments, advertising subsidies, and platform regulation are each controversial for different reasons, which makes the way forward unclear.",
+        ],
+      },
+      {
+        heading: "Full thesis",
         links: [
-          { label: "Final Thesis Draft", href: "https://drive.google.com/file/d/1Z6-RR1Zw7z2RieJwVHdk0yOtycRIN1ia/view?usp=sharing" },
+          { label: "Read Holding the Line", href: "/files/holding-the-line.pdf" },
         ],
       },
     ],
@@ -390,7 +454,7 @@ export const projectItems: ProjectItem[] = [
         heading: "Overview",
         paragraphs: [
           "In 2024, I decided I wanted to build my own consultancy, supporting local and federal candidates that I believed in by delivering digital and communications assets.",
-          "One of the campaigns I supported was Allyson Damikolas for Tustin Unified School Board in California. I led the campaign's digital and communications strategy, with the website functioning as the central hub for messaging, organizing, and voter-facing information.",
+          "One of the campaigns I supported was Allyson Damikolas for Tustin Unified School Board in California. I led the campaign’s digital and communications strategy, with the website functioning as the central hub for messaging, organizing, and voter-facing information.",
           "In addition to building the site, I managed social media messaging and supported rapid-response and crisis communications during high-pressure moments in the race.",
         ],
       },
@@ -406,7 +470,7 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "Final Products",
         links: [
-          { label: "Allyson's Campaign Website", href: "https://www.allysonfortustin.com/" },
+          { label: "Allyson’s Campaign Website", href: "https://www.allysonfortustin.com/" },
         ],
       },
     ],
@@ -414,49 +478,44 @@ export const projectItems: ProjectItem[] = [
   {
     id: "fulbright-focus-group-sponsored-by-openai",
     title: "Leading AI Literacy Efforts in Taiwan",
+    question: "How did Isaac teach AI in Taiwan?",
     source: "PROJECT",
-    year: "2025",
+    year: "2026",
     summary:
-      "I pitched a local program for educators in Taiwan, then led six sessions and shared what we learned through OpenAI's education newsletter and an international conference.",
+      "I pitched a local AI program for educators in Taiwan, led its six sessions, and shared what we learned with OpenAI’s education newsletter and an international conference.",
     image: projectImg.chatLab,
     lead:
-      "During my Fulbright year in Taiwan, I kept noticing a gap between the general conversation about AI in education and the questions educators were actually asking.",
+      "During my Fulbright year in Taiwan, I kept noticing a gap between the general conversation about AI in education and the questions educators were asking.",
     sections: [
       {
-        heading: "From the Idea to the Lab",
+        heading: "The idea",
         paragraphs: [
-          "Many people in my community were either skeptical of AI or unsure how to use it well.",
-          "I was already participating in OpenAI's ChatGPT Lab, so I pitched the team on extending that work into a local program for educators in Taiwan. With support from OpenAI and ChatGPT for Education, it became one of the first Local Labs to run.",
+          "Many people in my community were skeptical of AI or unsure how to use it well.",
+          "I was already part of OpenAI’s ChatGPT Lab, so I pitched the team on a local program for educators in Taiwan. With support from OpenAI and ChatGPT for Education, it became one of the first Local Labs to run.",
         ],
       },
       {
-        heading: "Building a Program Where People Learned From Each Other",
+        heading: "Six sessions",
         paragraphs: [
-          "My first goal was to create a space where educators could learn from one another. Then I wanted to tell the story of what we learned so others could benefit.",
-          "I designed the Lab as six sessions covering AI fundamentals. We focused on work educators already had in front of them: preparing lessons, giving feedback, supporting language learning, and deciding when an AI tool would create more problems than it solved.",
-          "I paid attention to where people saw immediate value, where they became skeptical, and which examples still made sense.",
-          "Participant questions changed what I emphasized in later sessions. We spent less time talking about ChatGPT in the abstract and more time on when and how educators should choose to use it.",
-          "By the final sessions, the program reflected more than the structure I had started with. It reflected the concerns and experience of the educators who participated in the program.",
+          "I wanted educators to learn from one another, and then to share what we learned so others could use it.",
+          "The six sessions covered AI fundamentals through work they already had to do: preparing lessons, giving feedback, supporting language learning, and deciding when an AI tool would create more problems than it solved.",
+          "Their questions changed the later sessions. We spent less time on ChatGPT in the abstract and more on when and how educators should choose to use it. I was learning too: how they understood the tool, what they wanted from it, and where they drew the line.",
         ],
-        pullQuote: "I was not just showing people how to use a tool. I was learning how they understood it, what they wanted from it, and where they drew their own boundaries around responsible use.",
       },
       {
-        heading: "Turning What We Learned Into Public Value",
+        heading: "Nine use cases",
         paragraphs: [
-          "I reviewed the use cases I had gathered and turned them into nine practical ChatGPT use cases that could apply across different educational environments.",
-          "I wrote the final piece, which OpenAI's ChatGPT for Education Substack published.",
-          "What started as a conversation among a small group of English educators in Taiwan became something others could read, debate, add to, and adapt for themselves.",
+          "I reviewed the use cases from the sessions and wrote up nine practical ones that work across different kinds of teaching. OpenAI’s ChatGPT for Education newsletter published the piece.",
         ],
         links: [
           { label: "Read the recap published with OpenAI", href: "https://edunewsletter.openai.com/p/top-chats-from-the-fulbright-taiwan" },
         ],
       },
       {
-        heading: "Delivering What We Learned to a Broader Audience",
+        heading: "The conference",
         paragraphs: [
-          "After the program concluded, I used what I learned to build an LLM fundamentals and alignment workshop for an international education conference in Taiwan with more than 250 attendees.",
-          "The Lab had given people six sessions to experiment, come back, and build trust with one another. At the conference, I had one workshop to give a much broader audience enough context to understand both the possibilities and the limits.",
-          "I focused on the questions that had surfaced most often: how language models work and how educators can use them without handing over their own judgment. For the latter, I directly cited uses identified by Lab participants.",
+          "After the program, I built a workshop on LLM fundamentals and alignment for an international education conference in Taiwan with more than 250 attendees.",
+          "I focused on the questions that had come up most often: how language models work, and how educators can use them without handing over their own judgment. The examples came from people in the Lab.",
         ],
         media: [
           {
@@ -468,20 +527,18 @@ export const projectItems: ProjectItem[] = [
         ],
       },
       {
-        heading: "What I Learned",
+        heading: "What I learned",
         paragraphs: [
-          "Ultimately, I learned two big lessons.",
-          "First, the best learning happens in community, with people learning from one another. If I had designed the workshops as a lecture series, the value would have ended when the workshops did.",
-          "Second, the program reinforced my belief that durable AI adoption starts from the bottom up. Lab participants represented opinions from across the spectrum, from early AI adopters to AI skeptics. By the end of the program, participants had found ways to use AI in their work to improve their impact.",
+          "People learn best from one another. If I had run the workshops as lectures, the value would have ended when they did.",
+          "I also came away more convinced that AI adoption lasts when it starts with the people using it. The group ranged from early adopters to skeptics, and by the end they had found ways to use AI in their own work.",
         ],
-        pullQuote: "The best learning happens in community, with people learning from one another.",
       },
       {
         heading: "Program materials",
         links: [
-          { label: "Explore the program workspace", href: "https://notion.so/ChatGPT-Lab-x-Fulbright-Taiwan-261aaef174d680579138e8c1c658ab41" },
-          { label: "See the program introduction", href: "https://docs.google.com/presentation/d/1ZqOp_1KQte52BNBR5OBmOJThCufkNnBtVLBhNW_rkps/edit?slide=id.g38cd4d0aa4c_0_33#slide=id.g38cd4d0aa4c_0_33" },
-          { label: "View the conference workshop", href: `${PROJECT_FILE_BASE}/Artificial%20Intelligence%20in%20the%20Classroom.pdf` },
+          { label: "Program workspace", href: "https://notion.so/ChatGPT-Lab-x-Fulbright-Taiwan-261aaef174d680579138e8c1c658ab41" },
+          { label: "Program introduction", href: "/files/chatgpt-lab-introduction.pdf" },
+          { label: "Conference workshop", href: `${PROJECT_FILE_BASE}/Artificial%20Intelligence%20in%20the%20Classroom.pdf` },
         ],
       },
     ],
@@ -491,56 +548,38 @@ export const projectItems: ProjectItem[] = [
   {
     id: "boehringer-cares-foundation-rebrand-strategy-shift",
     title: "Bringing the Boehringer Cares Rebrand to Life",
+    question: "What did Isaac do for Boehringer Cares?",
     source: "WORK",
     year: "2025",
     summary:
-      "Implementing a new brand direction across the foundation's website, employee communications, and volunteering programs.",
+      "I helped carry a new brand across the foundation’s website, employee communications, and volunteering programs.",
     image: projectImg.biCares,
     lead:
-      "Boehringer Cares had a new rebrand vision. My job was to help turn that vision into finished work employees and the public could actually see and use.",
+      "The Boehringer Cares Foundation had a new brand direction. My job was to help turn it into finished work that employees and the public could see and use.",
     sections: [
       {
-        heading: "The assignment",
+        heading: "The rollout",
         paragraphs: [
-          "The broader team had established a new direction for how Boehringer Cares should present its mission and work. I was responsible for helping implement that direction across the places where employees and the public encountered the foundation.",
-          "That meant coordinating details, gathering and organizing information, working with UX and brand colleagues, and making sure the new vision carried through consistently from the website to internal communications.",
+          "The broader team set the direction, and I helped put it in place. I gathered and organized the content, then worked with the UX and brand strategy teams on clear copy, updated web pages, and a consistent set of materials.",
+          "I created more than 25 communications pieces in the new brand.",
         ],
       },
       {
-        heading: "From vision to rollout",
+        heading: "Inside the company",
         paragraphs: [
-          "I collected and organized the information needed for the rollout, then worked with UX and brand strategy teams to apply the new direction to the foundation's website and communications materials.",
-          "I did not create the original rebrand vision. My role was to carry it through: helping translate the approved direction into clear copy, updated pages, and a consistent set of materials for the foundation's work.",
-        ],
-        bullets: [
-          "Coordinated with UX and brand colleagues to implement the refreshed website and visual direction.",
-          "Organized content and information for the public-facing rollout.",
-          "Created more than 25 communications assets using the new brand direction.",
-        ],
-      },
-      {
-        heading: "Carrying the rebrand inside the company",
-        paragraphs: [
-          "The website was only one part of the rollout. I also built a company-wide newsletter and updated internal messaging around volunteering so employees encountered the same voice and visual direction after the launch.",
-          "This ongoing work helped keep the rebrand consistent across announcements, program updates, volunteering communications, and impact stories.",
+          "I also built a company-wide newsletter and updated how we wrote about volunteering, so employees saw the same voice and look after the launch.",
         ],
       },
       {
         heading: "Results",
+        paragraphs: ["These are from the 2025 rollout."],
         stats: [
           { value: "25%", label: "increase in annual employee volunteering" },
-          { value: "80%", label: "company-wide newsletter open rate" },
-          { value: "25+", label: "cross-functional communications assets shipped" },
+          { value: "80%", label: "newsletter open rate" },
+          { value: "25+", label: "communications pieces" },
         ],
-        paragraphs: [
-          "During the 2025 rollout, annual employee volunteering increased by 25%. The company-wide newsletter reached an 80% open rate and became a reliable way to share opportunities, updates, and impact stories.",
-          "The result was a rebrand that showed up consistently in the foundation's public presence and in the communications employees received throughout the year.",
-        ],
-      },
-      {
-        heading: "See the work",
         links: [
-          { label: "Visit the refreshed Boehringer Cares website", href: "https://www.boehringer-ingelheim.com/us/boehringer-ingelheim-cares-foundation" },
+          { label: "Visit the Boehringer Cares website", href: "https://www.boehringer-ingelheim.com/us/boehringer-ingelheim-cares-foundation" },
         ],
       },
     ],
@@ -571,100 +610,64 @@ export const projectItems: ProjectItem[] = [
       {
         heading: "Final Products",
         links: [
-          { label: "2022 INN Index Report", href: "https://inn.org/research/inn-index/inn-index-2022/about-the-index/" },
-        ],
-      },
-    ],
-  },
-  {
-    id: "exclusive-interview-with-high-visibility-congressperson",
-    title: "Exclusive Interview with High-Visibility Congressperson",
-    source: "REPORTING",
-    year: "2021",
-    summary:
-      "Early access-driven political reporting on then-Congressman Peter Meijer during a volatile post-impeachment period.",
-    image: projectImg.congressInterview,
-    sections: [
-      {
-        heading: "Overview",
-        paragraphs: [
-          "My reporting for The Calvin Chimes focused on then-Congressman Peter Meijer during a volatile period early in his tenure, following his vote to impeach President Trump.",
-          "As a college freshman, I conducted direct interviews and covered intra-party backlash, policy positions, and the political risks facing a first-term member of Congress.",
-        ],
-      },
-      {
-        heading: "Selected Stories",
-        links: [
-          { label: "Rep. Meijer defends filibuster, merit-based immigration, vote for impeachment", href: "https://calvinchimes.org/2021/04/08/rep-meijer-defends-filibuster-merit-based-immigration-vote-for-impeachment/" },
-          { label: "Rep. Meijer faces censures, primary challenge over impeachment vote", href: "https://calvinchimes.org/2021/02/24/rep-meijer-faces-censures-primary-challenge-over-impeachment-vote/" },
+          { label: "2022 INN Index Report", href: "https://inn.org/research/inn-index/inn-index-2022/" },
         ],
       },
     ],
   },
   {
     id: "openai-product-testing-and-feedback",
-    title: "Helping Shape OpenAI's Products Before Launch",
+    title: "Helping Shape OpenAI’s Products Before Launch",
+    question: "What did Isaac test for OpenAI?",
     source: "PROJECT",
     year: "2025 cohort",
     summary:
-      "Inside my work with OpenAI's first ChatGPT Lab: testing products before release, pressure-testing student use cases, contributing to launch campaigns, and turning 100 real workflows into a published book.",
-    image: `${PROJECT_IMG_BASE}/chatgpt-100-chats.jpg`,
-    hideHero: true,
+      "What I tested, what I pushed on, and what launched as part of OpenAI’s first ChatGPT Lab.",
+    image: `${CHAT_LAB_ASSET_BASE}/backtoschool.avif`,
+    imageAlt: "OpenAI’s ChatGPT finals campaign on a street wall, with hand-drawn doodles around two student prompts",
     sections: [
       {
-        heading: "A seat close to the product",
+        heading: "Introduction",
+        hideHeading: true,
         paragraphs: [
-          "In spring 2025, I joined the first cohort of OpenAI's ChatGPT Lab. I came in as a student, researcher, and very heavy ChatGPT user—not as an engineer. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.",
-          "The work moved between product diaries, feedback sessions, launch campaigns, and public stories. I also had the chance to work with Hillary Bush and other OpenAI leaders, bringing a student and early-career perspective into product and go-to-market conversations.",
-          "What follows is the product-by-product version: what I tested, what I pushed on, and what eventually made it into the world.",
+          "In spring 2025, I joined the first cohort of OpenAI’s ChatGPT Lab. I came in as a student, a researcher, and a very heavy ChatGPT user. My job was to notice what felt useful, what broke down, and what would make a new product make sense to people like me.",
+          "I kept product diaries, joined feedback sessions, and worked on launch campaigns. I also brought a student’s view to OpenAI leaders as they decided how to launch products and talk about them.",
+        ],
+        links: [
+          { label: "Read my one-year ChatGPT Lab reflection", href: "https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf" },
         ],
       },
       {
-        heading: "100 Chats: turning behavior into a book",
+        heading: "100 Chats",
         paragraphs: [
-          "The first big project asked a deceptively simple question: what are college students actually using ChatGPT for? Together, the Lab built a collection of 100 real workflows—less a prompt library than a snapshot of how students were learning, creating, researching, and getting unstuck.",
-          "My contributions came from the places I was already using ChatGPT: research, writing, policy, and the small technical problems that can derail a day. I helped turn those examples into a public book and story that other students could recognize themselves in.",
-        ],
-        bullets: [
-          "Explaining a complex news-media bargaining policy from ten different angles.",
-          "Generating stronger academic titles and a clean first-pass abstract.",
-          "Making sense of a statistical correlation in my electric-vehicle research.",
-          "Turning an opaque error message into a practical next step.",
+          "The first big project asked what college students are using ChatGPT for. Together, the Lab collected 100 real examples of students learning, creating, researching, and getting unstuck.",
+          "Mine came from places I was already using it: research, writing, policy, and the small technical problems that can derail a day. I helped turn the examples into a public book.",
         ],
         links: [
           { label: "Explore the 100 Chats Project", href: "https://chatgpt.com/100chats-project" },
-          { label: "Read 100 ways college students use ChatGPT", href: "https://edunewsletter.openai.com/p/100-ways-college-students-are-using" },
         ],
         media: [
           {
-            type: "image",
-            layout: "full",
+            type: "gallery",
+            layout: "two-up-square",
             placement: "top",
-            src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-cover.png`,
-            width: 2000,
-            height: 1125,
-            alt: "Cover artwork for the ChatGPT 100 Chats project",
-          },
-          {
-            type: "image",
-            layout: "full",
-            placement: "before-links",
-            src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-chat-4.png`,
-            alt: "One of Isaac's contributed chats in the 100 Chats project",
+            images: [
+              { src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-cover.png`, width: 2000, height: 1125, alt: "Cover of the 100 Chats book" },
+              { src: `${CHAT_LAB_ASSET_BASE}/chatgpt-100-chats-chat-4.png`, width: 2000, height: 1125, alt: "The 100 Chats book open to one of its chats", focus: "47% 50%" },
+            ],
           },
         ],
       },
       {
-        heading: "Study Mode: making ChatGPT teach, not answer",
+        heading: "Study Mode",
         paragraphs: [
-          "Study Mode was the clearest test of a tension I had felt as both a student and teaching assistant: an answer can be correct and still short-circuit the learning.",
-          "I used the early experience to think through graduate school and a five-year career plan. I liked that it made me supply the substance instead of pretending the model knew what I wanted. My biggest push was about the ending: good Socratic questions still need to help a user land the plane.",
-          "When Study Mode launched, OpenAI highlighted my use case in its student storytelling. It was satisfying to see a product move toward the kind of critical engagement I had wanted from it in testing.",
+          "I had felt the problem behind Study Mode as both a student and a teaching assistant: an answer can be correct and still short-circuit the learning.",
+          "I used the early version to think through graduate school and a five-year career plan. I liked that it made me supply the substance. My biggest push was about the ending: good questions still need to help you land the plane.",
+          "When Study Mode launched, OpenAI featured my use case in its student stories.",
         ],
         links: [
-          { label: "Explore Study Mode at OpenAI", href: "https://openai.com/index/chatgpt-study-mode/" },
+          { label: "Explore Study Mode", href: "https://openai.com/index/chatgpt-study-mode/" },
           { label: "Watch the ChatGPT Instagram feature", href: "https://www.instagram.com/chatgpt/reel/DNyG5VvXEZM/" },
-          { label: "Read my launch reflection", href: "https://www.linkedin.com/posts/isaacseiler_this-is-a-game-changer-for-studentsand-learners-activity-7356073209227603973-IpU6" },
         ],
         media: [
           {
@@ -679,33 +682,21 @@ export const projectItems: ProjectItem[] = [
         ],
       },
       {
-        heading: "Back to School: translating a product into campus life",
+        heading: "Back to School",
         paragraphs: [
-          "The Back-to-School work was separate from Study Mode. This was not about changing how the product reasoned; it was about making the broader campaign feel like it understood what students were actually trying to do.",
-          "I reviewed campaign concepts and prompt cards, pushed for more career and professional-development examples, and contributed a real prompt about finding a policy internship in Washington, D.C. I also gave feedback on how physical campus activations could feel participatory instead of promotional.",
-          "That distinction mattered to me. A strong education product and a strong student campaign solve different problems, even when they launch in the same season.",
+          "I reviewed concepts and prompt cards for the back-to-school campaign and pushed for more career and professional examples. I also contributed a real prompt about finding a policy internship in Washington, D.C.",
+          "For the campus events, my feedback was about getting students to take part, so they felt less like a promotion.",
         ],
         links: [
           { label: "Explore OpenAI for Education", href: "https://openai.com/education/" },
         ],
-        media: [
-          {
-            type: "image",
-            src: `${CHAT_LAB_ASSET_BASE}/backtoschool.avif`,
-            width: 1920,
-            height: 1080,
-            alt: "ChatGPT Back-to-School campaign creative",
-            layout: "full",
-            placement: "top",
-          },
-        ],
       },
       {
-        heading: "Pulse: when ChatGPT starts the conversation",
+        heading: "Pulse",
         paragraphs: [
-          "Pulse flipped the usual interaction: instead of opening ChatGPT with a question, I woke up to personalized research waiting for me. Over several days, I tested how that felt in ordinary life—news, career planning, creative work, travel, and the logistics of moving to Taiwan.",
-          "The moments of real personalization felt like magic. My feedback focused on making those moments easier to find and trust: a more visible home for Pulse, compact cards, clearer sources, better preference controls, and fewer canned acknowledgements.",
-          "OpenAI's launch story featured my experience using calendar context to catch an unused day of PTO and turn it into a plan. That small example captured the promise for me: proactive AI should help me act, not just give me more to scroll.",
+          "With Pulse, ChatGPT goes first: I woke up to personalized research waiting for me. Over several days, I tested it on news, career planning, creative work, travel, and my move to Taiwan.",
+          "When it got personal, it felt like magic. I asked for those moments to be easier to find and trust, with a more visible home for Pulse, compact cards, clearer sources, better preference controls, and fewer canned replies.",
+          "OpenAI’s launch story featured my experience.",
         ],
         links: [
           { label: "Meet ChatGPT Pulse", href: "https://openai.com/index/introducing-chatgpt-pulse/" },
@@ -723,11 +714,10 @@ export const projectItems: ProjectItem[] = [
         ],
       },
       {
-        heading: "Atlas: rethinking the browser",
+        heading: "Atlas",
         paragraphs: [
-          "For OpenAI's browser work, I tested a basic premise: what changes when the assistant understands the page you are already on? I used early builds for travel research, translating Mandarin-language pages, comparing options, and turning scattered findings into an itinerary or map.",
-          "I kept coming back to the seam between browsing and chatting. I wanted fewer moments where the two felt like separate products, more control over the model doing the work, and recommendations that looked useful rather than ad-like.",
-          "The most convincing experiences were not grand. They were the minutes saved moving between a page, a question, and a decision.",
+          "Atlas is OpenAI’s browser, where the assistant understands the page you are on. I used early builds to research travel, translate pages from Mandarin, compare options, and turn what I found into an itinerary or a map.",
+          "I kept coming back to the seam between browsing and chatting. I wanted the two to feel less like separate products, more control over the model doing the work, and recommendations that didn’t look like ads.",
         ],
         links: [
           { label: "Meet ChatGPT Atlas", href: "https://openai.com/index/introducing-chatgpt-atlas/" },
@@ -742,22 +732,13 @@ export const projectItems: ProjectItem[] = [
             width: 1280,
             height: 720,
           },
-          {
-            type: "image",
-            src: "https://i.ytimg.com/vi/8UWKxJbjriY/maxresdefault.jpg",
-            width: 1280,
-            height: 720,
-            alt: "ChatGPT Atlas browser experience",
-            layout: "half-right",
-          },
         ],
       },
       {
-        heading: "Group Chats: learning when AI should speak",
+        heading: "Group Chats",
         paragraphs: [
-          "The early messaging concept started with a question I could not immediately answer: why would I direct-message someone inside ChatGPT? The more interesting version emerged when several people and the assistant shared one room.",
-          "I tested the experience as a group facilitator and pushed on the assistant's social judgment. It often participated too little or sounded too canned. I wanted people to be able to tune how active it was—to make ChatGPT a useful collaborator without letting it take over the conversation.",
-          "That work reinforced something I saw across every product: intelligence is only part of the design problem. Timing, restraint, and a clear role matter just as much.",
+          "The early idea was direct messages inside ChatGPT, and I couldn’t say why I would use them. It got more interesting when several people and the assistant shared one room.",
+          "I tested it as the person running the group. The assistant often said too little or sounded canned. I wanted people to be able to set how active it was, so it could help without taking over.",
         ],
         links: [
           { label: "Explore group chats in ChatGPT", href: "https://openai.com/index/group-chats-in-chatgpt/" },
@@ -775,14 +756,17 @@ export const projectItems: ProjectItem[] = [
         ],
       },
       {
-        heading: "What I learned from the Lab",
+        heading: "DevDay 2026",
         paragraphs: [
-          "Before the Lab, I thought product feedback mostly meant finding bugs or asking for features. I learned that the more valuable work is often translation: connecting what a team built to the messy way a person is actually trying to learn, plan, or make a decision.",
-          "The products were different, but my questions stayed consistent. Does this make the user more capable? Is the source of the answer visible? Does the interface help someone understand what to do next? And does the launch story match the real experience?",
-          "That is the work I want to keep doing—somewhere between the people building the technology and the people deciding whether it belongs in their lives.",
+          "OpenAI’s community team invited me to DevDay in San Francisco on September 29, 2026. I was able to talk about education and AI with Sam Altman, with a group of other students and people in education who came from across the United States and the world.",
+          "It was the biggest DevDay ever, with more than 20 major announcements. One was dots, always-on agents that get to know what matters to you and keep working on your behalf.",
         ],
         links: [
-          { label: "Read my one-year ChatGPT Lab reflection", href: "https://www.linkedin.com/posts/isaacseiler_its-been-a-year-since-i-interviewed-for-activity-7432119878079340544-qPPf" },
+          { label: "Read the DevDay 2026 recap", href: "https://openai.com/index/devday-2026-recap/" },
+        ],
+        media: [
+          { type: "image", placement: "top", focus: "50% 40%", src: "/project-images/devday-keynote.jpg", width: 1600, height: 1200, alt: "A speaker on stage at DevDay beside a large screen reading “dots”, seen over a full crowd" },
+          { type: "image", placement: "bottom", focus: "50% 88%", src: "/project-images/devday-group.jpg", width: 1600, height: 1200, alt: "A large group wearing blue lanyards, smiling and waving in front of tall windows" },
         ],
       },
     ],
@@ -790,10 +774,8 @@ export const projectItems: ProjectItem[] = [
 ];
 
 export const hiddenProjectIds = new Set([
-  "stl-immigrant-refugee-support-grant-process",
   "communications-consultancy-supporting-local-candidates",
   "2022-institute-for-nonprofit-news-index-survey",
-  "exclusive-interview-with-high-visibility-congressperson",
 ]);
 
 const workProjectPriority = [
@@ -814,6 +796,12 @@ export const orderProjectItemsForWork = (items: ProjectItem[]) => {
   return [...items].sort((left, right) => rank(left) - rank(right));
 };
 
+
+/** The project after this one, in the order of the work page, and back to the first after the last. */
+export const nextProject = (id: string) => {
+  const shown = orderProjectItemsForWork(projectItems).filter(project => !hiddenProjectIds.has(project.id));
+  return shown[(shown.findIndex(project => project.id === id) + 1) % shown.length];
+};
 
 export const featuredProjectIds = [
   "artificial-intelligence-in-state-government-index",

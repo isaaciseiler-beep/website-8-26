@@ -1,23 +1,30 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { PROFILE_SUMMARY } from "../src/lib/site.js";
-import { readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
+import { BadRequest, fromAnotherSite, readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../server/http.js";
 import {
   ASSISTANT_ANSWER_SCHEMA,
-  ASSISTANT_VERIFIER_SCHEMA,
   classifyAssistantIntent,
   getIntentGuidance,
   normalizeAssistantDraft,
   normalizePageContext,
-  normalizeVerifiedDraft,
   pageContextToText,
   type AssistantDraft,
   type AssistantIntent,
   type NormalizedPageContext,
 } from "../server/assistant.js";
-import { providerCallLimit } from "../server/composition-policy.js";
+import { asksForView, BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, dropClosingOffer, dropUnasked, ownWords, settledAnswer, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
+import { asTapback, curly, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
+import { linkPreviews, pageAsked } from "../server/link-previews.js";
+import { ANSWER_CHOICES } from "../src/lib/answerChoices.js";
+import { aboutHim } from "../src/lib/thirdPerson.js";
+import { jevAnswer } from "../server/jev-answer.js";
+import { askInkling, inklingModel } from "../server/inkling.js";
+import { takeAiCall } from "../server/ai-budget.js";
+import { visitorLimit } from "../server/visitor-limit.js";
+import { withoutPrivateDetails } from "../server/private-details.js";
 import {
   getAssistantGuidance,
-  retrieveKnowledgeHybrid,
+  retrieveEvidence,
   type RetrievedChunk,
 } from "../server/knowledge.js";
 
@@ -28,76 +35,35 @@ interface ChatMessage {
   content: string;
 }
 
-type OpenAITextPart = {
-  type?: string;
-  text?: string;
+type MistralUsage = { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+type MistralPayload = {
+  choices?: { message?: { content?: string | { type?: string; text?: string }[] } }[];
+  usage?: MistralUsage;
 };
 
-type OpenAIOutputItem = {
-  content?: OpenAITextPart[];
-};
-
-type OpenAIUsage = {
-  input_tokens?: number;
-  output_tokens?: number;
-  total_tokens?: number;
-  output_tokens_details?: { reasoning_tokens?: number };
-};
-
-type OpenAIResponsePayload = {
-  id?: string;
-  output_text?: string;
-  output?: OpenAIOutputItem[];
-  usage?: OpenAIUsage;
-  error?: { message?: string };
-};
-
-const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
-const DEFAULT_MODEL = "gpt-5.6-sol";
-const DEFAULT_VERIFIER_MODEL = "gpt-5.6-luna";
+const MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions";
+// Small answers fastest, and unlike the newer Flash and Nano it can skip reasoning altogether.
+const DEFAULT_MODEL = "mistral-small-2603";
+// Past this, the visitor gets the written answer instead of waiting.
+const TIMEOUT_MS = 8000;
 const MAX_USER_MESSAGES = 5;
-const MAX_CALLS_PER_MINUTE = 12;
-const DEFAULT_DAILY_CALLS = 250;
+/** The chat on the page remembers a little further back. */
+const MAX_TEXTS = 8;
 const MAX_MESSAGE_CHARS = 1600;
 
-// Per-instance safeguards for the paid key. Over the limit, visitors still get
-// the written answer built from published content.
-const recentCalls = new Map<string, { time: number; count: number }>();
-let daily = { date: "", count: 0 };
-const allowModelCall = (request: ApiRequest) => {
-  const now = Date.now();
-  const forwarded = request.headers?.["x-forwarded-for"];
-  const visitor = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0].trim()
-    || request.socket?.remoteAddress || "unknown";
-  for (const [id, entry] of recentCalls) if (now - entry.time > 60_000) recentCalls.delete(id);
-  const date = new Date(now).toISOString().slice(0, 10);
-  if (daily.date !== date) daily = { date, count: 0 };
-  const entry = recentCalls.get(visitor) ?? { time: now, count: 0 };
-  if (entry.count >= MAX_CALLS_PER_MINUTE || daily.count >= providerCallLimit(process.env.CHAT_DAILY_CALL_LIMIT, DEFAULT_DAILY_CALLS)) return false;
-  entry.count += 1;
-  recentCalls.set(visitor, entry);
-  daily.count += 1;
-  return true;
-};
+// Over the limit, visitors still get the written answer built from published content. The day's total is counted in ai-budget.ts.
+const allowModelCall = visitorLimit({ perMinute: 12, perDay: 250, each: 50, dailySetting: "CHAT_DAILY_CALL_LIMIT" });
+/** Written answers cost nothing, so this only stops a flood. */
+const allowSettled = visitorLimit({ perMinute: 20, perDay: 20_000, dailySetting: "CHAT_SETTLED_DAILY_LIMIT" });
 
 const getEnvValue = (value?: string) => {
   const trimmed = value?.trim();
   return trimmed && trimmed !== "undefined" ? trimmed : undefined;
 };
 
-const getResponseText = (payload: OpenAIResponsePayload) => {
-  if (typeof payload.output_text === "string") return payload.output_text;
-  return payload.output
-    ?.flatMap((item) => item.content || [])
-    ?.filter((part) => part.type === "output_text" || part.type === "text")
-    ?.map((part) => part.text)
-    ?.filter(Boolean)
-    .join("\n")
-    .trim() || "";
-};
-
-const parseStructuredOutput = (payload: OpenAIResponsePayload) => {
-  const text = getResponseText(payload);
+const parseStructuredOutput = (payload: MistralPayload) => {
+  const content = payload.choices?.[0]?.message?.content;
+  const text = typeof content === "string" ? content : content?.filter((part) => part.type === "text").map((part) => part.text).join("");
   if (!text) return null;
   try {
     return JSON.parse(text) as unknown;
@@ -115,18 +81,13 @@ const normalizeMessages = (messages: unknown): ChatMessage[] => {
       const candidate = message as Partial<ChatMessage>;
       return isChatRole(candidate.role) && typeof candidate.content === "string";
     })
-    .map((message) => ({ role: message.role, content: message.content.trim().slice(0, MAX_MESSAGE_CHARS) }))
+    .map((message) => ({ role: message.role, content: withoutPrivateDetails(message.content.trim().slice(0, MAX_MESSAGE_CHARS)) }))
     .filter((message) => message.content.length > 0);
 };
 
-const normalizeSessionId = (value: unknown, fallback: string) => {
-  if (typeof value !== "string") return fallback.slice(0, 64);
-  const normalized = value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
-  return normalized || fallback.slice(0, 64);
-};
-
-const evidenceToText = (retrieved: RetrievedChunk[]) =>
-  retrieved.map((chunk) => {
+/** The closest matches go in whole. The rest are there in case. */
+const evidenceToText = (retrieved: RetrievedChunk[], whole = 0) =>
+  retrieved.map((chunk, index) => {
     const metadata = chunk.metadata;
     const details = [
       metadata?.role ? `Isaac's role: ${metadata.role}` : "",
@@ -141,7 +102,7 @@ const evidenceToText = (retrieved: RetrievedChunk[]) =>
       `Source: ${chunk.source}`,
       chunk.url ? `URL: ${chunk.url}` : "",
       details,
-      `Content: ${chunk.content.slice(0, 2600)}`,
+      `Content: ${chunk.content.slice(0, index < whole ? 9000 : 2600)}`,
       "</evidence>",
     ].filter(Boolean).join("\n");
   }).join("\n\n");
@@ -178,56 +139,33 @@ Intent-specific guidance: ${getIntentGuidance(intent)}
 ${guidance ? `Selected public-site guidance:\n${guidance}\n\n` : ""}Evidence:
 ${evidence}`;
 
-const buildVerifierInstructions = (evidence: string) => `You are the grounding editor for a public portfolio assistant.
+/** In the chat, the AI can also react to what the visitor said. */
+const CHAT_ANSWER_SCHEMA = {
+  ...ASSISTANT_ANSWER_SCHEMA,
+  properties: { ...ASSISTANT_ANSWER_SCHEMA.properties, reaction: { type: "string", enum: ["none", ...TAPBACKS] } },
+  required: [...ASSISTANT_ANSWER_SCHEMA.required, "reaction"],
+};
 
-Check the draft against the supplied evidence. Approve it only if every factual claim is supported, Isaac's role is accurately attributed, the question is answered directly, and the tone is natural without hype. Rewrite when needed. Remove unsupported claims, private information, invented links, unnecessary caveats, resume-like inventories, first-person impersonation, and misleading attribution. Keep it conversational and concise, and return only valid evidence IDs.
-
-Evidence:
-${evidence}`;
-
-const callStructuredResponse = async ({
-  apiKey,
-  model,
-  effort,
-  instructions,
-  input,
-  schema,
-  schemaName,
-  safetyIdentifier,
-  maxOutputTokens,
-}: {
-  apiKey: string;
-  model: string;
-  effort: string;
-  instructions: string;
-  input: unknown;
-  schema: Record<string, unknown>;
-  schemaName: string;
-  safetyIdentifier: string;
-  maxOutputTokens: number;
-}) => {
-  const response = await fetch(OPENAI_RESPONSES_URL, {
+const askMistral = async (apiKey: string, model: string, instructions: string, messages: ChatMessage[], brief: boolean) => {
+  const response = await fetch(MISTRAL_URL, {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       model,
-      instructions,
-      input,
-      reasoning: { effort },
-      text: {
-        verbosity: "low",
-        format: { type: "json_schema", name: schemaName, strict: true, schema },
-      },
-      max_output_tokens: maxOutputTokens,
-      safety_identifier: safetyIdentifier,
-      prompt_cache_key: "isaac-portfolio-assistant-v4",
-      store: false,
+      messages: [{ role: "system", content: instructions }, ...messages],
+      ...(/small|medium/.test(model) ? { reasoning_effort: "none", temperature: brief ? 0.6 : 0.2 } : { reasoning_effort: "low" }),
+      max_tokens: brief ? 700 : 1600,
+      response_format: { type: "json_schema", json_schema: { name: "portfolio_answer", strict: true, schema: brief ? CHAT_ANSWER_SCHEMA : ASSISTANT_ANSWER_SCHEMA } },
     }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  const payload = (await response.json()) as OpenAIResponsePayload;
-  if (!response.ok) throw new Error(payload.error?.message || `OpenAI request failed (${response.status})`);
-  return payload;
+  // The provider's own message can quote the request, so only the status is kept.
+  if (!response.ok) throw new Error(`Mistral returned ${response.status}`);
+  return await response.json().catch(() => { throw new Error("Mistral's reply was not JSON"); }) as MistralPayload;
 };
+
+/** Written answers that do settle a question of best or worst, because the site measured it. */
+const SETTLES_IT = new Set(["state_scores", "state_leaders", "state_gaps", "one_state", "guess", "photos"]);
 
 const buildFallbackDraft = (
   intent: AssistantIntent,
@@ -238,17 +176,10 @@ const buildFallbackDraft = (
   const byId = (id: string) => retrieved.find((chunk) => chunk.id === id);
   const projects = retrieved.filter((chunk) => chunk.metadata?.kind === "project");
   const first = retrieved[0];
-  const toThirdPerson = (value: string) => value
-    .replace(/\bI'm\b/g, "Isaac is")
-    .replace(/\bI've\b/g, "Isaac has")
-    .replace(/\bI'd\b/g, "Isaac would")
-    .replace(/\bmy\b/gi, "Isaac's")
-    .replace(/\bme\b/gi, "Isaac")
-    .replace(/\bI\b/g, "Isaac");
   const cleanEvidence = (chunk: RetrievedChunk) => {
     const sentences = chunk.content.match(/[^.!?]+[.!?]+/g)?.slice(0, 2).join(" ").trim()
       || chunk.content.slice(0, 420);
-    return toThirdPerson(sentences);
+    return aboutHim(sentences);
   };
   const answer = (
     value: string,
@@ -262,6 +193,10 @@ const buildFallbackDraft = (
     suggested_questions: suggestedQuestions,
   });
 
+  // Published outcomes are written as fragments, such as "Built a benchmark".
+  const lowerFirst = (value: string) => value.replace(/^[A-Z](?=[a-z]+\b)/, (letter) => letter.toLowerCase());
+  const outcomeSentence = (outcomes: string[] = []) => outcomes.length ? `He ${outcomes.map(lowerFirst).join(" and ")}.` : "";
+
   if (intent === "page_summary" && pageContext) {
     const page = byId("current-page") ?? first;
     const source = pageContext.summary || pageContext.visibleText;
@@ -270,7 +205,7 @@ const buildFallbackDraft = (
       : source;
     const conciseSummary = withoutRepeatedTitle.match(/[^.!?]+[.!?]+/g)?.slice(0, 2).join(" ").trim()
       || withoutRepeatedTitle.slice(0, 520).trim();
-    return answer(toThirdPerson(conciseSummary), page ? [page.id] : [], "medium", [
+    return answer(aboutHim(conciseSummary), page ? [page.id] : [], "medium", [
       "What did Isaac personally contribute?",
       "What results came from this work?",
     ]);
@@ -331,11 +266,11 @@ const buildFallbackDraft = (
   if (intent === "comparison" && projects.length > 1) {
     const [left, right] = projects;
     const describe = (chunk: RetrievedChunk) => [
-      chunk.metadata?.role ? `Isaac's role was ${chunk.metadata.role.toLowerCase()}` : cleanEvidence(chunk),
-      chunk.metadata?.outcomes?.[0],
-    ].filter(Boolean).join("; ");
+      chunk.metadata?.role ? `Isaac's role was ${lowerFirst(chunk.metadata.role)}.` : cleanEvidence(chunk),
+      outcomeSentence(chunk.metadata?.outcomes?.slice(0, 1)),
+    ].filter(Boolean).join(" ");
     return answer(
-      `${left.title}: ${describe(left)}. ${right.title}: ${describe(right)}.`,
+      `${left.title}: ${describe(left)} ${right.title}: ${describe(right)}`,
       [left.id, right.id],
       "medium",
       ["What skills transfer across both projects?"],
@@ -345,8 +280,8 @@ const buildFallbackDraft = (
   if (intent === "evidence" || intent === "recruiter_fit") {
     const strongest = projects[0] ?? first;
     const details = [
-      strongest.metadata?.role ? `Isaac's role was ${strongest.metadata.role.toLowerCase()}.` : "",
-      strongest.metadata?.outcomes?.length ? strongest.metadata.outcomes.slice(0, 2).join("; ") + "." : "",
+      strongest.metadata?.role ? `Isaac's role was ${lowerFirst(strongest.metadata.role)}.` : "",
+      outcomeSentence(strongest.metadata?.outcomes?.slice(0, 2)),
       strongest.metadata?.metrics?.length ? `Concrete scale: ${strongest.metadata.metrics.slice(0, 3).join("; ")}.` : "",
     ].filter(Boolean).join(" ");
     return answer(
@@ -360,11 +295,11 @@ const buildFallbackDraft = (
   const currentRole = byId("current-role");
   const selected = currentRole && /summation|current role|working on now/i.test(question) ? currentRole : projects[0] ?? currentRole ?? first;
   if (selected.metadata?.kind === 'project' && selected.metadata.role) {
-    return answer([`Isaac's role was ${selected.metadata.role.toLowerCase()}.`, ...(selected.metadata.outcomes ?? []).slice(0, 2)].join(' '), [selected.id]);
+    return answer([`Isaac's role was ${lowerFirst(selected.metadata.role)}.`, outcomeSentence(selected.metadata.outcomes?.slice(0, 2))].filter(Boolean).join(' '), [selected.id]);
   }
   if (selected.id === 'current-page' && pageContext) {
     const source=pageContext.summary||pageContext.visibleText;
-    return answer(toThirdPerson(source.match(/[^.!?]+[.!?]+/g)?.slice(0,2).join(' ').trim()||source.slice(0,420)),[selected.id]);
+    return answer(aboutHim(source.match(/[^.!?]+[.!?]+/g)?.slice(0,2).join(' ').trim()||source.slice(0,420)),[selected.id]);
   }
   return answer(cleanEvidence(selected), [selected.id]);
 };
@@ -396,6 +331,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     sendJson(response, 405, { error: "Method not allowed" });
     return;
   }
+  if (fromAnotherSite(request)) { sendJson(response, 403, { error: "Not allowed." }); return; }
 
   const startedAt = Date.now();
   const requestId = randomUUID();
@@ -403,7 +339,11 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const body = (await readJsonBody(request)) as {
       messages?: unknown;
       pageContext?: unknown;
-      sessionId?: unknown;
+      brief?: unknown;
+      about?: unknown;
+      /** The written answers already in the conversation. */
+      shown?: unknown;
+      mind?: unknown;
     };
     const messages = normalizeMessages(body.messages);
     const userMessages = messages.filter((message) => message.role === "user");
@@ -412,120 +352,152 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       sendJson(response, 400, { error: "A user message is required." });
       return;
     }
-    if (userMessages.length > MAX_USER_MESSAGES) {
+    const brief = body.brief === true;
+    if (userMessages.length > (brief ? MAX_TEXTS : MAX_USER_MESSAGES)) {
       sendJson(response, 400, { error: "This assistant supports up to five questions per conversation." });
       return;
     }
 
+    const turn = userMessages.length - 1;
+    const configuredKey = getEnvValue(process.env.MISTRAL_API_KEY);
+    const configuredInkling = getEnvValue(process.env.TINKER_API_KEY);
+    // A question with a settled answer never reaches an AI, so it costs the visitor none of their share. It has only a limit on speed.
+    const told = messages.filter((message) => message.role === "assistant").map((message) => message.content).join(" ");
+    const settled = brief ? settledAnswer(latestMessage.content, told) : undefined;
+    if (settled && !allowSettled(request)) { sendJson(response, 429, { error: "Too many messages. Try again in a minute." }); return; }
+    const allowed = !settled && Boolean(configuredKey || configuredInkling) && allowModelCall(request);
+    const apiKey = allowed ? configuredKey : undefined;
+    // On a preview, a test can skip Inkling to hear from Mistral. The live site ignores it.
+    const skipInkling = process.env.VERCEL_ENV === "preview" && body.mind === "mistral" && Boolean(configuredKey);
+    const inklingKey = allowed && !skipInkling ? configuredInkling : undefined;
+    // In the chat the AI handles hellos itself. The set replies are for when it is off, and for the older assistant.
+    const greeting = brief && (apiKey || inklingKey) ? null : smallTalk(latestMessage.content, turn);
+    if (greeting) {
+      sendJson(response, 200, {
+        message: greeting, ...(brief ? { parts: splitReply(greeting), reaction: tapbackFor(latestMessage.content) } : {}), confidence: "high", intent: "general", sources: [], suggestedQuestions: [],
+        requestId, model: "retrieval-only", mode: "fallback", verified: false, latencyMs: Date.now() - startedAt, pageAware: false,
+      });
+      return;
+    }
+
+    const onScreen = brief ? projectOnScreen(body.about) : null;
     const pageContext = normalizePageContext(body.pageContext);
     const intent = classifyAssistantIntent(latestMessage.content, pageContext);
-    const configuredKey = getEnvValue(process.env.OPENAI_API_KEY) || getEnvValue(process.env.OPENAI_API);
-    const apiKey = configuredKey && allowModelCall(request) ? configuredKey : undefined;
     const retrievalQuery = [
       latestMessage.content,
       ...userMessages.slice(-3, -1).map((message) => message.content),
       pageContext?.title ?? "",
+      onScreen?.title ?? "",
       intent,
     ].filter(Boolean).join("\n");
-    const retrieved = await retrieveKnowledgeHybrid(retrievalQuery, {
-      apiKey,
-      limit: 7,
-      pageContext,
-    });
+    const retrieved = await retrieveEvidence(retrievalQuery, { limit: 7, pageContext });
     const validEvidenceIds = new Set(retrieved.map((chunk) => chunk.id));
-    const evidence = evidenceToText(retrieved);
-    const safetyIdentifier = normalizeSessionId(body.sessionId, requestId);
-    const model = process.env.OPENAI_CHAT_MODEL || DEFAULT_MODEL;
-    const verifierModel = process.env.OPENAI_VERIFIER_MODEL || DEFAULT_VERIFIER_MODEL;
+    // Picking the best of everything takes reading everything.
+    const evidence = evidenceToText(retrieved, !brief ? 0 : asksForView(latestMessage.content) ? retrieved.length : 3);
+    // Asking for a page always gets its link, whoever writes the reply.
+    const wanted = brief ? pageAsked(latestMessage.content, messages.slice(0, -1).reverse().map((message) => message.content), onScreen?.id) : undefined;
+    let model = getEnvValue(process.env.MISTRAL_CHAT_MODEL) ?? DEFAULT_MODEL;
     const guidance = getAssistantGuidance();
     let draft = buildFallbackDraft(intent, retrieved, pageContext, latestMessage.content);
     let responseMode: "reasoning" | "fallback" = "fallback";
-    let primaryUsage: OpenAIUsage | undefined;
-    let verifierUsage: OpenAIUsage | undefined;
-    let verifierApplied = false;
+    let usage: MistralUsage | undefined;
+    let reaction = brief ? tapbackFor(latestMessage.content) : undefined;
 
-    if (apiKey) {
+    const instructions = brief ? chatInstructions(evidence, onScreen?.title, wanted && wanted !== "which" ? wanted.name : undefined, latestMessage.content) : buildInstructions(intent, evidence, guidance);
+    const turns = messages.slice(brief ? -(2 * MAX_TEXTS - 1) : -10);
+    // Inkling answers when it is set up. Mistral covers for it, and published content covers for both.
+    const minds = [
+      ...(inklingKey ? [{ name: inklingModel(), ask: () => askInkling(inklingKey, instructions, turns, brief) }] : []),
+      ...(apiKey ? [{ name: model, ask: async () => {
+        const payload = await askMistral(apiKey, model, instructions, turns, brief);
+        return { output: parseStructuredOutput(payload), usage: payload.usage };
+      } }] : []),
+    ];
+    // A loosely worded question can still be one with a written answer, which the page already has.
+    const jevStarted = Date.now();
+    // Tests that ask for one AI by name get that one.
+    const comparing = process.env.VERCEL_ENV === "preview" && Boolean(body.mind);
+    // Every paid call comes out of the day's budget first. One place covers Jev and the first AI, and a second AI needs its own.
+    let paid = allowed && await takeAiCall();
+    const matched = brief && paid && !comparing && !wanted && !wantsToWrite(latestMessage.content) ? await jevAnswer(latestMessage.content, userMessages[turn - 1]?.content, body.shown) : undefined;
+    // "Most significant coverage?" wants a pick and a reason, not the list of who covered what.
+    const answer = matched && asksForView(latestMessage.content) && !SETTLES_IT.has(matched) ? undefined : matched;
+    const jevMs = Date.now() - jevStarted;
+    for (const mind of answer || settled ? [] : minds) {
+      if (!paid && !(paid = await takeAiCall())) break;
+      paid = false;
       try {
-        const primary = await callStructuredResponse({
-          apiKey,
-          model,
-          effort: process.env.OPENAI_REASONING_EFFORT || "low",
-          instructions: buildInstructions(intent, evidence, guidance),
-          input: messages.slice(-10).map((message) => ({ role: message.role, content: message.content })),
-          schema: ASSISTANT_ANSWER_SCHEMA,
-          schemaName: "portfolio_answer",
-          safetyIdentifier,
-          maxOutputTokens: 3200,
-        });
-        primaryUsage = primary.usage;
-        draft = normalizeAssistantDraft(parseStructuredOutput(primary), validEvidenceIds) ?? draft;
+        const { output, usage: spent } = await mind.ask();
+        const written = normalizeAssistantDraft(output, validEvidenceIds);
+        if (!written) throw new Error(`${mind.name} returned no usable answer`);
+        usage = spent;
+        draft = written;
+        reaction ??= asTapback((output as { reaction?: unknown }).reaction);
         responseMode = "reasoning";
-
-        if (process.env.OPENAI_ASSISTANT_VERIFY !== "false") {
-          const verifier = await callStructuredResponse({
-            apiKey,
-            model: verifierModel,
-            effort: process.env.OPENAI_VERIFIER_EFFORT || "low",
-            instructions: buildVerifierInstructions(evidence),
-            input: JSON.stringify({ question: latestMessage.content, intent, draft }),
-            schema: ASSISTANT_VERIFIER_SCHEMA,
-            schemaName: "verified_portfolio_answer",
-            safetyIdentifier,
-            maxOutputTokens: 1600,
-          });
-          verifierUsage = verifier.usage;
-          const verified = normalizeVerifiedDraft(parseStructuredOutput(verifier), validEvidenceIds);
-          if (verified) {
-            draft = {
-              answer: verified.answer,
-              confidence: verified.confidence,
-              evidence_ids: verified.evidence_ids,
-              suggested_questions: verified.suggested_questions,
-            };
-            verifierApplied = true;
-          }
-        }
+        model = mind.name;
+        break;
       } catch (error) {
         console.warn(JSON.stringify({
-          event: responseMode === "reasoning" ? "assistant.verifier_fallback" : "assistant.reasoning_fallback",
+          event: "assistant.reasoning_fallback",
           requestId,
+          model: mind.name,
           message: error instanceof Error ? error.message : String(error),
         }));
       }
     }
 
     draft.answer = sanitizeAnswerLinks(draft.answer, retrieved);
-    const sources = sourcePayload(retrieved, draft.evidence_ids);
+    let sources: Array<{ id: string; title: string; url?: string }> = brief && !draft.evidence_ids.length ? [] : sourcePayload(retrieved, draft.evidence_ids);
+    if (brief && responseMode === "fallback") {
+      const hello = smallTalk(latestMessage.content, turn);
+      const published: ReturnType<typeof buildBriefAnswer> = hello ? { answer: hello } : buildBriefAnswer(latestMessage.content, intent, onScreen?.id, turn, told, wanted);
+      draft.answer = published.answer;
+      sources = published.source ? [published.source] : [];
+    }
+    // The page shows the written answer itself. Only a tab from before that answer existed shows these words.
+    if (answer) { draft.answer = `There’s an answer for that. Ask “${ANSWER_CHOICES[answer].ask}”`; sources = []; }
+    if (brief) draft.answer = curly(fitBrief(responseMode === "reasoning" ? ownWords(dropUnasked(dropClosingOffer(draft.answer))) : draft.answer, responseMode === "reasoning" ? CHAT_MAX_CHARS : BRIEF_MAX_CHARS));
+    // Asking to write starts a note, one question at a time. It is offered only to someone who wants to reach Isaac.
+    const contact = !brief ? undefined : wantsToWrite(latestMessage.content) ? "form"
+      : intent === "availability" || /\b(?:send|leave|drop|write|pass on|pass along) (?:Isaac |them |him )?(?:a |an )?(?:note|message|email)\b/i.test(draft.answer) ? "offer" : undefined;
     const latencyMs = Date.now() - startedAt;
+    // Nothing of what was said, not even a fingerprint: a short question could be guessed from one.
     console.info(JSON.stringify({
       event: "assistant.response",
       requestId,
-      questionHash: createHash("sha256").update(latestMessage.content).digest("hex").slice(0, 16),
       intent,
       mode: responseMode,
-      model: responseMode === "reasoning" ? model : "retrieval-only",
-      verifierModel: verifierApplied ? verifierModel : undefined,
+      model: answer ? "jev" : responseMode === "reasoning" ? model : "retrieval-only",
       confidence: draft.confidence,
       sourceIds: sources.map((source) => source.id),
       latencyMs,
-      usage: { primary: primaryUsage, verifier: verifierUsage },
+      jevMs,
+      usage,
       pageRoute: pageContext?.route,
     }));
 
     sendJson(response, 200, {
       message: draft.answer,
+      answer,
+      ...(brief ? {
+        parts: splitReply(draft.answer),
+        reaction,
+        previews: contact === "form" ? [] : linkPreviews(latestMessage.content, draft.answer, sources.map((source) => source.url), wanted),
+      } : {}),
       confidence: draft.confidence,
       intent,
-      sources,
+      sources: contact === "form" ? [] : sources,
+      contact,
       suggestedQuestions: draft.suggested_questions,
       requestId,
-      model: responseMode === "reasoning" ? model : "retrieval-only",
+      model: answer ? "jev" : responseMode === "reasoning" ? model : "retrieval-only",
       mode: responseMode,
-      verified: verifierApplied,
+      verified: false,
       latencyMs,
       pageAware: Boolean(pageContext && pageContextToText(pageContext)),
     });
   } catch (error) {
+    if (error instanceof BadRequest) { sendJson(response, 400, { error: "That message could not be read." }); return; }
     const message = error instanceof Error ? error.message : String(error);
     console.error(JSON.stringify({ event: "assistant.error", requestId, message, latencyMs: Date.now() - startedAt }));
     sendJson(response, 500, { error: "The AI assistant is temporarily unavailable.", requestId });

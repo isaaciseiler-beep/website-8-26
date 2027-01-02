@@ -8,6 +8,16 @@ const titlesFor = (query: string, category: string) =>
     ?.results.map((result) => result.title) ?? [];
 
 describe("search index", () => {
+  it("finds the resume's parts on About", () => {
+    for (const query of ["resume", "CV", "about"]) expect(titlesFor(query, "about")).toEqual(["Experience", "Education", "Honors"]);
+    expect(searchDocuments.find((document) => document.title === "Experience")?.href).toBe("/about#experience");
+  });
+
+  it("lists each page once", () => {
+    const pages = searchDocuments.map((document) => document.href).filter((href) => /^\/(projects|about)/.test(href));
+    expect(new Set(pages).size).toBe(pages.length);
+  });
+
   it("ignores stop-word-only queries", () => {
     expect(hasSearchResults(searchSite("and"))).toBe(false);
   });
@@ -64,7 +74,6 @@ describe("search index", () => {
     expect(ids).not.toContain("electric-vehicle-access-analysis");
     expect(ids).not.toContain("communications-consultancy-supporting-local-candidates");
     expect(ids).not.toContain("2022-institute-for-nonprofit-news-index-survey");
-    expect(ids).not.toContain("exclusive-interview-with-high-visibility-congressperson");
     expect(ids).not.toContain("fulbright-award-to-taiwan");
   });
 

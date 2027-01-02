@@ -1,4 +1,19 @@
 {
+  "installCommand": "npm ci",
+  "git": { "deploymentEnabled": { "claude/*": false, "claude/project-thread-vr0wqi": true } },
+  "images": {
+    "sizes": [640, 1080, 1440, 1920, 2560],
+    "qualities": [75],
+    "formats": ["image/avif", "image/webp"],
+    "minimumCacheTTL": 31536000,
+    "remotePatterns": [
+      { "protocol": "https", "hostname": "pub-9c24f6ce599b4e09bac5241fc8f8beb0.r2.dev" },
+      { "protocol": "https", "hostname": "pub-5f3b061447bb446f9d4529f2affeb05d.r2.dev" },
+      { "protocol": "https", "hostname": "pub-41d52824b0bb4f44898c39e1c3c63cb8.r2.dev" },
+      { "protocol": "https", "hostname": "pub-5c0f4d5b9b8b4bd6869b22a9a8099b3e.r2.dev" },
+      { "protocol": "https", "hostname": "pub-d64d861253704466b2766bacee500351.r2.dev" }
+    ]
+  },
   "headers": [
     {
       "source": "/writing.md",
@@ -37,6 +52,109 @@
       ]
     },
     {
+      "source": "/site-card.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://seiler.page/site-card>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/portrait.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://seiler.page/portrait>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/photos.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://seiler.page/photos>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/writing.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://seiler.page/writing>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/site.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://seiler.page/site.md>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/site.md",
+      "headers": [
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/site.md",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/html.*"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline"
+        }
+      ]
+    },
+    {
+      "source": "/agents.md",
+      "headers": [
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/agents.md",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/html.*"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline"
+        }
+      ]
+    },
+    {
       "source": "/agents.md",
       "headers": [
         {
@@ -67,7 +185,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=()"
+          "value": "camera=(), microphone=(self), geolocation=()"
         },
         {
           "key": "X-Frame-Options",
@@ -76,11 +194,62 @@
       ]
     },
     {
-      "source": "/fulbrightmap",
+      "source": "/assets/localChat.worker-(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com"
+        }
+      ]
+    },
+    {
+      "source": "/admin",
       "headers": [
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/privacy",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/terms",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "album" }],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/photos",
+      "has": [{ "type": "query", "key": "album" }],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
         }
       ]
     },
@@ -94,15 +263,6 @@
       ]
     },
     {
-      "source": "/isaac-seiler-resume(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        }
-      ]
-    },
-    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -112,11 +272,29 @@
       ]
     },
     {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
       "source": "/experience/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/small-photos/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=2592000"
         }
       ]
     },
@@ -141,9 +319,100 @@
           "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</site.md>; rel=\"alternate\"; type=\"text/markdown\"; title=\"The whole site in one file\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/:page(about|work|photos|writing|agents|site-card|portrait)",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</site.md>; rel=\"alternate\"; type=\"text/markdown\"; title=\"The whole site in one file\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/projects/:project([a-z0-9-]+)",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</site.md>; rel=\"alternate\"; type=\"text/markdown\"; title=\"The whole site in one file\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.seiler.page"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
     }
   ],
   "redirects": [
+    {
+      "source": "/admin",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.seiler.page"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!api/|assets/|.*\\.).+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.seiler.page"
+        }
+      ],
+      "destination": "https://seiler.page/:path",
+      "permanent": false
+    },
+    {
+      "source": "/webpreview-linkedin.png",
+      "destination": "/share-isaac-seiler.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/site",
+      "destination": "/site.md",
+      "permanent": false
+    },
+    {
+      "source": "/photos/:page(music|music\\.md)",
+      "destination": "/",
+      "permanent": true
+    },
     {
       "source": "/:path*",
       "has": [
@@ -288,19 +557,64 @@
       "permanent": false
     },
     {
+      "source": "/photos/locations",
+      "destination": "/photos",
+      "permanent": true
+    },
+    {
       "source": "/photos/map",
-      "destination": "/photos#photo-globe",
+      "destination": "/photos",
       "permanent": true
     },
     {
       "source": "/photos/map.md",
-      "destination": "/photos#photo-globe",
+      "destination": "/photos",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "destination": "/index.md",
+      "permanent": false
+    },
+    {
+      "source": "/:page(about|work|photos|writing|agents|site-card|portrait)",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "destination": "/:page.md",
+      "permanent": false
+    },
+    {
+      "source": "/projects/:project([a-z0-9-]+)",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/markdown.*"
+        }
+      ],
+      "destination": "/projects/:project.md",
+      "permanent": false
     }
   ],
   "rewrites": [
     {
       "source": "/writing",
+      "destination": "/writing/index.html"
+    },
+    {
+      "source": "/writing/:slug([a-zA-Z0-9_-]+)",
       "destination": "/writing/index.html"
     },
     {
@@ -310,6 +624,10 @@
     {
       "source": "/work",
       "destination": "/work/index.html"
+    },
+    {
+      "source": "/ask",
+      "destination": "/api/ask"
     },
     {
       "source": "/agents",
@@ -336,10 +654,6 @@
       "destination": "/projects/boehringer-cares-foundation-rebrand-strategy-shift/index.html"
     },
     {
-      "source": "/projects/stl-immigrant-refugee-support-grant-process",
-      "destination": "/projects/stl-immigrant-refugee-support-grant-process/index.html"
-    },
-    {
       "source": "/projects/openai-product-testing-and-feedback",
       "destination": "/projects/openai-product-testing-and-feedback/index.html"
     },
@@ -353,32 +667,41 @@
     },
     {
       "source": "/photos",
+      "destination": "/photos/index.html"
+    },
+    {
+      "source": "/site-card",
+      "destination": "/site-card/index.html"
+    },
+    {
+      "source": "/portrait",
+      "destination": "/portrait/index.html"
+    },
+    {
+      "source": "/api/visits",
+      "destination": "/api/chat-feedback?visits=1"
+    },
+    {
+      "source": "/api/admin",
+      "destination": "/api/chat-feedback?admin=1"
+    },
+    {
+      "source": "/admin",
+      "missing": [{ "type": "host", "value": "(?:www\\.)?seiler\\.page" }],
       "destination": "/index.html"
     },
     {
-      "source": "/photos/locations",
+      "source": "/privacy",
       "destination": "/index.html"
     },
     {
-      "source": "/photos/music",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/experience/arcade",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/fulbrightmap",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/strike-tracker",
+      "source": "/terms",
       "destination": "/index.html"
     }
   ],
   "functions": {
     "api/*.ts": {
-      "includeFiles": "{knowledge/**,.mcp-build/**}"
+      "includeFiles": "{knowledge/**,.mcp-build/**,public/site.md}"
     }
   }
 }

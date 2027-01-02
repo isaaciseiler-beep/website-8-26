@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { CONTENT_VERSION } from '@/lib/canvas';
 import { blankBlock, validateComposition } from '@/lib/genui';
 import { readPortableView } from '@/lib/portfolioView';

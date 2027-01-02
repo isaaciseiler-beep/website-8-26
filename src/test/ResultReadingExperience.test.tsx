@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import { ProjectStory, ProjectComparison } from '@/components/canvas/PortfolioViews';
 import { ProjectIndex } from '@/components/canvas/LayoutViews';
 import BenchmarkExplorer from '@/components/canvas/BenchmarkExplorer';
@@ -33,7 +34,7 @@ describe('answer reading and evidence provenance',()=>{
     const taiwan=publicProjects.find(project=>project.id==='fulbright-focus-group-sponsored-by-openai')!;
     const lab=publicProjects.find(project=>project.id==='openai-product-testing-and-feedback')!;
     expect(taiwan.image).not.toBe(lab.image);
-    expect(lab.image).toBe('/project-images/chatgpt-100-chats.jpg');
+    expect(lab.image).toMatch(/backtoschool\.avif$/);
     const taiwanImage=representativeProjectImage(taiwan),labImage=representativeProjectImage(lab);
     expect(taiwanImage.src).not.toBe(labImage.src);
     expect(taiwanImage.alt).toMatch(/presenting.*Taiwan/);

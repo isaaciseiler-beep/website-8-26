@@ -1,0 +1,6 @@
+.portrait-page { padding: var(--page-start) 24px var(--page-end) var(--page-side); }
+.portrait-page h1 { margin-bottom: 16px; font-size: var(--text-title); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; }
+/* The whole photo fits in the window, with its name above and its credit below. */
+.portrait-page img { display: block; width: auto; max-width: 100%; height: auto; max-height: max(420px, calc(100svh - var(--page-start) - var(--page-end) - 84px)); border-radius: var(--site-corner-radius); }
+.portrait-page > a { display: block; width: fit-content; border-radius: var(--site-corner-radius); }
+.portrait-page p { margin-top: 12px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); }

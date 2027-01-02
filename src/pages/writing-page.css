@@ -1,2 +1,49 @@
-.writing-shell { padding: clamp(120px, 16vh, 200px) 24px 120px; }
-.writing-coming-soon { max-width: 640px; margin: 0 auto; font-size: 16px; line-height: 1.5; color: hsl(var(--foreground) / .55); }
+/* Posts from Substack. The list is the homepage's block of cards (home.css), and a post reads like a project (project.css). */
+.writing-page { min-height: 100svh; margin-left: var(--home-side); padding: var(--home-edge) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) 0; }
+.writing-empty { color: hsl(var(--foreground) / var(--quiet)); line-height: 1.5; }
+/* A post without a picture is its name on a plain ground. */
+.home-card[data-plain] a { color: hsl(var(--foreground)); }
+.home-card[data-plain] .home-card-caption { background: none; opacity: 1; }
+/* Titles come from Substack, so any length has to fit. */
+.writing-page .home-card-caption { white-space: normal; }
+
+.post-page.post-page { position: relative; min-height: 100svh; padding-top: var(--home-edge); }
+.post-side { position: absolute; z-index: 1; top: var(--home-top); left: calc(max(var(--home-edge), env(safe-area-inset-left)) - 9px); }
+.post-lead { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--site-corner-radius); }
+.post-lead img { width: 100%; height: 100%; object-fit: cover; }
+.post-page h1 { margin-top: var(--near); }
+.post-page h1:first-child { margin-top: 0; }
+
+.post-body { margin-top: var(--near); }
+.post-body > * + * { margin-top: calc(var(--read) * .8); }
+.post-page :is(.post-body a, .post-more a) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.post-body :is(h2, h3, h4, h5, h6) { font-size: var(--heading); font-weight: 400; line-height: 1.25; letter-spacing: -.025em; text-wrap: balance; }
+.post-body :is(h4, h5, h6) { font-size: var(--read); }
+.post-body > :is(h2, h3, h4, h5, h6):not(:first-child) { margin-top: calc(var(--section-space) * .75); }
+.post-body :is(ul, ol) { display: grid; gap: 8px; padding-left: 1.3em; font-size: var(--read); }
+.post-body ul { list-style: disc; }
+.post-body ol { list-style: decimal; }
+.post-body li::marker { color: var(--project-quiet); }
+.post-body blockquote { padding-left: 20px; box-shadow: inset 1px 0 hsl(var(--foreground) / .4); }
+.post-body blockquote > * + * { margin-top: .8em; }
+.post-body hr { height: 1px; border: 0; background: hsl(var(--foreground) / .14); }
+.post-body > hr, .post-body > hr + * { margin-top: calc(var(--section-space) * .75); }
+.post-body pre { overflow-x: auto; padding: 16px; border-radius: var(--site-corner-radius); background: hsl(var(--muted)); font-size: var(--note); line-height: 1.5; }
+.post-body > :is(figure, .post-picture, .post-video):not(:first-child), .post-body > :is(figure, .post-picture, .post-video) + * { margin-top: calc(var(--read) * 1.6); }
+.post-pictures { display: grid; gap: 3px; }
+.post-pictures[data-count="2"] { grid-template-columns: 1fr 1fr; }
+.post-pictures[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
+.post-picture { position: relative; display: block; overflow: hidden; border-radius: var(--site-corner-radius); }
+.post-picture img { display: block; width: 100%; height: auto; }
+.post-pictures:not([data-count="1"]) .post-picture { aspect-ratio: 1; }
+.post-pictures:not([data-count="1"]) img { height: 100%; object-fit: cover; }
+.post-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--site-corner-radius); }
+.post-note-mark { font-size: .7em; vertical-align: super; line-height: 0; }
+.post-body [id^="footnote-"] { scroll-margin-top: 96px; }
+.post-more { margin-top: calc(var(--read) * 1.6); }
+
+@container home (max-width: 759px) {
+  .writing-page { margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end) max(var(--home-edge), env(safe-area-inset-left)); }
+  .post-page.post-page { padding-top: calc(var(--page-start) + 48px); padding-bottom: var(--page-end); }
+  .post-side.post-side { display: block; top: var(--page-start); left: max(var(--home-edge), env(safe-area-inset-left)); }
+}

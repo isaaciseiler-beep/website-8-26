@@ -1,0 +1,12 @@
+/* The conversation in the pane and one photo, whole, in the middle of everything beside it. The space around it has the gaps every page has. */
+.about-beside { box-sizing: border-box; height: 100svh; margin-left: var(--home-side); padding: var(--home-edge) max(var(--home-edge), env(safe-area-inset-right)) max(var(--home-edge), env(safe-area-inset-bottom)) 0; }
+.about-frame { container: about-frame / size; display: grid; place-items: center; height: 100%; }
+/* About a quarter of the space, which is the size it had as one of four. It goes to the homepage. */
+.about-frame > a { position: relative; width: min(68cqw, 55cqh); aspect-ratio: 1; border-radius: var(--site-corner-radius); outline: none; -webkit-tap-highlight-color: transparent; }
+.about-frame > a:focus-visible::after { content: ''; position: absolute; inset: 6px; border: 2px solid white; border-radius: calc(var(--site-corner-radius) - 3px); }
+.about-frame picture { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: hsl(var(--bar-fill)); }
+.about-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* On a phone it sits in the middle between the logo and the question, and nothing scrolls. */
+@container home (max-width: 759px) {
+  .about-beside { height: 100svh; min-height: 420px; margin-left: 0; padding: var(--page-start) max(var(--home-edge), env(safe-area-inset-right)) var(--page-end-pill) max(var(--home-edge), env(safe-area-inset-left)); }
+}

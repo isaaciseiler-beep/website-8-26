@@ -14,14 +14,14 @@ export function useOverlayFocus(open: boolean, kind: SiteOverlay, onClose: () =>
     const active = document.activeElement;
     const opener = active instanceof HTMLElement && active !== document.body && !active.closest(`[data-site-overlay="${kind}"]`) ? active : null;
     const url = location.pathname + location.search;
-    const regions = () => [...document.querySelectorAll<HTMLElement>(`[data-site-overlay="${kind}"]${kind === 'sidebar' ? ',[data-overlay-trigger="sidebar"]' : ''}`)];
+    const regions = () => [...document.querySelectorAll<HTMLElement>(`[data-site-overlay="${kind}"],[data-overlay-trigger="${kind}"]`)];
     const candidates = () => regions().flatMap(region => [region, ...region.querySelectorAll<HTMLElement>(focusable)])
       .filter(node => node.matches(focusable) && node.tabIndex >= 0 && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden' && !node.closest('[inert]'));
-    const initial = () => document.querySelector<HTMLElement>(kind === 'search' ? '[data-site-overlay="search"] input' : '[data-site-overlay="sidebar"] a,[data-site-overlay="sidebar"] button');
+    const initial = () => [...document.querySelectorAll<HTMLElement>('[data-site-overlay="sidebar"] :is(a, button)')].find(node => getComputedStyle(node).display !== 'none');
     const previous = new Map<HTMLElement, boolean>();
     const cover = () => {
       if (!mobile) return;
-      document.querySelectorAll<HTMLElement>(`#root main,.photo-location-ticker,.site-home-link,[data-overlay-trigger="${kind === 'sidebar' ? 'search' : 'sidebar'}"]`).forEach(node => {
+      document.querySelectorAll<HTMLElement>('#root main,#root .home-page,.photo-location-ticker,.site-home-link').forEach(node => {
         if (!previous.has(node)) previous.set(node, node.hasAttribute('inert'));
         node.setAttribute('inert', '');
       });
@@ -53,8 +53,7 @@ export function useOverlayFocus(open: boolean, kind: SiteOverlay, onClose: () =>
       document.removeEventListener('focusin', focusin);
       coverage?.disconnect();
       previous.forEach((inert, node) => { if (!inert) node.removeAttribute('inert'); });
-      // Search replaces its trigger during exit. Wait for the replacement, but
-      // never steal focus from a destination or a newly opened panel.
+      // Never steal focus from a destination or a newly opened panel.
       let timeout = 0;
       const stop = () => { observer?.disconnect(); window.clearTimeout(timeout); };
       const restore = () => {

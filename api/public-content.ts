@@ -1,6 +1,7 @@
 import { records, publicProfile, searchPublic, albums, albumPhotos, CONTENT_VERSION } from "../src/lib/canvas.js";
 import type { ApiRequest, ApiResponse } from "../server/http.js";
 import { SITE_URL } from "../src/lib/site.js";
+import { llmsText as directory } from "../src/lib/siteIdentity.mjs";
 import { agentGuideMarkdown } from "../src/lib/agentGuide.mjs";
 
 export function publicContent(path: string, params = new URLSearchParams()) {
@@ -25,7 +26,7 @@ export function publicContent(path: string, params = new URLSearchParams()) {
     return {status:200,data:{...version,id:album.folder,title:album.location,canonicalUrl:`${SITE_URL}/photos?album=${encodeURIComponent(album.folder)}`,photos:albumPhotos(album).slice(cursor,cursor+limit).map((url,i)=>({id:`${album.folder}-${cursor+i+1}`,url,alt:`${album.location} collection, photograph ${cursor+i+1}`,position:cursor+i+1,date:null,location:null})),nextCursor:cursor+limit<album.photos.length?String(cursor+limit):null,total:album.photos.length}};
   }
   if (path.startsWith("content/")) { const record=records.find(r=>r.id===path.slice(8)); return record ? {status:200,data:{...version,...record}} : {status:404,data:{error:"Unknown content ID"}}; }
-  return {status:404,data:{error:"Unknown public route"}};
+  return {status:404,data:{error:"Unknown public route",documentation:`${SITE_URL}/openapi.json`}};
 }
 export default function handler(req: ApiRequest,res: ApiResponse) {
   if(req.method !== "GET") {res.statusCode=405;res.setHeader("Allow","GET");res.end();return;}
@@ -35,6 +36,7 @@ export default function handler(req: ApiRequest,res: ApiResponse) {
   res.statusCode=result.status;
   res.setHeader("Content-Type","application/json; charset=utf-8");
   res.setHeader("Cache-Control","public, max-age=60");
+  res.setHeader("Access-Control-Allow-Origin","*");
   res.setHeader("X-Content-Version",CONTENT_VERSION);
   res.end(JSON.stringify(result.data));
 }
@@ -48,25 +50,4 @@ export function markdown(path: string) {
   return `# ${record.title}\n\nCanonical: ${record.canonicalUrl}\nContent version: ${CONTENT_VERSION}\n\n${record.summary}\n\n${record.body}\n\n${record.sources.map(s=>`[${s.label}](${s.href})`).join("\n")}${record.type === "album" ? `\n\n${albumPhotos(albums.find(a=>`album-${a.folder}`===id)!).map((url,i)=>`[Photograph ${i+1}](${url})`).join("\n")}` : ""}`;
 }
 
-export function llmsText() {
-  return `# Isaac Seiler — Tech Generalist
-
-> ${publicProfile.summary}
-
-Canonical website: ${SITE_URL}/
-
-## Profile and evidence
-- [About Isaac Seiler](${SITE_URL}/about.md): Biography, current role, and experience across fields.
-- [Selected work](${SITE_URL}/work.md): Published projects and their primary sources.
-- [Writing](${SITE_URL}/writing.md): Coming soon.
-- [Public profile JSON](${SITE_URL}/api/public/profile)
-- [Agent guide](${SITE_URL}/agents)
-- [Interactive MCP endpoint](${SITE_URL}/mcp): Streamable HTTP; approved view tools and an MCP App.
-
-## Projects
-${records.filter(record => record.type === "project").map(record => `- [${record.title}](${record.canonicalUrl}.md): ${record.summary}`).join("\n")}
-
-## Attribution
-The government AI benchmark is an August 2025 snapshot. OpenAI program participation, collaboration, and product feedback are distinct from employment. Project pages link to published evidence.
-`;
-}
+export const llmsText = () => directory(records.filter(record => record.type === "project").map(record => ({ title: record.title, url: record.canonicalUrl, description: record.summary })));

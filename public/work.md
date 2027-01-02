@@ -2,13 +2,21 @@
 
 Canonical: https://seiler.page/work
 
-Selected work by Isaac Seiler across communications, strategy, research, artificial intelligence, journalism, and visual identity.
+Projects by Isaac Seiler: a state government AI index, AI literacy in Taiwan, product feedback to OpenAI, a congressional office, and journalism research.
+
+## Designing for People in the Agentic Age
+
+2026 · Site card
+
+How Isaac Seiler’s site works: an AI that can run on your laptop and checks its facts, private visits, pages AI can read, and motion that feels smooth.
+
+[Full text](https://seiler.page/site-card.md)
 
 ## Leading AI Literacy Efforts in Taiwan
 
-2025 · PROJECT
+2026 · PROJECT
 
-Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.
+Isaac Seiler ran one of the first Local ChatGPT Labs: six sessions for educators in Taiwan, then nine practical uses published by OpenAI.
 
 [Case study](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai) · [Full text](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai.md)
 
@@ -16,7 +24,7 @@ Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned wh
 
 2025 · RESEARCH
 
-Isaac Seiler's August 2025 benchmark of generative AI adoption, training, governance, and preparedness across U.S. states and territories.
+How ready are U.S. states for generative AI? Isaac Seiler scored 56 governments in August 2025. Maryland, California and Arizona lead, and most scored below 50.
 
 [Case study](https://seiler.page/projects/artificial-intelligence-in-state-government-index) · [Full text](https://seiler.page/projects/artificial-intelligence-in-state-government-index.md)
 
@@ -24,7 +32,7 @@ Isaac Seiler's August 2025 benchmark of generative AI adoption, training, govern
 
 2025 · RESEARCH
 
-Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, democratic accountability, media policy, and newsroom labor through qualitative interviews.
+Isaac Seiler interviewed 17 people in Australian journalism on why local news is shrinking, what platforms and AI change, and which policies help.
 
 [Case study](https://seiler.page/projects/senior-thesis-local-journalism) · [Full text](https://seiler.page/projects/senior-thesis-local-journalism.md)
 
@@ -32,7 +40,7 @@ Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, d
 
 2023 · WORK
 
-Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.
+Isaac Seiler was the first staff member of a new congressional office, built its press network from scratch, and led its 100 Day Report in 2023.
 
 [Case study](https://seiler.page/projects/congressional-office-setup-100-day-report) · [Full text](https://seiler.page/projects/congressional-office-setup-100-day-report.md)
 
@@ -40,22 +48,16 @@ Isaac Seiler helped launch a congressional office and built a press network span
 
 2025 · WORK
 
-Implementing the Boehringer Cares rebrand across its website, employee communications, newsletter, and volunteering programs.
+Isaac Seiler helped roll out the Boehringer Cares Foundation's new brand. Annual volunteering rose 25% and its newsletter reached an 80% open rate.
 
 [Case study](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift) · [Full text](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md)
 
-## Raised $20k for Local St. Louis Organizations
-
-2025 · PROJECT
-
-A student-led philanthropy process by Isaac Seiler's WashU team evaluating and supporting St. Louis immigrant and refugee-serving nonprofits.
-
-[Case study](https://seiler.page/projects/stl-immigrant-refugee-support-grant-process) · [Full text](https://seiler.page/projects/stl-immigrant-refugee-support-grant-process.md)
-
-## Helping Shape OpenAI's Products Before Launch
+## Helping Shape OpenAI’s Products Before Launch
 
 2025 cohort · PROJECT
 
-Inside my work with OpenAI's first ChatGPT Lab: testing products before release, pressure-testing student use cases, contributing to launch campaigns, and turning 100 real workflows into a published book.
+Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.
 
 [Case study](https://seiler.page/projects/openai-product-testing-and-feedback) · [Full text](https://seiler.page/projects/openai-product-testing-and-feedback.md)
+
+The whole site in one file: https://seiler.page/site.md

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/siteContent', () => import('./fixtures/explorerContent'));
 import ExplorationCanvas from '@/components/canvas/ExplorationCanvas';
 import BenchmarkExplorer from '@/components/canvas/BenchmarkExplorer';
 import { presetComposition, type Composition } from '@/lib/genui';

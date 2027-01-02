@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, type Location } from 'react-router-dom';
 import { readNavigationPosition, saveNavigationPosition, shouldRestoreInitialScrollFor } from '@/lib/navigationScroll';
+import { ANY_LINK, linkAddress } from '@/lib/quietLinks';
 
 type Props = { location?: Location; sequence?: number; restoring?: boolean; onReady?: () => void };
 export default function ScrollManager({ location: presented, sequence, restoring = false, onReady }: Props) {
@@ -19,6 +20,7 @@ export default function ScrollManager({ location: presented, sequence, restoring
   useLayoutEffect(() => {
     const location = latest.current;
     const restore = restoring || first.current && shouldRestoreInitialScrollFor(location.pathname + location.search);
+    const opening = first.current;
     first.current = false;
     const saved = restore ? readNavigationPosition(location) : null;
     let stopped = false;
@@ -29,7 +31,7 @@ export default function ScrollManager({ location: presented, sequence, restoring
     const stop = () => { stopped = true; observer?.disconnect(); window.clearTimeout(timer); reportReady(); };
     const place = () => {
       if (stopped) return;
-      const link = saved?.href ? [...document.querySelectorAll<HTMLAnchorElement>('main a[href]')].find(el => el.getAttribute('href') === saved.href) : null;
+      const link = saved?.href ? [...document.querySelectorAll<HTMLAnchorElement>(`main ${ANY_LINK}`)].find(el => linkAddress(el) === saved.href) : null;
       // Restore the disclosure that held the link the visitor actually followed.
       for (let details = link?.closest('details'); details; details = details.parentElement?.closest('details')) details.open = true;
       const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
@@ -40,8 +42,8 @@ export default function ScrollManager({ location: presented, sequence, restoring
       const y = saved?.y ?? (anchor ? Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 64) : 0);
       window.scrollTo({ top: Math.min(y, max), left: 0, behavior: 'instant' });
       if (max >= y) {
-        // Focus the previous content link on return; otherwise announce the new main.
-        const subject = document.querySelector<HTMLElement>('main h1') ?? document.querySelector<HTMLElement>('main');
+        // Focus the previous content link on return; otherwise announce the new main. The first page of a visit is announced already, and Tab should start at its menu.
+        const subject = opening ? null : document.querySelector<HTMLElement>('main h1') ?? document.querySelector<HTMLElement>('main');
         if (subject && !link) subject.setAttribute('tabindex', '-1');
         (link ?? subject)?.focus({ preventScroll: true });
         stop();

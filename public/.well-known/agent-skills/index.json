@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "ask-isaac",
+      "type": "skill-md",
+      "description": "Answers questions about Isaac Seiler from Isaac's own website, seiler.page. Use when someone asks about Isaac Seiler's work, projects, background, photos, or music, or wants to chat with the site.",
+      "url": "/skills/ask-isaac/SKILL.md",
+      "digest": "sha256:90d591e2cf140e1ae7b292320a447b8d696c59573139b5a6dde2d70de6d8e9c5"
+    }
+  ]
+}

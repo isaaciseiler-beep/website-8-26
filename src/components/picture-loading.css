@@ -1,0 +1,26 @@
+/* While a picture loads, its place holds a soft block, exactly the size and corners of the picture, that slowly pulses between
+   full and half strength. Each block starts 100ms after the last (--order, from pictureLoading.ts), so the pulse moves across
+   the row. A picture that takes under 200ms never shows one. Add ?slow to a preview address to hold the pictures back. */
+/* Set on the page, so it eases with every other color when the theme changes (themeFade.ts). */
+:root { --skeleton: 0 0% 87%; }
+.dark { --skeleton: 0 0% 18%; }
+.loading-frame { isolation: isolate; }
+/* These sit on dark grounds in both. */
+.crate-cover, .photo-track > .loading-frame { --skeleton: 0 0% 18%; }
+.loading-frame::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: hsl(var(--skeleton)); }
+/* An album cover can hold two pictures, and only the first one counts. A record is empty until its cover is known. */
+.loading-frame:is(:has(> img:first-of-type[data-image-state="loading"]), [data-held=""], [data-arriving=""], .crate-cover:empty, .photo-track > :has(> img:not([data-loaded])))::before {
+  animation: skeleton-in 200ms linear 200ms both, skeleton-pulse 2s ease-in-out calc(400ms + var(--order, 0) * 100ms) infinite;
+}
+@keyframes skeleton-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+.loading-frame[data-held] > img { opacity: 0 !important; animation: none !important; }
+.loading-frame[data-arriving] > img:first-of-type { transition: none !important; animation: skeleton-in 200ms linear both !important; }
+.photo-tile:has(> img[data-image-state="error"])::before { opacity: 1; background: none; }
+.photo-track > .loading-frame { position: relative; overflow: clip; }
+.photo-track > .loading-frame::before { height: calc(100vw / 1.5); margin-block: auto; }
+@media (prefers-reduced-motion: reduce) {
+  /* A still block. Written out in full, because the build breaks a nested @media. */
+  .loading-frame:is(:has(> img:first-of-type[data-image-state="loading"]), [data-held=""], [data-arriving=""], .crate-cover:empty, .photo-track > :has(> img:not([data-loaded])))::before { animation: skeleton-in 1ms linear 200ms both !important; }
+  .loading-frame[data-arriving] > img:first-of-type { animation: none !important; }
+}

@@ -1,5 +1,3 @@
-/* The moving gallery must not pull the viewport while Explore folds above it. */
-.photo-home-exploration { overflow-anchor: none; }
 /* Let the available pane width determine the homepage gallery columns. */
 .photo-overview-shell { container-type: inline-size; }
 .photo-album-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; overflow: hidden; }
@@ -7,34 +5,66 @@
   .photo-album-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* Continuous pairs follow the same photographic rhythm as Work. */
-.album-photo-grid { --album-ratio: 1.6; --album-track: 1.6fr; container: album-photos / inline-size; display: grid; gap: 3px; overflow: hidden; border-radius: var(--site-corner-radius); }
-.album-photo-row { display: grid; grid-template-columns: minmax(0, var(--album-track)) minmax(0, 1fr); gap: 3px; }
-.album-photo-row--reverse { grid-template-columns: minmax(0, 1fr) minmax(0, var(--album-track)); }
-.album-photo-tile { min-width: 0; aspect-ratio: var(--album-ratio); padding: 0; border: 0; border-radius: 0; background: hsl(var(--muted)); cursor: pointer; }
-.album-photo-tile--square { aspect-ratio: 1; }
-.album-photo-row:has(> :only-child) { grid-template-columns: 1fr; }
-.album-photo-row > :only-child { aspect-ratio: 2 / 1; }
-@media (max-width: 700px) { .album-photo-grid { --album-ratio: 1.25; --album-track: 1.25fr; } }
-@container album-photos (max-width: 640px) {
-  .album-photo-row, .album-photo-row--reverse { grid-template-columns: minmax(0, 1fr); }
-  .album-photo-row > :only-child { aspect-ratio: var(--album-ratio); }
+/* An album is one strip of photographs, 3:2 like the camera's own files, down the middle of the page. A photograph has one
+   width: from the column beside the menu to a right margin equal to the one at the bottom (--page-end). Opening the menu only slides the strip over (usePushedPage).
+   In a low window it is narrower, so that a whole photograph still shows. */
+.album-photo-grid { display: grid; justify-items: center; gap: 3px; margin-inline: -24px; }
+.album-photo-tile { width: min(100% - var(--pane) - var(--page-end), max(280px, 100svh - 120px) * 1.5); aspect-ratio: 3 / 2; padding: 0; border: 0; background: hsl(var(--bar-fill)); cursor: pointer; }
+/* Square, except the album's own outer corners: the top of the first photograph and the bottom of the last. */
+.album-photo-grid .photo-tile.album-photo-tile { border-radius: 0; }
+.album-photo-grid .photo-tile.album-photo-tile:first-child { border-top-left-radius: var(--site-corner-radius); border-top-right-radius: var(--site-corner-radius); }
+.album-photo-grid .photo-tile.album-photo-tile:last-child { border-bottom-left-radius: var(--site-corner-radius); border-bottom-right-radius: var(--site-corner-radius); }
+@media (max-width: 767px) {
+  .album-photo-grid { margin-inline: 0; }
+  .album-photo-tile { width: 100%; }
 }
-.photo-tile { position: relative; overflow: hidden; isolation: isolate; }
+/* The way on: the next album's name over the top of that album, cut off by the foot of the window, like the next project (NextAlbum.tsx).
+   There are 40px above the name for it to rise into. */
+.album-next { --rise: 0px; --strip: min(100% - var(--pane) - var(--page-end), max(280px, 100svh - 120px) * 1.5); display: flow-root; overflow: clip; margin: clamp(40px, 9svh, 88px) -24px calc(-1 * var(--page-end)); padding-top: 40px; pointer-events: none; -webkit-tap-highlight-color: transparent; }
+.album-next > * { pointer-events: auto; translate: 0 calc(-1 * var(--rise)); transition: translate 560ms var(--motion-ease); }
+.album-next[data-going] { overflow: visible; }
+.album-next[data-going] > * { transition: none; }
+.album-next-title { width: var(--strip); margin: 0 auto 20px; font-size: clamp(28px, 2.5vw, 44px); line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
+.album-next-title small { display: block; margin-bottom: 6px; color: hsl(var(--foreground) / var(--quiet)); font-size: 14px; line-height: 1.4; letter-spacing: 0; }
+.album-next-title > span { white-space: nowrap; }
+.album-next-title .arrow-button-window { display: inline-block; width: .72em; height: .72em; margin-left: .14em; vertical-align: -.04em; }
+.album-next-title .arrow-button-window svg { width: 100%; height: 100%; stroke-width: 2; }
+/* The photographs are their own page's, at the same size, and only the top of the first one takes up room here. */
+.album-next-strip { height: 40svh; }
+.album-next .album-photo-grid { margin-inline: 0; }
+.album-next .album-photo-tile { display: block; }
+@media (hover: hover) { .album-next:hover { --rise: 24px; } }
+.album-next:focus-visible { --rise: 24px; outline: none; }
+.album-next:focus-visible .album-next-title { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.album-next:active { --rise: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .album-next:is(:hover, :focus-visible) .arrow-button-window svg:first-child { translate: none; }
+  .album-next:is(:hover, :focus-visible) .arrow-button-window svg:last-child { translate: 130% 0; }
+}
+@media (prefers-reduced-motion: reduce) { .album-next { --rise: 0px !important; } }
+@media (max-width: 767px) { .album-next { --strip: 100%; margin-inline: 0; } .album-next-strip { height: min(40svh, 44vw); } }
+.photo-tile { position: relative; overflow: hidden; isolation: isolate; background: hsl(var(--bar-fill)); }
+/* Until a photograph arrives its place is grey, and then it fades in. Every page loads this way. */
+.album-photo-tile img { opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.album-photo-tile img[data-loaded] { opacity: 1; }
+.photo-tile:focus-visible { outline: 2px solid white; outline-offset: -5px; }
+.photo-tile:focus-visible::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 6px rgb(0 0 0 / .4); }
 .album-photo-tile img { width: 100%; height: var(--album-edge-trim-height, 100%); object-fit: cover; }
+/* A vertical photograph is shown whole, never cut to a horizontal one. */
+.album-photo-tile:has(img[data-tall]) { background: none; }
+.album-photo-tile img[data-tall] { object-fit: contain; }
 /* These two Washington State photographs need their bottom three source rows trimmed. */
 img:is(
   [src$="/washington-state/7BE8EA00-0432-4CE4-BD5D-43C00FC31ADC_1_105_c.jpeg"],
   [src$="/washington-state/C0499536-625B-47BE-B6D3-38CD853AEA17_1_105_c.jpeg"]
 ) {
   --album-edge-trim-height: calc(100% * 665 / 662);
-  --album-edge-trim-clip: inset(0 0 calc(100% * 3 / 665) 0 round var(--site-corner-radius));
+  --album-edge-trim-clip: inset(0 0 calc(100% * 3 / 665) 0);
 }
 .photo-preview-image { clip-path: var(--album-edge-trim-clip, none); }
-.photo-hover-label { position: absolute; inset: auto 0 0; padding: 16px; text-align: left; color: white; font-size: 12px; font-weight: 400; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); z-index: 1; }
+.photo-hover-label { position: absolute; inset: auto 0 0; padding: 16px; text-align: left; color: white; font-size: var(--text-base); font-weight: 400; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); z-index: 1; }
 .photo-hover-label::before { content: ''; position: absolute; inset: -32px 0 0; z-index: -1; background: linear-gradient(transparent, rgb(0 0 0 / .55)); }
 .photo-tile:focus-visible .photo-hover-label { opacity: 1; transform: translateY(0); }
-.album-photo-tile:focus-visible { outline: 2px solid white; outline-offset: -4px; }
 @media (hover: hover) {
   .photo-tile:hover .photo-hover-label { opacity: 1; transform: translateY(0); }
 }
@@ -45,9 +75,33 @@ img:is(
   .photo-hover-label, .album-photo-tile img { transition: none; transform: none; }
 }
 
-/* Quiet album navigation shares the header icons' outline weight. */
-.album-photo-header { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(20px, 3vw, 30px); }
-.album-photo-title { font-size: 15px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+/* No titles here. The photographs run the full width, below the line that holds the logo and the X. */
+.photos-start { padding-top: 56px; padding-bottom: var(--page-end); }
+/* On a phone the bar of places is as wide as the photographs, so the last row stops above it. */
+@media (max-width: 767px) { .photos-start { padding-top: var(--page-start); } .photos-start[data-places] { padding-bottom: calc(var(--page-end) + var(--bar-height) + 24px); } }
+/* On a phone the photographs pass under a plain strip of the page, so the logo and the X are never on top of one. It ends before the first photograph starts. */
+@media (max-width: 767px) { .photos-start::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: calc(56px + env(safe-area-inset-top)); background: hsl(var(--background)); pointer-events: none; } }
+.photos-back { position: fixed; mix-blend-mode: difference; transition: opacity var(--motion-fast) var(--motion-ease), visibility var(--motion-fast); }
+.photos-back[data-away] { visibility: hidden; opacity: 0; pointer-events: none; }
 .photo-album-gallery a.photo-tile { display: block; }
 
-.album-photo-grid .photo-tile.album-photo-tile { border-radius: 0; }
+/* The places, on the same grey bar as the menu's foot. The chosen one turns white. */
+.photo-location-ticker { position: fixed; z-index: 40; bottom: var(--page-end); left: 50%; translate: -50% 0; max-width: calc(100vw - 48px); overflow: hidden; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.photo-location-ticker .work-library-tabs { gap: 0; margin: 0; padding-inline: 8px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.photo-location-ticker .work-library-tabs::-webkit-scrollbar { display: none; }
+.photo-location-ticker .pill-tab { flex: none; min-height: var(--bar-height); padding: 0 14px; font-weight: 400; white-space: nowrap; }
+/* Only the chosen place is fully lit. Pointing at another lifts it partway, so two never look chosen. */
+.photo-location-ticker .pill-tab:hover { color: hsl(var(--foreground) / var(--quiet)); }
+@media (hover: hover) { .photo-location-ticker .pill-tab:hover { color: hsl(var(--foreground) / calc((1 + var(--quiet)) / 2)); } }
+.photo-location-ticker .pill-tab.is-active, .photo-location-ticker .pill-tab.is-active:hover { color: hsl(var(--primary)); }
+.photo-location-ticker .pill-tab:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; }
+@media (max-width: 767px) {
+  .photo-location-ticker { width: calc(100vw - 48px); }
+  .photo-location-ticker .work-library-tabs { justify-content: space-between; width: 100%; }
+  .photo-location-ticker .pill-tab { padding: 0 5px; }
+}
+@media (max-width: 410px) {
+  .photo-location-ticker .work-library-tabs { padding-inline: 10px; }
+  .photo-location-ticker .pill-tab { padding: 0 3px; font-size: 15px; letter-spacing: -.01em; }
+}
+@media (max-width: 350px) { .photo-location-ticker .work-library-tabs { padding-inline: 8px; } .photo-location-ticker .pill-tab { padding: 0 2px; font-size: 13px; } }

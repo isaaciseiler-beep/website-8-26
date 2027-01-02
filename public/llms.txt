@@ -1,25 +1,35 @@
-# Isaac Seiler — Generalist
+# Isaac Seiler
 
-> Isaac Seiler is a Seattle-based generalist with experience across AI, public policy, education, research, journalism, and communications. He leads marketing and communications at Summation and has worked across government, enterprise, and international education.
+> Isaac Seiler is a generalist in AI, operations, and design who works in operations at Summation, an AI company. Before that, Isaac provided feedback to OpenAI on features ahead of launch, spent a year in Taiwan as a Fulbright Scholar, built digital programs for political campaigns, and was the founding staffer of a congressional office. Isaac is most interested in interface design, local AI models and model alignment. Isaac is based in Seattle, WA.
 
-Canonical website: https://seiler.page/
-
-## Profile and evidence
-- [About Isaac Seiler](https://seiler.page/about.md)
-- [Selected work](https://seiler.page/work.md)
-- [Writing](https://seiler.page/writing.md): Coming soon.
-- [Public profile JSON](https://seiler.page/api/public/profile)
-- [Agent guide](https://seiler.page/agents)
-- [Interactive MCP endpoint](https://seiler.page/mcp): Streamable HTTP; approved view tools and an MCP App.
+## Main pages
+- [Home](https://seiler.page/): Selected projects, photographs, and music
+- [About](https://seiler.page/about.md): Bio, experience, education, and honors
+- [Work](https://seiler.page/work.md): Every project, with links to its evidence
+- [Portrait](https://seiler.page/portrait.md): A photo of Isaac
+- [Photos](https://seiler.page/photos.md): Albums from around the world
+- [Site card](https://seiler.page/site-card.md): How this site is built
+- [The whole site](https://seiler.page/site.md): Everything below in one file
 
 ## Projects
-- [Leading AI Literacy Efforts in Taiwan](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai.md): Isaac Seiler pitched and led one of the first Local ChatGPT Labs, then turned what educators learned into a published resource and conference workshop.
-- [Mapping the Rise of AI Across State Government](https://seiler.page/projects/artificial-intelligence-in-state-government-index.md): Isaac Seiler's August 2025 benchmark of generative AI adoption, training, governance, and preparedness across U.S. states and territories.
-- [Investigating AI’s Impact on Journalism in Australia](https://seiler.page/projects/senior-thesis-local-journalism.md): Isaac Seiler's honors thesis analyzed AI, digital platforms, local journalism, democratic accountability, media policy, and newsroom labor through qualitative interviews.
-- [Building a Congressional Operation from Scratch](https://seiler.page/projects/congressional-office-setup-100-day-report.md): Isaac Seiler helped launch a congressional office and built a press network spanning West Michigan, statewide, and national media.
-- [Bringing the Boehringer Cares Rebrand to Life](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md): Implementing the Boehringer Cares rebrand across its website, employee communications, newsletter, and volunteering programs.
-- [Raised $20k for Local St. Louis Organizations](https://seiler.page/projects/stl-immigrant-refugee-support-grant-process.md): A student-led philanthropy process by Isaac Seiler's WashU team evaluating and supporting St. Louis immigrant and refugee-serving nonprofits.
-- [Helping Shape OpenAI's Products Before Launch](https://seiler.page/projects/openai-product-testing-and-feedback.md): Inside my work with OpenAI's first ChatGPT Lab: testing products before release, pressure-testing student use cases, contributing to launch campaigns, and turning 100 real workflows into a published book.
+- [Leading AI Literacy Efforts in Taiwan](https://seiler.page/projects/fulbright-focus-group-sponsored-by-openai.md): Isaac Seiler ran one of the first Local ChatGPT Labs: six sessions for educators in Taiwan, then nine practical uses published by OpenAI.
+- [Mapping the Rise of AI Across State Government](https://seiler.page/projects/artificial-intelligence-in-state-government-index.md): How ready are U.S. states for generative AI? Isaac Seiler scored 56 governments in August 2025. Maryland, California and Arizona lead, and most scored below 50.
+- [Investigating AI’s Impact on Journalism in Australia](https://seiler.page/projects/senior-thesis-local-journalism.md): Isaac Seiler interviewed 17 people in Australian journalism on why local news is shrinking, what platforms and AI change, and which policies help.
+- [Building a Congressional Operation from Scratch](https://seiler.page/projects/congressional-office-setup-100-day-report.md): Isaac Seiler was the first staff member of a new congressional office, built its press network from scratch, and led its 100 Day Report in 2023.
+- [Bringing the Boehringer Cares Rebrand to Life](https://seiler.page/projects/boehringer-cares-foundation-rebrand-strategy-shift.md): Isaac Seiler helped roll out the Boehringer Cares Foundation's new brand. Annual volunteering rose 25% and its newsletter reached an 80% open rate.
+- [Helping Shape OpenAI’s Products Before Launch](https://seiler.page/projects/openai-product-testing-and-feedback.md): Isaac Seiler joined the first cohort of OpenAI's ChatGPT Lab in 2025 and tested Study Mode, Pulse, Atlas and group chats before launch.
 
-## Attribution
-The government AI benchmark is an August 2025 snapshot. OpenAI program participation, collaboration, and product feedback are distinct from employment. Project pages link to published evidence.
+## Photos of Isaac
+- [Isaac Seiler smiling in a cap and gown, sitting on steps under a stone arch](https://seiler.page/project-images/isaac-seiler-graduation.jpg)
+- [Isaac Seiler laughing, with one hand over half of his face](https://seiler.page/project-images/isaac-seiler-portrait.jpg)
+
+## Notes on accuracy
+- Isaac took part in OpenAI's ChatGPT Lab and provided product feedback. That was a program, not a job at OpenAI.
+- The government AI benchmark is an August 2025 snapshot, not a picture of today.
+
+## Optional
+- [Profile as JSON](https://seiler.page/api/public/profile)
+- [Skills for Claude Code and Codex](https://seiler.page/agents.md)
+- [MCP server](https://seiler.page/mcp): Read-only, no sign-in, Streamable HTTP
+- [API description](https://seiler.page/openapi.json): Read-only JSON, no key
+- [Ask the site](https://seiler.page/ask?q=What+does+Isaac+do): A short plain-text answer from the site's chat

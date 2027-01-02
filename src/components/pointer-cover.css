@@ -1,0 +1,3 @@
+/* The picture's own grey, so the still pointers under it never show beside the live ones. Clicks go to the link it lies in. */
+.pointer-cover { position: absolute; inset: 0; display: block; width: 100%; height: 100%; background: #141414; opacity: 0; pointer-events: none; }
+.pointer-cover[data-live] { opacity: 1; transition: opacity 200ms linear; }

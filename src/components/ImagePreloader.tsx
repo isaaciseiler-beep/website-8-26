@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { isLowDataConnection } from '@/lib/imagePreload';
+import { arrive, followsBlock, prepareFrames } from '@/lib/pictureLoading';
 
 type PrioritizedImage = HTMLImageElement & { fetchPriority?: 'high' | 'auto' };
 
@@ -16,9 +17,14 @@ export default function ImagePreloader() {
       if (seen.has(image) || !image.src) return;
       seen.add(image);
       const animated = Boolean(image.style.opacity) || image.dataset.motionImage === 'true';
-      const ready = () => {
+      const asked = image.src;
+      const ready = (event?: Event) => {
+        // A copy that couldn't be made is swapped for the stored photo, which is still on its way.
+        if (event?.type === 'error' && image.src !== asked && !image.complete) { image.dataset.imageState = 'loading'; return; }
         if (image.naturalWidth === 0) { image.dataset.imageState = 'error'; return; }
-        if (!animated && image.dataset.imageState === 'loading') image.dataset.imageReveal = 'true';
+        const framed = image.parentElement?.classList.contains('loading-frame');
+        if (image.dataset.imageState === 'loading' || followsBlock(image)) void arrive(image);
+        if (!animated && !framed && image.dataset.imageState === 'loading') image.dataset.imageReveal = 'true';
         image.dataset.imageState = 'ready';
       };
       image.dataset.imageState = image.complete && image.naturalWidth ? 'ready' : 'loading';
@@ -38,7 +44,7 @@ export default function ImagePreloader() {
         observer?.unobserve(image);
       });
     }, { rootMargin: isLowDataConnection() ? '0px' : '400px 0px' });
-    const scan = () => { frame = 0; document.querySelectorAll<HTMLImageElement>('img[src]').forEach(prepare); };
+    const scan = () => { frame = 0; prepareFrames(document.querySelectorAll<HTMLElement>('.loading-frame')); document.querySelectorAll<HTMLImageElement>('img[src]').forEach(prepare); };
     scan();
     const mutations = new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(scan); });
     mutations.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });

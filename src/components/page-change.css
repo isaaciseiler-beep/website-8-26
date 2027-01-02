@@ -1,0 +1,64 @@
+/* One page wiped over by the next (pageChange.ts). Both are pictures of the whole window, so nothing in them moves.
+   Only transform and opacity animate, so the graphics chip runs all of it and a page busy starting up can't make it stutter.
+   Never animate a filter, mask or clip-path here: the browser draws those again on every frame.
+   It always wipes down, going back too: the owner's request. */
+html { view-transition-name: none; }
+html[data-page-change] { --page-ms: 320ms; --page-ease: cubic-bezier(.3, .35, .3, 1); }
+html[data-page-change="old"] { view-transition-name: page-old; }
+html[data-page-change="new"] { view-transition-name: page-new; }
+/* The logo, the chat box and the places on Photos stand above it, always sharp. Out of the menu, the box arrives with the page. */
+html[data-page-change] .site-header-xray { view-transition-name: site-logo; }
+html[data-page-change] .site-header-xray[data-xray="grey"] { view-transition-name: site-logo-grey; }
+html[data-page-change] .site-header-xray[data-xray="lighter"] { view-transition-name: site-logo-lighter; }
+html[data-page-change] .site-header-xray[data-xray="darker"] { view-transition-name: site-logo-darker; }
+html[data-page-change][data-same-page] .photo-location-ticker { view-transition-name: photo-places; }
+html[data-page-change]:not([data-from-menu]) .home-pane:not(.visiting *) .ask-box { view-transition-name: ask-box; }
+html[data-page-change]:not([data-from-menu]) .home-pane:not(.visiting *) .ask-box > .ask-suggestions { view-transition-name: ask-words; }
+/* A name has to belong to one thing that stays to the end, or the browser drops the whole wipe. A phone has a second set of questions in its
+   chat sheet, so only the one above the box is named. The places leave when an album opens, so they are part of the picture then, and gone at once. */
+html[data-page-change]:has(.album-photo-grid) .photo-location-ticker { visibility: hidden; }
+/* The menu is already part of the old picture, so underneath it is put away at once. */
+html[data-from-menu] :is(.site-sidebar-panel, .sidebar-stage, .home-pane *) { transition: none !important; }
+
+::view-transition { background: hsl(var(--background)); pointer-events: none; }
+::view-transition-group(*) { animation: none; }
+
+::view-transition-group(page-old) { z-index: -3; }
+::view-transition-old(page-old) { animation: none; }
+/* A window three times as tall as the screen, solid for one screen and fading out over the other two, slides over it. The edge is that soft
+   so the change reads as a fade with a direction: the owner found a tighter, slower one too slidey. The page in it slides
+   the other way by exactly as much, so it stands still and only the edge travels. The browser keeps rewriting a group's own transform,
+   so the page moves inside its group. */
+::view-transition-group(page-new) { z-index: -1; }
+::view-transition-image-pair(page-new) { inset: 0 0 auto; height: 300%; overflow: clip; -webkit-mask-image: linear-gradient(#000 33.4%, rgb(0 0 0 / .84) 42%, rgb(0 0 0 / .5) 55%, rgb(0 0 0 / .16) 69%, transparent 80%); mask-image: linear-gradient(#000 33.4%, rgb(0 0 0 / .84) 42%, rgb(0 0 0 / .5) 55%, rgb(0 0 0 / .16) 69%, transparent 80%); animation: wipe-from-above var(--page-ms) var(--page-ease) both; }
+::view-transition-new(page-new) { height: calc(100% / 3); animation: page-stays var(--page-ms) var(--page-ease) both; }
+@keyframes wipe-from-above { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+/* The page is a third as tall as its window, so the same distance is three times the share. */
+@keyframes page-stays { from { transform: translateY(300%); } to { transform: translateY(0); } }
+
+/* A veil in the page's own color goes a little ahead of the edge, so the old page has mostly gone where the new one comes in. Without it,
+   words and photos from both show through each other. There is no blur anywhere: the owner tried it and took it out. */
+.page-edge { position: fixed; z-index: -1; inset: 0; visibility: hidden; pointer-events: none; view-transition-name: page-edge; }
+::view-transition-group(page-edge) { z-index: -2; }
+::view-transition-image-pair(page-edge) { inset: 0 0 auto; height: 300%; background: linear-gradient(hsl(var(--background)) 57%, hsl(var(--background) / .84) 65%, hsl(var(--background) / .5) 77%, hsl(var(--background) / .16) 90%, hsl(var(--background) / 0)); animation: wipe-from-above var(--page-ms) var(--page-ease) both; }
+::view-transition-old(page-edge), ::view-transition-new(page-edge) { display: none; }
+
+/* These cross in place late, as the edge goes by them at the foot of the screen.
+   Their light always adds up to one, so what is the same on both pages never flickers
+   and no page shows through. That takes plus-lighter, which the browser only sets along with its own fade. */
+::view-transition-old(ask-box), ::view-transition-old(ask-words), ::view-transition-old(photo-places) { mix-blend-mode: plus-lighter; animation: goes-late var(--page-ms) var(--page-ease) both; }
+::view-transition-new(ask-box), ::view-transition-new(ask-words), ::view-transition-new(photo-places) { mix-blend-mode: plus-lighter; animation: comes-late var(--page-ms) var(--page-ease) both; }
+/* The questions cross quickly in the middle, so the two sets hardly show together. Both use the same stretch of time:
+   on a phone they stand on a strip that hides the page, and it stays solid only while the two add up to one. */
+html[data-page-change]::view-transition-old(ask-words) { animation-name: words-go; }
+html[data-page-change]::view-transition-new(ask-words) { animation-name: words-come; }
+@keyframes words-go { from, 35% { opacity: 1; } 70%, to { opacity: 0; } }
+@keyframes words-come { from, 35% { opacity: 0; } 70%, to { opacity: 1; } }
+/* The box stands on its foot, whatever is above it. */
+::view-transition-old(ask-box), ::view-transition-new(ask-box), ::view-transition-old(ask-words), ::view-transition-new(ask-words) { inset-block: auto 0; height: auto; }
+@keyframes goes-late { from, 20% { opacity: 1; } to { opacity: 0; } }
+@keyframes comes-late { from, 20% { opacity: 0; } to { opacity: 1; } }
+
+/* The logo is the same on every page, and its arrow keeps turning. */
+::view-transition-old(site-logo) { display: none; }
+::view-transition-new(site-logo) { animation: none; }

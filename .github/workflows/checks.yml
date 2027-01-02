@@ -24,6 +24,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check what search and AI tools read
+        run: node scripts/verify-seo.mjs
+
       - name: Test
         run: npm run test
 

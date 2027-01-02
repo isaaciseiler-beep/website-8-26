@@ -1,13 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 const routes = [
-  { path: "/", text: /Summation/i },
+  { path: "/", text: /Helping Shape OpenAI/i },
   { path: "/work", text: /Mapping the Rise of AI/i },
   { path: "/photos", text: /Australia/i },
-  { path: "/photos/map", text: /Use arrow keys to rotate the globe/i },
-  { path: "/fulbrightmap", text: /New Taipei|Preparing the map|Add .*Mapbox/i },
-  { path: "/experience/arcade", text: /Experience|Arcade|Start/i },
-  { path: "/strike-tracker", text: /Strike Tracker/i },
+  { path: "/photos/map", text: /Australia/i },
+  { path: "/site-card", text: /The AI checks its facts/i },
 ];
 
 for (const route of routes) {
@@ -26,107 +24,9 @@ for (const route of routes) {
   });
 }
 
-test("opens the globe footer on both the homepage and Photos", async ({ page }) => {
-  for (const path of ["/", "/photos"]) {
-    await page.goto(`${path}#photo-globe`, { waitUntil: "domcontentloaded" });
-    const globe = page.getByRole("group", { name: "Photo globe" });
-    await expect(globe).toBeInViewport();
-    expect(new URL(page.url()).pathname).toBe(path);
-    const title = page.locator(".photo-globe-location-control");
-    await expect(title).toHaveText("");
-    const crest = () => globe.evaluate(element => {
-      const horizon = Number.parseFloat(getComputedStyle(element).getPropertyValue("--photo-globe-horizon")) || 0;
-      return element.offsetTop + horizon;
-    });
-    const top = await crest();
-    await globe.getByRole("button", { name: /^Select / }).first().click();
-    await expect(title.getByRole("link", { name: /^Open .* album$/ })).toBeVisible();
-    expect(Math.abs(await crest() - top)).toBeLessThan(1.1);
-  }
-});
-
-test("mobile Ask AI stays usable when the viewport contracts for a keyboard", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  let requestBody: { pageContext?: { route?: string; visibleText?: string } } | null = null;
-  await page.route("**/api/chat", async (route) => {
-    requestBody = route.request().postDataJSON() as typeof requestBody;
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        message: "Isaac leads marketing and communications at Summation.",
-        confidence: "high",
-        intent: "biography",
-        sources: [{ id: "bio", title: "Isaac Seiler — Current Public Profile", source: "Public profile", url: "/about" }],
-        suggestedQuestions: ["Which projects show that most clearly?"],
-        requestId: "e2e-answer",
-        model: "gpt-5.6-sol",
-        mode: "reasoning",
-        verified: true,
-        latencyMs: 120,
-        pageAware: true,
-      }),
-    });
-  });
-
-  await page.goto("/");
-  await page.evaluate(() => window.scrollTo(0, 600));
-  const askButton = page.getByRole("button", { name: "Ask AI" });
-  await expect(askButton).toBeVisible();
-  await askButton.click();
-
-  const input = page.getByRole("textbox", { name: "Ask AI" });
-  await expect(input).toBeVisible();
-  await expect(input).not.toBeFocused();
-  await input.fill("Who is Isaac?");
-  await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByText("Isaac leads marketing and communications at Summation.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "About", exact: true })).toBeVisible();
-  expect(requestBody?.pageContext?.route).toBe("/");
-  expect(requestBody?.pageContext?.visibleText).toContain("Summation");
-
-  await page.setViewportSize({ width: 390, height: 540 });
-  await expect(input).toBeVisible();
-  const dock = await page.locator(".ai-dock-shell").boundingBox();
-  expect(dock).not.toBeNull();
-  expect((dock?.y ?? 0) + (dock?.height ?? 0)).toBeLessThanOrEqual(540);
-});
-
-test("desktop Ask AI focuses quickly and keeps the answer panel on screen", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.route("**/api/chat", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        message: "Isaac leads marketing and communications at Summation.",
-        sources: [],
-        requestId: "desktop-e2e-answer",
-        mode: "reasoning",
-        verified: true,
-      }),
-    });
-  });
-
-  await page.goto("/");
-  await page.getByRole("button", { name: "Ask AI" }).click();
-  const input = page.getByRole("textbox", { name: "Ask AI" });
-  await expect(input).toBeFocused();
-  await input.fill("Who is Isaac?");
-  await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByText("Isaac leads marketing and communications at Summation.")).toBeVisible();
-
-  const dock = await page.locator(".ai-dock-shell").boundingBox();
-  expect(dock).not.toBeNull();
-  expect(dock?.x ?? -1).toBeGreaterThanOrEqual(0);
-  expect((dock?.x ?? 0) + (dock?.width ?? 0)).toBeLessThanOrEqual(1440);
-  expect(dock?.y ?? -1).toBeGreaterThanOrEqual(0);
-  expect((dock?.y ?? 0) + (dock?.height ?? 0)).toBeLessThanOrEqual(900);
-});
-
 test("light mode stays white and overflow-free at representative widths", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.addInitScript(() => localStorage.setItem("theme", "light"));
+  await page.addInitScript(() => localStorage.setItem("appearance", "light"));
   const paths = [
     "/",
     "/about",
@@ -170,9 +70,30 @@ test("homepage does not preload the route-only charts bundle", async ({ page }) 
   expect(resources.some((name) => /\/assets\/charts-[^/]+\.js/.test(name))).toBe(false);
 });
 
-test("reduced motion disables the ambient assistant loop", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("the homepage leads to the site card, and its foot to Privacy and Terms", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  const animationName = await page.locator(".ai-ambient-form").evaluate((element) => getComputedStyle(element).animationName);
-  expect(animationName).toBe("none");
+  await page.getByRole("link", { name: /Designing for People/ }).click();
+  await expect(page).toHaveURL(/\/site-card$/);
+  await expect(page.locator(".site-card .card")).toHaveCount(8);
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await page.goBack();
+  await page.getByRole("link", { name: "Terms" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Terms" })).toBeVisible();
+});
+
+test("the site card's cover turns to face the mouse on the homepage, and still opens the card", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const cover = page.locator(".home-card .pointer-cover");
+  await expect(cover).toHaveAttribute("data-live", "");
+  const drawn = () => cover.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const rest = await drawn();
+  const box = (await cover.boundingBox())!;
+  await page.mouse.move(box.x + 40, box.y + 40);
+  await expect.poll(drawn).not.toBe(rest);
+  await page.mouse.click(box.x + 200, box.y + 200);
+  await expect(page).toHaveURL(/\/site-card$/);
 });

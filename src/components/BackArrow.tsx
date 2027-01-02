@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import "./back-arrow.css";
 
 export default function BackArrow({ onClick, label, className = "" }: {
@@ -7,6 +7,6 @@ export default function BackArrow({ onClick, label, className = "" }: {
   className?: string;
 }) {
   return <button type="button" onClick={onClick} aria-label={label} className={`site-back-arrow ${className}`}>
-    <ArrowLeft size={18} strokeWidth={1.65} aria-hidden="true" />
+    <ChevronLeft size={18} strokeWidth={2.1} aria-hidden="true" />
   </button>;
 }

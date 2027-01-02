@@ -1,0 +1,10 @@
+import { expect, it } from "vitest";
+import { projectItems } from "@/lib/siteContent";
+import { homeProjects, roles } from "@/pages/home/homeContent";
+
+it("finds every project and job the homepage names", () => {
+  expect(homeProjects[0].href).toBe("/site-card");
+  expect(homeProjects).toHaveLength(3);
+  const known = new Set(projectItems.map(project => `/projects/${project.id}`));
+  for (const { href } of roles) if (href) expect(known).toContain(href);
+});

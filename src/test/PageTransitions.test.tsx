@@ -4,12 +4,10 @@ import { useSidebarState } from '@/lib/siteChrome';
 import SiteHeader from '@/components/SiteHeader';
 import Sidebar from '@/components/Sidebar';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import HomeExplore from '@/components/canvas/HomeExplore';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, Link, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PageTransitions from '@/components/PageTransitions';
-import useProjectReturn from '@/hooks/useProjectReturn';
 import { readNavigationPosition, saveNavigationPosition } from '@/lib/navigationScroll';
 
 const { warm } = vi.hoisted(() => ({ warm: vi.fn((_path: string) => Promise.resolve()) }));
@@ -23,7 +21,7 @@ function Harness() {
     <Route path="/" element={<Page name="Home" />} /><Route path="/work" element={<Page name="Work index" />} /><Route path="/writing" element={<Page name="Writing page" />} />
   </Routes>}</PageTransitions></MemoryRouter>;
 }
-beforeEach(() => { warm.mockReset().mockResolvedValue(undefined); });
+beforeEach(() => { warm.mockReset().mockResolvedValue(undefined); document.getAnimations ??= () => []; });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); delete (document as Document & {startViewTransition?:unknown}).startViewTransition; });
 
 describe('route handoff', () => {
@@ -42,15 +40,46 @@ describe('route handoff', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Work index' })).toBeInTheDocument());
   });
 
-  it('keeps navigation live instead of snapshotting forward and back', async () => {
-    const start = vi.fn();
+  it('wipes the old page into the new one, forward and back, and tidies up after', async () => {
+    let end!: () => void;
+    const start = vi.fn((update: () => Promise<void>) => {
+      expect(document.documentElement).toHaveAttribute('data-page-change', 'old');
+      const updateCallbackDone = Promise.resolve(update());
+      const finished = new Promise<void>(resolve => { end = resolve; });
+      return { updateCallbackDone, ready: updateCallbackDone, finished };
+    });
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start });
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('link', { name: 'Work' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Work index' })).toBeInTheDocument());
+    // The next change waits for this one to end, so nothing cuts.
+    fireEvent.click(screen.getByRole('button', { name: 'Browser back' }));
+    await act(async () => {});
+    expect(start).toHaveBeenCalledTimes(1);
+    await act(async () => { end(); });
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument());
+    expect(start).toHaveBeenCalledTimes(2);
+    await act(async () => { end(); });
+    expect(document.documentElement).not.toHaveAttribute('data-page-change');
+  });
+
+  it('goes straight to the last page asked for while a change is under way', async () => {
+    const ends: (() => void)[] = [];
+    const start = vi.fn((update: () => Promise<void>) => {
+      const updateCallbackDone = Promise.resolve(update());
+      return { updateCallbackDone, ready: updateCallbackDone, finished: new Promise<void>(resolve => ends.push(resolve)) };
+    });
     Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start });
     render(<Harness />);
     fireEvent.click(screen.getByRole('link', { name: 'Work' }));
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Work index' })).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'Browser back' }));
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument());
-    expect(start).not.toHaveBeenCalled();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('link', { name: 'Writing' }));
+    await act(async () => { ends[0](); });
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Writing page' })).toBeInTheDocument());
+    expect(start).toHaveBeenCalledTimes(2);
+    await act(async () => { ends[1](); });
   });
 });
 
@@ -61,21 +90,6 @@ it('keeps separate positions for repeated visits to the same URL', () => {
   saveNavigationPosition(first); saveNavigationPosition(second);
   expect(readNavigationPosition(first)?.y).toBe(800);
   expect(readNavigationPosition(second)?.y).toBe(120);
-});
-
-it('returns to the actual Work history entry, with /work as the direct-link fallback', async () => {
-  function Detail() {
-    const { back } = useProjectReturn();
-    return <button onClick={back}>Back to work</button>;
-  }
-  function RouteName() { return <p>{useLocation().pathname}</p>; }
-  const view = render(<MemoryRouter initialEntries={['/work', { pathname: '/projects/example', state: { fromWork: true } }]} initialIndex={1}><RouteName /><Detail /></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button', { name: 'Back to work' }));
-  expect(screen.getByText('/work')).toBeInTheDocument();
-  view.unmount();
-  render(<MemoryRouter initialEntries={['/projects/example']}><RouteName /><Detail /></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button', { name: 'Back to work' }));
-  expect(screen.getByText('/work')).toBeInTheDocument();
 });
 
 it('keeps the live page visible while a destination suspends, without a loading flash', async () => {
@@ -102,27 +116,7 @@ it('does not take a snapshot when reduced motion is enabled', async () => {
   expect(start).not.toHaveBeenCalled();
 });
 
-it('restores the committed exploration, local metric and unfinished draft on browser Back', async () => {
-  vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({configured:false})})));
-  render(<MemoryRouter><PageTransitions>{location=><Routes location={location}>
-    <Route path="/" element={<main><HomeExplore/><Link to="/writing">Open writing</Link></main>}/>
-    <Route path="/writing" element={<Page name="Writing page"/>}/>
-  </Routes>}</PageTransitions></MemoryRouter>);
-  const input=screen.getByRole('textbox',{name:'Explore'});
-  fireEvent.change(input,{target:{value:'Compare California and Washington'}});
-  await act(async()=>{fireEvent.submit(input.closest('form')!);});
-  fireEvent.change(screen.getByRole('combobox',{name:'Benchmark measure'}),{target:{value:'preparednessScore'}});
-  fireEvent.change(input,{target:{value:'An unfinished draft'}});
-  fireEvent.click(screen.getByRole('link',{name:'Open writing'}));
-  await waitFor(()=>expect(screen.getByRole('heading',{name:'Writing page'})).toBeInTheDocument());
-  fireEvent.click(screen.getByRole('button',{name:'Browser back'}));
-  await waitFor(()=>expect(screen.getByRole('heading',{name:'Government comparison'})).toBeInTheDocument());
-  expect(screen.getByRole('textbox',{name:'Explore'})).toHaveValue('An unfinished draft');
-  expect(screen.getByRole('combobox',{name:'Benchmark measure'})).toHaveValue('preparednessScore');
-});
-
-
-it.each([1280, 768, 767, 390])('retains a desktop sidebar and reveals the destination under a full-width menu at %ipx', async (width) => {
+it.each([1280, 768, 767, 390])('closes the menu once the chosen page is ready at %ipx', async (width) => {
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   const values = new Map<string, string>();
   Object.defineProperty(window, 'localStorage', { configurable: true, value: {
@@ -136,7 +130,7 @@ it.each([1280, 768, 767, 390])('retains a desktop sidebar and reveals the destin
     return <>
       <Sidebar open={open} onToggle={() => setOpen(value => !value)} onClose={() => setOpen(false)} showToggle={false} />
       <div id="root"><main><h1>{name}</h1></main></div>
-      <SiteHeader open={open} onToggle={() => setOpen(value => !value)} searchOpen={false} />
+      <SiteHeader open={open} onToggle={() => setOpen(value => !value)} />
     </>;
   }
   render(<MemoryRouter><ThemeProvider><SiteChromeProvider><PageTransitions>{location => <Routes location={location}>
@@ -154,34 +148,9 @@ it.each([1280, 768, 767, 390])('retains a desktop sidebar and reveals the destin
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Destination' })).toBeVisible());
   expect(document.querySelector('[data-site-overlay="sidebar"]')).toBe(sidebar);
   expect(screen.getByRole('button', { name: 'Toggle menu' })).toBe(header);
-  if (width < 768) {
-    await waitFor(() => expect(header).toHaveAttribute('aria-expanded', 'false'));
-    expect(sidebar).toHaveAttribute('inert');
-    await waitFor(() => expect(document.querySelector('main')).not.toHaveAttribute('inert'));
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Destination' })).toHaveFocus());
-  } else {
-    expect(header).toHaveAttribute('aria-expanded', 'true');
-    expect(sidebar).not.toHaveAttribute('inert');
-    fireEvent.click(header);
-    expect(sidebar).toHaveAttribute('inert');
-    expect(document.querySelector('main')).not.toHaveAttribute('inert');
-  }
+  await waitFor(() => expect(header).toHaveAttribute('aria-expanded', 'false'));
+  expect(sidebar).toHaveAttribute('inert');
+  await waitFor(() => expect(document.querySelector('main')).not.toHaveAttribute('inert'));
+  if (width < 768) await waitFor(() => expect(screen.getByRole('heading', { name: 'Destination' })).toHaveFocus());
 });
 
-it('restores an expanded help explanation and draft when returning to the same history entry',async()=>{
-  vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({configured:false})})));
-  render(<MemoryRouter><PageTransitions>{location=><Routes location={location}>
-    <Route path="/" element={<main><HomeExplore/><Link to="/writing">Open writing</Link></main>}/>
-    <Route path="/writing" element={<Page name="Writing page"/>}/>
-  </Routes>}</PageTransitions></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button',{name:'How to explore'}));
-  const technical=screen.getByText('About answers & privacy',{exact:true}).closest('details')!;
-  technical.open=true;
-  fireEvent.change(screen.getByRole('textbox',{name:'Explore'}),{target:{value:'My next question is still a draft'}});
-  fireEvent.click(screen.getByRole('link',{name:'Open writing'}));
-  await waitFor(()=>expect(screen.getByRole('heading',{name:'Writing page'})).toBeInTheDocument());
-  fireEvent.click(screen.getByRole('button',{name:'Browser back'}));
-  await waitFor(()=>expect(screen.getByRole('heading',{name:'How to explore'})).toBeInTheDocument());
-  expect(screen.getByText('About answers & privacy',{exact:true}).closest('details')!.open).toBe(true);
-  expect(screen.getByRole('textbox',{name:'Explore'})).toHaveValue('My next question is still a draft');
-});

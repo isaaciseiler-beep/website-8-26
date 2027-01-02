@@ -1,125 +1,98 @@
 import { useOverlayFocus } from "@/hooks/useOverlayFocus";
 import { useSiteChrome } from "@/lib/siteChrome";
-import { useNavigationMotion, useMotionPreference } from "@/hooks/useMotionPreference";
+import { motionReduced, useMotionPreference } from "@/hooks/useMotionPreference";
 import { warmRoute } from "@/lib/routePreload";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, ChevronRight, Mail, Moon, Sun } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { useTheme, type Theme } from "@/components/ThemeProvider";
-import SearchTrigger from "@/components/SearchOverlay";
-import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+import { useTheme } from "@/components/ThemeProvider";
+import { PLAIN_TEXT, TERMINAL } from "@/lib/agentPages.mjs";
+import { usePosts } from "@/lib/posts";
+import SidebarSearch from "@/components/SidebarSearch";
+import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL, SUBSTACK_URL } from "@/lib/site";
 import { scrollToPageSection } from "@/lib/scroll";
 import { isSiteOverlayOpen, setSiteOverlayOpen } from "@/lib/siteOverlay";
-import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
+import { MENU_SLIDE, MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
 
 const EASE = MOTION_EASE_ENTER;
 const EASE_TEXT = MOTION_EASE;
 
-const themeOptions = [
-  { value: "light" as const, label: "Light", icon: Sun },
-  { value: "dark" as const, label: "Dark", icon: Moon },
-];
-
+/** A small switch. Its dot is darker than the track in the dark, and white in the light. */
 const ThemeSwitch = () => {
   const { theme, setTheme } = useTheme();
-
+  const other = theme === "dark" ? "light" : "dark";
   return (
-    <div
-      className="theme-switch relative grid h-9 w-[152px] grid-cols-2 overflow-hidden rounded-[7px] bg-foreground/[0.06] p-[3px]"
-      role="radiogroup"
-      aria-label="Appearance"
-    >
-      {themeOptions.map((opt) => {
-        const active = theme === opt.value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            role="radio"
-            onClick={() => setTheme(opt.value as Theme)}
-            className={`relative z-10 flex items-center justify-center transition-colors duration-300 ${
-              active ? "text-background" : "text-foreground"
-            }`}
-            aria-label={opt.label}
-            aria-checked={active}
-            tabIndex={active ? 0 : -1}
-            onKeyDown={event => {
-              if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
-              event.preventDefault();
-              const next = event.key === 'Home' ? 'light' : event.key === 'End' ? 'dark' : opt.value === 'light' ? 'dark' : 'light';
-              setTheme(next);
-              event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[aria-label="${next === 'light' ? 'Light' : 'Dark'}"]`)?.focus();
-            }}
-          >
-            {active ? (
-              <motion.span
-                layoutId="appearance-switch-indicator"
-                className="theme-switch-indicator absolute inset-0 rounded-[7px] bg-primary"
-                transition={{ type: "tween", duration: MOTION_DURATION.base, ease: MOTION_EASE }}
-              />
-            ) : null}
-            <opt.icon className="relative z-10 h-[15px] w-[15px]" strokeWidth={1.6} />
-          </button>
-        );
-      })}
-    </div>
+    <button type="button" className="sidebar-bar-theme" data-theme={theme === "dark" ? "dark" : "light"} onClick={() => setTheme(other)} aria-label={`Switch to ${other} mode`}>
+      <span aria-hidden="true" />
+    </button>
   );
 };
 
+/** The icons at the foot are one set: solid shapes that fill their boxes to the edge, so they start and end on the same lines. `size` is that box. */
+const Mark = ({ d, size, round }: { d: string; size: [number, number]; round?: boolean }) => <svg viewBox={`0 0 ${size.join(" ")}`} data-round={round || undefined} style={{ aspectRatio: `${size[0]} / ${size[1]}` }} fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={d} /></svg>;
+/** Our own envelope: LinkedIn's corners, and a flap line as wide as the gap in the book that stops short of the sides. */
+const MAIL = "M2.4 0h14.2A2.4 2.4 0 0 1 19 2.4v11.2a2.4 2.4 0 0 1-2.4 2.4H2.4A2.4 2.4 0 0 1 0 13.6V2.4A2.4 2.4 0 0 1 2.4 0zM4.03 4.048a.7.7 0 0 0-.86 1.104L8.147 9.035a2.2 2.2 0 0 0 2.706 0L15.83 5.152a.7.7 0 0 0-.86-1.104L9.992 7.931a.8.8 0 0 1-.984 0z";
+const BOOK = "M9.3 1.9C7.7.7 5.3.1 2 0A2 2 0 0 0 0 2v10.7a2 2 0 0 0 2 2c3 .1 5.4.5 7.3 1.3zM10.7 1.9C12.3.7 14.7.1 18 0a2 2 0 0 1 2 2v10.7a2 2 0 0 1-2 2c-3 .1-5.4.5-7.3 1.3z";
+const LINKEDIN = "M3.4 0h17.2A3.4 3.4 0 0 1 24 3.4v17.2a3.4 3.4 0 0 1-3.4 3.4H3.4A3.4 3.4 0 0 1 0 20.6V3.4A3.4 3.4 0 0 1 3.4 0zM20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z";
+const GITHUB = "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12";
+const SUBSTACK = "M0 0h21.08v2.836H0zM0 5.406h21.08v2.836H0zM0 10.812h21.08V24L10.54 18.11 0 24z";
 
 interface SitemapItem {
   id: string;
   label: string;
+  /** More than the label says, for screen readers and agents. It starts with the label. */
+  description?: string;
   scrollTo?: string;
   href?: string;
   children?: { id: string; label: string; href: string }[];
 }
 
+/** Writing joins the menu by itself with the first post. */
 export const sitemapItems: SitemapItem[] = [
   { id: "about", label: "About", href: "/about" },
   { id: "projects", label: "Work", href: "/work" },
   { id: "writing", label: "Writing", href: "/writing" },
   { id: "photos", label: "Photos", href: "/photos" },
-  { id: "music", label: "Music", href: "/photos/music" },
+  { id: "plain-text", label: PLAIN_TEXT.label, description: PLAIN_TEXT.about, href: PLAIN_TEXT.file },
+  { id: "terminal", label: TERMINAL.label, description: TERMINAL.about, href: TERMINAL.path },
 ];
 
 const socialLinks = [
-  { id: "goodreads", label: "Goodreads", href: "https://www.goodreads.com/user/show/205879141-isaac-seiler", icon: <BookOpen className="h-[17px] w-[17px]" strokeWidth={1.5} /> },
-  {
-    id: "linkedin", label: "LinkedIn", href: LINKEDIN_URL,
-    icon: <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>,
-  },
-  {
-    id: "github", label: "GitHub", href: GITHUB_URL,
-    icon: <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>,
-  },
-
+  { id: "goodreads", label: "Goodreads", href: "https://www.goodreads.com/user/show/205879141-isaac-seiler", icon: <Mark d={BOOK} size={[20, 16]} /> },
+  { id: "linkedin", label: "LinkedIn", href: LINKEDIN_URL, icon: <Mark d={LINKEDIN} size={[24, 24]} /> },
+  { id: "github", label: "GitHub", href: GITHUB_URL, icon: <Mark d={GITHUB} size={[24, 24]} round /> },
+  { id: "substack", label: "Substack", href: SUBSTACK_URL, icon: <Mark d={SUBSTACK} size={[21.08, 24]} /> },
 ];
 
 export interface SidebarProps {
   open: boolean;
   onToggle: () => void;
   onClose?: () => void;
-  onSearchOpen?: () => void;
   activeSection?: string;
   showToggle?: boolean;
 }
 
-export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSection, showToggle = true }: SidebarProps) => {
-  useOverlayFocus(open, "sidebar", onClose ?? onToggle);
-  const navigationMotion = useNavigationMotion(open);
+export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showToggle = true }: SidebarProps) => {
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const foldSearch = () => { setQuery(""); setSearchOpen(false); };
+  // Escape steps back through the panel: it clears the search, folds it, then closes.
+  useOverlayFocus(open, "sidebar", () => { if (query) setQuery(""); else if (searchOpen) foldSearch(); else (onClose ?? onToggle)(); });
   const reduced = useMotionPreference();
+  const hasPosts = Boolean(usePosts()?.length);
   const navigate = useNavigate();
   const location = useLocation();
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [handoff, setHandoff] = useState<'waiting' | 'fade' | 'park' | null>(null);
   const pendingNavigation = useRef(false);
+  const panel = useRef<HTMLElement>(null);
+  const slide = useRef<Animation | null>(null);
+  const wasOut = useRef(open);
   const previousOpen = useRef(open);
   const close = useRef(onClose ?? onToggle);
   close.current = onClose ?? onToggle;
   const isOnPhotos = location.pathname === "/photos";
-  const isOnMusic = location.pathname === "/photos/music";
   const isOnWork = location.pathname === "/work" || location.pathname.startsWith("/projects/");
 
   useEffect(() => {
@@ -130,9 +103,14 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
       setHandoff('waiting');
     };
     const ready = () => {
-      if (!pendingNavigation.current) return;
+      const covered = pendingNavigation.current;
       pendingNavigation.current = false;
-      if (window.innerWidth >= 768) { setHandoff(null); return; }
+      if (!covered || window.innerWidth >= 768) {
+        setHandoff(null);
+        // The new page is in place before the menu fades.
+        if (isSiteOverlayOpen()) requestAnimationFrame(() => close.current());
+        return;
+      }
       setHandoff('fade');
       close.current();
       requestAnimationFrame(() => {
@@ -166,12 +144,42 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
     }
   }, [open, handoff]);
 
+  // It slides in from the left, on the same timing as the page that makes room for it (usePushedPage), and turns around from wherever it is.
+  // Leaving for another page, it goes with the old one instead.
+  useLayoutEffect(() => {
+    if (wasOut.current === open) return;
+    wasOut.current = open;
+    const menu = panel.current;
+    if (!menu?.animate) return;
+    const out = "translateX(-100%)", rest = "translateX(0)";
+    const from = slide.current?.playState === "running" ? getComputedStyle(menu).transform : open ? out : rest;
+    slide.current?.cancel();
+    slide.current = null;
+    if (motionReduced() || !open && (handoff || document.documentElement.hasAttribute("data-page-change"))) return;
+    slide.current = menu.animate([{ transform: from }, { transform: open ? rest : out }], MENU_SLIDE);
+  }, [open, handoff]);
+
   useLayoutEffect(() => {
     setSiteOverlayOpen("sidebar", open);
+    if (!open) document.body.removeAttribute("data-menu-leaving");
     window.dispatchEvent(new CustomEvent("site-sidebar-state", { detail: { open } }));
     return () => {
       setSiteOverlayOpen("sidebar", false);
     };
+  }, [open]);
+
+  // Rest the invisible menu before restoring its ordinary fade.
+  useEffect(() => {
+    if (handoff !== 'fade' && handoff !== 'park') return;
+    const timer = window.setTimeout(() => setHandoff(handoff === 'fade' ? 'park' : null), handoff === 'park' ? 50 : reduced ? 0 : MOTION_DURATION.panel * 1000);
+    return () => window.clearTimeout(timer);
+  }, [handoff, reduced]);
+
+  // A search stays readable until the menu has left.
+  useEffect(() => {
+    if (open) return;
+    const timer = window.setTimeout(foldSearch, MENU_SLIDE.duration);
+    return () => window.clearTimeout(timer);
   }, [open]);
 
   useEffect(() => {
@@ -208,11 +216,6 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
     navigate(child.href);
   };
 
-  const handleSocialClick = (href: string) => {
-    if (href.startsWith("http")) window.open(href, "_blank", "noopener");
-    else window.location.href = href;
-  };
-
   const toggleChildren = (id: string) => {
     setExpandedItems((current) => (current[id] ? {} : { [id]: true }));
   };
@@ -220,7 +223,6 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
   const isItemActive = (item: SitemapItem) => {
     if (location.pathname.startsWith("/writing") && item.id === "writing") return true;
     if (isOnPhotos && item.id === "photos") return true;
-    if (isOnMusic && item.id === "music") return true;
     if (isOnWork && item.id === "projects") return true;
     if (activeSection && activeSection === item.id) return true;
     return false;
@@ -240,7 +242,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
           className="site-corner relative z-[60] flex h-5 w-5 items-center justify-center text-foreground transition-colors duration-200 hover:text-foreground/60"
           aria-label="Toggle menu"
           animate={{ rotate: open ? 180 : 0 }}
-          transition={{ duration: 0.3, ease: EASE_TEXT }}
+          transition={{ duration: reduced ? 0 : MOTION_DURATION.panel, ease: EASE_TEXT }}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
             <path d="m9 18 6-6-6-6" />
@@ -248,28 +250,27 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
         </motion.button>
       ) : null}
 
-      <motion.nav
+      <nav
+        ref={panel}
         data-site-overlay="sidebar"
+        data-shown={open || handoff === 'fade' || handoff === 'waiting' || undefined}
+        data-handoff={handoff ?? undefined}
         aria-label="Main navigation"
-        className={`site-sidebar-panel fixed inset-y-0 left-0 z-[45] isolate flex h-[100dvh] w-screen transform-gpu flex-col justify-between overflow-y-auto overscroll-contain px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-20 will-change-transform md:w-[var(--site-panel-width)] md:pb-6 md:pt-20 ${
+        className={`site-sidebar-panel fixed inset-y-0 left-0 z-[45] isolate flex h-[100dvh] flex-col justify-between overflow-y-auto overscroll-contain ${
           open ? "pointer-events-auto" : "pointer-events-none"
         }`}
-        initial={false}
         aria-hidden={!open}
         {...(!open ? { inert: "" } : {})}
-        animate={{ x: handoff === 'fade' || handoff === 'waiting' ? 0 : open ? 0 : "-100%", opacity: handoff === 'fade' || handoff === 'park' ? 0 : 1 }}
-        transition={handoff === 'park' ? { duration: 0 } : handoff ? { type: 'tween', duration: reduced ? 0 : MOTION_DURATION.panel, ease: EASE } : navigationMotion}
-        onAnimationComplete={() => {
-          // Park the invisible menu offscreen before restoring its ordinary
-          // slide state, so finishing the fade cannot reveal a sliding panel.
-          if (handoff === 'fade') setHandoff('park');
-          else if (handoff === 'park') setHandoff(null);
+        onClick={event => {
+          // A link to the page you are on has nothing to load, so it only closes the menu.
+          const link = (event.target as Element).closest('a');
+          if (link?.getAttribute('href') === location.pathname) close.current();
         }}
       >
-        <div className="mt-4 block flex-none">
-              <div className="relative flex flex-col gap-0.5">
-                <SearchTrigger variant="sidebar" renderPanel={false} onOpen={onSearchOpen} />
-                {sitemapItems.map((item) => {
+        <div className="menu-block"><SidebarSearch query={query} onQueryChange={setQuery} open={open} expanded={searchOpen} onExpand={setSearchOpen}>
+        <div className="block flex-none">
+              <div className="relative flex flex-col">
+                {sitemapItems.filter(item => item.id !== "writing" || hasPosts).map((item) => {
                   const active = isItemActive(item);
                   const hasChildren = Boolean(item.children?.length);
                   const expanded = Boolean(expandedItems[item.id]);
@@ -281,13 +282,15 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
                       >
                         {item.href ? <Link
                           to={item.href}
+                          reloadDocument={item.href === PLAIN_TEXT.file}
                           onPointerEnter={() => warmRoute(item.href!)}
                           onFocus={() => warmRoute(item.href!)}
+                          aria-label={item.description}
                           aria-current={active ? "page" : undefined}
-                          className={`sidebar-main-nav-item sidebar-destination origin-left py-1.5 text-left text-foreground ${active ? "is-current" : ""}`}
+                          className={`sidebar-main-nav-item sidebar-destination origin-left py-1.5 text-left ${active ? "is-current" : ""}`}
                         >{item.label}</Link> : <button
                           onClick={() => handleItemClick(item)}
-                          className="sidebar-main-nav-item origin-left py-1.5 text-left text-foreground"
+                          className="sidebar-main-nav-item origin-left py-1.5 text-left"
                         >{item.label}</button>}
 
                         {hasChildren ? (
@@ -297,13 +300,11 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
                             aria-label={`${expanded ? "Collapse" : "Expand"} ${item.label} links`}
                             aria-expanded={expanded}
                             aria-controls={`sidebar-${item.id}-children`}
-                            className={`sidebar-main-nav-item site-corner flex h-[0.9em] w-[0.9em] items-center justify-center transition-colors duration-300 ${
-                              active ? "text-foreground" : "text-foreground"
-                            }`}
+                            className="sidebar-main-nav-item site-corner flex h-[0.9em] w-[0.9em] items-center justify-center"
                             animate={{ rotate: expanded ? 90 : 0 }}
                             transition={{ duration: reduced ? 0 : MOTION_DURATION.fast, ease: EASE_TEXT }}
                           >
-                            <ChevronRight className="h-[0.5625em] w-[0.5625em]" strokeWidth={1.65} />
+                            <ChevronRight className="h-[0.5625em] w-[0.5625em]" strokeWidth={2.1} />
                           </motion.button>
                         ) : null}
                       </motion.div>
@@ -328,9 +329,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
                                   exit={{ opacity: 0 }}
                                   transition={{ duration: 0.34, ease: EASE }}
                                   onClick={() => handleChildClick(child)}
-                                  className={`sidebar-main-nav-item block origin-left py-1.5 pl-6 text-left transition-colors duration-300 md:pl-4 ${
-                                    childActive ? "text-foreground" : "text-foreground"
-                                  }`}
+                                  className={`sidebar-main-nav-item block origin-left py-1.5 pl-6 text-left md:pl-4 ${childActive ? "is-current" : ""}`}
                                 >
                                   {child.label}
                                 </motion.button>
@@ -345,44 +344,16 @@ export const SidebarSurface = ({ open, onToggle, onClose, onSearchOpen, activeSe
               </div>
             </div>
 
-            <motion.div
-              className="mt-auto block pt-10"
-              initial={false}
-            >
-              <div>
-                <p className="sidebar-section-label">Get in Touch</p>
-                <div
-                  className="theme-switch relative grid h-9 w-[152px] grid-cols-4 overflow-hidden rounded-[7px] bg-foreground/[0.06] p-[3px]"
-                  role="group"
-                  aria-label="Contact links"
-                >
-                  <button
-                    onClick={() => { window.location.href = CONTACT_MAILTO; }}
-                    className="sidebar-icon-link"
-                    aria-label="Contact"
-                  >
-                    <Mail className="w-[18px] h-[18px]" strokeWidth={1.5} />
-                  </button>
-                  {socialLinks.map((link) => (
-                    <button
-                      key={link.id}
-                      onClick={() => handleSocialClick(link.href)}
-                      className="sidebar-icon-link"
-                      aria-label={link.label}
-                    >
-                      {link.icon}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="mt-6 shrink-0">
-                <p className="sidebar-section-label">Appearance</p>
-                <div className="flex justify-start">
-                  <ThemeSwitch />
-                </div>
-              </div>
-            </motion.div>
-      </motion.nav>
+        </SidebarSearch></div>
+        {/* It shares its place with the AI box: same size, same spot, same grey. */}
+        <div className="sidebar-bar">
+          <div className="sidebar-bar-links" role="group" aria-label="Contact links">
+            <a href={CONTACT_MAILTO} aria-label="Email"><Mark d={MAIL} size={[19, 16]} /></a>
+            {socialLinks.map(link => <a key={link.id} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>{link.icon}</a>)}
+          </div>
+          <ThemeSwitch />
+        </div>
+      </nav>
     </>
   );
 };

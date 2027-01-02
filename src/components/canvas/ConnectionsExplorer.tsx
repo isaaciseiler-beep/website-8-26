@@ -1,5 +1,5 @@
 import { PortfolioFacets } from './PortfolioFacets';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ChevronRight, ChevronDown } from 'lucide-react';
 import { portfolioConnections, connectionIds } from '@/lib/portfolioConnections';
 import { blankBlock, type CanvasBlock } from '@/lib/genui';
 import { evidenceFor, evidenceSections } from '@/lib/portfolioEvidence';
@@ -30,7 +30,7 @@ export function ConnectionsExplorer({ block, onChange }: {block: CanvasBlock; on
         {focus==='evidence'?<PublishedSources context={record.title} links={sources} open/>:<p>{focus === 'role' ? record.contribution : focus === 'process' ? record.practice : record.outcome}</p>}
         {focus!=='evidence'&&passage && <details key={`${id}:${focus}:${block.connectionId}`} className="portfolio-connection-evidence"><summary>Supporting evidence<span className="sr-only"> for {record.title}</span></summary><h4>{passage.heading}</h4>{passage.paragraphs?.slice(0, 2).map(text => <p key={text}>{text}</p>)}
         <PublishedSources context={record.title} links={sources}/></details>}
-        <button className="portfolio-inline-action" aria-label={`Explore ${record.title}`} onClick={() => onChange({...blankBlock('story'), projectIds: [id], focus, layout: focus==='evidence'?'project-evidence':focus === 'outcomes' ? 'project-outcomes' : focus === 'process' ? 'project-process' : 'project-brief', section: focus==='role'?0:passage?.index??0})}>Explore this project<ArrowUpRight size={15} aria-hidden="true" /></button>
+        <button className="portfolio-inline-action" aria-label={`Explore ${record.title}`} onClick={() => onChange({...blankBlock('story'), projectIds: [id], focus, layout: focus==='evidence'?'project-evidence':focus === 'outcomes' ? 'project-outcomes' : focus === 'process' ? 'project-process' : 'project-brief', section: focus==='role'?0:passage?.index??0})}>Explore this project<ChevronRight size={15} aria-hidden="true" /></button>
         </div>
       </article>;
     })}</div>

@@ -1,6 +1,6 @@
 import { projectAnswerEvidence } from './portfolioEvidenceManifest.js';
 import { evidenceFor, sectionPreview, projectAngleAnswer } from './portfolioEvidence.js';
-import { requestedAngle, requestedFocus, requestedSourceAccess, personalLearningText } from './portfolioIntent.js';
+import { requestedAngle, requestedSourceAccess, personalLearningText } from './portfolioIntent.js';
 import { findPublishedSection, publishedTextRelevance } from './portfolioRetrieval.js';
 import { ANSWER_READING_WORD_BUDGET, evidenceForSection, getEvidence, portfolioEvidenceRegistry, validateAnswerPlan, type AnswerPlan, type EvidenceRecord } from './portfolioEvidenceRegistry.js';
 
@@ -102,7 +102,4 @@ export function buildAnswerPlan(question:string,block:StorySelection,options:{pr
   }
   const plan:AnswerPlan={version:1,facets:plans};
   return validateAnswerPlan(plan,block.projectIds??[])?plan:undefined;
-}
-export function answerPlanCoverage(plan:AnswerPlan){
-  return {requested:plan.facets.length,supported:plan.facets.filter(facet=>facet.status==='supported').length,limited:plan.facets.filter(facet=>facet.status==='limited').length,unavailable:plan.facets.filter(facet=>facet.status==='unavailable').length};
 }

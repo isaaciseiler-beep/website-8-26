@@ -9,7 +9,7 @@ describe('published project evidence exports', () => {
     const body=(result.data as {body:string}).body;
     expect(body).toContain('constituent cases opened: 550');
     expect(body).toContain('constituent responses: 9,569');
-    expect(body).toContain('The numbers belonged to the full team.');
+    expect(body).toContain('The numbers belong to the full team.');
     expect(markdown(`/projects/${id}`)).toContain('constituent cases opened: 550');
   });
   it('finds a project by a published metric while keeping search results concise', () => {
