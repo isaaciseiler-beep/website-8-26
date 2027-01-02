@@ -105,6 +105,7 @@ const VIEWS: Array<[pattern: RegExp, answer: string, id: string]> = [
 
 // Checked in order. A string points to a published brief. A broad topic gives way to a project that matches better.
 const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boolean]> = [
+  [/\b(?:speaks?|know|fluent|languages?|bilingual)\b.*\b(?:mandarin|chinese|languages?|speaks?)\b/, { answer: "No idea, but he did spend a Fulbright year in Taiwan." }],
   // The jobs the résumé leaves out.
   [/\b(?:(?:head )?teaching assistant|(?:a|the|head) ta)\b/, assisting],
   [/\bisaac seiler strategies\b|\bconsult(?:ancy|ing|ant)\b|\bdamikolas\b|\btustin\b|\b(?:own|start\w*|found\w*) (?:a |his own |any )?(?:company|business|firm)\b/, consulting],
