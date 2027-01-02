@@ -160,7 +160,7 @@ const DEEPER: Record<string, Ready[]> = {
   ],
   [THESIS]: [
     say("Why did Isaac find newsrooms can’t hire?", "Journalism has been insecure work for decades. Rural newsrooms also hesitate to hire graduates from the cities because of political differences."),
-    say("What did Isaac hear on Google’s news deals?", "Doubts that they last. One journalist called the News Media Bargaining Code, which gets platforms to pay for news, “a bit of a sugar hit rather than the path to sustainability.”"),
+    say("What did Isaac hear on Google’s news deals?", "Doubts that they last. One former journalist called the News Media Bargaining Code, which gets platforms to pay for news, “a bit of a sugar hit rather than the path to sustainability.”"),
     say("Where can I read Isaac’s local news thesis?", "It’s called Holding the Line, and the whole thing is linked at the end of the project’s page."),
   ],
 };
