@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import AskBox, { forgetConversation } from "@/components/AskBox";
 import { OPENING, READY, readyFor } from "@/lib/aboutTalk";
 import { education, honors, roles } from "@/lib/resume";
-import { ABOUT_SETS } from "@/lib/suggestions";
+import { ABOUT_SETS, projectAsks } from "@/lib/suggestions";
 import { loadLive } from "@/lib/live";
 import { ABOUT_PHOTO } from "@/lib/siteIdentity.mjs";
 
@@ -35,17 +35,32 @@ describe("About as a conversation", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(4200); });
     OPENING.paragraphs!.slice(1).forEach(line => expect(screen.getByText(line)).toBeTruthy());
     expect(screen.getAllByRole("button", { name: /\?$/ }).map(button => button.textContent)).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
-    const rest = [...READY];
-    while (rest.length) {
-      const button = screen.getAllByRole("button", { name: /\?$/ }).find(one => rest.some(({ ask }) => ask === one.textContent))!;
-      const [ready] = rest.splice(rest.findIndex(({ ask }) => ask === button.textContent), 1);
-      fireEvent.click(button);
-      await settle();
+    for (const ready of READY) {
+      const button = screen.queryByRole("button", { name: ready.ask });
+      const box = screen.getByRole("textbox");
+      if (button) fireEvent.click(button); else { fireEvent.change(box, { target: { value: ready.ask } }); fireEvent.keyDown(box, { key: "Enter" }); }
+      // The second and third waits are for the questions, which cross only after the answer has been drawn.
+      await settle(); await settle(); await settle();
       const answer = [...document.querySelectorAll(".ask-reply")].at(-1)!.textContent!;
       (ready.rows ? ready.rows.map(({ name, full }) => full ?? name) : [ready.text]).forEach(words => expect(answer).toContain(words));
+      expect(screen.queryByRole("button", { name: ready.ask })).toBeNull();
     }
     expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(3);
     expect(fetching.mock.calls.filter(([url]) => url !== "/api/contact")).toEqual([]);
+  });
+
+  it("offers what follows from an answer the AI wrote to a typed question", async () => {
+    fetching.mockImplementation(async () => new Response(JSON.stringify({ message: "The child labor story, in The New York Times and Reuters.", previews: [{ url: "/projects/congressional-office-setup-100-day-report", title: "Congress", site: "Work" }] })));
+    render(talk());
+    const box = screen.getByRole("textbox");
+    fireEvent.change(box, { target: { value: "whats the most significant coverage he secured" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    await settle(); await settle(); await settle();
+    expect(said()).toContain("The child labor story");
+    const own = projectAsks("congressional-office-setup-100-day-report").map(({ ask }) => ask);
+    const offered = screen.getAllByRole("button", { name: /\?$/ }).map(button => button.textContent!);
+    expect(offered).toHaveLength(3);
+    for (const ask of offered) expect(own).toContain(ask);
   });
 
   it("gives the same answer when the question is typed", async () => {

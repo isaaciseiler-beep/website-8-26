@@ -6,7 +6,8 @@ import { resetMind } from "@/lib/chatMind";
 import * as engines from "@/lib/localEngine";
 import { holdsUp, planLocal, subjectOf } from "@/lib/localNotes";
 import { PUBLISHED_BRIEFS } from "../../server/written";
-import { typedAnswer } from "@/lib/suggestions";
+import { OPENING, READY } from "@/lib/aboutTalk";
+import { projectAsks, typedAnswer } from "@/lib/suggestions";
 import * as voice from "@/lib/voice";
 
 const offer = { kind: "webgpu" as const, name: "LFM2.5", size: "about 700 MB", model: "m" };
@@ -65,6 +66,22 @@ it("keeps local questions off the network, and out of what the hosted chat sees 
   expect(JSON.parse(sent).messages.filter(({ role }: { role: string }) => role === "user").map(({ content }: { content: string }) => content)).toEqual(["Who is Isaac?", "A public question"]);
   expect(sent).not.toContain("secret");
 }, 20000);
+
+it("offers what follows from an answer written on the computer, on About too", async () => {
+  reply.mockResolvedValue("There were 20 educators in the Taiwan lab.");
+  render(<MemoryRouter><AskBox talk={{ opening: OPENING, ready: READY }} /></MemoryRouter>);
+  say("What did Isaac study?");
+  await settled();
+  await change();
+  await screen.findByText(/on your computer now/, {}, { timeout: 8000 });
+  fetcher.mockClear();
+  say("How many teachers were in the Taiwan lab?");
+  await screen.findByText(/^There were 20 educators/, {}, { timeout: 6000 });
+  await settled();
+  const own = projectAsks("fulbright-focus-group-sponsored-by-openai").map(({ ask }) => ask);
+  await waitFor(() => { const asks = screen.getAllByRole("button", { name: /\?$/ }).map(button => button.textContent!); expect(asks).toHaveLength(3); for (const ask of asks) expect(own).toContain(ask); }, { timeout: 3000 });
+  expect(fetcher).not.toHaveBeenCalled();
+}, 25000);
 
 it("never hands a failed local question to the hosted chat", async () => {
   reply.mockRejectedValue(new Error("out of memory"));

@@ -142,65 +142,89 @@ const common = new Map<string, number>();
 gists.forEach(({ all }) => all.forEach(word => common.set(word, (common.get(word) ?? 0) + 1)));
 /** A word few answers share says more about the subject than one they all do. */
 const weight = (word: string) => Math.log(1 + gists.size / (common.get(word) ?? gists.size));
-const shared = (said: Set<string>, words: Set<string>) => [...words].reduce((sum, word) => sum + (said.has(word) ? weight(word) : 0), 0);
-/** Below this, what two things share is chance. */
-const ALIKE = 5;
+const total = (words: Set<string>) => [...words].reduce((sum, word) => sum + (common.has(word) ? weight(word) : 0), 0);
+/** From 0 to 1, how much of the same thing two texts say. A long answer doesn't win just by having more words. */
+const alike = (said: Set<string>, words: Set<string>) => {
+  const both = [...words].filter(word => said.has(word)), size = Math.sqrt(total(said) * total(words));
+  // One word in common can be chance.
+  return both.length < 2 || !size ? 0 : total(new Set(both)) / size;
+};
+/** Below these, what two texts share is chance. A link under the answer already says which project it is. */
+const ALIKE = .25, LINKED = .1;
 
 /** A line of the conversation, as far as choosing the next question goes. */
 export interface Said { from: "visitor" | "site"; text?: string; card?: LinkPreview; view?: LiveName }
+/** A question and everything said back to it. */
+type Turn = Said[];
+const turnsOf = (thread: Said[]) => thread.reduce<Turn[]>((turns, line) => {
+  if (line.from === "visitor" || !turns.length) turns.push([line]); else turns.at(-1)!.push(line);
+  return turns;
+}, []);
 /**
- * One question to go on with, always one that has a written answer. It follows from the last answer and goes deeper into the same project,
- * and leaves for another only when that one has run out. Nothing asked or already told comes back, and when nothing is left there is none.
+ * What a turn was about: the written question it asked or answered, and the project. Someone who types, and an AI that answers in its own words,
+ * rarely use the words of a written question, so the project comes from the link under the answer, or else from what was said, and the question is the one it says most of.
  */
-export function followUp(thread: Said[], page?: string): Ready | undefined {
+function about(turn: Turn): { last?: Entry; topic?: string } {
+  const question = turn[0].from === "visitor" ? entry(turn[0].text ?? "") : undefined;
+  const last = question ?? [...entries.values()].find(({ one }) => turn.some(({ from, text, view }) => from === "site" && (text && plain(text) === plain(one.text) || view && view === one.view)));
+  const linkedTo = turn.map(({ card }) => projectOf(card)).filter(Boolean).pop();
+  if (last) return { last, topic: last.project ?? linkedTo };
+  const words = gist(turn.map(({ text }) => text ?? "").join(" "));
+  const near = [...entries.values()].filter(({ project }) => !linkedTo || project === linkedTo).map(({ one, project }) => ({ one, project, score: alike(words, gists.get(one)!.all) })).sort((a, b) => b.score - a.score)[0];
+  return near.score > (linkedTo ? LINKED : ALIKE) ? { last: near, topic: near.project ?? projectOf(near.one.card) } : { topic: linkedTo };
+}
+
+/**
+ * Questions to go on with, the best first, always ones that have a written answer. They follow from the last answer and go deeper into the same project,
+ * and leave for another only when that one has run out. Nothing asked or already told comes back, and when nothing is left there are none.
+ * `also` has the general questions of the page, for when the conversation isn't about any project.
+ */
+export function followUps(thread: Said[], count: number, { page, also = [] }: { page?: string; also?: Ready[] } = {}): Ready[] {
+  const turns = turnsOf(thread).map(about);
   const texts = new Set(thread.flatMap(({ text }) => text ? [plain(text)] : []));
   const views = new Set(thread.flatMap(({ view }) => view ?? []));
   const heard = gist(thread.filter(({ from }) => from === "site").map(({ text }) => text ?? "").join(" "));
-  const told = new Set(thread.flatMap(({ from, text }) => from === "visitor" && text ? TOLD[entry(text)?.one.ask ?? ""] ?? [] : []).map(plain));
-  const fresh = ({ ask, text, view }: Ready) => {
+  const told = new Set(turns.flatMap(({ last }) => last ? [last.one.ask, ...TOLD[last.one.ask] ?? []] : []).map(plain));
+  const talked = new Set(turns.map(({ topic }) => topic));
+  const fresh = ({ one: { ask, text, view, card }, project }: Entry) => {
     if (texts.has(plain(ask)) || texts.has(plain(text)) || told.has(plain(ask)) || view && views.has(view)) return false;
+    // A general question about a project has nothing new once that project has come up.
+    if (!project && talked.has(projectOf(card) ?? "none")) return false;
     // In other words, it may have been said already.
     const words = [...gists.get(entry(ask)!.one)!.text];
     return Boolean(view) || words.filter(word => heard.has(word)).length < words.length * .75;
   };
   const here = page && ASKED_PROJECTS.includes(page) ? page : undefined;
-  const offer = (ask: string): Ready | undefined => {
-    const found = entry(ask);
-    return found && fresh(found.one) ? found.project && found.project !== here ? linked(found.project, found.one.ask) : found.one : undefined;
-  };
-  const first = (asks: string[]) => { for (const ask of asks) { const one = offer(ask); if (one) return one; } };
-
-  const asked = thread.map(({ from }) => from).lastIndexOf("visitor");
-  const turn = thread.slice(Math.max(0, asked));
-  const words = gist(turn.map(({ text }) => text ?? "").join(" "));
-  const question = turn[0]?.from === "visitor" ? entry(turn[0].text ?? "") : undefined;
-  // Typed in other words, a written answer is still known by what it says.
-  const last = question ?? [...entries.values()].find(({ one }) => turn.some(({ from, text, view }) => from === "site" && (text && plain(text) === plain(one.text) || view && view === one.view)));
-  const like = (asks: Ready[]) => asks.filter(fresh).map(one => ({ one, score: shared(words, gists.get(entry(one.ask)!.one)!.all) })).sort((a, b) => b.score - a.score)[0];
-  const closest = () => {
-    const best = ASKED_PROJECTS.map(id => ({ id, score: Math.max(...projectAsks(id).map(one => shared(words, gists.get(one)!.all))) })).sort((a, b) => b.score - a.score)[0];
-    return best.score > ALIKE ? best.id : undefined;
-  };
-  const earlier = () => thread.slice(0, asked).map(({ from, text, card }) => projectOf(card) ?? (from === "visitor" && text ? entry(text)?.project : undefined)).filter(Boolean).pop();
-  const topic = last?.project ?? turn.map(({ card }) => projectOf(card)).filter(Boolean).pop() ?? (last ? undefined : closest() ?? earlier() ?? here);
-
-  if (last) {
-    const seen = new Set([plain(last.one.ask)]), line = [last.one.ask];
-    for (const ask of line) {
-      const next = (NEXT[entry(ask)!.one.ask] ?? []).filter(to => !topic || entry(to)?.project === topic || to === "Can I guess Isaac’s top AI states?");
-      const one = first(next);
-      if (one) return one;
-      for (const to of next) if (!seen.has(plain(to))) { seen.add(plain(to)); line.push(to); }
+  const found: Ready[] = [], taken = new Set<string>();
+  const offer = (asks: string[]) => {
+    for (const ask of asks) {
+      const next = entry(ask);
+      if (found.length >= count || !next || taken.has(plain(ask)) || !fresh(next)) continue;
+      // Two that show the same picture are one too many.
+      if (next.one.view && found.some(({ view }) => view === next.one.view)) continue;
+      taken.add(plain(ask));
+      found.push(next.project && next.project !== here ? linked(next.project, next.one.ask) : next.one);
     }
+  };
+  const named = (ready: Ready[]) => ready.map(({ ask }) => ask);
+
+  const { last, topic: now } = turns.at(-1) ?? {};
+  const topic = now ?? (last ? undefined : turns.map(({ topic: one }) => one).filter(Boolean).pop() ?? here);
+  const seen = new Set(last && [plain(last.one.ask)]), line = last ? [last.one.ask] : [];
+  for (const ask of line) {
+    const next = (NEXT[entry(ask)!.one.ask] ?? []).filter(to => !topic || entry(to)?.project === topic || to === "Can I guess Isaac’s top AI states?");
+    offer(next);
+    // Past the first step it is about some project, and that one's turn comes below.
+    if (!topic) break;
+    for (const to of next) if (!seen.has(plain(to))) { seen.add(plain(to)); line.push(to); }
   }
-  if (topic) {
-    // The AI's own words have no place in the map, so what they share with a written answer decides.
-    const near = last ? undefined : like(projectAsks(topic));
-    const one = near && near.score > ALIKE ? offer(near.one.ask) : first(projectAsks(topic).map(({ ask }) => ask));
-    if (one) return one;
-  }
-  return first([...topic ? BRIDGES[topic] : [], ...here && here !== topic ? projectAsks(here).map(({ ask }) => ask) : [], ...LEADS.map(({ ask }) => ask)]);
+  if (topic) offer([...named(projectAsks(topic)), ...BRIDGES[topic]]);
+  offer(named(also));
+  if (here && here !== topic) offer(named(projectAsks(here)));
+  offer(named(LEADS));
+  return found;
 }
+export const followUp = (thread: Said[], page?: string, also?: Ready[]): Ready | undefined => followUps(thread, 1, { page, also })[0];
 
 /** For the tests: each question and what it leads to. */
 export const MAP = { NEXT, BRIDGES, TOLD, knows: (ask: string) => entry(ask)?.one.ask === ask };
