@@ -37,11 +37,11 @@
 .live-rows .live-row { position: absolute; inset: 0 0 auto; transform: translateY(calc(var(--place) * 36px)); transition: transform 520ms cubic-bezier(.3, 0, .1, 1), opacity 300ms linear 80ms, visibility 0s; }
 .live-rows .live-row[aria-hidden] { visibility: hidden; opacity: 0; transition-delay: 0s, 0s, 520ms; }
 
-/* A job is a bar of whole years. */
-.live-career-plot > span { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); height: 22px; align-items: center; }
-.live-career-plot i { height: 16px; margin-right: 3px; border-radius: 4px; background: hsl(var(--foreground)); opacity: var(--near); transition: opacity 140ms linear; }
+/* A job is a bar from its first month to its last. */
+.live-career-plot > span { display: grid; grid-template-columns: repeat(calc(var(--years) * 12), minmax(0, 1fr)); height: 22px; align-items: center; }
+.live-career-plot i { height: 16px; border-radius: 4px; background: hsl(var(--foreground)); opacity: var(--near); transition: opacity 140ms linear; }
 /* This one is still going. */
-.live-career-plot i[data-now] { margin-right: 0; background: linear-gradient(90deg, hsl(var(--foreground)) 45%, transparent); }
+.live-career-plot i[data-now] { background: linear-gradient(90deg, hsl(var(--foreground)) var(--solid), transparent); }
 .ask-reply[data-waited] .live-career:not([data-old]) i { animation: live-reach 560ms var(--motion-ease) calc(300ms + var(--turn) * 50ms) backwards; transform-origin: left; }
 @keyframes live-reach { from { transform: scaleX(0); } }
 .live-years span { transition: color 140ms linear; }
@@ -75,11 +75,13 @@
 
 /* One huge number, and the next one waiting beside it, past the edge. */
 .live-figures { container-type: inline-size; }
-.live-figures-frame { overflow: hidden; margin-inline: calc(-1 * var(--home-edge, 0px)); padding-left: var(--home-edge, 0px); font-variant-numeric: normal; }
+/* Words fade away before they reach what is beside them. The left fade fits in the margin, so nothing at rest is under it, and the right one starts where the widest number ends. */
+.live-figures-frame { overflow: hidden; margin-inline: calc(-1 * var(--home-edge, 0px)); padding-left: var(--home-edge, 0px); font-variant-numeric: normal; --gone: linear-gradient(90deg, transparent 4px, #000 var(--home-edge, 24px), #000 calc(100% - var(--fade, 34px)), transparent calc(100% - 6px)); -webkit-mask-image: var(--gone); mask-image: var(--gone); }
 .live-figures-frame > div { position: relative; display: flex; gap: 32px; width: max-content; will-change: transform; }
 .live-figures-frame span { font-size: clamp(88px, 33cqw, 152px); line-height: 1; letter-spacing: -.06em; white-space: nowrap; }
 
 /* A quote is read, so it wraps, and most of its row is its own. */
+.live-figures[data-words] { --fade: 76px; }
 .live-figures[data-words] .live-figures-frame span { width: min(86cqw, 420px); font-size: 26px; line-height: 32px; letter-spacing: -.02em; white-space: normal; text-wrap: pretty; }
 
 /* The country in squares. The picked one stands clear of the rest. */
@@ -104,13 +106,16 @@
 .live-products img[data-fit="soft"] { scale: 1.3; filter: blur(28px); }
 
 /* Newsrooms in large type, and the lit one's story. */
-.live-press > div { display: grid; justify-items: start; }
-.live-press button { --outlet-height: 30px; min-height: 44px; font-size: 28px; line-height: 40px; letter-spacing: -.03em; opacity: .3; transition: opacity 200ms linear; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.live-press button[aria-pressed="true"] { opacity: 1; }
-.live-press a { display: block; min-height: 44px; padding-top: 10px; color: hsl(var(--foreground) / var(--quiet)); animation: ask-appear 260ms linear; }
-.live-press a > span:not(.sr-only) { white-space: nowrap; }
-.live-press a svg { display: inline; margin-left: 3px; vertical-align: -2px; }
-@media (hover: hover) { .live-press a:hover { color: hsl(var(--foreground)); } }
+.live-press-names { display: grid; justify-items: start; }
+.live-press-names a { display: flex; align-items: center; min-height: 44px; font-size: 24px; line-height: 40px; letter-spacing: -.03em; opacity: .42; transition: opacity 200ms linear; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.live-press-names a[data-on] { opacity: 1; }
+.live-press .news-outlet { height: auto; }
+.live-press .news-outlet svg { height: var(--outlet-tall) !important; transform: translateY(var(--outlet-drop)); }
+.live-press-story { display: grid; padding-top: 2px; }
+.live-press-story a { grid-area: 1 / 1; justify-self: start; min-height: 44px; padding-top: 8px; opacity: 0; visibility: hidden; }
+.live-press-story a[data-on] { opacity: 1; visibility: visible; transition: opacity 200ms linear; }
+.live-press-story span { white-space: nowrap; }
+.live-press-story svg { display: inline; margin-left: 3px; vertical-align: -2px; opacity: var(--quiet); }
 
 /* A poll. */
 .live-guess-pair { display: grid; gap: 6px; animation: ask-appear 260ms linear; }

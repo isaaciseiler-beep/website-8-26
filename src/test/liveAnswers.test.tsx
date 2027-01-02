@@ -10,6 +10,8 @@ import StateTable from "@/components/live/StateTable";
 import { ranked } from "@/lib/aiIndexFindings";
 import { READY } from "@/lib/aboutTalk";
 import { byAsk, HOME_SETS, projectSets, typedAnswer } from "@/lib/suggestions";
+import { experienceEntries } from "@/lib/experience";
+import { roleMonths, roles } from "@/lib/resume";
 import { projectItems } from "@/lib/siteContent";
 
 const { report: Report, story: Story, start: Start, quotes: Quotes, products: Products } = views;
@@ -41,6 +43,19 @@ describe("answers to touch", () => {
     const jobs = screen.getByRole("slider");
     fireEvent.keyDown(jobs, { key: "End" });
     expect(jobs).toHaveAttribute("aria-valuetext", "Institute for Nonprofit News, Digital Ecosystems Research, 2021–2022");
+  });
+  it("draws each job from its first month to its last, as the site's own record has them", () => {
+    const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const said = (date?: string) => date && `${names[Number(date.slice(5)) - 1]} ${date.slice(0, 4)}`;
+    const periods = experienceEntries.map(({ period }) => period);
+    for (const [name, { from, to }] of Object.entries(roleMonths)) {
+      expect(roles.map(role => role.name)).toContain(name);
+      expect(periods.some(period => period.includes(to ? `${said(from)}-${said(to)}` : `${said(from)}`)), name).toBe(true);
+    }
+    const { container } = render(<Career {...props} />);
+    const bars = [...container.querySelectorAll<HTMLElement>(".live-career-plot i")].map(bar => bar.style.gridColumn);
+    expect(bars.at(-1)).toBe("12 / 22"); // December 2021 through September 2022
+    expect(bars[3]).toBe("54 / 56"); // June and July 2025
   });
   it("shows one number at a time, and a tap goes on", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
@@ -75,10 +90,20 @@ describe("answers to touch", () => {
     expect(screen.getByRole("status")).toHaveTextContent(`${count} of 56 show employee training`);
     expect(document.querySelectorAll(".live-squares [data-on]")).toHaveLength(count);
   });
-  it("opens the story of the newsroom that was tapped", () => {
+  it("lights the newsroom that was tapped, then opens its story", () => {
     render(<Story {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "The New York Times" }));
-    expect(screen.getByRole("link")).toHaveAttribute("href", expect.stringContaining("nytimes.com"));
+    const paper = screen.getByRole("link", { name: /The New York Times/ });
+    expect(paper).toHaveAttribute("href", expect.stringContaining("nytimes.com"));
+    const opened = vi.fn();
+    const stay = (event: Event) => { if (!event.defaultPrevented) opened(); event.preventDefault(); };
+    window.addEventListener("click", stay);
+    fireEvent.click(paper);
+    expect(opened).not.toHaveBeenCalled();
+    expect(paper).toHaveAttribute("data-on");
+    expect(document.querySelector(".live-press-story [data-on]")).toHaveAttribute("href", paper.getAttribute("href"));
+    fireEvent.click(paper);
+    expect(opened).toHaveBeenCalledOnce();
+    window.removeEventListener("click", stay);
   });
   it("has every quote and every product, and doors that ask", () => {
     render(<Quotes {...props} />);
