@@ -99,6 +99,14 @@ describe("published project pages", () => {
     fireEvent.click(screen.getByRole("button", { name: /Utah/ }));
     expect(screen.getByText("Workforce")).toBeInTheDocument();
   });
+  it("lists everyone interviewed for the thesis, and opens a finding in full", () => {
+    open("senior-thesis-local-journalism");
+    fireEvent.click(screen.getByRole("button", { name: "Show all 17" }));
+    fireEvent.click(screen.getByRole("button", { name: /^William/ }));
+    expect(screen.getByText(/purchased a news outlet/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Regulation/ }));
+    expect(screen.getByText(/wary of long-term/)).toBeInTheDocument();
+  });
   it("gives the explorer valid passages from the current text", () => {
     for (const project of published) for (const section of project.sections) {
       const question = `${section.heading} in ${project.title}`;

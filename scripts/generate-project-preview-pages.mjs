@@ -294,11 +294,14 @@ const aiIndexSections = ({ sections }) => {
   ];
 };
 
+/** Rows that open on the page are a plain table everywhere else. */
+const withTable = (section) => section.rows ? { ...section, table: { columns: section.rows.columns, rows: section.rows.items.map(({ name, text }) => [name, text]) } } : section;
+
 const enrichedProject = (project) => {
   const override = projectSeo[project.id] ?? {};
   return {
     ...project,
-    sections: project.id === "artificial-intelligence-in-state-government-index" ? aiIndexSections(project) : project.sections,
+    sections: project.id === "artificial-intelligence-in-state-government-index" ? aiIndexSections(project) : project.sections.map(withTable),
     seoTitle: override.title ?? `${project.title} | Isaac Seiler`,
     seoDescription: override.description ?? project.summary,
     seoImage: projectPrimaryImage(project),
