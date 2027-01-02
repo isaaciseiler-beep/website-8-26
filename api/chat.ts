@@ -12,7 +12,7 @@ import {
   type AssistantIntent,
   type NormalizedPageContext,
 } from "../server/assistant.js";
-import { asksForView, BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, dropClosingOffer, ownWords, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
+import { asksForView, BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, dropClosingOffer, dropUnasked, ownWords, settledAnswer, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
 import { asTapback, curly, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
 import { linkPreviews, pageAsked } from "../server/link-previews.js";
 import { ANSWER_CHOICES } from "../src/lib/answerChoices.js";
@@ -412,12 +412,14 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     // Tests that ask for one AI by name get that one.
     const comparing = process.env.VERCEL_ENV === "preview" && Boolean(body.mind);
     // Every paid call comes out of the day's budget first. One place covers Jev and the first AI, and a second AI needs its own.
-    let paid = allowed && await takeAiCall();
+    const told = messages.filter((message) => message.role === "assistant").map((message) => message.content).join(" ");
+    const settled = brief ? settledAnswer(latestMessage.content, told) : undefined;
+    let paid = allowed && !settled && await takeAiCall();
     const matched = brief && paid && !comparing && !wanted && !wantsToWrite(latestMessage.content) ? await jevAnswer(latestMessage.content, userMessages[turn - 1]?.content, body.shown) : undefined;
     // "Most significant coverage?" wants a pick and a reason, not the list of who covered what.
     const answer = matched && asksForView(latestMessage.content) && !SETTLES_IT.has(matched) ? undefined : matched;
     const jevMs = Date.now() - jevStarted;
-    for (const mind of answer ? [] : minds) {
+    for (const mind of answer || settled ? [] : minds) {
       if (!paid && !(paid = await takeAiCall())) break;
       paid = false;
       try {
@@ -444,13 +446,13 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     let sources: Array<{ id: string; title: string; url?: string }> = brief && !draft.evidence_ids.length ? [] : sourcePayload(retrieved, draft.evidence_ids);
     if (brief && responseMode === "fallback") {
       const hello = smallTalk(latestMessage.content, turn);
-      const published: ReturnType<typeof buildBriefAnswer> = hello ? { answer: hello } : buildBriefAnswer(latestMessage.content, intent, onScreen?.id, turn, messages.filter((message) => message.role === "assistant").map((message) => message.content).join(" "), wanted);
+      const published: ReturnType<typeof buildBriefAnswer> = hello ? { answer: hello } : buildBriefAnswer(latestMessage.content, intent, onScreen?.id, turn, told, wanted);
       draft.answer = published.answer;
       sources = published.source ? [published.source] : [];
     }
     // The page shows the written answer itself. Only a tab from before that answer existed shows these words.
     if (answer) { draft.answer = `There’s an answer for that. Ask “${ANSWER_CHOICES[answer].ask}”`; sources = []; }
-    if (brief) draft.answer = curly(fitBrief(responseMode === "reasoning" ? ownWords(dropClosingOffer(draft.answer)) : draft.answer, responseMode === "reasoning" ? CHAT_MAX_CHARS : BRIEF_MAX_CHARS));
+    if (brief) draft.answer = curly(fitBrief(responseMode === "reasoning" ? ownWords(dropUnasked(dropClosingOffer(draft.answer))) : draft.answer, responseMode === "reasoning" ? CHAT_MAX_CHARS : BRIEF_MAX_CHARS));
     // Asking to write starts a note, one question at a time. It is offered only to someone who wants to reach Isaac.
     const contact = !brief ? undefined : wantsToWrite(latestMessage.content) ? "form"
       : intent === "availability" || /\b(?:send|leave|drop|write|pass on|pass along) (?:Isaac |them |him )?(?:a |an )?(?:note|message|email)\b/i.test(draft.answer) ? "offer" : undefined;

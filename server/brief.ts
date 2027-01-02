@@ -4,7 +4,7 @@ import { SITE_NOTES } from "./site-notes.js";
 import { specifics } from "./written.js";
 
 export { wantsToWrite } from "../src/lib/wantsToWrite.js";
-export { asksForView, buildBriefAnswer, isPuzzled, isUnknown, projectOnScreen, PUBLISHED_BRIEFS, smallTalk, type BriefAnswer } from "./written.js";
+export { asksForView, buildBriefAnswer, isPuzzled, isUnknown, projectOnScreen, PUBLISHED_BRIEFS, settledAnswer, smallTalk, type BriefAnswer } from "./written.js";
 
 /** A set reply is a text message, so it stays about that long. */
 export const BRIEF_MAX_CHARS = 320;
@@ -84,6 +84,10 @@ export const ownWords = (value: string) => value
   .replace(new RegExp(`\\b${SITE} (?:doesn['’]t|does not|don['’]t|do not|never) (?:actually |really )?(?:says?|states?) (?:that )?(?=(?:he|isaac)\\b)`, "gi"), "I don’t know if ")
   .replace(new RegExp(`\\bnot something ${SITE} (?:says?|mentions?|covers?)\\b`, "gi"), "not something I know")
   .replace(/\bthe notes\b/g, "the pages").replace(/\bThe notes\b/g, "The pages");
+
+/** "I wouldn't call him a coder." Nobody asked what he isn't. Never the first sentence, which is the answer. */
+export const dropUnasked = (value: string) => value.trim().split(/(?<=[.!?])\s+(?=[A-Z“"'])/)
+  .filter((sentence, at) => !at || !/^(?:(?:but|and|still|that said),? )?(?:i wouldn['’]t (?:put|call|describe|cast|hire|pick)|i(?:['’]d| would) not (?:put|call|describe|cast)|he(?:['’]s| is) (?:not|no) an? |he isn['’]t an? )/i.test(sentence)).join(" ");
 
 /** "If you want, I can look at a draft." The model is told not to, and still does. */
 const CLOSING_OFFER = /^(?:(?:and|but|so) )?(?:if you(?:['’]d)? (?:want|like|share|send|paste|tell)\b[^.!?]*,? i(?:['’]ll| can| could|['’]d be happy to|['’]m happy to)\b|(?:do you )?want me to\b|would you like me to\b)/i;

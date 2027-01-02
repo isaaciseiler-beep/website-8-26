@@ -1,6 +1,8 @@
 // @vitest-environment node
-import { expect, it } from "vitest";
-import { ownWords, asksForView, buildBriefAnswer, chatInstructions, isUnknown } from "../../server/brief";
+import { afterEach, expect, it, vi } from "vitest";
+import chatHandler from "../../api/chat";
+import type { ApiRequest, ApiResponse } from "../../server/http";
+import { asksForView, buildBriefAnswer, chatInstructions, dropUnasked, isUnknown, ownWords, settledAnswer } from "../../server/brief";
 import { curly } from "../../server/chat-manner";
 import { getKnowledgeChunks } from "../../server/knowledge";
 import { holdsUp, planLocal } from "@/lib/localNotes";
@@ -63,4 +65,28 @@ it("never hides behind the site", () => {
     ["The site has every photo.", "The site has every photo."],
   ]) expect(ownWords(raw)).toBe(better);
   expect(said("does he speak mandarin")).toBe("No idea, but he did spend a Fulbright year in Taiwan.");
+});
+
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+it.each([
+  ["who is he voting for", /^That one’s Isaac’s to answer\. I just work here\.$/],
+  ["is Isaac a democrat?", /^That one’s Isaac’s to answer/],
+  ["is he more of a policy person or a tech person", /overlap is the point/],
+  ["what would he be good at on a small startup team", /nobody owns it yet/],
+])("answers %s itself, without calling an AI", async (question, expected) => {
+  for (const key of ["MISTRAL_API_KEY", "TINKER_API_KEY", "TYPESAFE_API_KEY"]) vi.stubEnv(key, "test-only");
+  vi.spyOn(console, "info").mockImplementation(() => undefined);
+  const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+  let sent = "";
+  await chatHandler({ method: "POST", body: { brief: true, messages: [{ role: "user", content: question }] } } as ApiRequest, { statusCode: 0, setHeader: () => undefined, end: (text: string) => { sent = text; } } as unknown as ApiResponse);
+  expect(JSON.parse(sent).message).toMatch(expected);
+  expect(fetcher).not.toHaveBeenCalled();
+  expect(said(question)).toMatch(expected);
+});
+it("leaves fair questions about politics and teams alone", () => {
+  for (const question of ["did he work for democrats", "how did he get into politics", "what campaigns did he work on", "who should I vote for", "did he lead a team", "what did he do in congress"]) expect(settledAnswer(question), question).toBeUndefined();
+});
+it("drops what nobody asked about what he isn't", () => {
+  expect(dropUnasked("He’d keep the team moving. I wouldn’t put him in the seat that builds the core product, but he’d help.")).toBe("He’d keep the team moving.");
+  expect(dropUnasked("He isn’t a coder by trade. He writes.")).toBe("He isn’t a coder by trade. He writes.");
 });
