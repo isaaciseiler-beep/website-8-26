@@ -31,7 +31,7 @@ import CornerClose from "@/components/CornerClose";
 import LinkCard from "@/components/LinkCard";
 import MindPane, { MindButton, MindSwitch } from "@/components/MindPane";
 import VoiceNote from "@/components/VoiceNote";
-import VoiceWave, { type Voice, type VoiceStage } from "@/components/VoiceWave";
+import VoiceWave, { type VoiceStage } from "@/components/VoiceWave";
 import "./ask-box.css";
 
 /** What can be tapped under the newest message. */
@@ -286,7 +286,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   const [spoken, setSpoken] = useState(false);
   /** A note to Isaac that is being written, one answer at a time. */
   const [draft, setDraft] = useState<NoteDraft | null>(() => kept.draft);
-  const sounding = useRef<Voice>({ level: 0, tone: [0, 0, 0] });
+  const loudness = useRef(0);
   const [note, setNote] = useState("");
   const recording = useRef<ReturnType<typeof listen> | null>(null);
   const [canRecord] = useState(voiceSupported);
@@ -812,7 +812,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     setVoice("asking");
     const session = recording.current = listen({
       onStart: () => setVoice("listening"),
-      onLevel: (level, tone) => { sounding.current = { level, tone }; },
+      onLevel: level => { loudness.current = level; },
       onWriting: () => setVoice("writing"),
     });
     try {
@@ -827,7 +827,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     } catch (error) {
       if (mounted.current && error instanceof VoiceError) setNote(VOICE_NOTES[error.problem]);
     } finally {
-      sounding.current = { level: 0, tone: [0, 0, 0] };
+      loudness.current = 0;
       recording.current = null;
       if (mounted.current) setVoice("off");
     }
@@ -943,7 +943,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
             enterKeyHint="send"
           />
           {hint && !question && <span className="ask-box-prompt" aria-hidden="true"><span key={hint}>{hint}</span></span>}
-          {canSpeak && <VoiceWave stage={voice} voice={sounding} />}
+          {canSpeak && <VoiceWave stage={voice} level={loudness} />}
           <MindButton shown={mindShown} open={paneOpen} onPress={() => setPane(open => !open)} />
           {canRecord && (
             <button type="button" className="ask-box-mic" data-shown={canSpeak || undefined} aria-hidden={!canSpeak} data-voice={voice} disabled={!canSpeak || voice === "writing"} onClick={() => void speak()}

@@ -44,7 +44,7 @@
 .ask-box-form button:focus-visible { background: hsl(var(--foreground) / .12); }
 .ask-box-stop { fill: currentColor; animation: ask-appear var(--motion-base) var(--motion-ease) both; }
 .ask-box-form[data-busy] .ask-box-prompt span { animation-delay: 200ms; }
-/* While it listens, the bar is the voice: strands drawn from the mic to the arrow. */
+/* While it listens, the bar is the voice: one line that swells with it. */
 .ask-box-wave { position: absolute; inset: 0 var(--side) 0 var(--lead); width: calc(100% - var(--side) - var(--lead)); height: 100%; opacity: 0; transition: opacity 320ms var(--motion-ease); pointer-events: none; }
 .ask-box-wave[data-on] { opacity: 1; }
 .ask-box-form textarea, .ask-box-prompt { transition: opacity 180ms var(--motion-ease), height var(--motion-base) var(--motion-ease); }
