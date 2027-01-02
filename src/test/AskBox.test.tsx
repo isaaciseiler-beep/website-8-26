@@ -207,7 +207,7 @@ it("shows the written answer the server recognized, and says which ones it has h
   fireEvent.change(input(), { target: { value: "and another thing entirely" } });
   fireEvent.submit(input().closest("form")!);
   expect(await screen.findByText("Plain words.", {}, { timeout: 6000 })).toBeInTheDocument();
-  expect(JSON.parse(fetcher.mock.calls.at(-1)![1].body).shown).toEqual(["How did Isaac score each state?"]);
+  expect(JSON.parse(fetcher.mock.calls.at(-1)![1].body).shown).toEqual(["How did Isaac score each state on AI?"]);
 }, 15000);
 
 it("starts with an empty chat on another page, and leaves a late answer behind", async () => {

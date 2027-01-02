@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { HEADINGS } from "@/lib/aiIndexFindings";
 import { hiddenProjectIds, projectItems } from "@/lib/siteContent";
 import { partOnScreen, ROWS } from "@/lib/suggestionPlace";
-import { ABOUT_SETS, followUp, HOME_SETS, projectSets, WORK_SETS } from "@/lib/suggestions";
+import { followUp, MAP } from "@/lib/followUp";
+import { ABOUT_SETS, ASKED_PROJECTS, byAsk, HOME_SETS, projectAsks, projectSets, WORK_SETS } from "@/lib/suggestions";
 import { slugify } from "@/pages/project/ProjectLayout";
 
 describe("the questions above the chat box", () => {
@@ -11,13 +12,19 @@ describe("the questions above the chat box", () => {
     for (const sets of [HOME_SETS, WORK_SETS, ABOUT_SETS, ...projects.map(({ id }) => projectSets(id)!)]) {
       const asked = sets.flatMap(({ ready }) => { expect(ready).toHaveLength(ROWS); return ready; });
       expect(new Set(asked.map(({ ask }) => ask)).size).toBe(asked.length);
-      for (const { ask, text } of asked) {
-        expect(ask.split(" ").length, ask).toBeLessThanOrEqual(7);
+      for (const { ask, text } of [...asked, ...ASKED_PROJECTS.flatMap(projectAsks)]) {
+        expect(ask.split(" ").length, ask).toBeLessThanOrEqual(8);
         expect(ask).toMatch(/Isaac/);
         expect(`${ask} ${text}`).not.toMatch(/hillary|scholten/i);
         expect(ask).toMatch(/\?$/);
         expect(text.replace(/“[^”]*”/g, "")).not.toMatch(/\b(?:I|my|she|her)\b|undefined|NaN/);
       }
+    }
+  });
+  it("names its subject, so it makes sense to someone who sees only the question", () => {
+    for (const { ask } of ASKED_PROJECTS.flatMap(projectAsks)) {
+      expect(ask).not.toMatch(/\b(?:the (?:story|sessions|report|rebrand|campaign|data)|about (?:revenue|funding|platforms)|early hunches)\b/i);
+      expect(byAsk(ask)?.ask).toBe(ask);
     }
   });
   it("points at sections that are really on the page, in order", () => {
@@ -40,32 +47,47 @@ it("counts parts past the middle, and reaches the last one at the foot of the pa
 
 describe("the one question after an answer", () => {
   type Lines = Parameters<typeof followUp>[0];
+  const CONGRESS = "congressional-office-setup-100-day-report";
+  const said = (ask: string): Lines => { const { text, card, view } = byAsk(ask); return [{ from: "visitor", text: ask }, { from: "site", text, card, view }]; };
   /** Taps every question offered until there is none. */
   const through = (thread: Lines, page?: string) => {
     const asked: string[] = [];
     for (let next = followUp(thread, page); next && asked.length < 200; next = followUp(thread, page)) {
       asked.push(next.ask);
-      thread = [...thread, { from: "visitor", text: next.ask }, { from: "site", text: next.text, card: next.card }];
+      thread = [...thread, { from: "visitor", text: next.ask }, { from: "site", text: next.text, card: next.card, view: next.view }];
     }
     return asked;
   };
-  const home = HOME_SETS[2].ready[0];
-  const start: Lines = [{ from: "visitor", text: home.ask }, { from: "site", text: home.text, card: home.card }];
+  const own = (id: string) => projectAsks(id).map(({ ask }) => ask);
 
-  it("stays with the project, then moves on, never repeats itself, and ends", () => {
-    const next = followUp(start)!;
-    expect(next.card?.url).toBe(home.card!.url);
-    const asked = through(start);
-    expect(asked).not.toContain(home.ask);
-    expect(new Set(asked).size).toBe(asked.length);
-    expect(asked.length).toBeGreaterThan(6);
-    expect(asked.length).toBeLessThan(40);
-    for (const ask of asked) { expect(ask).toMatch(/Isaac/); expect(ask.split(" ").length).toBeLessThanOrEqual(7); }
+  it("knows every question on its map, and has somewhere to go from each one", () => {
+    for (const [ask, next] of [...Object.entries(MAP.NEXT), ...Object.entries(MAP.TOLD)]) {
+      for (const one of [ask, ...next]) if (one !== "What other jobs has Isaac had?") expect(MAP.knows(one), one).toBe(true);
+      expect(next).not.toContain(ask);
+    }
+    for (const id of ASKED_PROJECTS) { for (const ask of own(id)) expect(MAP.NEXT[ask]?.length, ask).toBeGreaterThan(0); expect(MAP.BRIDGES[id].every(MAP.knows)).toBe(true); }
   });
-  it("keeps to the page's own project first, and follows the link of an answer the AI wrote", () => {
-    const page = projectItems.find(({ id }) => projectSets(id) && !hiddenProjectIds.has(id))!.id;
-    const own = projectSets(page)!.flatMap(({ ready }) => ready.map(({ ask }) => ask));
-    expect(through([{ from: "visitor", text: "Hello" }, { from: "site", text: "Hi." }], page).slice(0, own.length)).toEqual(own);
-    expect(followUp([{ from: "visitor", text: "Tell me more" }, { from: "site", text: "Words.", card: home.card }])?.card?.url).toBe(home.card!.url);
+  it("goes deeper into the press after two press questions, and leaves only when Congress has run out", () => {
+    for (const page of [CONGRESS, undefined]) {
+      const thread = [...said("Who covered Isaac’s child labor story?"), ...said("What national press did Isaac secure?")];
+      const asked = through(thread, page);
+      expect(asked[0]).toBe("How did Isaac build a House press network?");
+      const inside = asked.map(ask => own(CONGRESS).includes(ask));
+      expect(inside.indexOf(false)).toBeGreaterThan(8);
+      expect(inside.lastIndexOf(true)).toBeLessThan(inside.indexOf(false));
+      expect(asked[inside.indexOf(false)]).toBe("What did local journalists tell Isaac?");
+    }
+  });
+  it("never repeats itself from any start, and ends", () => {
+    for (const ask of ASKED_PROJECTS.flatMap(own)) {
+      const asked = through(said(ask));
+      expect(asked).not.toContain(ask);
+      expect(new Set(asked).size).toBe(asked.length);
+      expect(asked.length).toBeLessThan(120);
+    }
+  });
+  it("follows what the AI said in its own words", () => {
+    expect(followUp([{ from: "visitor", text: "Was the bill bipartisan?" }, { from: "site", text: "Yes, a bipartisan bill to raise penalties for child labor violations." }])?.ask).toBe("What followed Isaac’s child labor pitch?");
+    expect(own(CONGRESS)).toContain(followUp([{ from: "visitor", text: "Hello" }, { from: "site", text: "Hi." }], CONGRESS)?.ask);
   });
 });
