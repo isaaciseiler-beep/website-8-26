@@ -12,8 +12,8 @@ import {
   type AssistantIntent,
   type NormalizedPageContext,
 } from "../server/assistant.js";
-import { BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, dropClosingOffer, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
-import { asTapback, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
+import { asksForView, BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, dropClosingOffer, fitBrief, projectOnScreen, smallTalk, wantsToWrite } from "../server/brief.js";
+import { asTapback, curly, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
 import { linkPreviews, pageAsked } from "../server/link-previews.js";
 import { ANSWER_CHOICES } from "../src/lib/answerChoices.js";
 import { aboutHim } from "../src/lib/thirdPerson.js";
@@ -161,6 +161,9 @@ const askMistral = async (apiKey: string, model: string, instructions: string, m
   if (!response.ok) throw new Error(`Mistral returned ${response.status}`);
   return await response.json().catch(() => { throw new Error("Mistral's reply was not JSON"); }) as MistralPayload;
 };
+
+/** Written answers that do settle a question of best or worst, because the site measured it. */
+const SETTLES_IT = new Set(["state_scores", "state_leaders", "state_gaps", "one_state", "guess", "photos"]);
 
 const buildFallbackDraft = (
   intent: AssistantIntent,
@@ -383,7 +386,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     ].filter(Boolean).join("\n");
     const retrieved = await retrieveEvidence(retrievalQuery, { limit: 7, pageContext });
     const validEvidenceIds = new Set(retrieved.map((chunk) => chunk.id));
-    const evidence = evidenceToText(retrieved, brief ? 3 : 0);
+    // Picking the best of everything takes reading everything.
+    const evidence = evidenceToText(retrieved, !brief ? 0 : asksForView(latestMessage.content) ? retrieved.length : 3);
     // Asking for a page always gets its link, whoever writes the reply.
     const wanted = brief ? pageAsked(latestMessage.content, messages.slice(0, -1).reverse().map((message) => message.content), onScreen?.id) : undefined;
     let model = getEnvValue(process.env.MISTRAL_CHAT_MODEL) ?? DEFAULT_MODEL;
@@ -409,7 +413,9 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const comparing = process.env.VERCEL_ENV === "preview" && Boolean(body.mind);
     // Every paid call comes out of the day's budget first. One place covers Jev and the first AI, and a second AI needs its own.
     let paid = allowed && await takeAiCall();
-    const answer = brief && paid && !comparing && !wanted && !wantsToWrite(latestMessage.content) ? await jevAnswer(latestMessage.content, userMessages[turn - 1]?.content, body.shown) : undefined;
+    const matched = brief && paid && !comparing && !wanted && !wantsToWrite(latestMessage.content) ? await jevAnswer(latestMessage.content, userMessages[turn - 1]?.content, body.shown) : undefined;
+    // "Most significant coverage?" wants a pick and a reason, not the list of who covered what.
+    const answer = matched && asksForView(latestMessage.content) && !SETTLES_IT.has(matched) ? undefined : matched;
     const jevMs = Date.now() - jevStarted;
     for (const mind of answer ? [] : minds) {
       if (!paid && !(paid = await takeAiCall())) break;
@@ -444,7 +450,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     }
     // The page shows the written answer itself. Only a tab from before that answer existed shows these words.
     if (answer) { draft.answer = `There’s an answer for that. Ask “${ANSWER_CHOICES[answer].ask}”`; sources = []; }
-    if (brief) draft.answer = fitBrief(responseMode === "reasoning" ? dropClosingOffer(draft.answer) : draft.answer, responseMode === "reasoning" ? CHAT_MAX_CHARS : BRIEF_MAX_CHARS);
+    if (brief) draft.answer = curly(fitBrief(responseMode === "reasoning" ? dropClosingOffer(draft.answer) : draft.answer, responseMode === "reasoning" ? CHAT_MAX_CHARS : BRIEF_MAX_CHARS));
     // Asking to write starts a note, one question at a time. It is offered only to someone who wants to reach Isaac.
     const contact = !brief ? undefined : wantsToWrite(latestMessage.content) ? "form"
       : intent === "availability" || /\b(?:send|leave|drop|write|pass on|pass along) (?:Isaac |them |him )?(?:a |an )?(?:note|message|email)\b/i.test(draft.answer) ? "offer" : undefined;

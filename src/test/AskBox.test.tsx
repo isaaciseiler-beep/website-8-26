@@ -2,7 +2,7 @@ import { WORK_SETS } from "@/lib/suggestions";
 import { cleanup, fireEvent, render, screen, waitFor, configure } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
-import AskBox, { forgetConversation } from "@/components/AskBox";
+import AskBox, { forgetConversation, startAfresh } from "@/components/AskBox";
 import { answerNote, movesOn, startNote } from "@/lib/noteToIsaac";
 import * as voice from "@/lib/voice";
 
@@ -153,7 +153,7 @@ it("lets go of a note at any point", () => {
   expect(answerNote({ ...draft, editing: true }, "new@example.com").draft).toMatchObject({ step: "review", email: "new@example.com" });
 });
 
-it("sends a longer reply as separate texts, reacts, and keeps the conversation on the next page", async () => {
+it("sends a longer reply as separate texts, reacts, and keeps the conversation when the box is drawn again", async () => {
   const fetcher = vi.fn(async () => new Response(JSON.stringify({ message: "One thing. Another thing.", parts: ["One thing.", "Another thing."], reaction: "heart" })));
   vi.stubGlobal("fetch", fetcher);
   ask("Thanks!");
@@ -209,3 +209,20 @@ it("shows the written answer the server recognized, and says which ones it has h
   expect(await screen.findByText("Plain words.", {}, { timeout: 6000 })).toBeInTheDocument();
   expect(JSON.parse(fetcher.mock.calls.at(-1)![1].body).shown).toEqual(["How did Isaac score each state?"]);
 }, 15000);
+
+it("starts with an empty chat on another page, and leaves a late answer behind", async () => {
+  let arrive = (_: Response) => {};
+  vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(resolve => { arrive = resolve; })));
+  ask("What is Isaac like?");
+  // The new page is drawn before the old one goes.
+  startAfresh();
+  const next = render(<MemoryRouter><div data-testid="next"><AskBox /></div></MemoryRouter>);
+  expect(screen.getByTestId("next").querySelector(".ask-row")).toBeNull();
+  arrive(new Response(JSON.stringify({ message: "A late answer." })));
+  await new Promise(resolve => setTimeout(resolve, 2500));
+  expect(screen.getByTestId("next").textContent).not.toContain("A late answer.");
+  cleanup();
+  render(<MemoryRouter><AskBox /></MemoryRouter>);
+  expect(document.querySelector(".ask-row")).toBeNull();
+  next.unmount();
+}, 12000);

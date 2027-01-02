@@ -31,6 +31,9 @@ const PUZZLED = [
 ];
 export const isUnknown = (answer: string) => UNKNOWN.includes(answer);
 export const isPuzzled = (answer: string) => PUZZLED.includes(answer);
+/** Asks what the chat makes of something, not what happened. */
+export const asksForView = (question: string) => /\b(?:most|best|biggest|greatest|hardest|toughest|strongest|worst|better|favou?rite|significant|important|impressive|interesting|unusual|unique|notable|special|proud\w*|matters?|worth|big deal|stands? out|different|overrated|underrated|opinion|think|should|would|why|more of an?)\b/i.test(question);
+
 /** Words that could be a question: it asks something, or it names Isaac. */
 const asksSomething = (question: string) => /\?|\b(?:who|what|whats|when|where|which|why|how|is|are|was|does|do|did|can|could|has|have|will|would|tell|show|isaac|he|his|him|they|their)\b/i.test(question);
 const notCovered = (question: string, turn: number): BriefAnswer => ({ answer: pick(asksSomething(question) ? UNKNOWN : PUZZLED, turn) });
@@ -88,6 +91,17 @@ const TOP_STATES = `${leading[0]} came out on top, then ${leading.slice(1, -1).j
 
 /** No card: no page lists these. */
 const [assisting, consulting, reporting, turnout] = otherRoles.map(({ said }): BriefAnswer => ({ answer: said }));
+
+/** The chat's own opinions, for when the big AI isn't there to have them. Each rests on facts the site has, and says it is a view. */
+const PICKS = "best|biggest|greatest|strongest|favou?rite|most \\w+|significant|important|impressive";
+const VIEWS: Array<[pattern: RegExp, answer: string, id: string]> = [
+  [new RegExp(`\\b(?:${PICKS})\\b.*\\b(?:coverage|press|headlines?|news|media|stor(?:y|ies))\\b(?!.*\\b(?:thesis|interview\\w*|journalists?)\\b)`), "I’d say the child labor story. The New York Times, Reuters and MSNBC all covered it, and it ran alongside a bipartisan bill to raise the penalties.", "congressional-office-setup-100-day-report"],
+  [new RegExp(`\\b(?:${PICKS})\\b(?: \\w+)? (?:projects?|case study|thing (?:he|isaac)(?:'s| has)? (?:done|did|made|built|worked on))\\b|\\b(?:which|what) project should i\\b`), "My pick is the Taiwan lab. He saw a gap, pitched OpenAI on filling it, led all six sessions, and turned what came out of them into a published guide.", "fulbright-focus-group-sponsored-by-openai"],
+  [/\b(?:hardest|toughest|most (?:difficult|challenging)) (?:projects?|jobs?|roles?|things?|work)\b/, "My read is the congressional office. It started with no staff and no press list, and had teams working in Washington and West Michigan in less than two months.", "congressional-office-setup-100-day-report"],
+  [/\bwhy\b.*\b(?:index|benchmark)\b.*\b(?:matters?|important|significant)\b|\bwhy (?:does|do|is|should)\b.*\b(?:state ai|ai) (?:index|benchmark)\b/, "Because the rules are ahead of the people, I’d say. 68% of the governments he scored have public guidance for employees, and only 30% show any training.", "artificial-intelligence-in-state-government-index"],
+  [/\b(?:policy|politics|government|comms|communications)\b.*\bor\b.*\b(?:tech\w*|ai|product)\b|\b(?:tech\w*|ai|product)\b.*\bor\b.*\b(?:policy|politics|government|comms|communications)\b/, "Both, and I’d say the overlap is the point. He ran communications for a congressional office, then scored 56 governments on AI, and now works at an AI company.", "current-role"],
+  [/\bwhat(?:'s| is| makes)\b.*\b(?:isaac|him|he)\b.*\b(?:different|unique|special|stand out|interesting)\b/, "I’d say it’s the mix. He has run press for a congressional office, taught AI to educators in Taiwan, and scored 56 governments on how they use it.", "current-role"],
+];
 
 // Checked in order. A string points to a published brief. A broad topic gives way to a project that matches better.
 const TOPICS: Array<[pattern: RegExp, reply: BriefAnswer | string, broad?: boolean]> = [
@@ -182,9 +196,11 @@ export const buildBriefAnswer = (question: string, intent: AssistantIntent, proj
   if (record) return { answer: `${record.artist} is in the stack of records on the homepage, so I’d say that’s a yes.`, sure: true };
   if (wanted === "which") return { answer: "Which page? There’s Work, About, Photos, and the homepage.", sure: true };
   if (wanted) return { answer: pick([`Here’s ${wanted.name}.`, `Sure, here’s ${wanted.name}.`, `Here you go: ${wanted.name}.`], turn), sure: true };
+  const view = (namesIsaac(text) || asksForView(text)) && VIEWS.find(([pattern]) => pattern.test(text));
+  if (view) return { ...published(view[2]), answer: view[1], sure: !told.includes(view[1]) };
   if (/\blinkedin\b/.test(text)) return { answer: "Isaac’s on LinkedIn. Say hi there, or send a note from here.", sure: true };
   if (/\bgithub\b/.test(text)) return { answer: "Here’s Isaac’s GitHub.", sure: true };
-  if (intent === "availability") return { answer: "The site doesn’t say. Isaac works at Summation now, but it never hurts to ask him.", sure: namesIsaac(text) };
+  if (intent === "availability") return { answer: "I don’t know if he’s looking. Isaac works at Summation now, but it never hurts to ask him.", sure: namesIsaac(text) };
   if (intent === "comparison") return { answer: "Each project has its own case study on the Work page, so you can read them side by side.", source: work, sure: namesIsaac(text) || /\bprojects?\b/.test(text) };
   if (intent === "biography") return { ...published("bio"), sure: askedNoMore(text, /\b(?:who is|about isaac|background|bio(?:graphy)?|what does isaac do|current work|isaac)\b/) };
   // "What did it find?" means the project on screen, unless the question names another subject.
