@@ -19,7 +19,7 @@ import { setupAsked, type SetupReply, tileReply } from "@/lib/siteSetup";
 import TerminalPane from "@/components/TerminalPane";
 import { ROWS } from "@/lib/suggestionPlace";
 import { countQuestion } from "@/lib/visits";
-import { followUp } from "@/lib/followUp";
+import { followUp, followUps } from "@/lib/followUp";
 import { namedAnswer, typedAnswer } from "@/lib/suggestions";
 import Suggestions, { type SuggestionSet } from "@/components/Suggestions";
 import SetupLine from "@/components/SetupLine";
@@ -637,9 +637,15 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     change(reply, { text: setup.text, setup, at: Date.now() });
     setBusy(false);
   };
-  const shownFirst = (asked: Message[]) => (talk?.ready ?? []).filter(({ ask: question }) => !asked.some(({ from, text }) => from === "visitor" && readyFor(text ?? "", talk!.ready)?.ask === question));
-  /** The written questions on show. A tapped one gives its place to the next, so the others stay where they are. Once all are asked, the last three stay. */
-  const [offered, setOffered] = useState(() => [...new Set([...shownFirst(thread), ...talk?.ready ?? []])].slice(0, ROWS));
+  /** About's three questions: its own until something is asked, then the ones that follow from the last answer. Once nothing new is left, the last ones stay. */
+  const offeredAfter = (said: Parameters<typeof followUps>[0], shown: Ready[]) => {
+    const next = said.some(line => line.from === "visitor" && !("given" in line && line.given)) ? followUps(said, ROWS, { also: talk?.ready }) : talk?.ready ?? [];
+    const three = [...new Map([...next, ...shown, ...talk?.ready ?? []].map(one => [one.ask, one])).values()].slice(0, ROWS);
+    // One that stays keeps its line.
+    const stays = shown.map(({ ask: kept }) => three.find(one => one.ask === kept)), fresh = three.filter(one => !stays.includes(one));
+    return three.map((_, row) => stays[row] ?? fresh.shift()!);
+  };
+  const [offered, setOffered] = useState(() => offeredAfter(thread, []));
   /** An answer taller than the space shows from its question down, and not from its end up. */
   const reveal = (arriving = false) => requestAnimationFrame(() => {
     const element = scroller.current;
@@ -661,15 +667,14 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     const cut = [...range.getClientRects?.() ?? []].filter(({ top, bottom, height }) => height < 40 && top < foot && bottom > foot).map(({ top }) => top);
     element.scrollTo({ top: room - tall - (cut.length ? foot - Math.min(...cut) : 0), behavior });
   });
+  /** The newest written answer. About's three changed for it when it was asked for. */
+  const writtenLast = useRef(0);
   /** A written answer needs no waiting for, so the box stays free. */
   const answerReady = async (id: number, ready: Ready, local?: boolean) => {
     const { number } = run.current = { number: run.current.number + 1, reply: 0 };
     setBusy(false);
-    setOffered(shown => {
-      const next = shownFirst([...latest.current, { id: 0, from: "visitor", text: ready.ask, at: 0 }]).find(({ id }) => !shown.some(other => other.id === id));
-      return shown.map(one => one.id !== ready.id ? one : next ?? one);
-    });
-    const reply = count.current += 1;
+    if (talk) setOffered(shown => offeredAfter([...latest.current, { from: "visitor", text: ready.ask }, { from: "site", text: ready.text, card: ready.card, view: ready.view }], shown));
+    const reply = writtenLast.current = count.current += 1;
     const words = local ? writtenHere(ready) : written(ready);
     due.current = { id: reply, from: "site", local, ...words, choices: undefined, at: Date.now() };
     const [way, late] = await Promise.all([ready.offer ? wayToWrite() : undefined, reads(id, { id: reply, local }, () => run.current.number !== number), ready.view && Promise.race([loadLive(), wait(LIVE_WAITS)])]);
@@ -911,7 +916,14 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   /** One more question after an answer, until something else is said. About has its own. */
   const answeredLast = !talk && !offering && !thread.some(({ asks }) => asks) && !busy && !draft && newest?.from === "site" && newest.text && !newest.leaving && !newest.choices && !newest.setup && !newest.personal;
   // A thank-you that got a heart back wasn't a question.
-  const next = answeredLast && !thread.find(({ id }) => id === lastSent)?.tapback ? more?.ready.find(({ ask: question, view }) => !thread.some(one => one.text === question || view && one.view === view)) ?? followUp(thread, pathname.startsWith("/projects/") ? about : undefined) : undefined;
+  const thanked = Boolean(thread.find(({ id }) => id === lastSent)?.tapback);
+  const next = answeredLast && !thanked ? followUp(thread, pathname.startsWith("/projects/") ? about : undefined, more?.ready) : undefined;
+  // An answer the AI wrote, here or in the cloud, changes About's three as a written one does.
+  const answeredBy = talk && !busy && !thanked && newest?.from === "site" && !newest.given && !newest.setup && !newest.personal && !newest.asks && newest.text ? newest.id : undefined;
+  useEffect(() => {
+    if (answeredBy !== undefined && answeredBy !== writtenLast.current) setOffered(shown => offeredAfter(latest.current, shown));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answeredBy]);
   const hint = draft ? NOTE_HINTS[draft.step] ?? "Send it, or edit it" : "";
   const step = draft?.step;
   const active = busy || voice !== "off" || Boolean(note) || Boolean(question) || thread.length > 0;

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { HEADINGS } from "@/lib/aiIndexFindings";
 import { hiddenProjectIds, projectItems } from "@/lib/siteContent";
 import { partOnScreen, ROWS } from "@/lib/suggestionPlace";
-import { followUp, MAP } from "@/lib/followUp";
+import { READY } from "@/lib/aboutTalk";
+import { followUp, followUps, MAP } from "@/lib/followUp";
 import { ABOUT_SETS, ASKED_PROJECTS, byAsk, HOME_SETS, projectAsks, projectSets, WORK_SETS } from "@/lib/suggestions";
 import { slugify } from "@/pages/project/ProjectLayout";
 
@@ -87,7 +88,13 @@ describe("the one question after an answer", () => {
     }
   });
   it("follows what the AI said in its own words", () => {
-    expect(followUp([{ from: "visitor", text: "Was the bill bipartisan?" }, { from: "site", text: "Yes, a bipartisan bill to raise penalties for child labor violations." }])?.ask).toBe("What followed Isaac’s child labor pitch?");
+    expect(followUp([{ from: "visitor", text: "Was the bill bipartisan?" }, { from: "site", text: "Yes, a bipartisan bill to raise penalties for child labor violations." }])?.ask).toBe("How did Isaac work with the other party?");
+    // A link says which project it was. Without one, the words do. With neither, the page's own general questions come.
+    const typed = (ask: string, text: string, id?: string) => followUps([{ from: "visitor", text: ask }, { from: "site", text, card: id ? { url: `/projects/${id}`, title: "", site: "Work" } : undefined }], 3, { also: READY }).map(one => one.ask);
+    expect(typed("whats the most significant coverage he secured", "The child labor story, which The New York Times and Reuters covered.", CONGRESS).every(ask => own(CONGRESS).includes(ask))).toBe(true);
+    expect(typed("can he teach", "He led six sessions for educators in Taiwan on using AI for lessons and feedback.").every(ask => own("fulbright-focus-group-sponsored-by-openai").includes(ask))).toBe(true);
+    expect(typed("where did he go to school", "Washington University in St. Louis, where he studied sociology.")[0]).toBe("What was Isaac’s honors thesis about?");
+    expect(typed("what’s the weather", "I only know about Isaac.")).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
     expect(own(CONGRESS)).toContain(followUp([{ from: "visitor", text: "Hello" }, { from: "site", text: "Hi." }], CONGRESS)?.ask);
   });
 });
