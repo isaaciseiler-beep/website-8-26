@@ -26,3 +26,9 @@ export const shouldFoldChatForPageScroll = ({
   keyboardOpen: boolean;
   threshold?: number;
 }) => !keyboardOpen && Math.abs(currentScrollY - initialScrollY) >= threshold;
+
+/** The menu slides in from the left while the page makes room for it. Both run on this one timing, so the menu's edge never catches up with the page's. */
+export const MENU_SLIDE = { duration: 520, easing: "cubic-bezier(.4, 0, .1, 1)" } as const;
+
+/** The next project, or the next album, comes up into place. */
+export const GLIDE = { duration: 680, easing: "cubic-bezier(.3, .2, .1, 1)", fill: "forwards" } as const;
