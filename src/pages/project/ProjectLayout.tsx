@@ -51,6 +51,8 @@ export default function ProjectLayout({ id, summary, image, children }: ProjectL
       <Sidebar open={sidebarOpen} onToggle={toggleSidebar} onClose={() => setSidebarOpen(false)} showToggle={false} />
       <div className="home-page">
         <div className="home-pane" {...(offset ? { inert: "" } : {})}><div className="home-pane-inner">
+          {/* The title again, for when an open chat has its place. */}
+          <div className="project-title-above" aria-hidden="true"><span>{title}</span></div>
           <AskBox about={id} suggestions={projectSets(id)} />
         </div></div>
         <main ref={page} className="project-page">

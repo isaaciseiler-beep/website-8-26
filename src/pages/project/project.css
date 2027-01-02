@@ -32,9 +32,21 @@
 .project[data-swapping]:not([data-at-start]) .home-pane .ask-box, .project[data-swapping][data-at-start] .project-title h1 { -webkit-mask-image: linear-gradient(to top, transparent var(--edge), #000 calc(var(--edge) + 240px)); mask-image: linear-gradient(to top, transparent var(--edge), #000 calc(var(--edge) + 240px)); }
 .project[data-swapping]:not([data-at-start]) .project-title h1, .project[data-swapping][data-at-start] .home-pane .ask-box { -webkit-mask-image: linear-gradient(to top, #000 calc(var(--edge) - 90px), transparent calc(var(--edge) + 110px)); mask-image: linear-gradient(to top, #000 calc(var(--edge) - 90px), transparent calc(var(--edge) + 110px)); }
 @keyframes project-swap { from { --edge: calc(var(--reach) + 90px); } to { --edge: -240px; } }
-/* A chat that is open, or being typed in, stays, and the title makes room for it. So it does for the menu. */
-.project.project:has(.ask-thread:not([data-folded]), .ask-box-form:focus-within) .home-pane .ask-box { visibility: visible; animation: none; mask: none; -webkit-mask: none; }
-.project.project:has(.ask-thread:not([data-folded]), .ask-box-form:focus-within) .project-title h1, body:is([data-site-sidebar-open], [data-terminal-open]) .project.project .project-title h1 { opacity: 0; pointer-events: none; animation: none; transition: opacity 120ms linear; }
+/* Beside the page, a chat that is open, or being typed in, stays. The title moves up under the logo then, smaller, and the conversation starts below it.
+   On a phone the chat covers the whole screen, so the title never has to move. */
+.project-title-above { display: none; }
+@container home (min-width: 760px) {
+  .project.project:has(.ask-thread:not([data-folded]), .ask-box-form:focus-within) .home-pane .ask-box { visibility: visible; animation: none; mask: none; -webkit-mask: none; }
+  .project.project:has(.ask-thread:not([data-folded]), .ask-box-form:focus-within) .project-title h1 { opacity: 0; pointer-events: none; animation: none; transition: opacity 120ms linear; }
+  .project:has(.ask-thread:not([data-folded]), .ask-box-form:focus-within) .project-title-above { display: grid; flex: none; grid-template-rows: 0fr; margin-bottom: auto; opacity: 0; font-size: clamp(24px, 2.5vw, 44px); line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; transition: grid-template-rows 240ms var(--motion-ease), opacity 160ms linear; }
+  .project-title-above > span { min-height: 0; overflow: hidden; }
+  .project[data-at-start]:has(.ask-thread:not([data-folded]), .ask-box-form:focus-within) .project-title-above { grid-template-rows: 1fr; opacity: 1; }
+  .project-title-above > span::before, .project-title-above > span::after { content: ''; display: block; height: 8px; }
+  .project-title-above > span::after { height: 20px; }
+  body:is([data-site-sidebar-open], [data-terminal-open]) .project.project .project-title-above { opacity: 0; }
+}
+body:is([data-site-sidebar-open], [data-terminal-open]) .project.project .project-title h1 { opacity: 0; pointer-events: none; animation: none; transition: opacity 120ms linear; }
+@media (prefers-reduced-motion: reduce) { .project.project .project-title-above { transition: none; } }
 
 /* White words in the picture's corner. The fade behind them is dark enough for the lightest picture, and arrives with them. */
 .project-opening-picture::after { content: ''; position: absolute; inset: auto 0 0; height: min(180px, 70%); border-radius: 0 0 var(--site-corner-radius) var(--site-corner-radius); background: linear-gradient(to top, rgb(0 0 0 / .72), rgb(0 0 0 / .64) 18%, rgb(0 0 0 / .5) 34%, rgb(0 0 0 / .28) 56%, rgb(0 0 0 / .1) 78%, transparent); pointer-events: none; opacity: 0; transition: opacity 400ms var(--motion-ease); }
@@ -81,8 +93,12 @@
 .project-links { display: grid; grid-auto-rows: 1fr; gap: 10px; }
 .project-link.arrow-button { justify-content: space-between; justify-self: stretch; gap: 16px; min-height: var(--bar-height); padding: 8px 18px; border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); font-size: var(--read); line-height: 1.3; text-wrap: balance; transition: background-color var(--motion-fast) var(--motion-ease); }
 .project-link::before { content: none; }
+/* News links, with a logo over the headline. A headline stays on one line: two stand side by side only where the longest one fits,
+   at 15 to 16px, and it is 23.7 times as wide as its type is tall. On a phone a long one takes two even lines. */
+.project-links:has(.project-link-outlet) { grid-auto-rows: auto; }
+.project-link.arrow-button:has(.project-link-outlet) { gap: 10px; padding-block: 14px; }
 .project-link .arrow-button-window { flex: none; }
-.project-link-outlet { display: block; margin-bottom: 5px; color: hsl(var(--foreground) / .68); font-size: var(--note); line-height: 1.25; }
+.project-link-outlet { display: block; margin-bottom: 11px; color: hsl(var(--foreground) / .68); font-size: var(--note); line-height: 1.25; }
 @media (hover: hover) { .project-link.arrow-button:hover { background: hsl(var(--bar-fill-lit)); } }
 /* No words on the picture, only a play mark. The title is its caption. */
 .project-video > span { position: absolute; right: 18px; bottom: 18px; z-index: 1; color: white; filter: drop-shadow(0 0 1px rgb(0 0 0 / .4)) drop-shadow(0 1px 7px rgb(0 0 0 / .45)); }
@@ -117,11 +133,16 @@
 }
 @media (prefers-reduced-motion: reduce) { .project-next { --rise: 0px !important; } }
 
+@container project (min-width: 850px) {
+  .project-links:has(.project-link-outlet) { grid-auto-rows: 1fr; grid-template-columns: 1fr 1fr; }
+  .project-links:has(.project-link-outlet) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .project-links:has(.project-link-outlet) > .arrow-button { font-size: clamp(15px, (50cqi - 67px) / 23.9, var(--read)); }
+}
 @container project (min-width: 640px) {
   .project-stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .project-stats:is([data-count="3"], [data-count="5"]) > :first-child { grid-column: auto; }
-  .project-links { grid-template-columns: 1fr 1fr; }
-  .project-link:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .project-links:not(:has(.project-link-outlet)) { grid-template-columns: 1fr 1fr; }
+  .project-links:not(:has(.project-link-outlet)) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .project-next { grid-template-columns: 1fr 1fr; }
 }
 
