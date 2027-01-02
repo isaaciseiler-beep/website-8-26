@@ -20,8 +20,8 @@ const linksOf = (heading: string) => sections("congressional-office-setup-100-da
 const figures = (id: string, label: string) => swipes(sections(id).flatMap(({ stats }) => stats ?? []).map(({ value, label }) => ({ big: value, line: label.replace(/^./, first => first.toUpperCase()) })), label);
 
 const image = (name: string) => `/project-images/${name}.jpg`;
-const states = { image: image("aiindex"), focus: "30% 50%", ready: () => byAsk("What did Isaac’s AI benchmark find?") };
-const congress = { image: image("caphill"), ready: () => byAsk("What did Isaac’s 100 Day Report show?") };
+const states = { image: image("aiindex"), focus: "30% 50%", ready: () => byAsk("What did Isaac’s state AI benchmark find?") };
+const congress = { image: image("caphill"), ready: () => byAsk("What did Isaac’s Congress report show?") };
 
 const views: Record<LiveName, LiveView> = {
   start: doors([
@@ -34,12 +34,12 @@ const views: Record<LiveName, LiveView> = {
     { name: "State AI", ...states },
     { name: "Taiwan", image: image("chatlab"), ready: () => byAsk("How did Isaac teach AI in Taiwan?") },
     { name: "Congress", ...congress },
-    { name: "Journalism", image: image("ainews"), ready: () => byAsk("What did journalists tell Isaac?") },
-    { name: "Boehringer", image: image("bicares"), ready: () => byAsk("What did Isaac’s rebrand work achieve?") },
+    { name: "Journalism", image: image("ainews"), ready: () => byAsk("What did local journalists tell Isaac?") },
+    { name: "Boehringer", image: image("bicares"), ready: () => byAsk("What did Isaac’s Boehringer work achieve?") },
   ]),
   best: doors([
     { name: "Research", ...states },
-    { name: "Press", image: image("caphill"), ready: () => byAsk("Who covered the story Isaac pitched?") },
+    { name: "Press", image: image("caphill"), ready: () => byAsk("Who covered Isaac’s child labor story?") },
     { name: "Teaching", image: image("ai-classroom"), ready: () => byAsk("How did Isaac teach AI in Taiwan?") },
   ]),
   career: Career, bars: StateBars, table: StateTable, map: StateMap, gaps: Gaps, guess: Guess, photos: PhotoStack, products: Products,

@@ -96,7 +96,7 @@ describe("typed questions with an answer to touch", () => {
   it.each([
     ["Who is Isaac?", "career"], ["show me his resume", "career"], ["what's their experience?", "career"], ["what has Isaac worked on", "work"], ["projects", "work"],
     ["What are Isaac's strengths?", "best"], ["why should we hire him?", "best"], ["show me some photos", "photos"], ["tell me about the thesis", "quotes"],
-    ["How did California score?", "map"], ["is west virginia ready for ai", "map"], ["where do I start?", "start"], ["What gaps did Isaac find?", "gaps"], ["openai", "products"],
+    ["How did California score?", "map"], ["is west virginia ready for ai", "map"], ["where do I start?", "start"], ["What AI gaps did Isaac find in states?", "gaps"], ["openai", "products"],
   ])("%s", (question, view) => { expect(typedAnswer(question)?.view).toBe(view); expect(views).toHaveProperty(view); });
   it("starts the map at the state, and says its score", () => {
     expect(typedAnswer("how did West Virginia rank?")).toMatchObject({ pick: "West Virginia", text: expect.stringMatching(/^West Virginia scored \d+ out of 100, number \d+ of 56\.$/) });
@@ -110,6 +110,6 @@ describe("typed questions with an answer to touch", () => {
   it("shows nothing that doesn’t exist", () => {
     const all = [...READY, ...HOME_SETS.flatMap(({ ready }) => ready), ...projectItems.flatMap(({ id }) => projectSets(id)?.flatMap(({ ready }) => ready) ?? [])];
     all.forEach(({ view, ask }) => { if (view) expect(views).toHaveProperty(view); expect(ask).toContain("Isaac"); });
-    expect(byAsk("What did Isaac’s 100 Day Report show?").card?.url).toContain("congressional");
+    expect(byAsk("What did Isaac’s Congress report show?").card?.url).toContain("congressional");
   });
 });

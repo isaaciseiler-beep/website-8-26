@@ -132,7 +132,7 @@ it("gets the questions right that it once got wrong", () => {
   expect(text("What did teachers in Taiwan complain about?")).toMatch(/^I’m not sure about that part/);
   expect(text("When did Isaac work at the DCCC?")).toBe("The résumé says 2022: DCCC, Communications.");
   expect(text(...taiwan, "What did Isaac do in Taiwan?")).toBe(taiwan[1]);
-  expect(typedAnswer("Which reporters covered the child labor story?")?.ask).toBe("Who covered the story Isaac pitched?");
+  expect(typedAnswer("Which reporters covered the child labor story?")?.ask).toBe("Who covered Isaac’s child labor story?");
   expect(typedAnswer("Which ChatGPT products did Isaac test?")?.view).toBe("products");
   expect(text("How long has Isaac been at Summation?")).toMatch(/2026 to now/);
   expect(read(...taiwan, "How long did that take?")).toContain("Facts about Leading AI Literacy");
