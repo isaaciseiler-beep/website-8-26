@@ -61,6 +61,8 @@
     --turn: 640ms cubic-bezier(.45, 0, .2, 1);
     --arrive: var(--motion-panel) cubic-bezier(.45, 0, .2, 1);
     --leave: var(--motion-panel) cubic-bezier(.2, .4, .3, 1);
+    /* The menu and the page that makes room for it (MENU_SLIDE in motion.ts). */
+    --menu: 520ms cubic-bezier(.4, 0, .1, 1);
     --work-copy-font-size: clamp(1.25rem, 1.8vw, 2rem);
 
     --site-corner-radius: 10px;
@@ -404,36 +406,31 @@ body::-webkit-scrollbar,
 }
 /* A phone's keyboard may push the whole page up. The logo stays in sight (useKeyboardLift). */
 @media (max-width: 759px) { .site-header-xray { translate: 0 var(--view-slid, 0px); } }
-/* The menu and the AI pane trade places in one crossfade. The pane's words ease back a few pixels as the menu's ease in, on the same curve,
-   and the grey bar at the foot is one bar throughout: only what is in it changes. Everything here is a transition, so changing your mind halfway turns it around from where it is.
-   Photos has no pane, so the page scales down to fit beside the menu (usePushedPage). On a phone it covers the screen. */
+/* The menu is a solid sheet in the page's own color that slides in from the left (Sidebar.tsx) and covers the AI pane as it goes, so its words and
+   its bar are never on top of anything. The pane holds still underneath. Photos has no pane, so the page scales down to fit beside the menu, in step
+   with it (usePushedPage). On a phone it covers the screen. */
 .site-sidebar-panel {
   width: 100%;
   padding: calc(64px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   visibility: hidden;
-  transition: opacity var(--leave), visibility 0s var(--motion-panel);
+  transform: translateX(-100%);
+  transition: visibility 0s 520ms;
 }
-.site-sidebar-panel:not([data-shown]), .site-sidebar-panel:is([data-handoff="fade"], [data-handoff="park"]) { opacity: 0; }
-.site-sidebar-panel[data-shown] { visibility: visible; transition: opacity var(--arrive); }
+.site-sidebar-panel:is([data-handoff="fade"], [data-handoff="park"]) { opacity: 0; }
+.site-sidebar-panel[data-shown] { visibility: visible; transform: none; transition: opacity var(--arrive); }
 /* On the way to Photos it goes with the old page. */
 /* On a phone Terminal slides in over the page, so the menu's words are out of its way first. */
-@media (max-width: 759px) { body[data-terminal-open] .site-sidebar-panel:not([data-shown]) { transition: opacity 90ms linear, visibility 0s 90ms; } }
+@media (max-width: 759px) { body[data-terminal-open] .site-sidebar-panel:not([data-shown]) { opacity: 0; transition: opacity 90ms linear, visibility 0s 90ms; } }
 body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition: opacity 160ms ease-in; }
 .menu-block { display: flex; flex: 1; flex-direction: column; }
-.sidebar-stage { translate: 0 -6px; transition: translate var(--move); }
-.site-sidebar-panel[data-shown] .sidebar-stage { translate: none; }
 @media (min-width: 768px) {
-  .site-sidebar-panel { width: var(--pane); padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); background: transparent !important; }
-  body:has(.home-pane) .sidebar-bar { background: transparent; }
+  .site-sidebar-panel { width: var(--pane); padding-right: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
   .home-pane :is(.ask-thread, .ask-suggestions, .cookie-note, .ask-box-form, .ask-box-note, .terminal) { transition: opacity var(--arrive), translate var(--move), visibility 0s; }
-  body[data-site-sidebar-open] .home-pane :is(.ask-thread, .ask-suggestions, .cookie-note, .ask-box-form, .ask-box-note, .terminal) { visibility: hidden; opacity: 0; transition: opacity var(--leave), translate var(--move), visibility 0s var(--motion-panel); }
-  body[data-site-sidebar-open] .home-pane :is(.ask-thread, .terminal) { translate: 0 6px; }
-  body[data-site-sidebar-open] .home-pane .ask-box-form textarea { height: var(--bar-height) !important; }
+  body[data-site-sidebar-open] .home-pane :is(.ask-thread, .ask-suggestions, .cookie-note, .ask-box-form, .ask-box-note, .terminal) { visibility: hidden; transition: visibility 0s 520ms; }
 }
 
-@media (hover: none) { .sidebar-bar.sidebar-bar { --rest: var(--icon-rest-touch); } }
 /* Contact on the left, light and dark on the right. The outer icons sit as far from the sides as from the top and bottom. */
-.sidebar-bar { --rest: var(--icon-rest); --icon: 16px; --between: 26px; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar-height); margin-top: 24px; padding: 0 calc((var(--bar-height) - var(--icon)) / 2); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
+.sidebar-bar { --rest: calc(var(--menu-rest) * 100%); --icon: 16px; --between: 26px; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar-height); margin-top: 24px; padding: 0 calc((var(--bar-height) - var(--icon)) / 2); border-radius: var(--site-corner-radius); background: hsl(var(--bar-fill)); }
 .sidebar-bar-links { display: flex; gap: var(--between); }
 .sidebar-bar :is(a, button) { position: relative; display: block; flex: none; height: var(--icon); border-radius: 2px; color: color-mix(in srgb, hsl(var(--foreground)) var(--rest), hsl(var(--bar-fill))); transition: color var(--motion-base) var(--motion-ease); }
 .sidebar-bar :is(a, button)::before { content: ''; position: absolute; inset: -12px calc(var(--between) / -2); }
@@ -446,7 +443,7 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 /* Pressed, the dot leans toward the other side. */
 .sidebar-bar-theme[data-theme="dark"]:active span { right: 13px; }
 .sidebar-bar-theme[data-theme="light"]:active span { left: 13px; }
-.sidebar-bar :is(a, button):is(:hover, :focus-visible) { color: hsl(var(--primary)); }
+.sidebar-bar :is(a, button):is(:hover, :focus-visible, :active) { color: hsl(var(--primary)); }
 .sidebar-bar :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .sidebar-bar svg { display: block; width: auto; height: var(--icon); }
 /* A circle looks smaller than a square of the same height, so it reaches half a pixel past the line on each side. */
@@ -472,7 +469,8 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .sidebar-stage { translate: none !important; }
+  .site-sidebar-panel.site-sidebar-panel { transform: none; }
+  .site-sidebar-panel.site-sidebar-panel:not([data-shown]) { opacity: 0; }
   .site-sidebar-panel.site-sidebar-panel { transition: opacity 160ms linear, visibility 0s 160ms !important; }
   .site-sidebar-panel.site-sidebar-panel[data-shown] { transition: opacity 160ms linear !important; }
 }
@@ -501,9 +499,13 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 @media (prefers-reduced-motion: reduce) { .photo-preview-nav::before { transition: none; } }
 
 /* Shared navigation, recovery and literal search stay quiet and readable. */
-/* The page you are on is in full strength, and the others step back a little. */
-.menu-block:has(.is-current) .sidebar-destination:not(.is-current, :hover, :focus-visible) { color: hsl(var(--foreground) / var(--quiet)); }
-:root:not(.dark) .sidebar-destination.is-current { color: hsl(var(--primary)); }
+/* Everything in the menu is grey until it is pointed at, focused or pressed, on every page. Only the page you are on is in full strength.
+   The glass and the icons at the foot are the same grey as the words. */
+:root { --menu-rest: .6; }
+.dark { --menu-rest: .56; }
+.menu-block .sidebar-main-nav-item { color: hsl(var(--foreground) / var(--menu-rest)); }
+.menu-block .sidebar-main-nav-item:is(.is-current, :focus-visible, :active) { color: hsl(var(--primary)); }
+@media (hover: hover) { .menu-block .sidebar-main-nav-item:not(.sidebar-search):hover { color: hsl(var(--primary)); } }
 .sidebar-destination { display: inline-flex; align-items: center; text-decoration: none; }
 /* Results sit on the menu's own left edge, one size and one row height, with quiet names for each kind. The row Enter would open is lit, and pointing at another lights that one instead. */
 .site-search-result { display: flex; align-items: center; min-height: 40px; padding-block: 8px; color: hsl(var(--foreground) / var(--quiet)); text-decoration: none; font-size: var(--text-base); line-height: 1.35; outline: none; transition: color var(--motion-fast) var(--motion-ease); }
@@ -516,23 +518,23 @@ body[data-menu-leaving] .site-sidebar-panel[data-shown] { opacity: 0; transition
 /* One panel holds both. Typing swaps the menu for results in the same place. */
 /* Search is the menu's first line. The glass is drawn as if it were a letter: as tall as a capital, standing on the same baseline, as thick as the words.
    It never moves. The field opens beside it, in the menu's own type. */
-.sidebar-search { position: relative; flex: none; translate: 0 -6px; transition: translate var(--move); }
-.site-sidebar-panel[data-shown] .sidebar-search { translate: none; }
+.sidebar-search { position: relative; flex: none; }
 .sidebar-search-icon { position: relative; outline: none; -webkit-tap-highlight-color: transparent; }
 .sidebar-search-icon::before { content: ''; position: absolute; inset: 0 -24px 0 -14px; }
 .sidebar-search-icon svg { display: inline-block; width: auto; height: .72em; height: 1cap; vertical-align: baseline; overflow: visible; }
 .sidebar-search-icon:focus-visible svg { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
-.sidebar-search[data-expanded] .sidebar-search-icon.sidebar-search-icon { color: hsl(var(--primary)); }
+.menu-block .sidebar-search[data-expanded] .sidebar-search-icon.sidebar-search-icon { color: hsl(var(--primary)); }
 .sidebar-search-field { position: absolute; inset: 0 0 0 calc(1.45em - 3px); display: flex; align-items: center; opacity: 0; translate: -6px 0; pointer-events: none; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-base) var(--motion-ease); }
 .sidebar-search[data-expanded] .sidebar-search-field { opacity: 1; translate: none; pointer-events: auto; }
 .sidebar-search input { flex: 1; min-width: 0; height: 100%; padding: 0 0 0 3px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: hsl(var(--primary)); font: inherit; font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: inherit; outline: none; }
 .sidebar-search input::placeholder { color: transparent; }
 /* Drawn as text, because browsers set a placeholder on a line of its own height, a pixel off the words that replace it. A hair after the cursor. */
 .sidebar-search-field > span { position: absolute; top: 50%; left: 5px; translate: 0 -50%; color: hsl(var(--foreground) / var(--quiet)); font-family: 'Caret', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 24px; pointer-events: none; }
-.sidebar-search-field button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-right: -14px; color: hsl(var(--foreground)); outline: none; -webkit-tap-highlight-color: transparent; }
-.sidebar-search-field button svg { display: block; width: 16px; height: 16px; transition: opacity var(--motion-fast) var(--motion-ease); }
+.sidebar-search-field button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-right: -14px; color: hsl(var(--foreground) / var(--menu-rest)); outline: none; -webkit-tap-highlight-color: transparent; }
+.sidebar-search-field button svg { display: block; width: 16px; height: 16px; transition: color var(--motion-fast) var(--motion-ease); }
+.sidebar-search-field button:is(:focus-visible, :active) { color: hsl(var(--primary)); }
 .sidebar-search-field button:focus-visible svg { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
-@media (hover: hover) { .sidebar-search-field button:hover svg { opacity: .7; } }
+@media (hover: hover) { .sidebar-search-field button:hover { color: hsl(var(--primary)); } }
 .sidebar-stage { position: relative; display: flex; flex: 1; flex-direction: column; }
 /* One leaves before the other arrives, so the words never cross. */
 .sidebar-menu { display: flex; flex: 1; flex-direction: column; transition: opacity 260ms 140ms var(--motion-ease), visibility 0s; }

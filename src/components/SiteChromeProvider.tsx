@@ -8,12 +8,12 @@ import '@/pages/home/home.css';
 import './visiting-pane.css';
 import AskBox from './AskBox';
 import { phoneLayout } from '@/hooks/usePhoneLayout';
+import { MENU_SLIDE } from '@/lib/motion';
 import { SidebarSurface, type SidebarProps } from './Sidebar';
 import { SiteHeaderSurface, type SiteHeaderProps } from './SiteHeader';
 
 type Registration<T> = { props: T };
-/** How long a pane takes to leave (--motion-panel). On a phone, the chat has to be all the way out. */
-const LEAVE_MS = 420;
+/** How long the chat takes to be all the way out on a phone. Elsewhere a pane leaves as the menu does. */
 const OUT_MS = 700;
 
 export default function SiteChromeProvider({ children }: { children: ReactNode }) {
@@ -63,7 +63,7 @@ export default function SiteChromeProvider({ children }: { children: ReactNode }
     if (!visiting) return;
     if (visiting === 'menu' && !open) { setVisiting(null); return; }
     if (visiting !== 'here') {
-      const timer = window.setTimeout(() => setVisiting(null), phoneLayout() && visiting === 'leaving' ? OUT_MS : LEAVE_MS);
+      const timer = window.setTimeout(() => setVisiting(null), phoneLayout() && visiting === 'leaving' ? OUT_MS : MENU_SLIDE.duration);
       return () => window.clearTimeout(timer);
     }
     if (terminal) return;
