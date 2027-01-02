@@ -4,11 +4,10 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import AskBox, { forgetConversation } from "@/components/AskBox";
 import { OPENING, READY, readyFor } from "@/lib/aboutTalk";
-import { ABOUT_PHOTOS } from "@/lib/aboutPhotos";
 import { education, honors, roles } from "@/lib/resume";
 import { ABOUT_SETS } from "@/lib/suggestions";
 import { loadLive } from "@/lib/live";
-import { PROFILE_BIO } from "@/lib/siteIdentity.mjs";
+import { ABOUT_PHOTO } from "@/lib/siteIdentity.mjs";
 
 const talk = (open?: string) => <MemoryRouter><AskBox talk={{ opening: OPENING, ready: READY, open }} /></MemoryRouter>;
 /** Everything in the newest answer. A list is written word by word, so no one element holds a whole name. */
@@ -23,8 +22,9 @@ describe("About as a conversation", () => {
   beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal("fetch", fetching); });
   afterEach(() => { cleanup(); forgetConversation(); fetching.mockReset(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
-  it("holds the whole bio and résumé word for word", () => {
-    expect(OPENING.paragraphs).toEqual(PROFILE_BIO);
+  it("holds the bio in third person and the résumé word for word", () => {
+    expect(OPENING.text).toMatch(/^A generalist in AI, operations, and design, now at Summation/);
+    [OPENING, ...READY].forEach(({ text }) => expect(text).not.toMatch(/\b(?:I|my|me)\b/));
     expect(READY.map(({ rows }) => rows).filter(Boolean)).toEqual([roles, education, honors]);
     READY.forEach(({ ask, text }) => { expect(ask.split(" ").length).toBeLessThanOrEqual(7); expect(ask + text).not.toMatch(/hillary|scholten/i); expect(ask).toContain("Isaac"); expect(ask + text).not.toMatch(/\b(you|your|my)\b/); });
     expect(new Set(READY.map(({ ask }) => ask)).size).toBe(READY.length);
@@ -33,7 +33,7 @@ describe("About as a conversation", () => {
   it("opens with the bio and gives every question its written answer without the AI", async () => {
     render(talk());
     await act(async () => { await vi.advanceTimersByTimeAsync(4200); });
-    PROFILE_BIO.slice(1).forEach(line => expect(screen.getByText(line)).toBeTruthy());
+    OPENING.paragraphs!.slice(1).forEach(line => expect(screen.getByText(line)).toBeTruthy());
     expect(screen.getAllByRole("button", { name: /\?$/ }).map(button => button.textContent)).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
     const rest = [...READY];
     while (rest.length) {
@@ -64,10 +64,10 @@ describe("About as a conversation", () => {
     const box = () => document.querySelector(".ask-box")!;
     const bio = () => document.querySelector(".ask-words")!.textContent;
     expect(box().getAttribute("data-opening")).toBe("empty");
-    expect(bio()).toBe(PROFILE_BIO.join(""));
+    expect(bio()).toBe(OPENING.paragraphs!.join(""));
     await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
     expect(box().getAttribute("data-opening")).toBe("writing");
-    expect(bio()).toBe(PROFILE_BIO.join(""));
+    expect(bio()).toBe(OPENING.paragraphs!.join(""));
     await act(async () => { await vi.advanceTimersByTimeAsync(2600); });
     expect(box().hasAttribute("data-opening")).toBe(false);
     page.unmount();
@@ -128,7 +128,7 @@ describe("About on a phone", () => {
     expect(document.querySelector(".ask-row")).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: OPENING.ask })[0]);
     await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
-    expect(document.querySelector(".ask-words")!.textContent).toBe(PROFILE_BIO.join(""));
+    expect(document.querySelector(".ask-words")!.textContent).toBe(OPENING.paragraphs!.join(""));
     expect(asked()).toHaveLength(0);
   });
 
@@ -140,20 +140,10 @@ describe("About on a phone", () => {
   });
 });
 
-describe("the photos beside it", () => {
-  it("are four, each with a crop, a description and its light copies, and carry no camera or location data", () => {
-    expect(ABOUT_PHOTOS).toHaveLength(4);
-    ABOUT_PHOTOS.forEach(({ src, alt, focus }) => {
-      expect(focus).toMatch(/^\d+% \d+%$/);
-      expect(alt).toMatch(/^Isaac Seiler /);
-      [960, 1600].forEach(width => expect(existsSync(`public${src.replace(".jpg", `-${width}.avif`)}`)).toBe(true));
-      expect(readFileSync(`public${src}`).includes("Exif")).toBe(false);
-    });
+it("shows one photo with a description and light copies, and the owner's photos carry no camera or location data", () => {
+  expect(ABOUT_PHOTO.alt).toMatch(/^Isaac Seiler /);
+  ["portrait", "mirror", "cafe", "helicopter"].map(name => `/project-images/isaac-seiler-${name}.jpg`).forEach(src => {
+    [960, 1600].forEach(width => expect(existsSync(`public${src.replace(".jpg", `-${width}.avif`)}`)).toBe(true));
+    expect(readFileSync(`public${src}`).includes("Exif")).toBe(false);
   });
-});
-
-it("gives search engines the same four photos", async () => {
-  const { ABOUT_PHOTOS } = await import("@/lib/aboutPhotos");
-  const { PORTRAITS } = await import("@/lib/siteIdentity.mjs");
-  expect(ABOUT_PHOTOS.map(({ src, alt }) => ({ src, alt }))).toEqual(PORTRAITS);
 });

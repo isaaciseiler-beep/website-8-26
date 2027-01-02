@@ -5,18 +5,17 @@ import Sidebar from '@/components/Sidebar';
 import SiteHeader from '@/components/SiteHeader';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { usePhoneLayout } from '@/hooks/usePhoneLayout';
-import { ABOUT_PHOTOS } from '@/lib/aboutPhotos';
 import { OPENING, READY } from '@/lib/aboutTalk';
 import { useSidebarState } from '@/lib/siteChrome';
 import { ABOUT_SETS } from '@/lib/suggestions';
-import { PROFILE_BIO } from '@/lib/siteIdentity.mjs';
+import { ABOUT_PHOTO, PROFILE_BIO } from '@/lib/siteIdentity.mjs';
 import { education, honors, roles, type Line } from './home/homeContent';
 import './home/home.css';
 import './about-page.css';
 
 const Lines = ({ title, lines }: { title: string; lines: Line[] }) => <section><h2>{title}</h2><Rows lines={lines} unseen /></section>;
 
-/** Four photos, and the conversation says the rest. Beside them it opens by itself. On a phone the photos have the page, and it opens from the box. */
+/** One photo, and the conversation says the rest. Beside it, it opens by itself. On a phone the photo has the page, and it opens from the box. */
 export default function AboutPage() {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   const offset = !useIsMobile() && sidebarOpen;
@@ -33,14 +32,14 @@ export default function AboutPage() {
         </div></div>
         <main className="about-beside">
           <h1 className="sr-only">About Isaac Seiler</h1>
-          <div className="about-grid">
-            {/* The address in `src` is the one search engines keep. */}
-            {ABOUT_PHOTOS.map(({ src, alt, focus }, place) => <Link key={src} to="/" aria-label={`${alt}. Go to the homepage`} draggable={false}>
+          <div className="about-frame">
+            <Link to="/" aria-label={`${ABOUT_PHOTO.alt}. Go to the homepage`} draggable={false}>
               <picture className="loading-frame">
-                <source type="image/avif" srcSet={[960, 1600].map(width => `${src.replace('.jpg', `-${width}.avif`)} ${width}w`).join(', ')} sizes="(max-width: 759px) 38vh, max(32vw, 48vh)" />
-                <img src={src} alt={alt} width={2000} height={2000} style={{ objectPosition: focus }} {...(place ? {} : { fetchpriority: 'high' })} decoding="async" draggable={false} />
+                <source type="image/avif" srcSet={[960, 1600].map(width => `${ABOUT_PHOTO.src.replace('.jpg', `-${width}.avif`)} ${width}w`).join(', ')} sizes="(max-width: 759px) 60vw, min(43vw, 52vh)" />
+                {/* The address in `src` is the one search engines keep. */}
+                <img src={ABOUT_PHOTO.src} alt={ABOUT_PHOTO.alt} width={2000} height={2000} {...{ fetchpriority: 'high' }} decoding="async" draggable={false} />
               </picture>
-            </Link>)}
+            </Link>
           </div>
           {/* What the conversation can say, for search engines and screen readers. */}
           <div className="sr-only">

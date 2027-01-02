@@ -1,5 +1,5 @@
 import { WRITING_OPEN } from "../src/lib/writing.mjs";
-import { PORTRAIT, PORTRAITS, SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from "../src/lib/siteIdentity.mjs";
+import { ABOUT_PHOTO, PORTRAIT, SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from "../src/lib/siteIdentity.mjs";
 export { SITE_URL, SITE_NAME, SITE_DESCRIPTION };
 export const CONTACT_EMAIL = "isaaciseiler@gmail.com";
 export const PREVIEW_IMAGE = {
@@ -66,8 +66,8 @@ export const topLevelPages = [
     sitelinkDescription: "Bio, experience, education, and honors.",
     priority: "0.95",
     changefreq: "monthly",
-    image: { url: PORTRAITS[0].src, alt: PORTRAITS[0].alt },
-    card: card("about", PORTRAITS[0].alt),
+    image: { url: ABOUT_PHOTO.src, alt: ABOUT_PHOTO.alt },
+    card: card("about", ABOUT_PHOTO.alt),
     keywords: ["Isaac Seiler", "generalist", "Summation", "Seattle", "AI", "operations", "design"],
   },
   {

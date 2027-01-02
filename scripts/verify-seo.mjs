@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ABOUT_IMAGES, PORTRAIT, PORTRAITS } from "../src/lib/siteIdentity.mjs";
+import { ABOUT_PHOTO, PORTRAIT } from "../src/lib/siteIdentity.mjs";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -35,12 +35,14 @@ for (const route of routes) {
   assert.ok(markdown.includes("Canonical:") || route === "/agents", `Markdown: ${route}`);
 }
 const about = read("about/index.html");
-for (const { src, alt } of PORTRAITS) {
-  assert.ok(Math.min(...jpegSize(src)) >= 1200, `Large enough for image search: ${src}`);
+for (const { src } of [PORTRAIT, ABOUT_PHOTO]) assert.ok(Math.min(...jpegSize(src)) >= 1200, `Large enough for image search: ${src}`);
+for (const { src, alt } of [ABOUT_PHOTO]) {
   assert.ok(about.includes(`<img src="${src}" alt="${alt}"`), `About shows it without JavaScript: ${src}`);
   for (const map of ["sitemap.xml", "image-sitemap.xml"]) assert.ok(read(map).includes(`<image:loc>${SITE_URL}${src}<`), `${map} lists ${src}`);
 }
-for (const [route, photos] of [["index.html", [PORTRAIT.src, PORTRAIT.square, ...ABOUT_IMAGES]], ["portrait/index.html", [PORTRAIT.src, PORTRAIT.square, ...ABOUT_IMAGES]], ["about/index.html", ABOUT_IMAGES]]) {
+const everyPhoto = [PORTRAIT.src, PORTRAIT.square, ABOUT_PHOTO.src];
+for (const file of ["about/index.html", "portrait/index.html", "index.html", "about.md", "llms.txt", "sitemap.xml", "image-sitemap.xml"]) assert.ok(!/isaac-seiler-(?:mirror|cafe|helicopter)/.test(read(file)), `No page shows these photos, so none is listed: ${file}`);
+for (const [route, photos] of [["index.html", everyPhoto], ["portrait/index.html", everyPhoto], ["about/index.html", [ABOUT_PHOTO.src]]]) {
   const portraits = photos.map(src => SITE_URL + src);
   const graph = JSON.parse(read(route).match(/data-site-structured-data>([\s\S]*?)<\/script>/)[1])["@graph"];
   assert.deepEqual(graph.find(node => node["@type"] === "Person").image, portraits, `The person's photos: ${route}`);
