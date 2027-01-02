@@ -118,12 +118,16 @@ const day = (time: number) => {
 };
 const CONGRATS = /\bcongrat|\bmazel tov\b/i;
 
-/** The conversation outlives the page, so opening a card doesn't end it. It is gone when the tab is. */
+/** The conversation, for when the box is drawn again on the same page. */
 let kept: { thread: Message[]; count: number; draft: NoteDraft | null; folded?: boolean } = { thread: [], count: 0, draft: null };
 /** A full page load would lose what has been said or typed. */
 export const chatInUse = () => mindNow().stage !== "hosted" || kept.thread.length > 0 || Boolean(kept.draft) || Boolean(document.querySelector(".ask-box[data-active]"));
 /** About opens as a live conversation once a visit. After that it is simply there. */
 let greeted = false;
+/** Which page this is, counting from the first. */
+let page = 0;
+/** Another page starts a new conversation. Whatever the old page is still waiting for stays behind with it. */
+export const startAfresh = () => { page += 1; kept = { thread: [], count: 0, draft: null }; };
 export const forgetConversation = () => { kept = { thread: [], count: 0, draft: null }; greeted = false; };
 /** What About opens with stays on About, unless the visitor has said something too. */
 const worthKeeping = (thread: Message[]) => thread.some(({ from, given }) => from === "visitor" && !given) ? thread : [];
@@ -268,7 +272,8 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   const [question, setQuestion] = useState("");
   const reduced = useMotionPreference();
   const [thread, setThread] = useState<Message[]>(() => begin(talk));
-  /** Messages from an earlier page are simply there. Only new ones arrive. */
+  const [mine] = useState(page);
+  /** Messages from before are simply there. Only new ones arrive. */
   const [old] = useState(() => new Set(thread.map(message => message.id)));
   const phone = usePhoneLayout();
   /** Put away, but not gone: the box brings it back. On a phone the chat covers the page, so it starts that way there, unless Back has just returned to it. */
@@ -396,7 +401,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   /** The last thing said out loud, until it is sent or changed. */
   const said = useRef<{ text: string; sound: Sound } | null>(null);
 
-  const keep = () => { kept = { thread: settled(due.current ? [...latest.current, due.current] : latest.current), count: count.current, draft: writing.current?.step === "sending" ? { ...writing.current, step: "review" } : writing.current, folded: away.current }; };
+  const keep = () => { if (mine === page) kept = { thread: settled(due.current ? [...latest.current, due.current] : latest.current), count: count.current, draft: writing.current?.step === "sending" ? { ...writing.current, step: "review" } : writing.current, folded: away.current }; };
   // The next page reads this before this one is gone, so it is always up to date.
   useLayoutEffect(keep, [thread, draft, folded]);
   useEffect(() => {

@@ -31,6 +31,14 @@ describe("matching a loose question to a written answer", () => {
     expect((await post("where are governments dropping the ball")).answer).toBeUndefined();
     expect(fetcher.mock.calls.some(([url]) => url.includes("mistral"))).toBe(true);
   });
+  it("leaves a question of judgment to the AI, unless the site measured it", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.includes("typesafe") ? picks("press_story") : new Response("{}", { status: 500 })));
+    const reply = await post("whats the most significant coverage he secured");
+    expect(reply.answer).toBeUndefined();
+    expect(reply.message).toMatch(/child labor/);
+    vi.stubGlobal("fetch", vi.fn(async () => picks("state_leaders")));
+    expect((await post("which states are best at this")).answer).toBe("state_leaders");
+  });
   it("lets two close answers share the weight, but not with none of them", async () => {
     const fetcher = vi.fn(async () => picks("press_story", .6, { other_press: .3, something_else: .1 }));
     vi.stubGlobal("fetch", fetcher);

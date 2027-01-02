@@ -5,7 +5,7 @@ import { saveNavigationPosition } from '@/lib/navigationScroll';
 import { warmRoute } from '@/lib/routePreload';
 import { usePushedPage } from '@/hooks/usePushedPage';
 import { takeVersion, watchVersion } from '@/lib/siteVersion';
-import { chatInUse } from './AskBox';
+import { chatInUse, startAfresh } from './AskBox';
 import { TerminalContext, useSidebarState } from '@/lib/siteChrome';
 import ScrollManager from './ScrollManager';
 import { coversMenu, fadeAway, fadeIn, paneChanges } from '@/lib/projectFade';
@@ -14,6 +14,8 @@ import RouteLoader from './RouteLoader';
 import './page-change.css';
 
 const HOLD_MS = 700;
+/** Terminal's own address shows the homepage. */
+const pageAt = ({ pathname }: Location) => pathname === '/agents' ? '/' : pathname;
 type Frame = { location: Location; restoring: boolean; arrival: number };
 
 /** Retain the live page while loading, then blend it into the next one (pageChange.ts). Browsers that can't blend fade instead (projectFade.ts). */
@@ -82,7 +84,10 @@ export default function PageTransitions({ children }: { children: (location: Loc
       if (cancelled || ticket !== serial.current) return;
       const next: Frame = { location: requested, restoring, arrival: ticket };
       // Suspense retains the outgoing page until the destination commits.
-      const arrive = () => startTransition(() => setFrame(() => ticket === serial.current ? next : current.current));
+      const arrive = () => {
+        if (pageAt(requested) !== pageAt(current.current.location)) startAfresh();
+        startTransition(() => setFrame(() => ticket === serial.current ? next : current.current));
+      };
       // The next project has already glided into place (NextProject.tsx). The two pages look the same, so they simply trade.
       if (requested.state?.inPlace === true && navigationType !== 'POP') {
         saveNavigationPosition(current.current.location);

@@ -3,6 +3,11 @@
 export const TAPBACKS = ["heart", "like", "haha", "wow"] as const;
 export type Tapback = typeof TAPBACKS[number];
 
+/** The site uses curly quotes, and models don't. A command someone will copy keeps its straight ones. */
+export const curly = (text: string) => /`|https?:|\s--?[a-z]|[{}]/.test(text) ? text : text
+  .replace(/(^|[\s(\[“—-])"/g, "$1“").replace(/(?<!\d)"/g, "”")
+  .replace(/(^|[\s(\[“—-])'(?=\d0s|(?:til|em|cause|tis|twas)\b)/gi, "$1’").replace(/(^|[\s(\[“—-])'(?=\S)/g, "$1‘").replace(/(?<!\d)'|(?<=\d)'(?=[a-z])/g, "’");
+
 const PARTS = 2;
 /** A long answer is allowed a third. */
 const LONG = 420;
