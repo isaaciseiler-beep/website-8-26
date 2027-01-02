@@ -76,6 +76,19 @@
 .project-stats dt { color: var(--project-quiet); font-size: var(--note); line-height: 1.4; text-wrap: balance; }
 .project-stats dd { font-size: clamp(28px, 3.8cqi, 44px); line-height: 1; letter-spacing: -.02em; }
 
+/* Rows that open (ProjectRows.tsx). */
+.project-rows > div { box-shadow: 0 1px 0 hsl(var(--foreground) / .12); }
+.project-rows > div > button { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 16px; align-items: center; gap: 2px 16px; width: 100%; min-height: 48px; padding-block: 8px; font-size: var(--read); line-height: 1.4; text-align: left; }
+.project-rows svg { width: 16px; height: 16px; stroke-width: 1.5; color: var(--project-quiet); transition: rotate var(--motion-fast) var(--motion-ease); }
+.project-rows [aria-expanded="true"] svg { rotate: 180deg; }
+.project-rows button > span + span { color: var(--project-quiet); transition: color var(--motion-fast) var(--motion-ease); }
+.project-rows button:is(:hover, [aria-expanded="true"]) > span + span { color: hsl(var(--foreground)); }
+.project-rows p { padding-bottom: 18px; }
+.project-rows button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.project-rows-more { min-height: 44px; margin-top: 8px; color: var(--project-quiet); font-size: var(--read); transition: color var(--motion-fast) var(--motion-ease); }
+.project-rows-more:is(:hover, :focus-visible) { color: hsl(var(--foreground)); }
+@container project (max-width: 520px) { .project-rows > div > button { grid-template-columns: minmax(0, 1fr) 16px; } .project-rows svg { grid-area: 1 / 2 / span 2; } }
+
 /* Links are buttons as tall, as grey and as round as the chat box beside them. */
 /* Every button in a group is as tall as its tallest. */
 .project-links { display: grid; grid-auto-rows: 1fr; gap: 10px; }
