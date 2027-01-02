@@ -3,7 +3,6 @@ import type { LiveName } from "./live";
 import { BY_EMAIL } from "./noteToIsaac";
 import { education, honors, roles, type Line } from "./resume";
 import { projectItems } from "./siteContent";
-import { PROFILE_BIO } from "./siteIdentity.mjs";
 
 /** A question on About and its written answer. None of these ever goes to the AI. */
 export interface Ready {
@@ -31,8 +30,16 @@ const project = (id: string): LinkPreview | undefined => {
   return item && { url: `/projects/${id}`, title: item.title, site: "Work", image: item.image };
 };
 
-/** What About opens with: the whole bio, word for word. */
-export const OPENING: Ready = { id: "bio", ask: "Who is Isaac?", text: PROFILE_BIO.join(" "), paragraphs: PROFILE_BIO };
+/** The bio as the chat tells it: the facts of PROFILE_BIO, which pages print in the owner's own voice. */
+const BIO = [
+  "A generalist in AI, operations, and design, now at Summation, an AI company led by a co-founder of Opendoor and backed by Benchmark and Kleiner Perkins.",
+  "Before that, he provided feedback to OpenAI on features ahead of launch and spent a year in Taiwan as a Fulbright Scholar. He also built digital programs for political campaigns and was the founding staffer of a congressional office.",
+  "He’s most interested in interface design, local AI models and model alignment.",
+  "Based in Seattle, WA",
+];
+
+/** What About opens with. */
+export const OPENING: Ready = { id: "bio", ask: "Who is Isaac?", text: BIO.join(" "), paragraphs: BIO };
 
 /** In the order they are offered, the strongest work first. The owner's rules: each names Isaac, never "you", is about the owner's own work, in 7 words or fewer, and never names a politician. Every fact is already on the site. */
 export const READY: Ready[] = [

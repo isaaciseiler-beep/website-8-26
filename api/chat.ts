@@ -16,6 +16,7 @@ import { BRIEF_MAX_CHARS, buildBriefAnswer, CHAT_MAX_CHARS, chatInstructions, dr
 import { asTapback, splitReply, tapbackFor, TAPBACKS } from "../server/chat-manner.js";
 import { linkPreviews, pageAsked } from "../server/link-previews.js";
 import { ANSWER_CHOICES } from "../src/lib/answerChoices.js";
+import { aboutHim } from "../src/lib/thirdPerson.js";
 import { jevAnswer } from "../server/jev-answer.js";
 import { askInkling, inklingModel } from "../server/inkling.js";
 import { takeAiCall } from "../server/ai-budget.js";
@@ -170,17 +171,10 @@ const buildFallbackDraft = (
   const byId = (id: string) => retrieved.find((chunk) => chunk.id === id);
   const projects = retrieved.filter((chunk) => chunk.metadata?.kind === "project");
   const first = retrieved[0];
-  const toThirdPerson = (value: string) => value
-    .replace(/\bI'm\b/g, "Isaac is")
-    .replace(/\bI've\b/g, "Isaac has")
-    .replace(/\bI'd\b/g, "Isaac would")
-    .replace(/\bmy\b/gi, "Isaac's")
-    .replace(/\bme\b/gi, "Isaac")
-    .replace(/\bI\b/g, "Isaac");
   const cleanEvidence = (chunk: RetrievedChunk) => {
     const sentences = chunk.content.match(/[^.!?]+[.!?]+/g)?.slice(0, 2).join(" ").trim()
       || chunk.content.slice(0, 420);
-    return toThirdPerson(sentences);
+    return aboutHim(sentences);
   };
   const answer = (
     value: string,
@@ -206,7 +200,7 @@ const buildFallbackDraft = (
       : source;
     const conciseSummary = withoutRepeatedTitle.match(/[^.!?]+[.!?]+/g)?.slice(0, 2).join(" ").trim()
       || withoutRepeatedTitle.slice(0, 520).trim();
-    return answer(toThirdPerson(conciseSummary), page ? [page.id] : [], "medium", [
+    return answer(aboutHim(conciseSummary), page ? [page.id] : [], "medium", [
       "What did Isaac personally contribute?",
       "What results came from this work?",
     ]);
@@ -300,7 +294,7 @@ const buildFallbackDraft = (
   }
   if (selected.id === 'current-page' && pageContext) {
     const source=pageContext.summary||pageContext.visibleText;
-    return answer(toThirdPerson(source.match(/[^.!?]+[.!?]+/g)?.slice(0,2).join(' ').trim()||source.slice(0,420)),[selected.id]);
+    return answer(aboutHim(source.match(/[^.!?]+[.!?]+/g)?.slice(0,2).join(' ').trim()||source.slice(0,420)),[selected.id]);
   }
   return answer(cleanEvidence(selected), [selected.id]);
 };
