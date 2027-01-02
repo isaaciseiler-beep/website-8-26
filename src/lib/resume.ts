@@ -13,6 +13,20 @@ export const roles: Line[] = [
   { name: "DCCC", detail: "Communications", years: "2022" },
   { name: "Institute for Nonprofit News", detail: "Digital Ecosystems Research", years: "2021–2022" },
 ];
+/**
+ * The first and last month of each job, from `experience.ts`. Only the career answer's bars use them, and no page prints them.
+ * A month that no source gives is left out, and that end of the bar covers the whole year: when Summation began, and when the ChatGPT Lab ended.
+ */
+export const roleMonths: Record<string, { from?: string; to?: string }> = {
+  "OpenAI": { from: "2025-03" },
+  "The Fulbright Program": { from: "2025-08", to: "2026-08" },
+  "Council of State Governments": { from: "2025-06", to: "2025-07" },
+  "Boehringer Ingelheim": { from: "2024-05", to: "2025-08" },
+  "WashU": { from: "2024-03", to: "2025-05" },
+  "U.S. House of Representatives": { from: "2022-11", to: "2023-06" },
+  "DCCC": { from: "2022-06", to: "2022-08" },
+  "Institute for Nonprofit News": { from: "2021-12", to: "2022-09" },
+};
 export const education: Line[] = [
   { name: "WashU", full: "Washington University in St. Louis", detail: "B.A., summa cum laude" },
 ];
