@@ -5,6 +5,7 @@ import { aiIndexStates } from './aiStateGovIndex.js';
 export function sectionSearchParts(section: ProjectSection): string[] {
   return [section.heading, ...section.paragraphs ?? [], ...section.bullets ?? [],
     section.pullQuote ?? '', ...section.stats?.flatMap(stat => [stat.label, stat.value]) ?? [],
+    ...section.rows?.items.flatMap(({ name, note, text }) => [name, note, text]) ?? [],
     ...section.links?.map(link => link.label) ?? [],
     ...section.media?.flatMap(media => [media.title ?? '', media.caption ?? '', media.alt ?? '',
       ...media.images?.flatMap(image => [image.alt, image.caption ?? '']) ?? []]) ?? []];

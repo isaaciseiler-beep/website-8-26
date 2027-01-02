@@ -203,14 +203,7 @@
 .ask-voice time { min-width: 2.2em; font-size: var(--text-small); text-align: right; opacity: .75; }
 .ask-bubble p[data-said] { padding-top: 2px; font-size: var(--text-base); opacity: .85; }
 
-/* Pull the conversation left to see when each message was sent. */
 .ask-thread-scroll { touch-action: pan-y; }
-.ask-at { position: absolute; right: 0; bottom: 9px; color: hsl(var(--foreground) / var(--quiet)); font-size: var(--text-small); line-height: 1.5; letter-spacing: 0; white-space: nowrap; opacity: var(--told, 0); translate: calc(68px - var(--pull, 0px)) 0; pointer-events: none; }
-.ask-row[data-from="visitor"] > div > :is(.ask-bubble, .ask-state) { translate: calc(-1 * var(--pull, 0px)) 0; }
-.ask-at { transition: translate var(--move), opacity var(--move); }
-.ask-row[data-from="visitor"] > div > .ask-bubble { transition: translate var(--move); }
-.ask-thread-scroll[data-pulling] { user-select: none; }
-.ask-thread-scroll[data-pulling] :is(.ask-at, .ask-bubble, .ask-state) { transition: none; }
 
 /* Already said on an earlier page. */
 .ask-row[data-old], .ask-row[data-old] :not(.ask-dots > i, .ask-word) { animation: none; }

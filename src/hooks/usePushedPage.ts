@@ -1,5 +1,6 @@
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { motionReduced } from "@/hooks/useMotionPreference";
+import { MENU_SLIDE } from "@/lib/motion";
 
 /** The menu's share of the window, and so what is left for the page. It is wider on a phone folded like a book. */
 const share = (width: number) => (document.querySelector<HTMLElement>(".site-sidebar-panel")?.getBoundingClientRect().width || width * .3515) / width;
@@ -18,8 +19,8 @@ const at = ({ scale, left }: ReturnType<typeof place>, down = 0) => `translate($
 const FULL = "translate(0px, 0px) scale(1)";
 /** How tall the page is at a scale. Its bottom margin stays full size, so it still ends level with the menu bar. */
 const tallAt = (page: HTMLElement, scale: number) => page.offsetHeight * scale + EDGE * (1 - scale);
-/** It sets off gently and takes its time to land, over the menu's own fade. */
-const TIMING = { duration: 520, easing: "cubic-bezier(.4, 0, .1, 1)", fill: "both" as const };
+/** It sets off gently and takes its time to land, in step with the menu. */
+const TIMING = { ...MENU_SLIDE, fill: "both" as const };
 
 const max = (height: number) => Math.max(0, height - window.innerHeight);
 
