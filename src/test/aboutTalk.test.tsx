@@ -7,7 +7,7 @@ import { OPENING, READY, readyFor } from "@/lib/aboutTalk";
 import { education, honors, roles } from "@/lib/resume";
 import { ABOUT_SETS } from "@/lib/suggestions";
 import { loadLive } from "@/lib/live";
-import { ABOUT_PHOTO, PORTRAITS } from "@/lib/siteIdentity.mjs";
+import { ABOUT_PHOTO } from "@/lib/siteIdentity.mjs";
 
 const talk = (open?: string) => <MemoryRouter><AskBox talk={{ opening: OPENING, ready: READY, open }} /></MemoryRouter>;
 /** Everything in the newest answer. A list is written word by word, so no one element holds a whole name. */
@@ -140,10 +140,9 @@ describe("About on a phone", () => {
   });
 });
 
-it("shows one photo with a description and light copies, and none of the owner's photos carries camera or location data", () => {
-  expect(ABOUT_PHOTO).toBe(PORTRAITS[0]);
-  PORTRAITS.forEach(({ src, alt }) => {
-    expect(alt).toMatch(/^Isaac Seiler /);
+it("shows one photo with a description and light copies, and the owner's photos carry no camera or location data", () => {
+  expect(ABOUT_PHOTO.alt).toMatch(/^Isaac Seiler /);
+  ["portrait", "mirror", "cafe", "helicopter"].map(name => `/project-images/isaac-seiler-${name}.jpg`).forEach(src => {
     [960, 1600].forEach(width => expect(existsSync(`public${src.replace(".jpg", `-${width}.avif`)}`)).toBe(true));
     expect(readFileSync(`public${src}`).includes("Exif")).toBe(false);
   });
