@@ -41,7 +41,7 @@ const NEXT: Record<string, string[]> = {
   "Who joined Isaac’s AI sessions in Taiwan?": ["How did Isaac win over AI skeptics?", "How did Isaac adapt his AI sessions?"],
   "How did Isaac adapt his AI sessions?": ["What did Isaac learn from teaching AI?", "Which AI teaching ideas did Isaac publish?"],
   "Which AI teaching ideas did Isaac publish?": ["What was Isaac’s AI workshop about?", "How did Isaac teach AI in Taiwan?"],
-  "What was Isaac’s AI workshop about?": ["Where did Isaac get AI workshop examples?", "What did Isaac learn from teaching AI?"],
+  "What was Isaac’s AI workshop about?": ["What did Isaac learn from teaching AI?", "Where did Isaac get AI workshop examples?"],
   "Where did Isaac get AI workshop examples?": ["Who joined Isaac’s AI sessions in Taiwan?", "Which AI teaching ideas did Isaac publish?"],
   "What did Isaac learn from teaching AI?": ["How does Isaac make AI adoption last?", "How did Isaac win over AI skeptics?"],
   "How did Isaac win over AI skeptics?": ["How does Isaac make AI adoption last?", "How did Isaac adapt his AI sessions?"],
@@ -154,6 +154,20 @@ const ALIKE = .25, LINKED = .1;
 
 /** A line of the conversation, as far as choosing the next question goes. */
 export interface Said { from: "visitor" | "site"; text?: string; card?: LinkPreview; view?: LiveName }
+/** What names a project on its own, for an answer that only mentions it in passing. */
+const NAMES: Record<string, RegExp> = {
+  "congressional-office-setup-100-day-report": /\b(?:congress\w*|capitol|child labor)\b/i,
+  "artificial-intelligence-in-state-government-index": /\b(?:benchmark of|state ai|ai index|state governments?)\b/i,
+  "fulbright-focus-group-sponsored-by-openai": /\b(?:taiwan|fulbright)\b/i,
+  "senior-thesis-local-journalism": /\b(?:thesis|australian?|local news)\b/i,
+  "openai-product-testing-and-feedback": /\b(?:chatgpt lab|study mode|pulse|atlas|devday)\b/i,
+  "boehringer-cares-foundation-rebrand-strategy-shift": /\b(?:boehringer|rebrand)\b/i,
+};
+/** A question about the whole of a project, like "what's his best project and why". */
+const BROAD = /\b(?:best|favou?rite|proudest|biggest|greatest|coolest|top|main|most \w+)\b.*\b(?:projects?|work|accomplishments?|achievements?|things?)\b/i;
+const OUTLETS = /new york times|reuters|msnbc|bloomberg|slate|washington post|axios|cnn|nbc|dispatch|mlive|fox 17/gi;
+const PRESS = ["Who covered Isaac’s child labor story?", "What national press did Isaac secure?"];
+
 /** A question and everything said back to it. */
 type Turn = Said[];
 const turnsOf = (thread: Said[]) => thread.reduce<Turn[]>((turns, line) => {
@@ -164,14 +178,22 @@ const turnsOf = (thread: Said[]) => thread.reduce<Turn[]>((turns, line) => {
  * What a turn was about: the written question it asked or answered, and the project. Someone who types, and an AI that answers in its own words,
  * rarely use the words of a written question, so the project comes from the link under the answer, or else from what was said, and the question is the one it says most of.
  */
-function about(turn: Turn): { last?: Entry; topic?: string } {
+function about(turn: Turn): { last?: Entry; topic?: string; told?: string[] } {
   const question = turn[0].from === "visitor" ? entry(turn[0].text ?? "") : undefined;
   const last = question ?? [...entries.values()].find(({ one }) => turn.some(({ from, text, view }) => from === "site" && (text && plain(text) === plain(one.text) || view && view === one.view)));
   const linkedTo = turn.map(({ card }) => projectOf(card)).filter(Boolean).pop();
   if (last) return { last, topic: last.project ?? linkedTo };
+  const answer = turn.filter(({ from }) => from === "site").map(({ text }) => text ?? "").join(" ");
+  // An answer that lists the outlets has told who covered it.
+  const told = new Set(answer.toLowerCase().match(OUTLETS)).size > 1 ? PRESS : [];
   const words = gist(turn.map(({ text }) => text ?? "").join(" "));
   const near = [...entries.values()].filter(({ project }) => !linkedTo || project === linkedTo).map(({ one, project }) => ({ one, project, score: alike(words, gists.get(one)!.all) })).sort((a, b) => b.score - a.score)[0];
-  return near.score > (linkedTo ? LINKED : ALIKE) ? { last: near, topic: near.project ?? projectOf(near.one.card) } : { topic: linkedTo };
+  const mentioned = ASKED_PROJECTS.filter(id => NAMES[id].test(answer));
+  const sure = near.score > (linkedTo ? LINKED : ALIKE);
+  const topic = linkedTo ?? (sure ? near.project ?? projectOf(near.one.card) : mentioned.length === 1 ? mentioned[0] : undefined);
+  // The answer to a broad question was about the project as a whole, whatever detail it happened to pick.
+  if (topic && turn[0].from === "visitor" && BROAD.test(turn[0].text ?? "")) return { last: entry(projectAsks(topic)[0].ask), topic, told };
+  return sure ? { last: near, topic, told } : { topic, told };
 }
 
 /**
@@ -184,7 +206,7 @@ export function followUps(thread: Said[], count: number, { page, also = [] }: { 
   const texts = new Set(thread.flatMap(({ text }) => text ? [plain(text)] : []));
   const views = new Set(thread.flatMap(({ view }) => view ?? []));
   const heard = gist(thread.filter(({ from }) => from === "site").map(({ text }) => text ?? "").join(" "));
-  const told = new Set(turns.flatMap(({ last }) => last ? [last.one.ask, ...TOLD[last.one.ask] ?? []] : []).map(plain));
+  const told = new Set(turns.flatMap(({ last, told: also = [] }) => [...also, ...last ? [last.one.ask, ...TOLD[last.one.ask] ?? []] : []]).map(plain));
   const talked = new Set(turns.map(({ topic }) => topic));
   const fresh = ({ one: { ask, text, view, card }, project }: Entry) => {
     if (texts.has(plain(ask)) || texts.has(plain(text)) || told.has(plain(ask)) || view && views.has(view)) return false;

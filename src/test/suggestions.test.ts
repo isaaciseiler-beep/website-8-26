@@ -94,6 +94,18 @@ describe("the one question after an answer", () => {
     expect(typed("whats the most significant coverage he secured", "The child labor story, which The New York Times and Reuters covered.", CONGRESS).every(ask => own(CONGRESS).includes(ask))).toBe(true);
     expect(typed("can he teach", "He led six sessions for educators in Taiwan on using AI for lessons and feedback.").every(ask => own("fulbright-focus-group-sponsored-by-openai").includes(ask))).toBe(true);
     expect(typed("where did he go to school", "Washington University in St. Louis, where he studied sociology.")[0]).toBe("What was Isaac’s honors thesis about?");
+    // Found in the live test: a passing mention, outlets the answer already listed, and a broad question.
+    const TAIWAN = "fulbright-focus-group-sponsored-by-openai";
+    expect(typed("does he speak mandarin", "No idea, but he did spend a Fulbright year in Taiwan.")[0]).toBe("How did Isaac teach AI in Taiwan?");
+    for (const text of ["The child labor story. The New York Times, Reuters, Bloomberg Law, Slate and MSNBC covered it.", "The child labor story in West Michigan, picked up by The New York Times and Reuters."]) {
+      const asks = typed("whats the most significant coverage he secured", text, CONGRESS);
+      expect(asks).toHaveLength(3);
+      expect(asks).not.toContain("What national press did Isaac secure?");
+      expect(asks).not.toContain("Who covered Isaac’s child labor story?");
+    }
+    for (const text of ["Probably the Taiwan program. He built an AI workshop from the questions educators asked most, for a conference with more than 250 attendees.", "The Taiwan AI program: six sessions for educators, and OpenAI published nine use cases."])
+      expect(typed("what's his best project and why", text, TAIWAN)).toEqual(["Who joined Isaac’s AI sessions in Taiwan?", "How did Isaac pitch OpenAI on Taiwan?", "How did Isaac adapt his AI sessions?"]);
+    expect(typed("who is he voting for", "That’s not something I can speak to.")).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
     expect(typed("what’s the weather", "I only know about Isaac.")).toEqual(READY.slice(0, 3).map(({ ask }) => ask));
     expect(own(CONGRESS)).toContain(followUp([{ from: "visitor", text: "Hello" }, { from: "site", text: "Hi." }], CONGRESS)?.ask);
   });
