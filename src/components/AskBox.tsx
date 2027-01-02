@@ -7,7 +7,6 @@ import { useChatSheet } from "@/hooks/useChatSheet";
 import { useKeyboardLift } from "@/hooks/useKeyboardLift";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { phoneLayout, usePhoneLayout } from "@/hooks/usePhoneLayout";
-import { useTimesDrag } from "@/hooks/useTimesDrag";
 import { askSiteAssistant, type LinkPreview, MAX_TEXTS, notesCanSend, sendContactNote, type Tapback } from "@/lib/chatClient";
 import { throwConfetti } from "@/lib/chatMotion";
 import { answerNote, BY_EMAIL, CHANGE, mailNote, movesOn, NOTE_HINTS, type NoteDraft, OWN_MAIL, startNote, STOPPED } from "@/lib/noteToIsaac";
@@ -306,7 +305,6 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
   const count = useRef(Math.max(kept.count, ...thread.map(({ id }) => id)));
   const scroller = useRef<HTMLDivElement>(null);
   // On a phone the same push puts the chat away.
-  useTimesDrag(scroller, thread.length > 0 && !phone);
   /** How far the newest line still has to rise. */
   const rising = useRef(0);
   /** Each fade deepens with how much there is past its edge, so it comes and goes with the scroll instead of switching on. */
@@ -596,7 +594,7 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
     const escape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && !isSiteOverlayOpen()) putAway(); };
     const outside = (event: MouseEvent) => {
       const target = event.target as Element;
-      // Selecting words, or letting go of a selection, is not a click. Neither is pulling the times in.
+      // Selecting words, or letting go of a selection, is not a click.
       if (press.selecting || window.getSelection()?.toString() || Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6 && event.detail) return;
       if (mobile) {
         if (target.closest(".ask-box > *, .site-header-xray, .site-sidebar-panel")) return;
@@ -984,7 +982,6 @@ export default function AskBox({ about, suggestions, talk, more }: AskBoxProps) 
                       <div>{state === "failed" ? <p><span>Not delivered</span> <button type="button" disabled={busy} onClick={() => retry(message)}>Try again</button></p>
                         : <p data-state={state}><span aria-hidden={state === "read" || undefined}>Delivered</span><span aria-hidden={state !== "read" || undefined}>Read</span></p>}</div>
                     </div>}
-                    <time className="ask-at" aria-hidden="true">{hour(message.at)}</time>
                   </div>
                 </div>
               );
