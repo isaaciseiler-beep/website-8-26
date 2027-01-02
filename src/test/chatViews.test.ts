@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
-import { asksForView, buildBriefAnswer, chatInstructions, isUnknown } from "../../server/brief";
+import { ownWords, asksForView, buildBriefAnswer, chatInstructions, isUnknown } from "../../server/brief";
 import { curly } from "../../server/chat-manner";
 import { getKnowledgeChunks } from "../../server/knowledge";
 import { holdsUp, planLocal } from "@/lib/localNotes";
@@ -29,7 +29,7 @@ it.each([
 });
 
 it("still makes nothing up", () => {
-  for (const question of ["does he speak mandarin", "what's his favorite food", "what is isaac's biggest challenge"]) expect(isUnknown(said(question)), question).toBe(true);
+  for (const question of ["what's his favorite food", "what is isaac's biggest challenge"]) expect(isUnknown(said(question)), question).toBe(true);
   expect(said("who is he voting for")).not.toMatch(/democrat|republican/i);
 });
 
@@ -51,4 +51,16 @@ it("uses the site's curly quotes, except in something to copy", () => {
   expect(curly("He's 6'2\" tall")).toBe("He’s 6'2\" tall");
   const command = "claude mcp add --transport http isaac 'https://x.example'";
   expect(curly(command)).toBe(command);
+});
+
+it("never hides behind the site", () => {
+  for (const [raw, better] of [
+    ["The site doesn’t say.", "I don’t know."],
+    ["The site doesn't say what was hardest.", "I don’t know what was hardest."],
+    ["The site doesn't say he speaks Mandarin.", "I don’t know if he speaks Mandarin."],
+    ["Honestly, that’s not something the site says.", "Honestly, that’s not something I know."],
+    ["What the notes show is a pattern.", "What the pages show is a pattern."],
+    ["The site has every photo.", "The site has every photo."],
+  ]) expect(ownWords(raw)).toBe(better);
+  expect(said("does he speak mandarin")).toBe("No idea, but he did spend a Fulbright year in Taiwan.");
 });
