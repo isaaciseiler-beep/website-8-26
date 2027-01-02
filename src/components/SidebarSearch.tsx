@@ -162,7 +162,7 @@ export default function SidebarSearch({ query, onQueryChange, open, expanded, on
   return <>
     <form className="sidebar-search sidebar-main-nav-item" role="search" data-expanded={expanded || undefined} onSubmit={openChosen}
       onBlur={event => { if (!query && !event.currentTarget.contains(event.relatedTarget)) onExpand(false); }}>
-      <button ref={button} type="button" className="sidebar-search-icon sidebar-main-nav-item sidebar-destination py-1.5 text-foreground" aria-label="Search" aria-expanded={expanded} onClick={() => { if (expanded) input.current?.focus({ preventScroll: true }); else onExpand(true); }}>
+      <button ref={button} type="button" className="sidebar-search-icon sidebar-main-nav-item sidebar-destination py-1.5" aria-label="Search" aria-expanded={expanded} onClick={() => { if (expanded) input.current?.focus({ preventScroll: true }); else onExpand(true); }}>
         {/* Cropped to its own edges, so its height is the drawing's height. One path, so the grey does not double where the handle meets the ring. */}
         <span><svg viewBox="1.8 1.8 20.4 20.4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" aria-hidden="true"><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0M21 21l-4.34-4.34" /></svg></span>
       </button>

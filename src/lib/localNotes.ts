@@ -3,6 +3,7 @@ import type { Turn } from "@/lib/localEngine";
 import { aiIndexStates } from "@/lib/aiStateGovIndex";
 import { education, honors, otherRoles, roles, type Line } from "@/lib/resume";
 import { bioLines } from "@/lib/siteContent";
+import { aboutHim } from "@/lib/thirdPerson";
 import { classifyAssistantIntent } from "../../server/assistant";
 import { splitReply, tapbackFor } from "../../server/chat-manner";
 import { linkPreviews, pageAsked } from "../../server/link-previews";
@@ -25,11 +26,6 @@ const ASKING = /^(?:conclu|find|found|handl|compar|happen|achiev|cover|includ|in
 const line = ({ name, full, detail, years }: Line) => [full ? `${full} (${name})` : name, detail, years].filter(Boolean).join(", ");
 const INDEX = "artificial-intelligence-in-state-government-index";
 const RANKING = `States ranked by AI score out of 100, from highest scored to lowest: ${[...aiIndexStates].sort((a, b) => b.compositeScore - a.compositeScore).map(({ state, compositeScore }) => `${state} ${Math.round(compositeScore)}`).join(", ")}.`;
-
-/** Isaac wrote the project pages as "I", and a small model repeats that as if it were him. What other people said stays as they said it. */
-const aboutHim = (text: string) => text.split(/(“[^”]*”|"[^"]*")/).map((part, at) => at % 2 ? part : part
-  .replace(/\bI['’]m\b/g, "Isaac is").replace(/\bI['’]ve\b/g, "Isaac has").replace(/\bI['’]d\b/g, "Isaac would").replace(/\bI['’]ll\b/g, "Isaac will").replace(/\bI am\b/g, "Isaac is").replace(/\bI have\b/g, "Isaac has")
-  .replace(/\bI\b/g, "Isaac").replace(/\b[Mm]yself\b/g, "himself").replace(/\b[Mm](?:y|ine)\b/g, "Isaac's").replace(/\bme\b/g, "Isaac")).join("");
 
 /** Everything there is to read, by subject. */
 const SUBJECTS = [

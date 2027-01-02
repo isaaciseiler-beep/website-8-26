@@ -46,6 +46,13 @@ describe("published project pages", () => {
     cleanup();
     open(INDEX); scroll(300); wait(5000); expect(offered()).toBe(false);
   });
+  it("keeps the title for an open chat, out of a screen reader's way", () => {
+    const { container } = open("congressional-office-setup-100-day-report");
+    const above = container.querySelector(".home-pane .project-title-above")!;
+    expect(above.textContent).toBe(container.querySelector("h1")!.textContent);
+    expect(above).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("swaps the title for the chat box by itself, and ends in the right place after a quick change of direction", () => {
     vi.useFakeTimers();
     let y = 0;
@@ -91,6 +98,14 @@ describe("published project pages", () => {
     expect(document.querySelectorAll(".index-row")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: /Utah/ }));
     expect(screen.getByText("Workforce")).toBeInTheDocument();
+  });
+  it("lists everyone interviewed for the thesis, and opens a finding in full", () => {
+    open("senior-thesis-local-journalism");
+    fireEvent.click(screen.getByRole("button", { name: "Show all 17" }));
+    fireEvent.click(screen.getByRole("button", { name: /^William/ }));
+    expect(screen.getByText(/purchased a news outlet/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Regulation/ }));
+    expect(screen.getByText(/wary of long-term/)).toBeInTheDocument();
   });
   it("gives the explorer valid passages from the current text", () => {
     for (const project of published) for (const section of project.sections) {

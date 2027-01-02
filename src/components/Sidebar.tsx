@@ -1,6 +1,6 @@
 import { useOverlayFocus } from "@/hooks/useOverlayFocus";
 import { useSiteChrome } from "@/lib/siteChrome";
-import { useMotionPreference } from "@/hooks/useMotionPreference";
+import { motionReduced, useMotionPreference } from "@/hooks/useMotionPreference";
 import { warmRoute } from "@/lib/routePreload";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -13,7 +13,7 @@ import SidebarSearch from "@/components/SidebarSearch";
 import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL, SUBSTACK_URL } from "@/lib/site";
 import { scrollToPageSection } from "@/lib/scroll";
 import { isSiteOverlayOpen, setSiteOverlayOpen } from "@/lib/siteOverlay";
-import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
+import { MENU_SLIDE, MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
 
 const EASE = MOTION_EASE_ENTER;
 const EASE_TEXT = MOTION_EASE;
@@ -86,6 +86,9 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [handoff, setHandoff] = useState<'waiting' | 'fade' | 'park' | null>(null);
   const pendingNavigation = useRef(false);
+  const panel = useRef<HTMLElement>(null);
+  const slide = useRef<Animation | null>(null);
+  const wasOut = useRef(open);
   const previousOpen = useRef(open);
   const close = useRef(onClose ?? onToggle);
   close.current = onClose ?? onToggle;
@@ -141,6 +144,21 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
     }
   }, [open, handoff]);
 
+  // It slides in from the left, on the same timing as the page that makes room for it (usePushedPage), and turns around from wherever it is.
+  // Leaving for another page, it goes with the old one instead.
+  useLayoutEffect(() => {
+    if (wasOut.current === open) return;
+    wasOut.current = open;
+    const menu = panel.current;
+    if (!menu?.animate) return;
+    const out = "translateX(-100%)", rest = "translateX(0)";
+    const from = slide.current?.playState === "running" ? getComputedStyle(menu).transform : open ? out : rest;
+    slide.current?.cancel();
+    slide.current = null;
+    if (motionReduced() || !open && (handoff || document.documentElement.hasAttribute("data-page-change"))) return;
+    slide.current = menu.animate([{ transform: from }, { transform: open ? rest : out }], MENU_SLIDE);
+  }, [open, handoff]);
+
   useLayoutEffect(() => {
     setSiteOverlayOpen("sidebar", open);
     if (!open) document.body.removeAttribute("data-menu-leaving");
@@ -160,7 +178,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
   // A search stays readable until the menu has left.
   useEffect(() => {
     if (open) return;
-    const timer = window.setTimeout(foldSearch, MOTION_DURATION.panel * 1000);
+    const timer = window.setTimeout(foldSearch, MENU_SLIDE.duration);
     return () => window.clearTimeout(timer);
   }, [open]);
 
@@ -233,6 +251,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
       ) : null}
 
       <nav
+        ref={panel}
         data-site-overlay="sidebar"
         data-shown={open || handoff === 'fade' || handoff === 'waiting' || undefined}
         data-handoff={handoff ?? undefined}
@@ -268,10 +287,10 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
                           onFocus={() => warmRoute(item.href!)}
                           aria-label={item.description}
                           aria-current={active ? "page" : undefined}
-                          className={`sidebar-main-nav-item sidebar-destination origin-left py-1.5 text-left text-foreground ${active ? "is-current" : ""}`}
+                          className={`sidebar-main-nav-item sidebar-destination origin-left py-1.5 text-left ${active ? "is-current" : ""}`}
                         >{item.label}</Link> : <button
                           onClick={() => handleItemClick(item)}
-                          className="sidebar-main-nav-item origin-left py-1.5 text-left text-foreground"
+                          className="sidebar-main-nav-item origin-left py-1.5 text-left"
                         >{item.label}</button>}
 
                         {hasChildren ? (
@@ -281,9 +300,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
                             aria-label={`${expanded ? "Collapse" : "Expand"} ${item.label} links`}
                             aria-expanded={expanded}
                             aria-controls={`sidebar-${item.id}-children`}
-                            className={`sidebar-main-nav-item site-corner flex h-[0.9em] w-[0.9em] items-center justify-center transition-colors duration-300 ${
-                              active ? "text-foreground" : "text-foreground"
-                            }`}
+                            className="sidebar-main-nav-item site-corner flex h-[0.9em] w-[0.9em] items-center justify-center"
                             animate={{ rotate: expanded ? 90 : 0 }}
                             transition={{ duration: reduced ? 0 : MOTION_DURATION.fast, ease: EASE_TEXT }}
                           >
@@ -312,9 +329,7 @@ export const SidebarSurface = ({ open, onToggle, onClose, activeSection, showTog
                                   exit={{ opacity: 0 }}
                                   transition={{ duration: 0.34, ease: EASE }}
                                   onClick={() => handleChildClick(child)}
-                                  className={`sidebar-main-nav-item block origin-left py-1.5 pl-6 text-left transition-colors duration-300 md:pl-4 ${
-                                    childActive ? "text-foreground" : "text-foreground"
-                                  }`}
+                                  className={`sidebar-main-nav-item block origin-left py-1.5 pl-6 text-left md:pl-4 ${childActive ? "is-current" : ""}`}
                                 >
                                   {child.label}
                                 </motion.button>

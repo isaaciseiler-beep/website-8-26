@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { build } from "esbuild";
-import { ABOUT_IMAGES, PORTRAIT, PORTRAITS, PROFILE_BIO, PROFILE_SUMMARY, PROFILE_UPDATED, llmsText, personNode } from "../src/lib/siteIdentity.mjs";
+import { ABOUT_PHOTO, PORTRAIT, PROFILE_BIO, PROFILE_SUMMARY, PROFILE_UPDATED, llmsText, personNode } from "../src/lib/siteIdentity.mjs";
 import { agentGuideMarkdown } from "../src/lib/agentGuide.mjs";
 import { openApi } from "../src/lib/openApi.mjs";
 import { SITE_CARD_ENTRY, SITE_CARDS, SITE_ESSAY } from "../src/lib/siteCard.mjs";
@@ -294,11 +294,14 @@ const aiIndexSections = ({ sections }) => {
   ];
 };
 
+/** Rows that open on the page are a plain table everywhere else. */
+const withTable = (section) => section.rows ? { ...section, table: { columns: section.rows.columns, rows: section.rows.items.map(({ name, text }) => [name, text]) } } : section;
+
 const enrichedProject = (project) => {
   const override = projectSeo[project.id] ?? {};
   return {
     ...project,
-    sections: project.id === "artificial-intelligence-in-state-government-index" ? aiIndexSections(project) : project.sections,
+    sections: project.id === "artificial-intelligence-in-state-government-index" ? aiIndexSections(project) : project.sections.map(withTable),
     seoTitle: override.title ?? `${project.title} | Isaac Seiler`,
     seoDescription: override.description ?? project.summary,
     seoImage: projectPrimaryImage(project),
@@ -376,7 +379,7 @@ const imageObjectFor = (image) => ({
 });
 
 /** About's four photos. Who took them isn't known, so nothing here says. */
-const portraits = PORTRAITS.map(({ src, alt }, index) => ({ ...normalizeImage({ url: src, alt }), title: "Isaac Seiler", caption: alt, position: index + 1 }));
+const portraits = [ABOUT_PHOTO].map(({ src, alt }, index) => ({ ...normalizeImage({ url: src, alt }), title: "Isaac Seiler", caption: alt, position: index + 1 }));
 const portraitNode = (image, page) => ({ ...imageObjectFor(image), representativeOfPage: image.position === 1, creditText: "Courtesy of Isaac Seiler", about: { "@id": `${SITE_URL}/#person` }, mainEntityOfPage: { "@id": `${absoluteUrl(page)}#webpage` } });
 
 const ownPortrait = { ...normalizeImage({ url: PORTRAIT.src, alt: PORTRAIT.alt }), title: "Isaac Seiler", caption: PORTRAIT.alt, position: 1 };
@@ -477,7 +480,7 @@ const projectsPageStructuredData = () => ({
 const pageStructuredData = (page) => {
   const image = normalizeImage(page.image ?? PREVIEW_IMAGE, `${page.navTitle} preview image`);
   const graph = [
-    ...globalGraph(page.path === "/about" ? ABOUT_IMAGES : undefined),
+    ...globalGraph(page.path === "/about" ? [ABOUT_PHOTO.src] : undefined),
     breadcrumbFor(
       page.path === "/"
         ? [{ name: "Home", path: "/" }]

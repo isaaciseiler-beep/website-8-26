@@ -36,20 +36,12 @@ export const PORTRAIT = {
   alt: "Isaac Seiler smiling in a cap and gown, sitting on steps under a stone arch", credit: "Nicole Maric Photography",
 };
 
-/** Photos of the owner, best first, for image search and AI tools. About shows the same four (aboutPhotos.ts).
- * Never rename these files: image search ranks the address. */
-export const PORTRAITS = [
-  { src: "/project-images/isaac-seiler-portrait.jpg", alt: "Isaac Seiler laughing, with one hand over half of his face" },
-  { src: "/project-images/isaac-seiler-mirror.jpg", alt: "Isaac Seiler taking a photo in a mirror, in red light" },
-  { src: "/project-images/isaac-seiler-cafe.jpg", alt: "Isaac Seiler looking down at a glass on a marble café table" },
-  { src: "/project-images/isaac-seiler-helicopter.jpg", alt: "Isaac Seiler in red sunglasses, standing on snow in front of a helicopter" },
-];
-
-/** The only photos About may name. */
-export const ABOUT_IMAGES = PORTRAITS.map(({ src }) => src);
+/** The one photo on About (the owner's choice, 1 Jan 2027), and the only one About may name. Search engines are given only photos that a page shows.
+ * Never rename it, or the mirror, café and helicopter photos beside it, which no page shows now: image search ranks the address. */
+export const ABOUT_PHOTO = { src: "/project-images/isaac-seiler-portrait.jpg", alt: "Isaac Seiler laughing, with one hand over half of his face" };
 
 /** One description of the person for search engines, shared by the app and the built pages. */
-export const personNode = (sameAs, photos = [PORTRAIT.src, PORTRAIT.square, ...ABOUT_IMAGES]) => ({
+export const personNode = (sameAs, photos = [PORTRAIT.src, PORTRAIT.square, ABOUT_PHOTO.src]) => ({
   "@type": "Person", "@id": `${SITE_URL}/#person`, name: SITE_NAME, url: `${SITE_URL}/`,
   description: PROFILE_SUMMARY, email: "mailto:isaaciseiler@gmail.com", image: photos.map((src) => `${SITE_URL}${src}`),
   jobTitle: "Operations", worksFor: { "@type": "Organization", name: "Summation", url: "https://www.summation.com/" },
@@ -77,7 +69,7 @@ export const llmsText = (projects) => `# Isaac Seiler
 ${projects.map(({ title, url, description }) => `- [${title}](${url}.md): ${description}`).join("\n")}
 
 ## Photos of Isaac
-${[PORTRAIT, ...PORTRAITS].map(({ src, alt }) => `- [${alt}](${SITE_URL}${src})`).join("\n")}
+${[PORTRAIT, ABOUT_PHOTO].map(({ src, alt }) => `- [${alt}](${SITE_URL}${src})`).join("\n")}
 
 ## Notes on accuracy
 - Isaac took part in OpenAI's ChatGPT Lab and provided product feedback. That was a program, not a job at OpenAI.

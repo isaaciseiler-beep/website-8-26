@@ -52,6 +52,11 @@ export interface ProjectSection {
     value: string;
     label: string;
   }[];
+  /** A table of named rows. Each opens to its text. */
+  rows?: {
+    columns: [string, string];
+    items: { name: string; note: string; text: string }[];
+  };
 }
 
 export interface ProjectMedia {
@@ -309,6 +314,15 @@ export const projectItems: ProjectItem[] = [
         ],
       },
       {
+        heading: "The decline in numbers",
+        paragraphs: ["I started from what other researchers had already counted. These figures are cited in the thesis."],
+        stats: [
+          { value: "29", label: "Australian council areas where researchers found no local news outlet, print or digital (2024)" },
+          { value: "72%", label: "Australian journalists surveyed who had experienced burnout in their work (Medianet, 2023)" },
+          { value: "<32,000", label: "journalists left at U.S. newspapers in 2021, down from about 75,000 in 2006 (Abernathy, 2022)" },
+        ],
+      },
+      {
         heading: "Research questions",
         bullets: [
           "What is driving the decline of local news in Australia?",
@@ -323,6 +337,46 @@ export const projectItems: ProjectItem[] = [
           "I transcribed the interviews with Trint, a secure AI service, checked every transcript by hand, and coded them with the flexible coding method. Everyone has an alias, so they could speak openly about employers, platforms, and governments.",
           "I started with three broad hunches. The interviews at least partly disproved all of them.",
         ],
+      },
+      {
+        heading: "Who I interviewed",
+        paragraphs: ["All 17 people, under the aliases I gave them."],
+        rows: {
+          columns: ["Alias", "Who they are"],
+          items: [
+            { name: "Amelia", note: "Journalism teacher", text: "Amelia is a journalism teacher with experience as a journalist. She has worked at several academic institutions and news outlets across Australia." },
+            { name: "Ava", note: "Author and former journalist", text: "Ava is an author, former journalist, and board member of several major press and press-related institutions in Australia." },
+            { name: "Charlotte", note: "Expert on local journalism", text: "Charlotte is widely regarded as one of the leading experts on local journalism in Australia. She is also a former journalist." },
+            { name: "Ella", note: "Multimedia public reporter", text: "Ella has decades of experience as a multimedia public reporter. She is an expert on the intersection of journalism and digital technology." },
+            { name: "Ethan", note: "Digital news startup owner", text: "Ethan is the owner and operator of a digital news startup in regional Australia, with over a decade of experience as a traditional print reporter." },
+            { name: "Isla", note: "Journalism academic", text: "Isla is a journalism academic and former regional reporter with decades of experience in traditional press and newspaper journalism." },
+            { name: "Jack", note: "Runs a news organization by email", text: "Jack operates an issues-based news organization in regional Australia that distributes news content almost entirely via email newsletter." },
+            { name: "James", note: "Newspaper group chairman", text: "James is the executive chairman of an independent newspaper group, with experience as a journalist and within academia." },
+            { name: "Kate", note: "Professor of journalism", text: "Kate is a professor of journalism with interests in Indigenous media and media transition. She has years of experience as an academic and media advisor." },
+            { name: "Lucas", note: "Regional journalist", text: "Lucas is a journalist at a regional publication and is associated with an organization that works to support regional media in Australia." },
+            { name: "Mia", note: "Former journalist", text: "Mia is a former journalist with decades of public and private journalism experience, and is associated with the Digital News Academy." },
+            { name: "Noah", note: "Advocate for local news", text: "Noah is a former local journalist who now works for an organization that advocates for local and regional news outlets on a statewide level." },
+            { name: "Oliver", note: "Professor and veteran journalist", text: "Oliver is a professor of journalism and veteran journalist with decades of experience in the Australian news ecosystem." },
+            { name: "Olivia", note: "Professor of journalism", text: "Olivia is a professor of journalism, and has decades of experience as a journalist in public broadcasting and as a government advisor." },
+            { name: "Thomas", note: "Regional newspaper manager", text: "Thomas is a general manager for a small regional newspaper group and works with an organization that advocates for regional news on a national level." },
+            { name: "Todd", note: "Young journalist", text: "Todd is a young journalist who has spent time freelancing for news organizations. He participated in a rotational placement at a regional newsroom." },
+            { name: "William", note: "Newspaper owner and editor", text: "William is relatively new to the journalism scene. He purchased a news outlet in his local community, and serves as its editor-in-chief." },
+          ],
+        },
+      },
+      {
+        heading: "What I found",
+        paragraphs: ["The thesis sums up the interviews in five findings."],
+        rows: {
+          columns: ["Finding", "Summary"],
+          items: [
+            { name: "The job", note: "Insecure work, and not enough people", text: "Across the industry and for decades, being a journalist has been defined by insecure employment. Despite this, there is a talent shortage that all newsrooms face, particularly those in regional contexts. Rural newsrooms also hesitate to hire urban college graduates because of political differences. Finally, I found that journalists carry the burden of social cohesion, a difficult job without compensation." },
+            { name: "The business model", note: "No clear, profitable answer", text: "All respondents signaled issues with the traditional newsroom business model. Different journalists and newsrooms debate whether or not print or digital models are the best way forward, and it is not clear that there is a consistent, profitable solution. Most respondents did not favor subscription-based models for print or digital, citing issues of scale and accessibility." },
+            { name: "Platforms and AI", note: "Limited payoff, little awareness of AI", text: "Journalists see social media as a good tool with limited payoff, especially those in regional areas. Most respondents relay negative opinions on Google and Meta. Most of all, journalists are generally unaware of the capabilities of AI technologies and tools. The biggest reported concerns regard editorial failures, while there is very limited awareness of AGI, agentic AI, or resulting potential industry upheaval." },
+            { name: "Public funding", note: "Public broadcasting is the lifeline", text: "Respondents credit public broadcasting as the lifeline of the Australian news ecosystem, but see recent interventions like advertising subsidies and the News Media Bargaining Code as different degrees of ineffective or not sustainable. Private programmatic solutions present no full-scale solutions to the problems at hand." },
+            { name: "Regulation", note: "No consensus", text: "Generally, respondents dislike Google and Meta but are skeptical if regulation is plausible or practical. Respondents also generally want government subsidy, but many are not hopeful that large-scale subsidy is possible or are generally wary of long-term subsidy." },
+          ],
+        },
       },
       {
         heading: "The job",
@@ -349,6 +403,17 @@ export const projectItems: ProjectItem[] = [
         paragraphs: [
           "Most people had a low opinion of Google and Meta but used them anyway, because that is where readers are. The return is small, especially in regional areas. One newspaper owner earned $0.01 in Meta royalties in a month.",
           "On AI, the biggest worry was editorial mistakes. Few expected it to change local journalism much, and none of the working journalists brought up artificial general intelligence.",
+        ],
+        media: [
+          {
+            type: "image",
+            src: `${PROJECT_IMG_BASE}/meta-statement.png`,
+            width: 738,
+            height: 540,
+            alt: "A Meta payment statement for July 2024 with names blacked out. The total is 0.01 U.S. dollars.",
+            caption: "What Meta paid William’s newspaper for July 2024: one cent.",
+            natural: true,
+          },
         ],
       },
       {

@@ -18,12 +18,31 @@
   .album-photo-grid { margin-inline: 0; }
   .album-photo-tile { width: 100%; }
 }
-.album-next { --strip: min(100% - var(--pane) - var(--page-end), max(280px, 100svh - 120px) * 1.5); display: grid; justify-items: center; margin: clamp(72px, 12svh, 128px) -24px 0; }
-.album-next .photo-tile { display: block; width: var(--strip); border-radius: var(--site-corner-radius); }
-.album-next .loading-frame { display: block; aspect-ratio: 3 / 1; overflow: hidden; }
-.album-next img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
-.album-next img[data-loaded] { opacity: 1; }
-@media (max-width: 767px) { .album-next { --strip: 100%; margin: 72px 0 0; } .album-next .loading-frame { aspect-ratio: 2 / 1; } }
+/* The way on: the next album's name over the top of that album, cut off by the foot of the window, like the next project (NextAlbum.tsx).
+   There are 40px above the name for it to rise into. */
+.album-next { --rise: 0px; --strip: min(100% - var(--pane) - var(--page-end), max(280px, 100svh - 120px) * 1.5); display: flow-root; overflow: clip; margin: clamp(40px, 9svh, 88px) -24px calc(-1 * var(--page-end)); padding-top: 40px; pointer-events: none; -webkit-tap-highlight-color: transparent; }
+.album-next > * { pointer-events: auto; translate: 0 calc(-1 * var(--rise)); transition: translate 560ms var(--motion-ease); }
+.album-next[data-going] { overflow: visible; }
+.album-next[data-going] > * { transition: none; }
+.album-next-title { width: var(--strip); margin: 0 auto 20px; font-size: clamp(28px, 2.5vw, 44px); line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
+.album-next-title small { display: block; margin-bottom: 6px; color: hsl(var(--foreground) / var(--quiet)); font-size: 14px; line-height: 1.4; letter-spacing: 0; }
+.album-next-title > span { white-space: nowrap; }
+.album-next-title .arrow-button-window { display: inline-block; width: .72em; height: .72em; margin-left: .14em; vertical-align: -.04em; }
+.album-next-title .arrow-button-window svg { width: 100%; height: 100%; stroke-width: 2; }
+/* The photographs are their own page's, at the same size, and only the top of the first one takes up room here. */
+.album-next-strip { height: 40svh; }
+.album-next .album-photo-grid { margin-inline: 0; }
+.album-next .album-photo-tile { display: block; }
+@media (hover: hover) { .album-next:hover { --rise: 24px; } }
+.album-next:focus-visible { --rise: 24px; outline: none; }
+.album-next:focus-visible .album-next-title { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.album-next:active { --rise: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .album-next:is(:hover, :focus-visible) .arrow-button-window svg:first-child { translate: none; }
+  .album-next:is(:hover, :focus-visible) .arrow-button-window svg:last-child { translate: 130% 0; }
+}
+@media (prefers-reduced-motion: reduce) { .album-next { --rise: 0px !important; } }
+@media (max-width: 767px) { .album-next { --strip: 100%; margin-inline: 0; } .album-next-strip { height: min(40svh, 44vw); } }
 .photo-tile { position: relative; overflow: hidden; isolation: isolate; background: hsl(var(--bar-fill)); }
 /* Until a photograph arrives its place is grey, and then it fades in. Every page loads this way. */
 .album-photo-tile img { opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
@@ -53,7 +72,7 @@ img:is(
   .photo-hover-label { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .photo-hover-label, .album-photo-tile img, .album-next img { transition: none; transform: none; }
+  .photo-hover-label, .album-photo-tile img { transition: none; transform: none; }
 }
 
 /* No titles here. The photographs run the full width, below the line that holds the logo and the X. */
