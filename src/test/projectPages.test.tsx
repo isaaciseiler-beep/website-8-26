@@ -46,6 +46,13 @@ describe("published project pages", () => {
     cleanup();
     open(INDEX); scroll(300); wait(5000); expect(offered()).toBe(false);
   });
+  it("keeps the title for an open chat, out of a screen reader's way", () => {
+    const { container } = open("congressional-office-setup-100-day-report");
+    const above = container.querySelector(".home-pane .project-title-above")!;
+    expect(above.textContent).toBe(container.querySelector("h1")!.textContent);
+    expect(above).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("swaps the title for the chat box by itself, and ends in the right place after a quick change of direction", () => {
     vi.useFakeTimers();
     let y = 0;

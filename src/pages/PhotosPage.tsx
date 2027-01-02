@@ -14,11 +14,13 @@ import CookieNote from "@/components/CookieNote";
 import CornerClose from "@/components/CornerClose";
 import { X } from "lucide-react";
 import { XRAY_UNDER } from "@/lib/xray";
+import NextAlbum from "./photos/NextAlbum";
 import PhotoPreview from "@/components/PhotoPreview";
 import { preloadImage, preloadImages, isLowDataConnection } from "@/lib/imagePreload";
 import { albumOrder, prepareAlbum, shuffleArray } from "@/lib/albumOrder";
 import { albumNamed, albums, coverFor, type Album, type Continent } from "@/lib/photoAlbums";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
+import { showIfLoaded } from "./photos/showIfLoaded";
 import { HEADER_SCROLL_OFFSET } from "@/lib/scroll";
 import { MOTION_DURATION, MOTION_EASE, MOTION_EASE_ENTER } from "@/lib/motion";
 
@@ -33,13 +35,6 @@ const EASE = MOTION_EASE_ENTER;
 // The page may have picked it already, to start the first covers early (generate-project-preview-pages).
 const early = (typeof window === "undefined" ? [] : window.albumOrder ?? []).map(folder => albums.find(album => album.folder === folder)).filter((album): album is Album => Boolean(album));
 const shuffledAlbums = early.length === albums.length ? early : shuffleArray(albums);
-
-/** A photograph that is already here shows at once, so it doesn't dip to grey while the last page fades. */
-const showIfLoaded = (image: HTMLImageElement | null) => {
-  if (!image?.complete || !image.naturalWidth) return;
-  image.dataset.loaded = "";
-  if (image.naturalHeight > image.naturalWidth) image.dataset.tall = "";
-};
 
 const albumsIn = (region: string) => region === "All" ? shuffledAlbums : shuffledAlbums.filter(album => album.continent === region);
 /** Resolves when a region's first covers can be shown, or after a moment if they are slow. */
@@ -156,19 +151,6 @@ const LocationTabs = ({ filter, onSelect }: { filter: string; onSelect: (locatio
   </div>;
 };
 
-/** The album after this one, in the gallery's own order. Its first photograph waits below the last one, cut short so it reads as the start of something else. */
-const NextAlbum = ({ after }: { after: Album }) => {
-  const album = shuffledAlbums[(shuffledAlbums.indexOf(after) + 1) % shuffledAlbums.length];
-  const cover = coverFor(album);
-  const prepare = () => void prepareAlbum(album);
-  return <div className="album-next">
-    <Link to={`/photos?album=${encodeURIComponent(album.folder)}`} className="photo-tile" aria-label={`Next album, ${album.location}`} onPointerEnter={prepare} onFocus={prepare}>
-      <span className="loading-frame"><img key={cover} ref={showIfLoaded} src={sizedPhoto(cover, "tile")} onLoad={event => showIfLoaded(event.currentTarget)} onError={event => showStoredPhoto(event.currentTarget, cover)} alt="" loading="lazy" decoding="async" /></span>
-      <span className="photo-hover-label" aria-hidden="true">{album.location}</span>
-    </Link>
-  </div>;
-};
-
 const PhotosPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -179,6 +161,10 @@ const PhotosPage = () => {
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
   /** The menu, or the pane Terminal brings, has the space beside the photographs. */
   const aside = (useContext(TerminalContext)?.visiting ?? false) || sidebarOpen;
+
+  /** The places make way for the menu's bar at once, and wait for it to have left. */
+  const wasAside = useRef(aside);
+  useEffect(() => { wasAside.current = aside; }, [aside]);
 
   const filtered = albumsIn(filter);
   const shownFilter = useRef(filter);
@@ -273,7 +259,7 @@ const PhotosPage = () => {
                     <img ref={showIfLoaded} src={sizedPhoto(photo, "tile")} onLoad={event => showIfLoaded(event.currentTarget)} onError={event => showStoredPhoto(event.currentTarget, photo)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding={index < 4 ? "sync" : "async"} fetchpriority={index < 2 ? "high" : "auto"}/>
                   </button>)}
                 </div>
-                <NextAlbum after={currentAlbum} />
+                <NextAlbum album={shuffledAlbums[(shuffledAlbums.indexOf(currentAlbum) + 1) % shuffledAlbums.length]} />
               </motion.div>
             ) : (
               <motion.div
@@ -308,8 +294,8 @@ const PhotosPage = () => {
           className="photo-location-ticker"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : MOTION_DURATION.base, ease: MOTION_EASE } }}
-          transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.reveal, ease: MOTION_EASE }}
+          exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : MOTION_DURATION.instant, ease: MOTION_EASE } }}
+          transition={{ duration: reduceMotion ? 0 : MOTION_DURATION.reveal, delay: wasAside.current && !reduceMotion ? MOTION_DURATION.fast : 0, ease: MOTION_EASE }}
         >
           <LocationTabs filter={chosen} onSelect={selectLocation}/>
         </motion.div>}
