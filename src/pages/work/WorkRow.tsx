@@ -2,8 +2,10 @@ import { type CSSProperties, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useSpring, type MotionStyle } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
+import PointerCover from '@/components/PointerCover';
 import { useMotionPreference } from '@/hooks/useMotionPreference';
 import { showStoredPhoto, sizedPhoto } from '@/lib/photoSize';
+import { SITE_CARD_ENTRY } from '@/lib/siteCard.mjs';
 import type { WorkRowData } from './workRows';
 
 /** Critically damped: it eases in and out without overshoot, and a row that changes direction midway keeps its speed. */
@@ -45,6 +47,7 @@ export default function WorkRow({ project }: { project: WorkRowData }) {
           <span className="work-photo-window">
             <span className="work-photo-picture loading-frame" style={{ '--focus': project.focus[0], '--focus-phone': project.focus[2] ?? project.focus[0] } as CSSProperties}>
               <img src={sizedPhoto(project.image, 'card')} onError={event => showStoredPhoto(event.currentTarget, project.image)} style={{ objectPosition: project.focus.slice(0, 2).map(at => `${at * 100}%`).join(' ') }} alt="" decoding="async" draggable={false} />
+              {project.id === SITE_CARD_ENTRY.id && <PointerCover />}
             </span>
           </span>
         </span>

@@ -83,3 +83,17 @@ test("the homepage leads to the site card, and its foot to Privacy and Terms", a
   await expect(page).toHaveURL(/\/terms$/);
   await expect(page.getByRole("heading", { level: 1, name: "Terms" })).toBeVisible();
 });
+
+test("the site card's cover turns to face the mouse on the homepage, and still opens the card", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const cover = page.locator(".home-card .pointer-cover");
+  await expect(cover).toHaveAttribute("data-live", "");
+  const drawn = () => cover.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const rest = await drawn();
+  const box = (await cover.boundingBox())!;
+  await page.mouse.move(box.x + 40, box.y + 40);
+  await expect.poll(drawn).not.toBe(rest);
+  await page.mouse.click(box.x + 200, box.y + 200);
+  await expect(page).toHaveURL(/\/site-card$/);
+});

@@ -3,12 +3,14 @@ import { lazyPart } from "@/lib/lazyPart";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import ArrowButton, { ArrowLine } from "@/components/ArrowButton";
 import AskBox from "@/components/AskBox";
+import PointerCover from "@/components/PointerCover";
 import PhotoRoll from "@/components/PhotoRoll";
 import Sidebar from "@/components/Sidebar";
 import SiteHeader from "@/components/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarState } from "@/lib/siteChrome";
 import { showStoredPhoto, sizedPhoto } from "@/lib/photoSize";
+import { SITE_CARD_ENTRY } from "@/lib/siteCard.mjs";
 import { HOME_SETS } from "@/lib/suggestions";
 import { intro, homeProjects, type HomeCard } from "./home/homeContent";
 import "./home/home.css";
@@ -23,7 +25,7 @@ function Card({ card, first }: { card: HomeCard; first: boolean }) {
   return (
     <article className="home-card" data-topic={card.key}>
       <Link to={card.href} state={{ fromExplore: true }} aria-label={`${card.title}, ${card.year}`}>
-        <span className="home-card-picture loading-frame"><img src={sizedPhoto(card.image, "card")} onError={event => showStoredPhoto(event.currentTarget, card.image)} alt="" loading="eager" decoding="async" draggable={false} style={{ objectPosition: card.focus }} {...(first ? { fetchpriority: "high" } : {})} /></span>
+        <span className="home-card-picture loading-frame"><img src={sizedPhoto(card.image, "card")} onError={event => showStoredPhoto(event.currentTarget, card.image)} alt="" loading="eager" decoding="async" draggable={false} style={{ objectPosition: card.focus }} {...(first ? { fetchpriority: "high" } : {})} />{card.key === SITE_CARD_ENTRY.id && <PointerCover />}</span>
         <span className="home-card-caption" aria-hidden="true"><span>{card.title}</span><span>{card.year}</span></span>
       </Link>
     </article>
